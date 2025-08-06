@@ -1,0 +1,64 @@
+(function () {
+    'use strict';
+
+    angular
+        .module('app')
+        .config(['$httpProvider', function ($httpProvider) {
+            // Add the MSAL HTTP interceptor
+            $httpProvider.interceptors.push('msalHttpInterceptor');
+        }])
+        .run(['$rootScope', '$location', 'msalAuthService', function ($rootScope, $location, msalAuthService) {
+            // Initialize userInfo on rootScope so all controllers can access it
+            function setupUserInfo() {
+                $rootScope.userInfo = {
+                    userName: '',
+                    profile: {
+                        name: '',
+                        upn: ''
+                    }
+                };
+
+                if (msalAuthService.isAuthenticated()) {
+                    var account = msalAuthService.getUserInfo();
+                    if (account) {
+                        $rootScope.userInfo = {
+                            userName: account.username || account.upn || 'dev.user@example.com',
+                            profile: {
+                                name: account.name || account.username || 'Development User',
+                                upn: account.upn || account.username || 'dev.user@example.com'
+                            }
+                        };
+                    }
+                }
+            }
+
+            // Setup userInfo immediately
+            setupUserInfo();
+
+            // Listen for route changes to check authentication
+            $rootScope.$on('$routeChangeStart', function (event, next) {
+                if (next.requiresAuth && !msalAuthService.isAuthenticated()) {
+                    // If the route requires auth and user is not authenticated, trigger login
+                    event.preventDefault();
+                    msalAuthService.login();
+                }
+            });
+
+            // Handle unauthorized requests
+            $rootScope.$on('msal:unauthorized', function () {
+                console.log('Unauthorized access detected');
+            });
+
+            // Handle successful login
+            $rootScope.$on('msal:loginSuccess', function (event, user) {
+                console.log('Login successful', user);
+                // Update userInfo with the new user data
+                setupUserInfo();
+                // Redirect to the intended route if any
+                if ($rootScope.savedRoute) {
+                    $location.path($rootScope.savedRoute);
+                    delete $rootScope.savedRoute;
+                }
+            });
+        }]);
+})();

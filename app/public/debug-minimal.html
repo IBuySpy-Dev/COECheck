@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>COECheck Debug - Minimal Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-result { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    </style>
+</head>
+<body>
+    <h1>COECheck Debug - Minimal Test</h1>
+    <div id="results"></div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-2.2.2.min.js"></script>
+    
+    <!-- Angular JS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-route.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-animate.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-sanitize.min.js"></script>
+    
+    <!-- Bootstrap and others -->
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.12.0/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/3.10.1/lodash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/1.3.2/ui-bootstrap-tpls.min.js"></script>
+
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+            console.log(message);
+        }
+
+        // Test basic libraries
+        log('Testing jQuery: ' + (typeof $ !== 'undefined' ? 'LOADED' : 'FAILED'), 
+            typeof $ !== 'undefined' ? 'success' : 'error');
+            
+        log('Testing Angular: ' + (typeof angular !== 'undefined' ? 'LOADED' : 'FAILED'), 
+            typeof angular !== 'undefined' ? 'success' : 'error');
+            
+        log('Testing Moment: ' + (typeof moment !== 'undefined' ? 'LOADED' : 'FAILED'), 
+            typeof moment !== 'undefined' ? 'success' : 'error');
+            
+        log('Testing Lodash: ' + (typeof _ !== 'undefined' ? 'LOADED' : 'FAILED'), 
+            typeof _ !== 'undefined' ? 'success' : 'error');
+
+        // Test Angular modules
+        if (typeof angular !== 'undefined') {
+            try {
+                var testApp = angular.module('testApp', ['ngRoute', 'ngAnimate', 'ngSanitize', 'ui.bootstrap']);
+                log('Angular modules loaded successfully', 'success');
+                
+                // Try to bootstrap the app
+                angular.element(document).ready(function() {
+                    try {
+                        angular.bootstrap(document.body, ['testApp']);
+                        log('Angular bootstrap successful', 'success');
+                    } catch(e) {
+                        log('Angular bootstrap failed: ' + e.message, 'error');
+                    }
+                });
+                
+            } catch(e) {
+                log('Angular module creation failed: ' + e.message, 'error');
+            }
+        }
+
+        // Try to load and test the actual app.js
+        log('Trying to load app.js...', 'info');
+        $.get('/lib/js/app.js')
+            .done(function(data) {
+                log('app.js loaded successfully (' + data.length + ' bytes)', 'success');
+                
+                // Look for the app module declaration
+                if (data.indexOf('angular.module("app"') !== -1) {
+                    log('Found app module declaration in app.js', 'success');
+                } else {
+                    log('Could not find app module declaration in app.js', 'error');
+                }
+                
+                // Check for ApplicationInsightsModule
+                if (data.indexOf('ApplicationInsightsModule') !== -1) {
+                    log('Found ApplicationInsightsModule dependency', 'info');
+                } else {
+                    log('ApplicationInsightsModule not found', 'info');
+                }
+            })
+            .fail(function() {
+                log('Failed to load app.js', 'error');
+            });
+
+        // Check environment API
+        $.get('/api/environment')
+            .done(function(data) {
+                log('Environment API working: ' + JSON.stringify(data), 'success');
+            })
+            .fail(function() {
+                log('Environment API failed', 'error');
+            });
+    </script>
+</body>
+</html>

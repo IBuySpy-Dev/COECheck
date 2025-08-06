@@ -1,0 +1,35 @@
+<nav class="navbar navbar-expand-lg navbar-light ms-bgColor-blue" ng-controller="TopNavController">
+    <div class="container-fluid">
+        <!-- Brand -->
+        <a class="navbar-brand" ng-href="#/">COECheck</a>
+        
+        <!-- Toggle button for mobile -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Collapsible content -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- Left side of Nav -->
+            <ul class="navbar-nav me-auto" ng-if="userInfo.profile.name">
+                <li class="nav-item"><a class="nav-link" ng-href="#/"><i class="fa fa-home"></i> Home</a></li>
+                <li class="nav-item"><a class="nav-link" ng-href="#/groups"><i class="fa fa-users"></i> Groups</a></li>
+                <li class="nav-item"><a class="nav-link" ng-href="#/assessments/new"><i class="fa fa-plus"></i> New Assessment</a></li>
+            </ul>
+
+            <!-- Right side of Nav -->
+            <ul class="navbar-nav ms-auto" ng-if="userInfo.profile.name">
+                <li class="nav-item"><a class="nav-link" ng-href="#/help"><i class="fa fa-question-circle"></i> Help</a></li>
+                <li class="nav-item"><a class="nav-link" ng-href="#/admin"><i class="fa fa-cog"></i> Admin</a></li>
+                <li class="nav-item dropdown" uib-dropdown on-toggle="toggled(open)">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" uib-dropdown-toggle>
+                        Hi, {{userInfo.profile.name}}
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarDropdown" uib-dropdown-menu>
+                        <li><a class="dropdown-item" ng-click="logout()">Logout</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

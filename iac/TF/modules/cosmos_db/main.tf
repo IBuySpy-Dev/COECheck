@@ -1,0 +1,85 @@
+resource "azurerm_cosmosdb_account" "cosmos_db" {
+  name                = var.cosmos_db_account_name
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  offer_type          = "Standard"
+  kind                = "GlobalDocumentDB"
+
+  # Enable AAD authentication and disable local auth for security
+  local_authentication_disabled = true
+
+  consistency_policy {
+    consistency_level = "Session"
+  }
+
+  geo_location {
+    location          = var.location
+    failover_priority = 0
+  }
+
+  capabilities {
+    name = "EnableServerless"
+  }
+}
+
+resource "azurerm_cosmosdb_sql_database" "database" {
+  name                = var.database_name
+  resource_group_name = var.resource_group_name
+  account_name        = azurerm_cosmosdb_account.cosmos_db.name
+}
+
+resource "azurerm_cosmosdb_sql_container" "containers" {
+  count               = length(var.containers)
+  name                = var.containers[count.index]
+  resource_group_name = var.resource_group_name
+  account_name        = azurerm_cosmosdb_account.cosmos_db.name
+  database_name       = azurerm_cosmosdb_sql_database.database.name
+  partition_key_paths = ["/id"]
+}
+
+# Create custom Cosmos DB Data Contributor role definition
+resource "azurerm_cosmosdb_sql_role_definition" "cosmos_data_contributor" {
+  name                = "CosmosDataContributor"
+  resource_group_name = var.resource_group_name
+  account_name        = azurerm_cosmosdb_account.cosmos_db.name
+  assignable_scopes   = [azurerm_cosmosdb_account.cosmos_db.id]
+
+  permissions {
+    data_actions = [
+      "Microsoft.DocumentDB/databaseAccounts/readMetadata",
+      "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/*",
+      "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/*"
+    ]
+  }
+}
+
+# Assign Cosmos DB Data Contributor role to the app's managed identity
+resource "azurerm_cosmosdb_sql_role_assignment" "app_data_contributor" {
+  resource_group_name   = var.resource_group_name
+  account_name          = azurerm_cosmosdb_account.cosmos_db.name
+  role_definition_id    = azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor.id
+  principal_id          = var.app_managed_identity_principal_id
+  scope                 = azurerm_cosmosdb_account.cosmos_db.id
+}
+
+# Assign Cosmos DB Data Contributor role to the current user (for development)
+resource "azurerm_cosmosdb_sql_role_assignment" "user_data_contributor" {
+  resource_group_name   = var.resource_group_name
+  account_name          = azurerm_cosmosdb_account.cosmos_db.name
+  role_definition_id    = azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor.id
+  principal_id          = var.current_user_principal_id
+  scope                 = azurerm_cosmosdb_account.cosmos_db.id
+}
+
+# Also assign the built-in Cosmos DB Account Reader Role for account-level operations
+resource "azurerm_role_assignment" "app_account_reader" {
+  scope                = azurerm_cosmosdb_account.cosmos_db.id
+  role_definition_name = "Cosmos DB Account Reader Role"
+  principal_id         = var.app_managed_identity_principal_id
+}
+
+resource "azurerm_role_assignment" "user_account_reader" {
+  scope                = azurerm_cosmosdb_account.cosmos_db.id
+  role_definition_name = "Cosmos DB Account Reader Role"
+  principal_id         = var.current_user_principal_id
+}

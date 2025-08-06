@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>COECheck Debug - Template Test</title>
+    <script src="https://code.jquery.com/jquery-2.2.2.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-route.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-animate.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-sanitize.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/1.3.2/ui-bootstrap-tpls.min.js"></script>
+    <script src="https://js.monitor.azure.com/scripts/c/ai.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/applicationinsights-js/1.0.12/ai.min.js"></script>
+    <script src="app/msal-service.js"></script>
+    <script src="app/msal-http-interceptor.js"></script>
+</head>
+<body>
+    <div ng-app="testApp" ng-controller="TestController">
+        <h1>COECheck Template Debug</h1>
+        <h2>Environment Data:</h2>
+        <pre>{{environment | json}}</pre>
+        
+        <h2>Authentication Status:</h2>
+        <p>Is Authenticated: {{isAuth}}</p>
+        <p>User Info: {{userInfo | json}}</p>
+        
+        <h2>Template Loading Test:</h2>
+        <button ng-click="testTemplateLoad()">Test Template Load</button>
+        <div id="template-result"></div>
+        
+        <h2>Console Messages:</h2>
+        <div id="messages"></div>
+    </div>
+
+    <script>
+        // Debug app to test templates
+        angular.module('testApp', ['ngRoute'])
+            .controller('TestController', ['$scope', '$http', 'msalAuthService', function($scope, $http, msalAuthService) {
+                console.log('TestController started');
+                
+                // Get environment data
+                $http.get('api/environment').then(function(response) {
+                    $scope.environment = response.data;
+                    console.log('Environment data loaded:', response.data);
+                });
+                
+                // Test authentication
+                $scope.isAuth = msalAuthService.isAuthenticated();
+                $scope.userInfo = msalAuthService.getUserInfo();
+                console.log('Auth status:', $scope.isAuth, $scope.userInfo);
+                
+                // Test template loading
+                $scope.testTemplateLoad = function() {
+                    console.log('Testing template load...');
+                    $http.get('app/home/home.html').then(function(response) {
+                        console.log('Home template loaded successfully:', response.data.substring(0, 100));
+                        document.getElementById('template-result').innerHTML = 
+                            '<strong>SUCCESS:</strong> Home template loaded (first 100 chars): ' + 
+                            response.data.substring(0, 100);
+                    }).catch(function(error) {
+                        console.error('Failed to load home template:', error);
+                        document.getElementById('template-result').innerHTML = 
+                            '<strong>ERROR:</strong> Failed to load home template: ' + error.statusText;
+                    });
+                };
+            }]);
+    </script>
+</body>
+</html>

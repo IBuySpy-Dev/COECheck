@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Angular Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>Angular Bootstrap Test</h1>
+    
+    <div class="test-section">
+        <h3>1. jQuery Test</h3>
+        <div id="jquery-test">Loading...</div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Angular Bootstrap Test</h3>
+        <div id="angular-test">Loading...</div>
+        <div ng-controller="TestController">
+            <p>Angular binding test: {{testMessage}}</p>
+            <p>Environment loaded: {{envLoaded}}</p>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. Console Log</h3>
+        <div id="console-log">Check browser console for detailed logs</div>
+    </div>
+
+    <!-- Same scripts as main app -->
+    <script src="https://code.jquery.com/jquery-2.2.2.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-route.min.js"></script>
+    <script src="app/msal-service.js"></script>
+    
+    <script>
+        console.log('=== Angular Bootstrap Test Starting ===');
+        
+        // jQuery test
+        $(document).ready(function() {
+            console.log('jQuery loaded successfully');
+            $('#jquery-test').html('<span class="success">✓ jQuery loaded and ready</span>');
+        });
+        
+        // Test if Angular is available
+        if (typeof angular !== 'undefined') {
+            console.log('Angular is available');
+            $('#angular-test').html('<span class="success">✓ Angular library loaded</span>');
+        } else {
+            console.log('Angular is NOT available');
+            $('#angular-test').html('<span class="error">✗ Angular library not loaded</span>');
+        }
+        
+        // Create a test Angular app
+        var testApp = angular.module('testApp', []);
+        
+        testApp.controller('TestController', function($scope, $http) {
+            console.log('TestController initialized');
+            $scope.testMessage = 'Angular is working!';
+            $scope.envLoaded = 'Testing...';
+            
+            // Test the environment API call like the main app does
+            $http.get('/api/environment')
+                .then(function(response) {
+                    console.log('Environment API success:', response.data);
+                    $scope.envLoaded = 'Environment API working: ' + JSON.stringify(response.data);
+                })
+                .catch(function(error) {
+                    console.log('Environment API error:', error);
+                    $scope.envLoaded = 'Environment API failed: ' + error.status;
+                });
+        });
+        
+        // Manual bootstrap like the main app
+        $.getJSON("/api/environment", function(data) {
+            console.log('Environment data received:', data);
+            console.log('Attempting Angular bootstrap...');
+            
+            try {
+                angular.bootstrap(document, ['testApp']);
+                console.log('Angular bootstrap successful');
+            } catch (e) {
+                console.error('Angular bootstrap failed:', e);
+            }
+        }).fail(function(jqxhr, textStatus, error) {
+            console.error('Environment API call failed:', textStatus, error);
+        });
+    </script>
+</body>
+</html>

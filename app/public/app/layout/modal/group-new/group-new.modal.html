@@ -1,0 +1,21 @@
+<div>
+  <div class="modal-header">
+      <h3 class="modal-title">Add a New Group</h3>
+      <button type="button" class="btn-close" ng-click="cancel()" aria-label="Close"></button>
+  </div>
+  <div class="modal-body">
+      <div ng-if="alertMessage" class="alert alert-danger" role="alert">
+          {{alertMessage}}
+      </div>
+      <form>
+          <div class="mb-3">
+              <label for="groupName">Group Name</label>
+              <input type="text" class="form-control" id="groupName" placeholder="Name" autocomplete="off" ng-model="newGroupName">
+          </div>
+      </form>
+  </div>
+  <div class="modal-footer">
+      <button class="btn btn-primary" type="button" ng-click="submitGroup()">Submit</button>
+      <button class="btn btn-warning" type="button" ng-click="cancel()">Cancel</button>
+  </div>
+</div>

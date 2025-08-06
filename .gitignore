@@ -1,4 +1,3 @@
-
 # Created by https://www.gitignore.io/api/visualstudio,visualstudiocode,node
 
 ### VisualStudio ###
@@ -303,3 +302,214 @@ jspm_packages
 # Custom
 _package
 lib
+
+# Terraform files
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl
+terraform_output.json
+*_output.json
+
+# Node.js dependencies
+node_modules/
+
+# Logs
+*.log
+
+# Environment files and secrets
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env.staging
+*.env
+config/secrets.json
+secrets.json
+appsettings.*.json
+appsettings.Development.json
+appsettings.Production.json
+
+# SSL certificates and keys
+*.pem
+*.key
+*.crt
+*.cert
+*.p12
+*.pfx
+
+# Azure and cloud credentials
+*.azureauth
+*.azure/
+.azure/
+azureProfile.json
+
+# SSH keys
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*.pub
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Backup and temporary files
+*.bak
+*.backup
+*.old
+*.orig
+*.tmp
+*.temp
+*~
+*#
+.#*
+*.swp
+*.swo
+
+# Lock files from package managers
+yarn.lock
+*.lock
+flake.lock
+
+# Duplicate package management files at root (app/ contains actual files)
+/package.json
+/package-lock.json
+/node_modules/
+
+# Duplicate public directory at root (app/public/ contains actual files)
+/public/
+
+# Development cache files
+*.cache
+.cache/
+
+# Playwright Test Results and Reports
+test-results/
+playwright-report/
+playwright/.cache/
+
+# E2E Testing artifacts
+screenshots/
+videos/
+traces/
+
+# Test debugging files
+*-debug.log
+*.spec.debug.log
+
+# IDE and editor files
+.vscode/settings.json
+.vscode/launch.json
+.vscode/tasks.json
+.vscode/.ropeproject/
+*.sublime-*
+.history/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# Coverage reports
+coverage/
+.nyc_output/
+*.lcov
+
+# Logs
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Optional npm cache directory
+.npm/
+
+# ESLint cache
+.eslintcache
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
+.env
+.env.test
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# parcel-bundler cache (https://parceljs.org/)
+.parcel-cache/
+
+# next.js build output
+.next/
+
+# nuxt.js build output
+.nuxt/
+
+# vuepress build output
+.vuepress/dist/
+
+# Serverless directories
+.serverless/
+
+# FuseBox cache
+.fusebox/
+
+# DynamoDB Local files
+.dynamodb/
+
+# TernJS port file
+.tern-port
+
+# Azure Functions
+local.settings.json
+.azure/
+bin/
+obj/
+
+# JetBrains IDEs
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Visual Studio
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+.idea_modules/
+
+# Fleet
+.fleet/

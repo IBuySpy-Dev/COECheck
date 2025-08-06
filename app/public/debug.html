@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Debug - COECheck</title>
+</head>
+<body>
+    <h1>Debug Page</h1>
+    <div id="output"></div>
+
+    <script src="https://code.jquery.com/jquery-2.2.2.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular.js"></script>
+    
+    <script>
+        console.log('Debug page loaded');
+        
+        // Test jQuery and API call
+        $.getJSON('api/environment')
+            .done(function(data) {
+                console.log('Environment API successful:', data);
+                document.getElementById('output').innerHTML += '<p>✅ Environment API works: ' + JSON.stringify(data) + '</p>';
+            })
+            .fail(function(error) {
+                console.error('Environment API failed:', error);
+                document.getElementById('output').innerHTML += '<p>❌ Environment API failed: ' + error.statusText + '</p>';
+            });
+            
+        // Test Angular loading
+        if (typeof angular !== 'undefined') {
+            console.log('Angular loaded successfully');
+            document.getElementById('output').innerHTML += '<p>✅ Angular loaded</p>';
+        } else {
+            console.log('Angular not loaded');
+            document.getElementById('output').innerHTML += '<p>❌ Angular not loaded</p>';
+        }
+        
+        // Test if we can create Angular module
+        try {
+            angular.module('testApp', []);
+            console.log('Angular module creation works');
+            document.getElementById('output').innerHTML += '<p>✅ Angular module creation works</p>';
+        } catch (e) {
+            console.error('Angular module creation failed:', e);
+            document.getElementById('output').innerHTML += '<p>❌ Angular module creation failed: ' + e.message + '</p>';
+        }
+    </script>
+</body>
+</html>

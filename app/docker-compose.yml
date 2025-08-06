@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  coecheck:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: coecheck-app
+    ports:
+      - "${PORT:-3001}:${PORT:-3001}"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - PORT=${PORT:-3001}
+      - COSMOS_DB_ENDPOINT=${COSMOS_DB_ENDPOINT}
+      - COSMOS_DB_KEY=${COSMOS_DB_KEY}
+      - AAD_CLIENT_ID=${AAD_CLIENT_ID}
+      - AAD_CLIENT_SECRET=${AAD_CLIENT_SECRET}
+      - AAD_TENANT_ID=${AAD_TENANT_ID}
+      - TENANT_ID=${TENANT_ID}
+      - APPINSIGHTS_INSTRUMENTATIONKEY=${APPINSIGHTS_INSTRUMENTATIONKEY}
+      - APPINSIGHTS_CONNECTION_STRING=${APPINSIGHTS_CONNECTION_STRING}
+    volumes:
+      # Mount logs directory for persistence
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:${PORT:-3001}/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) }).on('error', () => { process.exit(1) })"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - coecheck-network
+
+  # Optional: Add a reverse proxy for production
+  nginx:
+    image: nginx:alpine
+    container_name: coecheck-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - coecheck
+    restart: unless-stopped
+    networks:
+      - coecheck-network
+    profiles:
+      - with-proxy
+
+networks:
+  coecheck-network:
+    driver: bridge
+
+volumes:
+  coecheck-logs:
+    driver: local

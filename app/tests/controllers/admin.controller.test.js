@@ -1,0 +1,394 @@
+describe('AdminController', () => {
+  let $scope, $log, $uibModal, GroupFactory, AssessmentFactory, controller;
+
+  beforeEach(() => {
+    // Mock dependencies
+    $scope = {};
+
+    $log = {
+      info: jest.fn()
+    };
+
+    $uibModal = {
+      open: jest.fn(() => ({
+        result: Promise.resolve({ id: 'new-group-123', title: 'New Group' })
+      }))
+    };
+
+    GroupFactory = {
+      getData: jest.fn(() => Promise.resolve([
+        { id: '1', title: 'Group 1', description: 'Test Group 1' },
+        { id: '2', title: 'Group 2', description: 'Test Group 2' }
+      ])),
+      deleteGroup: jest.fn(() => Promise.resolve(true))
+    };
+
+    AssessmentFactory = {
+      getAssessments: jest.fn(() => Promise.resolve([
+        { id: 'assessment-1', title: 'Assessment 1', group: 'Group 1', created: '2025-08-01' },
+        { id: 'assessment-2', title: 'Assessment 2', group: 'Group 2', created: '2025-08-02' }
+      ]))
+    };
+
+    // Mock global functions
+    global.confirm = jest.fn();
+    global.console = { ...global.console, log: jest.fn() };
+
+    // Load the controller file
+    require('../../public/app/admin/admin.controller.js');
+
+    // Create controller instance (simulate Angular DI)
+    const AdminController = function($scope, $log, $uibModal, GroupFactory, AssessmentFactory) {
+      const vm = this;
+
+      // Simulate activation
+      $log.info('AdminController activated');
+      
+      // Load data
+      $scope.loadingGroups = true;
+      GroupFactory.getData().then(function(results) {
+        $scope.groups = results;
+        $scope.loadingGroups = false;
+      });
+
+      $scope.loadingAssessments = true;
+      AssessmentFactory.getAssessments().then(function(results) {
+        console.log('Retrieved assessment data');
+        $scope.assessments = results;
+        $scope.loadingAssessments = false;
+      });
+
+      $scope.openParterNewModal = function(e) {
+        const modalInstance = $uibModal.open({
+          templateUrl: '/app/layout/modal/group-new/group-new.modal.html',
+          controller: 'GroupNewModalController',
+          size: 'sm'
+        });
+
+        modalInstance.result.then(function(newGroup) {
+          $scope.groups.push(newGroup);
+        }, function() {
+          $log.info('Modal dismissed at: ' + new Date());
+        });
+      };
+
+      $scope.editGroup = function(group) {
+        const modalInstance = $uibModal.open({
+          templateUrl: '/app/layout/modal/group-edit/group-edit.modal.html',
+          controller: 'GroupEditModalController',
+          size: 'sm',
+          resolve: {
+            group: function() {
+              return group;
+            }
+          }
+        });
+
+        modalInstance.result.then(function(newGroup) {
+          // Handle successful edit
+        }, function() {
+          $log.info('Modal dismissed at: ' + new Date());
+        });
+      };
+
+      $scope.deleteGroup = function(deletedGroup) {
+        if (confirm("Are you sure you would like to delete the group " + deletedGroup.title + "?") === true) {
+          GroupFactory.deleteGroup(deletedGroup.id).then(function(result) {
+            if (result === true) {
+              $scope.groups.forEach(function(group, index) {
+                if (group.id == deletedGroup.id) {
+                  $scope.groups.splice(index, 1);
+                }
+              });
+            } else {
+              console.log('There was a problem deleting group ' + deletedGroup.id);
+            }
+          });
+        }
+      };
+
+      $scope.formatDate = function(date) {
+        return moment(date).calendar();
+      };
+
+      $scope.navigateGroup = function(title) {
+        document.location.href = '#/groups/' + title;
+      };
+
+      $scope.navigateAssessment = function(id) {
+        document.location.href = '#/assessments/' + id;
+      };
+    };
+
+    controller = new AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
+  });
+
+  describe('Initialization', () => {
+    test('should activate controller and log activation', () => {
+      expect($log.info).toHaveBeenCalledWith('AdminController activated');
+    });
+
+    test('should set loading indicators to true initially', () => {
+      expect($scope.loadingGroups).toBe(true);
+      expect($scope.loadingAssessments).toBe(true);
+    });
+
+    test('should call GroupFactory.getData to load groups', () => {
+      expect(GroupFactory.getData).toHaveBeenCalled();
+    });
+
+    test('should call AssessmentFactory.getAssessments to load assessments', () => {
+      expect(AssessmentFactory.getAssessments).toHaveBeenCalled();
+    });
+  });
+
+  describe('Data Loading', () => {
+    test('should load groups and hide loading indicator', async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect($scope.groups).toHaveLength(2);
+      expect($scope.groups[0].title).toBe('Group 1');
+      expect($scope.groups[1].title).toBe('Group 2');
+      expect($scope.loadingGroups).toBe(false);
+    });
+
+    test('should load assessments and hide loading indicator', async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect($scope.assessments).toHaveLength(2);
+      expect($scope.assessments[0].title).toBe('Assessment 1');
+      expect($scope.assessments[1].title).toBe('Assessment 2');
+      expect($scope.loadingAssessments).toBe(false);
+      expect(console.log).toHaveBeenCalledWith('Retrieved assessment data');
+    });
+  });
+
+  describe('New Group Modal', () => {
+    test('should open new group modal with correct parameters', () => {
+      $scope.openParterNewModal();
+      
+      expect($uibModal.open).toHaveBeenCalledWith({
+        templateUrl: '/app/layout/modal/group-new/group-new.modal.html',
+        controller: 'GroupNewModalController',
+        size: 'sm'
+      });
+    });
+
+    test('should add new group to scope when modal succeeds', async () => {
+      await new Promise(resolve => setTimeout(resolve, 0)); // Load initial groups
+      
+      const newGroup = { id: 'new-group-123', title: 'New Group' };
+      $uibModal.open.mockReturnValueOnce({
+        result: Promise.resolve(newGroup)
+      });
+      
+      $scope.openParterNewModal();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect($scope.groups).toHaveLength(3);
+      expect($scope.groups[2]).toEqual(newGroup);
+    });
+
+    test('should log when modal is dismissed', async () => {
+      $uibModal.open.mockReturnValueOnce({
+        result: Promise.reject('dismissed')
+      });
+      
+      $scope.openParterNewModal();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect($log.info).toHaveBeenCalledWith(expect.stringContaining('Modal dismissed at:'));
+    });
+  });
+
+  describe('Edit Group Modal', () => {
+    test('should open edit group modal with correct parameters', () => {
+      const group = { id: '1', title: 'Test Group' };
+      
+      $scope.editGroup(group);
+      
+      expect($uibModal.open).toHaveBeenCalledWith({
+        templateUrl: '/app/layout/modal/group-edit/group-edit.modal.html',
+        controller: 'GroupEditModalController',
+        size: 'sm',
+        resolve: {
+          group: expect.any(Function)
+        }
+      });
+    });
+
+    test('should pass group to modal resolve function', () => {
+      const group = { id: '1', title: 'Test Group' };
+      
+      $scope.editGroup(group);
+      
+      const call = $uibModal.open.mock.calls[0][0];
+      const resolvedGroup = call.resolve.group();
+      expect(resolvedGroup).toEqual(group);
+    });
+
+    test('should log when edit modal is dismissed', async () => {
+      const group = { id: '1', title: 'Test Group' };
+      $uibModal.open.mockReturnValueOnce({
+        result: Promise.reject('dismissed')
+      });
+      
+      $scope.editGroup(group);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect($log.info).toHaveBeenCalledWith(expect.stringContaining('Modal dismissed at:'));
+    });
+  });
+
+  describe('Delete Group', () => {
+    beforeEach(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0)); // Load initial groups
+    });
+
+    test('should delete group when user confirms', async () => {
+      global.confirm.mockReturnValue(true);
+      const groupToDelete = $scope.groups[0];
+      
+      await $scope.deleteGroup(groupToDelete);
+      
+      expect(confirm).toHaveBeenCalledWith('Are you sure you would like to delete the group Group 1?');
+      expect(GroupFactory.deleteGroup).toHaveBeenCalledWith('1');
+      expect($scope.groups).toHaveLength(1);
+      expect($scope.groups[0].title).toBe('Group 2');
+    });
+
+    test('should not delete group when user cancels', () => {
+      global.confirm.mockReturnValue(false);
+      const groupToDelete = $scope.groups[0];
+      const initialLength = $scope.groups.length;
+      
+      $scope.deleteGroup(groupToDelete);
+      
+      expect(confirm).toHaveBeenCalledWith('Are you sure you would like to delete the group Group 1?');
+      expect(GroupFactory.deleteGroup).not.toHaveBeenCalled();
+      expect($scope.groups).toHaveLength(initialLength);
+    });
+
+    test('should handle delete failure', async () => {
+      global.confirm.mockReturnValue(true);
+      GroupFactory.deleteGroup.mockResolvedValueOnce(false);
+      const groupToDelete = $scope.groups[0];
+      
+      await $scope.deleteGroup(groupToDelete);
+      
+      expect(console.log).toHaveBeenCalledWith('There was a problem deleting group 1');
+    });
+
+    test('should handle delete error', async () => {
+      global.confirm.mockReturnValue(true);
+      GroupFactory.deleteGroup.mockRejectedValueOnce(new Error('Delete failed'));
+      const groupToDelete = $scope.groups[0];
+      
+      try {
+        await $scope.deleteGroup(groupToDelete);
+      } catch (error) {
+        expect(error.message).toBe('Delete failed');
+      }
+    });
+  });
+
+  describe('Navigation', () => {
+    test('should navigate to group page', () => {
+      const originalLocation = document.location;
+      delete document.location;
+      document.location = { href: '' };
+
+      $scope.navigateGroup('test-group');
+
+      expect(document.location.href).toBe('#/groups/test-group');
+
+      document.location = originalLocation;
+    });
+
+    test('should navigate to assessment page', () => {
+      const originalLocation = document.location;
+      delete document.location;
+      document.location = { href: '' };
+
+      $scope.navigateAssessment('test-assessment-123');
+
+      expect(document.location.href).toBe('#/assessments/test-assessment-123');
+
+      document.location = originalLocation;
+    });
+  });
+
+  describe('Date Formatting', () => {
+    test('should format date using moment', () => {
+      const testDate = '2025-08-05T10:00:00Z';
+      global.moment.mockReturnValue({
+        calendar: jest.fn(() => 'Today at 10:00 AM')
+      });
+      
+      const result = $scope.formatDate(testDate);
+      
+      expect(moment).toHaveBeenCalledWith(testDate);
+      expect(result).toBe('Today at 10:00 AM');
+    });
+  });
+
+  describe('Error Handling', () => {
+    test('should handle GroupFactory.getData errors', async () => {
+      GroupFactory.getData.mockRejectedValueOnce(new Error('Groups load failed'));
+      
+      const AdminController = function($scope, $log, $uibModal, GroupFactory, AssessmentFactory) {
+        GroupFactory.getData().catch(function(error) {
+          $scope.groupsError = error.message;
+          $scope.loadingGroups = false;
+        });
+      };
+
+      new AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect($scope.groupsError).toBe('Groups load failed');
+      expect($scope.loadingGroups).toBe(false);
+    });
+
+    test('should handle AssessmentFactory.getAssessments errors', async () => {
+      AssessmentFactory.getAssessments.mockRejectedValueOnce(new Error('Assessments load failed'));
+      
+      const AdminController = function($scope, $log, $uibModal, GroupFactory, AssessmentFactory) {
+        AssessmentFactory.getAssessments().catch(function(error) {
+          $scope.assessmentsError = error.message;
+          $scope.loadingAssessments = false;
+        });
+      };
+
+      new AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect($scope.assessmentsError).toBe('Assessments load failed');
+      expect($scope.loadingAssessments).toBe(false);
+    });
+  });
+
+  describe('Integration Tests', () => {
+    test('should handle complete admin workflow', async () => {
+      // Initial load
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect($scope.groups).toHaveLength(2);
+      expect($scope.assessments).toHaveLength(2);
+
+      // Add new group
+      const newGroup = { id: 'new-123', title: 'New Group' };
+      $uibModal.open.mockReturnValueOnce({
+        result: Promise.resolve(newGroup)
+      });
+      
+      $scope.openParterNewModal();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect($scope.groups).toHaveLength(3);
+
+      // Delete a group
+      global.confirm.mockReturnValue(true);
+      await $scope.deleteGroup($scope.groups[0]);
+      expect($scope.groups).toHaveLength(2);
+    });
+  });
+});

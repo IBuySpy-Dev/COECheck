@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Bootstrap Test</title>
+    <style>body { font-family: Arial, sans-serif; padding: 20px; }</style>
+</head>
+<body>
+    <div id="status"></div>
+    <div id="app" ng-controller="TestController">
+        <h1>Manual Bootstrap Test</h1>
+        <p>Message: {{message}}</p>
+        <p>Environment loaded: {{envLoaded}}</p>
+        <pre>{{environment | json}}</pre>
+    </div>
+
+    <!-- Same libraries as main app -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js" crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular.min.js" crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-route.min.js" crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-animate.min.js" crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-sanitize.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/1.3.2/ui-bootstrap-tpls.min.js" crossorigin="anonymous"></script>
+
+    <script>
+        function log(message) {
+            document.getElementById('status').innerHTML += '<div>' + message + '</div>';
+            console.log(message);
+        }
+
+        // Test the same bootstrap process as the main app
+        angular.element(document).ready(function() {
+            log('Document ready');
+            
+            $.getJSON("api/environment", function(data) {
+                log('Environment API success: ' + JSON.stringify(data));
+                
+                try {
+                    // Create the test app like the main app does
+                    angular.module("testApp", ["ngAnimate", "ngRoute", "ngSanitize", "ui.bootstrap"])
+                        .constant("environment", data)
+                        .controller("TestController", ["$scope", "environment", function($scope, environment) {
+                            $scope.message = "Bootstrap successful!";
+                            $scope.envLoaded = true;
+                            $scope.environment = environment;
+                            log('Controller initialized');
+                        }]);
+                    
+                    log('Module created, attempting bootstrap...');
+                    angular.bootstrap(document.getElementById('app'), ["testApp"]);
+                    log('Bootstrap completed');
+                    
+                } catch(e) {
+                    log('Bootstrap error: ' + e.message);
+                    log('Stack: ' + e.stack);
+                }
+            }).fail(function(xhr, status, error) {
+                log('Environment API failed: ' + error);
+                log('Status: ' + status);
+                log('Response: ' + xhr.responseText);
+            });
+        });
+    </script>
+</body>
+</html>

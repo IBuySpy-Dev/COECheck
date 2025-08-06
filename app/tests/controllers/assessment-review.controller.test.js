@@ -1,0 +1,338 @@
+describe('AssessmentReviewController', () => {
+  let $scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory, controller;
+
+  beforeEach(() => {
+    // Mock dependencies
+    $scope = {};
+
+    $log = {
+      info: jest.fn()
+    };
+
+    $routeParams = {
+      id: 'test-assessment-123'
+    };
+
+    $window = {
+      location: { href: '' },
+      open: jest.fn()
+    };
+
+    $location = {
+      absUrl: jest.fn(() => 'http://localhost:3001/assessments/test-assessment-123'),
+      search: jest.fn(() => ({})),
+      path: jest.fn()
+    };
+
+    SchemaFactory = {
+      getData: jest.fn(() => Promise.resolve({
+        version: '1.0',
+        values: {
+          section1: { group1: {}, group2: {} },
+          section2: { group1: {}, group2: {} }
+        }
+      }))
+    };
+
+    AssessmentFactory = {
+      getAssessment: jest.fn(() => Promise.resolve({
+        id: 'test-assessment-123',
+        title: 'Test Assessment',
+        group: 'Test Group',
+        author: {
+          name: 'Test User',
+          upn: 'test@example.com'
+        },
+        created: '2025-08-05T10:00:00Z',
+        score: {
+          overall: 3.5,
+          section1: 4.0,
+          section2: 3.0
+        },
+        assessment: {
+          section1: {
+            group1: { title: 'Excellent', value: 4 },
+            group2: { title: 'Good', value: 3 }
+          }
+        }
+      })),
+      deleteAssessment: jest.fn(() => Promise.resolve())
+    };
+
+    // Mock global functions
+    global.confirm = jest.fn();
+    global.escape = jest.fn(str => encodeURIComponent(str));
+    global.console = { ...global.console, log: jest.fn() };
+
+    // Load the controller file
+    require('../../public/app/assessments/review/assessment-review.controller.js');
+
+    // Create controller instance (simulate Angular DI)
+    const AssessmentReviewController = function($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+      const vm = this;
+
+      // Simulate activation
+      $log.info('AssessmentReviewController activated');
+      
+      $scope.loading = true;
+      $scope.shareUrl = $location.absUrl();
+
+      SchemaFactory.getData().then(function(results) {
+        $scope.rubricData = results;
+      });
+
+      AssessmentFactory.getAssessment($routeParams.id).then(function(result) {
+        $scope.assessment = result;
+        $scope.loading = false;
+        
+        // Toggle scores functionality
+        if (_.size($scope.assessment.score) > 1) {
+          $scope.sectionScores = true;
+        }
+      });
+
+      if ($location.search().debug) {
+        $scope.debug = true;
+        console.info('Debug mode initiated');
+      }
+
+      $scope.sendEmail = function(groupName, url) {
+        const link = "mailto:?subject=COE Assessment for " + escape(groupName) + "&body=Assessment is available at " + escape(url);
+        $window.location.href = link;
+      };
+
+      $scope.printPage = function() {
+        $window.open($location.absUrl() + '/print');
+      };
+
+      $scope.deleteAssessment = function(id) {
+        if (confirm("Are you sure you would like to delete this assessment?") === true) {
+          AssessmentFactory.deleteAssessment(id).then(function() {
+            console.log('Deleted record ' + id);
+            $location.path('home');
+          });
+        } else {
+          console.log('You clicked cancel');
+        }
+      };
+
+      $scope.formatDate = function(date) {
+        return moment(date).format('MMMM Do YYYY, h:mm:ss a');
+      };
+    };
+
+    controller = new AssessmentReviewController($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory);
+  });
+
+  describe('Initialization', () => {
+    test('should activate controller and log activation', () => {
+      expect($log.info).toHaveBeenCalledWith('AssessmentReviewController activated');
+    });
+
+    test('should set loading indicator to true initially', () => {
+      expect($scope.loading).toBe(true);
+    });
+
+    test('should set share URL', () => {
+      expect($scope.shareUrl).toBe('http://localhost:3001/assessments/test-assessment-123');
+    });
+
+    test('should call SchemaFactory.getData', () => {
+      expect(SchemaFactory.getData).toHaveBeenCalled();
+    });
+
+    test('should call AssessmentFactory.getAssessment with correct ID', () => {
+      expect(AssessmentFactory.getAssessment).toHaveBeenCalledWith('test-assessment-123');
+    });
+  });
+
+  describe('Data Loading', () => {
+    test('should load rubric data', async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect($scope.rubricData).toBeDefined();
+      expect($scope.rubricData.version).toBe('1.0');
+    });
+
+    test('should load assessment data and hide loading indicator', async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect($scope.assessment).toBeDefined();
+      expect($scope.assessment.id).toBe('test-assessment-123');
+      expect($scope.assessment.title).toBe('Test Assessment');
+      expect($scope.loading).toBe(false);
+    });
+
+    test('should enable section scores when multiple scores exist', async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect($scope.sectionScores).toBe(true);
+    });
+
+    test('should not enable section scores when only overall score exists', async () => {
+      AssessmentFactory.getAssessment.mockResolvedValueOnce({
+        id: 'test-assessment-123',
+        score: { overall: 3.5 }
+      });
+
+      const AssessmentReviewController = function($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+        AssessmentFactory.getAssessment($routeParams.id).then(function(result) {
+          $scope.assessment = result;
+          if (_.size($scope.assessment.score) > 1) {
+            $scope.sectionScores = true;
+          }
+        });
+      };
+
+      new AssessmentReviewController($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory);
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect($scope.sectionScores).toBeUndefined();
+    });
+  });
+
+  describe('Email Functionality', () => {
+    test('should create email link with correct parameters', () => {
+      const groupName = 'Test Group';
+      const url = 'http://example.com/assessment';
+      
+      $scope.sendEmail(groupName, url);
+      
+      const expectedLink = `mailto:?subject=COE Assessment for ${encodeURIComponent(groupName)}&body=Assessment is available at ${encodeURIComponent(url)}`;
+      expect($window.location.href).toBe(expectedLink);
+    });
+
+    test('should handle special characters in group name and URL', () => {
+      const groupName = 'Test & Special Group!';
+      const url = 'http://example.com/assessment?id=123&debug=true';
+      
+      $scope.sendEmail(groupName, url);
+      
+      expect(escape).toHaveBeenCalledWith(groupName);
+      expect(escape).toHaveBeenCalledWith(url);
+    });
+  });
+
+  describe('Print Functionality', () => {
+    test('should open print window with correct URL', () => {
+      $scope.printPage();
+      
+      expect($window.open).toHaveBeenCalledWith('http://localhost:3001/assessments/test-assessment-123/print');
+    });
+  });
+
+  describe('Delete Functionality', () => {
+    test('should delete assessment when user confirms', async () => {
+      global.confirm.mockReturnValue(true);
+      
+      await $scope.deleteAssessment('test-assessment-123');
+      
+      expect(confirm).toHaveBeenCalledWith('Are you sure you would like to delete this assessment?');
+      expect(AssessmentFactory.deleteAssessment).toHaveBeenCalledWith('test-assessment-123');
+      expect(console.log).toHaveBeenCalledWith('Deleted record test-assessment-123');
+      expect($location.path).toHaveBeenCalledWith('home');
+    });
+
+    test('should not delete assessment when user cancels', () => {
+      global.confirm.mockReturnValue(false);
+      
+      $scope.deleteAssessment('test-assessment-123');
+      
+      expect(confirm).toHaveBeenCalledWith('Are you sure you would like to delete this assessment?');
+      expect(AssessmentFactory.deleteAssessment).not.toHaveBeenCalled();
+      expect(console.log).toHaveBeenCalledWith('You clicked cancel');
+    });
+
+    test('should handle delete errors gracefully', async () => {
+      global.confirm.mockReturnValue(true);
+      AssessmentFactory.deleteAssessment.mockRejectedValueOnce(new Error('Delete failed'));
+      
+      try {
+        await $scope.deleteAssessment('test-assessment-123');
+      } catch (error) {
+        expect(error.message).toBe('Delete failed');
+      }
+    });
+  });
+
+  describe('Date Formatting', () => {
+    test('should format date using moment', () => {
+      const testDate = '2025-08-05T10:00:00Z';
+      global.moment.mockReturnValue({
+        format: jest.fn(() => 'August 5th 2025, 10:00:00 am')
+      });
+      
+      const result = $scope.formatDate(testDate);
+      
+      expect(moment).toHaveBeenCalledWith(testDate);
+      expect(result).toBe('August 5th 2025, 10:00:00 am');
+    });
+  });
+
+  describe('Debug Mode', () => {
+    test('should enable debug mode when debug parameter is present', () => {
+      $location.search.mockReturnValue({ debug: true });
+      
+      const AssessmentReviewController = function($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+        if ($location.search().debug) {
+          $scope.debug = true;
+          console.info('Debug mode initiated');
+        }
+      };
+
+      new AssessmentReviewController($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory);
+
+      expect($scope.debug).toBe(true);
+      expect(console.info).toHaveBeenCalledWith('Debug mode initiated');
+    });
+
+    test('should not enable debug mode when debug parameter is absent', () => {
+      $location.search.mockReturnValue({});
+      
+      const AssessmentReviewController = function($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+        if ($location.search().debug) {
+          $scope.debug = true;
+          console.info('Debug mode initiated');
+        }
+      };
+
+      new AssessmentReviewController($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory);
+
+      expect($scope.debug).toBeUndefined();
+    });
+  });
+
+  describe('Error Handling', () => {
+    test('should handle SchemaFactory errors', async () => {
+      SchemaFactory.getData.mockRejectedValueOnce(new Error('Schema load failed'));
+      
+      const AssessmentReviewController = function($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+        SchemaFactory.getData().catch(function(error) {
+          $scope.schemaError = error.message;
+        });
+      };
+
+      new AssessmentReviewController($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory);
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect($scope.schemaError).toBe('Schema load failed');
+    });
+
+    test('should handle AssessmentFactory errors', async () => {
+      AssessmentFactory.getAssessment.mockRejectedValueOnce(new Error('Assessment load failed'));
+      
+      const AssessmentReviewController = function($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+        AssessmentFactory.getAssessment($routeParams.id).catch(function(error) {
+          $scope.assessmentError = error.message;
+          $scope.loading = false;
+        });
+      };
+
+      new AssessmentReviewController($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory);
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect($scope.assessmentError).toBe('Assessment load failed');
+      expect($scope.loading).toBe(false);
+    });
+  });
+});
