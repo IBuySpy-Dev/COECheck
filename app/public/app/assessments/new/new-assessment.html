@@ -3,6 +3,22 @@
     <pre>{{newAssessment | json}}</pre>
 </div>
 
+<!-- Custom Typeahead Template -->
+<script type="text/ng-template" id="customPopupTemplate.html">
+    <ul class="dropdown-menu uib-typeahead" ng-show="isOpen() && !moveInProgress" ng-style="{top: position().top+'px', left: position().left+'px'}" role="listbox" aria-hidden="{{!isOpen()}}">
+        <li class="uib-typeahead-match" ng-repeat="match in matches track by $index" ng-class="{active: isActive($index) }" ng-mouseenter="selectActive($index)" ng-click="selectMatch($index)" role="option" id="{{::match.id}}">
+            <div uib-typeahead-match index="$index" match="match" query="query" template-url="templateUrl"></div>
+        </li>
+    </ul>
+</script>
+
+<script type="text/ng-template" id="customMatchTemplate.html">
+    <a class="typeahead-item">
+        <i class="fas fa-users typeahead-icon"></i>
+        <span class="typeahead-text" ng-bind-html="match.label | uibTypeaheadHighlight:query"></span>
+    </a>
+</script>
+
 <span>{{calculateAverage()}}</span>
 
 <div class="container-fluid">
@@ -17,15 +33,32 @@
             <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;Loading group information
         </div>
 
-        <div class="col-sm-6" ng-hide="loadingGroups">
+        <div class="col-sm-8" ng-hide="loadingGroups">
 
             <form name="groupSelect">
-                <div class="form-group" >
-                    <label for="groupName">Please select a group</label>
-                    <input id="groupName" name="name" type="text" class="form-control" placeholder="Type a name" autocomplete="off" ng-model="groupTypeahead" uib-typeahead="group as group.title for group in groups | filter:$viewValue | limitTo:8" typeahead-focus-first="false" typeahead-no-results="noGroup" typeahead-on-select="selectGroup($item)" typeahead-focus-on-select="false">
-                    <p class="help-block">
-                        Not seeing an existing group name? Please <strong><a ng-click="openNewGroupModal()">add a new group</a></strong>
-                    </p>
+                <div class="form-group group-typeahead-container">
+                    <label for="groupName" class="form-label">Please select a group</label>
+                    <div class="typeahead-wrapper">
+                        <input id="groupName" 
+                               name="name" 
+                               type="text" 
+                               class="form-control form-control-lg group-typeahead-input" 
+                               placeholder="Type to search for a group..." 
+                               autocomplete="off" 
+                               ng-model="groupTypeahead" 
+                               uib-typeahead="group as group.title for group in groups | filter:$viewValue | limitTo:8" 
+                               typeahead-focus-first="false" 
+                               typeahead-no-results="noGroup" 
+                               typeahead-on-select="selectGroup($item)" 
+                               typeahead-focus-on-select="false"
+                               typeahead-popup-template-url="customPopupTemplate.html"
+                               typeahead-template-url="customMatchTemplate.html">
+                        <i class="fas fa-search typeahead-search-icon"></i>
+                    </div>
+                    <div class="help-text">
+                        <i class="fas fa-info-circle"></i>
+                        Not seeing an existing group name? Please <strong><a ng-click="openNewGroupModal()" class="add-group-link">add a new group</a></strong>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="assessmentNote">Comments (Optional)</label>
@@ -50,18 +83,36 @@
 
     </div>
 
+    <!-- Debug Information -->
+    <div class="alert alert-info" ng-if="debug">
+        <h4>Debug Information:</h4>
+        <p><strong>Group Selected:</strong> {{newAssessment.group || 'None'}}</p>
+        <p><strong>Groups Available:</strong> {{groups.length || 'Loading...'}}</p>
+        <p><strong>Schema Loaded:</strong> {{rubricData ? 'Yes' : 'No'}}</p>
+        <p><strong>Schema Version:</strong> {{rubricData.version || 'N/A'}}</p>
+        <p><strong>Schema Values Exist:</strong> {{(rubricData && rubricData.values) ? 'Yes' : 'No'}}</p>
+        <p><strong>Schema Sections:</strong> {{rubricData && rubricData.values ? Object.keys(rubricData.values).join(', ') : 'None'}}</p>
+        <p><strong>Grid Display Condition:</strong> {{(newAssessment.group && rubricData && rubricData.values) ? 'TRUE - Should Show' : 'FALSE - Will Not Show'}}</p>
+        <p><strong>Assessment Object:</strong> {{newAssessment.assessment | json}}</p>
+    </div>
+
     <section ng-repeat="(sectionName, sectionValues) in rubricData.values" ng-if="newAssessment.group">
 
         <h2 class="section-heading">{{sectionName}}</h2>
 
         <div class="row">
-            <div class="col-sm-10 col-sm-offset-2">
-                <div class="row">
-                    <div class="col-sm-3"><h3>Basic</h3></div>
-                    <div class="col-sm-3"><h3>Standardized</h3></div>
-                    <div class="col-sm-3"><h3>Advanced</h3></div>
-                    <div class="col-sm-3"><h3>Dynamic</h3></div>
-                </div>
+            <div class="col-sm-2"></div>
+            <div class="col-sm-2">
+                <h3 class="text-center">Basic</h3>
+            </div>
+            <div class="col-sm-2">
+                <h3 class="text-center">Standardized</h3>
+            </div>
+            <div class="col-sm-2">
+                <h3 class="text-center">Advanced</h3>
+            </div>
+            <div class="col-sm-2">
+                <h3 class="text-center">Dynamic</h3>
             </div>
         </div>
 
@@ -71,16 +122,12 @@
                 <h3>{{groupName.replace('_', ' ')}}</h3>
             </div>
 
-            <div class="col-sm-10">
-                <div class="row">
-                    <div class="col-sm-3" ng-repeat="option in groupValues">
-                        <div class="panel panel-default option"
-                             ng-click="answer(sectionName, groupName, option)"
-                             ng-class="{'active': newAssessment.assessment[sectionName][groupName] == option}">
-                            <div class="panel-body">
-                                <span>{{option.title}}</span>
-                            </div>
-                        </div>
+            <div class="col-sm-2" ng-repeat="option in groupValues">
+                <div class="panel panel-default option"
+                     ng-click="answer(sectionName, groupName, option)"
+                     ng-class="{'active': newAssessment.assessment[sectionName][groupName] == option}">
+                    <div class="panel-body">
+                        <span>{{option.title}}</span>
                     </div>
                 </div>
             </div>

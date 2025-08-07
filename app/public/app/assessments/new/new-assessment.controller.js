@@ -5,8 +5,8 @@
         .module('app')
         .controller('NewAssessmentController', NewAssessmentController);
 
-    NewAssessmentController.$inject = ['$scope', '$window', '$location', '$log', 'GroupFactory', 'SchemaFactory', 'AssessmentFactory', 'BootstrapModal'];
-    function NewAssessmentController($scope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal) {
+    NewAssessmentController.$inject = ['$scope', '$rootScope', '$window', '$location', '$log', 'GroupFactory', 'SchemaFactory', 'AssessmentFactory', 'BootstrapModal'];
+    function NewAssessmentController($scope, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal) {
             var vm = this;
 
 
@@ -15,7 +15,8 @@
             ////////////////
         
             function activate() {
-
+                $scope.loadingGroups = true;
+                
                 $log.info('NewAssessmentController activated');
 
                 // instantiate object to hold assessment values
@@ -87,7 +88,13 @@
             };
 
             $scope.selectGroup = function (group) {
+                console.log('selectGroup called with:', group);
                 $scope.newAssessment.group = group.title;
+                console.log('newAssessment.group set to:', $scope.newAssessment.group);
+                console.log('newAssessment object:', $scope.newAssessment);
+                console.log('rubricData available:', !!$scope.rubricData);
+                console.log('rubricData.values available:', $scope.rubricData ? !!$scope.rubricData.values : false);
+                console.log('Should show grid:', !!($scope.newAssessment.group && $scope.rubricData && $scope.rubricData.values));
             };
 
             $scope.selectGroupNew = function () {
@@ -118,14 +125,15 @@
             };
 
             function getData() {
-
-                $scope.loadingGroups = true;
+                // loading indicator already set in activate()
+                console.log('getData() called');
 
                 // get all Groups
                 GroupFactory.getData().then(function (results) {
                 
                     // store data in scope
                     $scope.groups = results;
+                    console.log('Groups loaded:', $scope.groups);
 
                     // hide loading indicator
                     $scope.loadingGroups = false;
@@ -135,40 +143,79 @@
                 // get rubric questions
                 SchemaFactory.getData().then(function (results) {
 
+                    console.log('SchemaFactory raw response:', results);
+                    console.log('Response type:', typeof results);
+                    console.log('Is array:', Array.isArray(results));
+
+                    // The API now returns a single schema object directly
                     $scope.rubricData = results;
+                    console.log('Schema loaded:', $scope.rubricData);
+                    console.log('Schema values exist:', $scope.rubricData ? !!$scope.rubricData.values : 'NO RUBRIC DATA');
+                    
+                    if ($scope.rubricData && $scope.rubricData.values) {
+                        console.log('Schema sections available:', Object.keys($scope.rubricData.values));
+                    }
 
                     setupNewAssessmentObject();
 
+                }).catch(function(error) {
+                    console.error('Error loading schema:', error);
                 });
 
             }
 
             function setupNewAssessmentObject() {         
 
+                console.log('setupNewAssessmentObject called');
+                console.log('rubricData in setup:', $scope.rubricData);
+                console.log('rubricData.values:', $scope.rubricData ? $scope.rubricData.values : 'NO RUBRIC DATA');
+                console.log('userInfo from rootScope:', $rootScope.userInfo);
+
+                // Exit early if rubricData is not loaded
+                if (!$scope.rubricData || !$scope.rubricData.values) {
+                    console.log('Exiting setupNewAssessmentObject - rubricData not ready');
+                    return;
+                }
+
+                // Ensure userInfo is available, provide defaults if not
+                var userInfo = $rootScope.userInfo || {
+                    userName: 'dev.user@example.com',
+                    profile: {
+                        name: 'Development User',
+                        upn: 'dev.user@example.com'
+                    }
+                };
+
                 // instantiate an object to hold a new assessment
                 $scope.newAssessment = {
                     version: $scope.rubricData.version,
                     author: {
-                        userName: $scope.userInfo.userName,
-                        name: $scope.userInfo.profile.name,
-                        upn: $scope.userInfo.profile.upn
+                        userName: userInfo.userName,
+                        name: userInfo.profile.name,
+                        upn: userInfo.profile.upn
                     },
                     created: new Date().toISOString(),
                     assessment: {},
                     deleted: false
                 };
             
+                console.log('Initial newAssessment object created:', $scope.newAssessment);
+
                 // scaffold out a JSON object for a new assessment
                 // loop through each section and then subgroup, establishing objects for each 
                 $.each($scope.rubricData.values, function (i, obj) {
 
+                    console.log('Processing section:', i, 'with data:', obj);
                     $scope.newAssessment.assessment[i] = {};
 
                     $.each(obj, function (j, obj2) {
+                        console.log('  Processing group:', j, 'with data:', obj2);
                         $scope.newAssessment.assessment[i][j] = {};
                     });
 
                 });
+
+                console.log('Final newAssessment structure:', $scope.newAssessment);
 
             }
 
@@ -239,9 +286,19 @@
                 if ($location.search().debug) {
                     $scope.debug = true;
                     console.info('Debug mode initiated');
+                    console.log('Debug mode variables:', {
+                        groups: $scope.groups,
+                        rubricData: $scope.rubricData,
+                        newAssessment: $scope.newAssessment
+                    });
                 }
 
             }
+        }
+
+        // Export for testing
+        if (typeof module !== 'undefined' && module.exports) {
+            module.exports = NewAssessmentController;
         }
         
 })();

@@ -540,5 +540,100 @@
     "group": "Infrastructure",
     "comment": "Sample assessment",
     "id": "9c54bcea-c5f5-735e-a92a-feee3ab1682a"
+  },
+  {
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-08-06T10:30:10.000Z",
+    "assessment": {
+      "readiness": {
+        "organizational_support": {
+          "value": 2,
+          "title": "COE exists as a loosely-defined group",
+          "suggested": [
+            {
+              "title": "Identify and establish a COE lead."
+            },
+            {
+              "title": "Define, document and share the COE's mission statement."
+            }
+          ],
+          "resources": [
+            {
+              "title": "How to Build More Impactful Centers of Excellence",
+              "url": "http://www.industryweek.com/operations/how-build-more-impactful-centers-excellence"
+            }
+          ]
+        },
+        "training": {
+          "value": 3,
+          "title": "Regular training schedule with formal training content",
+          "suggested": [
+            {
+              "title": "Continue formal training initiatives."
+            }
+          ],
+          "resources": []
+        }
+      },
+      "delivery": {
+        "best_practices": {
+          "value": 2,
+          "title": "Community contributes to centralized best practices repository",
+          "suggested": [
+            {
+              "title": "Organize best practices using categories, tagging, search."
+            }
+          ],
+          "resources": []
+        },
+        "architecture_review": {
+          "value": 3,
+          "title": "Architecture reviews are mandatory for new projects",
+          "suggested": [
+            {
+              "title": "Continue architecture review process."
+            }
+          ],
+          "resources": []
+        }
+      },
+      "business development": {
+        "solution_areas": {
+          "value": 3,
+          "title": "Multiple solution areas with documented best practices",
+          "suggested": [
+            {
+              "title": "Create cross-solution area synergies."
+            }
+          ],
+          "resources": []
+        },
+        "lighthouse_customers": {
+          "value": 2,
+          "title": "One or more lighthouse customers identified",
+          "suggested": [
+            {
+              "title": "Continue building lighthouse customer relationships."
+            }
+          ],
+          "resources": []
+        }
+      }
+    },
+    "deleted": false,
+    "score": {
+      "overall": 2.5,
+      "readiness": 2.5,
+      "delivery": 2.5,
+      "business development": 2.5
+    },
+    "group": "IOT",
+    "comment": "IoT practice assessment focusing on connected devices and edge computing solutions",
+    "id": "bdf5cba-dd42-41ad-8bbb-b24a013005f1"
   }
 ]

@@ -513,3 +513,36 @@ obj/
 
 # Fleet
 .fleet/
+
+# Project-specific exclusions
+
+# Generated/compiled assets
+app/public/lib/js/app.js
+app/public/lib/css/main.css
+
+# Build output
+**/dist/
+**/build/
+
+# Test reports and temporary files
+**/*REPORT.md
+**/tests/**/coverage/
+**/test-results/
+
+# Development utilities
+**/browser-test*.js
+**/dev_*.json
+
+# Temporary development files
+**/*-temp.*
+**/*-backup.*
+
+# OS and Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Application Insights keys
+ApplicationInsights*.json

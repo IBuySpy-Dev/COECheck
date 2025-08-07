@@ -9,7 +9,106 @@ const config = {
 
 console.log('Using development routes with no authentication');
 
-// Groups API - Skip authentication in development and serve local file
+// Assessment APIs - Skip authentication in development
+function getAssessments(req, res) {
+    try {
+        const path = require('path');
+        const fs = require('fs');
+        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        
+        if (fs.existsSync(assessmentsPath)) {
+            const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
+            const assessments = JSON.parse(assessmentsData);
+            
+            // Filter out deleted assessments
+            const activeAssessments = assessments.filter(assessment => !assessment.deleted);
+            res.json(activeAssessments);
+        } else {
+            res.json([]); // Return empty array if no assessments file
+        }
+    } catch (error) {
+        console.error('Error reading assessments:', error);
+        res.status(500).json({ error: 'Error reading assessments: ' + error.message });
+    }
+}
+
+function getMyAssessments(req, res) {
+    try {
+        const upn = req.body.upn;
+        const path = require('path');
+        const fs = require('fs');
+        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        
+        if (fs.existsSync(assessmentsPath)) {
+            const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
+            const assessments = JSON.parse(assessmentsData);
+            
+            // Filter by upn and not deleted - for dev mode, return all assessments
+            const myAssessments = assessments.filter(assessment => 
+                !assessment.deleted && (assessment.author?.upn === upn || !upn)
+            );
+            res.json(myAssessments);
+        } else {
+            res.json([]); // Return empty array if no assessments file
+        }
+    } catch (error) {
+        console.error('Error reading my assessments:', error);
+        res.status(500).json({ error: 'Error reading my assessments: ' + error.message });
+    }
+}
+
+function getAssessment(req, res) {
+    try {
+        const assessmentId = req.params.id;
+        const path = require('path');
+        const fs = require('fs');
+        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        
+        if (fs.existsSync(assessmentsPath)) {
+            const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
+            const assessments = JSON.parse(assessmentsData);
+            
+            // Find the specific assessment
+            const assessment = assessments.find(a => a.id === assessmentId && !a.deleted);
+            if (assessment) {
+                res.json(assessment);
+            } else {
+                res.status(404).json({ error: 'Assessment not found' });
+            }
+        } else {
+            res.status(404).json({ error: 'Assessments file not found' });
+        }
+    } catch (error) {
+        console.error('Error reading assessment:', error);
+        res.status(500).json({ error: 'Error reading assessment: ' + error.message });
+    }
+}
+
+function getGroupAssessments(req, res) {
+    try {
+        const groupName = req.params.name;
+        const path = require('path');
+        const fs = require('fs');
+        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        
+        if (fs.existsSync(assessmentsPath)) {
+            const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
+            const assessments = JSON.parse(assessmentsData);
+            
+            // Filter by group name and not deleted
+            const groupAssessments = assessments.filter(assessment => 
+                assessment.group === groupName && !assessment.deleted
+            ).sort((a, b) => new Date(b.created) - new Date(a.created)); // Sort by created date desc
+            
+            res.json(groupAssessments);
+        } else {
+            res.json([]); // Return empty array if no assessments file
+        }
+    } catch (error) {
+        console.error('Error reading group assessments:', error);
+        res.status(500).json({ error: 'Error reading group assessments: ' + error.message });
+    }
+}
 function getGroups(req, res) {
     try {
         // In development mode, serve the local groups.json file
@@ -27,6 +126,55 @@ function getGroups(req, res) {
     } catch (error) {
         console.error('Error reading groups file:', error);
         res.status(500).send('Error reading groups file: ' + error.message);
+    }
+}
+
+// Add new group - Development mode implementation
+function addGroup(req, res) {
+    try {
+        const groupName = req.body.groupName;
+        
+        // Validate group name
+        if (!groupName || groupName.trim() === '') {
+            return res.status(400).json({ error: 'Group name is required' });
+        }
+        
+        const path = require('path');
+        const fs = require('fs');
+        const groupsPath = path.join(__dirname, '../config/documents/groups.json');
+        
+        // Read existing groups
+        let groups = [];
+        if (fs.existsSync(groupsPath)) {
+            const groupsData = fs.readFileSync(groupsPath, 'utf8');
+            groups = JSON.parse(groupsData);
+        }
+        
+        // Check if group already exists
+        const existingGroup = groups.find(g => g.title.toLowerCase() === groupName.trim().toLowerCase());
+        if (existingGroup) {
+            return res.status(400).json({ error: 'Group name already exists' });
+        }
+        
+        // Create new group
+        const newGroup = {
+            id: Date.now().toString(), // Simple ID generation for development
+            title: groupName.trim(),
+            type: 'Group'
+        };
+        
+        // Add to groups array
+        groups.push(newGroup);
+        
+        // Write back to file
+        fs.writeFileSync(groupsPath, JSON.stringify(groups, null, 2));
+        
+        console.log('Added new group:', newGroup);
+        res.json(newGroup);
+        
+    } catch (error) {
+        console.error('Error adding group:', error);
+        res.status(500).json({ error: 'Error adding group: ' + error.message });
     }
 }
 
@@ -97,6 +245,89 @@ async function getMyAssessments(req, res) {
     }
 }
 
+// Create assessment - Development mode implementation
+async function createAssessment(req, res) {
+    try {
+        const documentData = req.body;
+        
+        // Add metadata for the assessment
+        documentData.created = new Date().toISOString();
+        documentData.deleted = false;
+        if (!documentData.id) {
+            documentData.id = require('crypto').randomUUID();
+        }
+
+        // Get the client
+        const cosmosClient = await client;
+        const database = cosmosClient.database(config.database);
+        const container = database.container('Assessments');
+
+        // Create the document
+        const { resource: createdDocument } = await container.items.create(documentData);
+        
+        console.log('Successfully created assessment:', createdDocument.id);
+        res.json(createdDocument);
+    } catch (error) {
+        console.error('Error creating assessment:', error);
+        res.status(500).json({ error: 'Error creating assessment: ' + error.message });
+    }
+}
+
+// Edit group - Development mode implementation
+function editGroup(req, res) {
+    try {
+        const groupId = req.body.id;
+        const newGroupName = req.body.groupName || req.body.title;
+        
+        // Validate group data
+        if (!groupId) {
+            return res.status(400).json({ error: 'Group ID is required' });
+        }
+        
+        if (!newGroupName || newGroupName.trim() === '') {
+            return res.status(400).json({ error: 'Group name is required' });
+        }
+        
+        const path = require('path');
+        const fs = require('fs');
+        const groupsPath = path.join(__dirname, '../config/documents/groups.json');
+        
+        // Read existing groups
+        let groups = [];
+        if (fs.existsSync(groupsPath)) {
+            const groupsData = fs.readFileSync(groupsPath, 'utf8');
+            groups = JSON.parse(groupsData);
+        } else {
+            return res.status(404).json({ error: 'Groups file not found' });
+        }
+        
+        // Find the group to edit
+        const groupIndex = groups.findIndex(g => g.id === groupId);
+        if (groupIndex === -1) {
+            return res.status(404).json({ error: 'Group not found' });
+        }
+        
+        // Check if new name already exists (but not for the current group)
+        const existingGroup = groups.find(g => g.id !== groupId && g.title.toLowerCase() === newGroupName.trim().toLowerCase());
+        if (existingGroup) {
+            return res.status(400).json({ error: 'Group name already exists' });
+        }
+        
+        // Update the group
+        groups[groupIndex].title = newGroupName.trim();
+        
+        // Write back to file
+        fs.writeFileSync(groupsPath, JSON.stringify(groups, null, 2));
+        
+        console.log('Updated group:', groups[groupIndex]);
+        res.json(groups[groupIndex]);
+        
+    } catch (error) {
+        console.error('Error editing group:', error);
+        res.status(500).json({ error: 'Error editing group: ' + error.message });
+    }
+}
+
 // For documentation, just return a success message
 function getDocumentation(req, res) {
     res.json({ message: 'Documentation API is available but not implemented in dev mode' });
@@ -104,8 +335,13 @@ function getDocumentation(req, res) {
 
 module.exports = {
     getGroups,
+    addGroup,
+    editGroup,
     getSchema,
     getAssessments,
     getMyAssessments,
+    getAssessment,
+    getGroupAssessments,
+    createAssessment,
     getDocumentation
 };

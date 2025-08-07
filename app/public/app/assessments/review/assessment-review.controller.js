@@ -14,7 +14,8 @@
         ////////////////
 
         function activate() {
-
+            $scope.loading = true;
+            
             $log.info('AssessmentReviewController activated');
 
             getData();
@@ -54,12 +55,12 @@
         };
 
         $scope.formatDate = function(date) {
-            return moment(date).format('MMMM Do YYYY, h:mm:ss a');
+            // Use a simpler format that's more compatible
+            return moment(date).format('MMMM D, YYYY [at] h:mm:ss a');
         };
 
         function getData() {
-
-            $scope.loading = true;
+            // loading indicator already set in activate()
 
             SchemaFactory.getData().then(function(results) {
 
@@ -90,6 +91,8 @@
             // new assessments support section level scoring
             if (_.size($scope.assessment.score) > 1) {
                 $scope.sectionScores = true;
+            } else {
+                $scope.sectionScores = undefined;
             }
 
         }
@@ -104,4 +107,10 @@
         }
 
     }
+
+    // Export for testing
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = AssessmentReviewController;
+    }
+
 })();
