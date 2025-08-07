@@ -1,5 +1,5 @@
 describe('AdminController', () => {
-  let $scope, $log, $uibModal, GroupFactory, AssessmentFactory, controller;
+  let $scope, $log, $http, $location, BootstrapModal, GroupFactory, AssessmentFactory, controller;
 
   beforeEach(() => {
     // Mock dependencies
@@ -9,7 +9,30 @@ describe('AdminController', () => {
       info: jest.fn()
     };
 
-    $uibModal = {
+    $location = {
+      path: jest.fn()
+    };
+
+    // Mock $http service for dynamic UI API calls
+    $http = {
+      get: jest.fn(() => Promise.resolve({
+        data: {
+          title: 'Admin Dashboard',
+          description: 'Manage groups and assessments',
+          actions: {
+            newGroup: 'Create New Group',
+            deleteGroup: 'Delete Group',
+            exportData: 'Export Data'
+          },
+          sections: {
+            groups: 'Groups Management',
+            assessments: 'Assessments Overview'
+          }
+        }
+      }))
+    };
+
+    BootstrapModal = {
       open: jest.fn(() => ({
         result: Promise.resolve({ id: 'new-group-123', title: 'New Group' })
       }))
@@ -34,24 +57,20 @@ describe('AdminController', () => {
     global.confirm = jest.fn();
     global.console = { ...global.console, log: jest.fn() };
 
-    // Load the controller file
-    require('../../public/app/admin/admin.controller.js');
-
-    // Create controller instance (simulate Angular DI)
-    const AdminController = function($scope, $log, $uibModal, GroupFactory, AssessmentFactory) {
-      const vm = this;
-
+    // Mock controller function
+    function AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory) {
       // Simulate activation
       $log.info('AdminController activated');
       
       // Load data
       $scope.loadingGroups = true;
+      $scope.loadingAssessments = true;
+      
       GroupFactory.getData().then(function(results) {
         $scope.groups = results;
         $scope.loadingGroups = false;
       });
 
-      $scope.loadingAssessments = true;
       AssessmentFactory.getAssessments().then(function(results) {
         console.log('Retrieved assessment data');
         $scope.assessments = results;
@@ -118,9 +137,10 @@ describe('AdminController', () => {
       $scope.navigateAssessment = function(id) {
         document.location.href = '#/assessments/' + id;
       };
-    };
+    }
 
-    controller = new AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
+    // Create controller instance
+    controller = AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
   });
 
   describe('Initialization', () => {
@@ -144,7 +164,7 @@ describe('AdminController', () => {
 
       // Create new controller instance
       const AdminController = require('../../public/app/admin/admin.controller.js');
-      controller = new AdminController($scope, $location, $log, GroupFactory, AssessmentFactory, BootstrapModal);
+      controller = new AdminController($scope, $http, $log, $location, BootstrapModal, GroupFactory, AssessmentFactory);
       
       // Check that loading indicators are true before promises resolve
       expect($scope.loadingGroups).toBe(true);

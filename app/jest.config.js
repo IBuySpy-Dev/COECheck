@@ -4,7 +4,7 @@ module.exports = {
   testMatch: [
     '<rootDir>/tests/**/*.test.js'
   ],
-  testIgnorePatterns: [
+  testPathIgnorePatterns: [
     '<rootDir>/tests/e2e/', // Exclude e2e directory completely from Jest
     '<rootDir>/tests/setup.js' // Exclude setup file from being run as test
   ],

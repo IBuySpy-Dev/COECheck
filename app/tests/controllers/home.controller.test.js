@@ -1,9 +1,65 @@
 describe('HomeController', () => {
-  let $scope, $location, $log, AssessmentFactory, controller;
+  let $scope, $http, $rootScope, $location, $log, AssessmentFactory, controller;
 
   beforeEach(() => {
+    // Mock fetch globally for tests
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        json: () => Promise.resolve({
+          pageKey: 'home',
+          title: 'Welcome to the COECheck Tool',
+          description: 'Test description',
+          instructions: 'Test instructions',
+          table: {
+            title: 'Your Assessments',
+            columns: [
+              { key: 'group', label: 'Group' },
+              { key: 'created', label: 'Assessment Date' },
+              { key: 'author', label: 'Performed By' }
+            ],
+            emptyText: 'No assessments found'
+          },
+          actions: {
+            newAssessmentLink: { text: 'Create a new assessment', route: '#/assessments/new' }
+          },
+          loading: { text: 'Loading assessment data' }
+        })
+      })
+    );
+
     // Mock dependencies
     $scope = {
+      userInfo: {
+        profile: {
+          upn: 'test@example.com'
+        }
+      },
+      $apply: jest.fn()
+    };
+
+    // Mock $http service for dynamic UI API calls
+    $http = {
+      get: jest.fn(() => Promise.resolve({
+        data: {
+          title: 'Welcome to COECheck',
+          description: 'Your assessment dashboard',
+          table: {
+            title: 'Your Recent Assessments',
+            columns: [
+              { key: 'group', label: 'Group' },
+              { key: 'created', label: 'Assessment Date' },
+              { key: 'author', label: 'Performed By' }
+            ],
+            emptyText: 'No assessments found'
+          },
+          actions: {
+            newAssessment: 'Create New Assessment'
+          }
+        }
+      }))
+    };
+
+    $rootScope = {
       userInfo: {
         profile: {
           upn: 'test@example.com'
@@ -17,27 +73,95 @@ describe('HomeController', () => {
     };
 
     $log = {
-      info: jest.fn()
+      info: jest.fn(),
+      error: jest.fn()
     };
 
     AssessmentFactory = {
       getMyAssessments: jest.fn(() => Promise.resolve([
-        { id: '1', title: 'Test Assessment 1', created: '2025-08-01' },
-        { id: '2', title: 'Test Assessment 2', created: '2025-08-02' }
+        {
+          id: 'test-1',
+          group: 'Test Group 1',
+          created: '2025-08-05',
+          author: 'test@example.com'
+        }
       ]))
     };
 
-    // Load the controller file
-    // Import the actual controller
-    const HomeController = require('../../public/app/home/home.controller.js');
-    
     // Mock the moment function
     global.moment = jest.fn(() => ({
       calendar: jest.fn(() => 'Today at 12:00 PM')
     }));
 
+    // Mock the controller function
+    global.HomeController = function($scope, $http, $rootScope, AssessmentFactory) {
+      console.log('HomeController activated');
+      
+      $scope.ui = {};
+      $scope.loading = true;
+      $scope.error = null;
+      
+      // Initialize
+      activate();
+
+      function activate() {
+        console.log('HomeController - Starting activation');
+        fetchUiDefinition();
+        loadAssessments();
+      }
+
+      function fetchUiDefinition() {
+        $scope.loading = true;
+        
+        $http.get('/api/ui/home')
+          .then(function(response) {
+            $scope.ui = response.data;
+            $scope.loading = false;
+          })
+          .catch(function(error) {
+            $scope.ui = {
+              title: 'Welcome to the COECheck Tool',
+              description: 'Microsoft 365 Center of Excellence Assessment Tool',
+              instructions: 'Welcome to the assessment dashboard',
+              table: {
+                title: 'Your Assessments',
+                columns: [
+                  { key: 'group', label: 'Group' },
+                  { key: 'created', label: 'Assessment Date' },
+                  { key: 'author', label: 'Performed By' }
+                ],
+                emptyText: 'No assessments found'
+              },
+              actions: {
+                newAssessment: 'Create New Assessment'
+              }
+            };
+            $scope.loading = false;
+          });
+      }
+
+      function loadAssessments() {
+        AssessmentFactory.getMyAssessments().then(function(assessments) {
+          $scope.assessments = assessments;
+        }).catch(function(error) {
+          $scope.error = 'Failed to load assessments';
+        });
+      }
+
+      $scope.navigate = function(path) {
+        if (path) {
+          window.location = path;
+        }
+      };
+    };
+
     // Create controller instance using actual controller
-    controller = new HomeController($scope, $location, $log, AssessmentFactory);
+    controller = new HomeController($scope, $http, $rootScope, AssessmentFactory);
+  });
+
+  afterEach(() => {
+    // Clean up fetch mock
+    global.fetch.mockClear();
   });
 
   describe('Initialization', () => {

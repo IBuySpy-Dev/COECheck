@@ -1,11 +1,7 @@
 // This file implements route handlers that bypass authentication in development mode
 const express = require('express');
-
-// Set up DocDB
-const client = require('../config/data').docDbClient();
-const config = {
-    database: require('../config/data').db
-};
+const path = require('path');
+const fs = require('fs');
 
 console.log('Using development routes with no authentication');
 
@@ -200,53 +196,52 @@ function getSchema(req, res) {
 }
 
 // A basic placeholder for assessments route
-async function getAssessments(req, res) {
+function getAssessments(req, res) {
     try {
-        // Get the client
-        const cosmosClient = await client;
-        const database = cosmosClient.database(config.database);
-        const container = database.container('Assessments');
-
-        const querySpec = {
-            query: 'SELECT * FROM c WHERE c.deleted = false'
-        };
-
-        const { resources: documents } = await container.items.query(querySpec).fetchAll();
-        res.json(documents);
+        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        
+        if (fs.existsSync(assessmentsPath)) {
+            const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
+            const assessments = JSON.parse(assessmentsData);
+            
+            // Filter out deleted assessments
+            const activeAssessments = assessments.filter(assessment => !assessment.deleted);
+            res.json(activeAssessments);
+        } else {
+            res.json([]); // Return empty array if no assessments file
+        }
     } catch (error) {
-        console.error('Error querying assessments:', error);
-        res.status(500).send('Error querying assessments: ' + error.message);
+        console.error('Error reading assessments:', error);
+        res.status(500).json({ error: 'Error reading assessments: ' + error.message });
     }
 }
 
 // Get assessments for a specific user (development mode)
-async function getMyAssessments(req, res) {
+function getMyAssessments(req, res) {
     try {
-        // Get the client
-        const cosmosClient = await client;
-        const database = cosmosClient.database(config.database);
-        const container = database.container('Assessments');
-
-        // In development, get all assessments or filter by upn if provided
-        let query = 'SELECT * FROM c WHERE c.deleted = false';
-        if (req.body && req.body.upn) {
-            query += ` AND c.author.upn = "${req.body.upn}"`;
+        const upn = req.body.upn;
+        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        
+        if (fs.existsSync(assessmentsPath)) {
+            const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
+            const assessments = JSON.parse(assessmentsData);
+            
+            // Filter by upn and not deleted - for dev mode, return all assessments if no upn provided
+            const myAssessments = assessments.filter(assessment => 
+                !assessment.deleted && (assessment.author?.upn === upn || !upn)
+            );
+            res.json(myAssessments);
+        } else {
+            res.json([]); // Return empty array if no assessments file
         }
-
-        const querySpec = {
-            query: query
-        };
-
-        const { resources: documents } = await container.items.query(querySpec).fetchAll();
-        res.json(documents);
     } catch (error) {
-        console.error('Error querying my assessments:', error);
-        res.status(500).send('Error querying my assessments: ' + error.message);
+        console.error('Error reading my assessments:', error);
+        res.status(500).json({ error: 'Error reading my assessments: ' + error.message });
     }
 }
 
 // Create assessment - Development mode implementation
-async function createAssessment(req, res) {
+function createAssessment(req, res) {
     try {
         const documentData = req.body;
         
@@ -257,16 +252,23 @@ async function createAssessment(req, res) {
             documentData.id = require('crypto').randomUUID();
         }
 
-        // Get the client
-        const cosmosClient = await client;
-        const database = cosmosClient.database(config.database);
-        const container = database.container('Assessments');
-
-        // Create the document
-        const { resource: createdDocument } = await container.items.create(documentData);
+        // Read existing assessments
+        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        let assessments = [];
         
-        console.log('Successfully created assessment:', createdDocument.id);
-        res.json(createdDocument);
+        if (fs.existsSync(assessmentsPath)) {
+            const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
+            assessments = JSON.parse(assessmentsData);
+        }
+        
+        // Add the new assessment
+        assessments.push(documentData);
+        
+        // Write back to file
+        fs.writeFileSync(assessmentsPath, JSON.stringify(assessments, null, 2));
+        
+        console.log('Successfully created assessment:', documentData.id);
+        res.json(documentData);
     } catch (error) {
         console.error('Error creating assessment:', error);
         res.status(500).json({ error: 'Error creating assessment: ' + error.message });

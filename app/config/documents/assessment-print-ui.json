@@ -1,0 +1,23 @@
+{
+  "title": "Assessment Print View",
+  "header": {
+    "companyName": "Microsoft 365 Center of Excellence",
+    "assessmentTitle": "Maturity Assessment Report",
+    "dateLabel": "Generated on:"
+  },
+  "sections": {
+    "detailsTitle": "Assessment Summary",
+    "scoresTitle": "Maturity Scores by Category",
+    "recommendationsTitle": "Detailed Recommendations and Next Steps"
+  },
+  "labels": {
+    "group": "Assessment Group",
+    "created": "Date Created",
+    "author": "Assessment Author",
+    "overallScore": "Overall Maturity Score",
+    "comment": "Additional Comments"
+  },
+  "loading": {
+    "text": "Preparing assessment report for printing..."
+  }
+}

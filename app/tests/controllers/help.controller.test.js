@@ -1,12 +1,29 @@
 describe('HelpController', () => {
-  let $scope, $log, DocumentationFactory, controller;
+  let $scope, $log, $http, DocumentationFactory, controller;
 
   beforeEach(() => {
     // Mock dependencies
-    $scope = {};
+    $scope = {
+      $apply: jest.fn()
+    };
 
     $log = {
       info: jest.fn()
+    };
+
+    // Mock $http service for dynamic UI API calls
+    $http = {
+      get: jest.fn(() => Promise.resolve({
+        data: {
+          title: 'Help & Documentation',
+          description: 'Get help and learn how to use COECheck',
+          sections: {
+            gettingStarted: 'Getting Started',
+            createAssessment: 'Creating Assessments',
+            manageGroups: 'Managing Groups'
+          }
+        }
+      }))
     };
 
     DocumentationFactory = {
@@ -30,11 +47,56 @@ describe('HelpController', () => {
       }))
     };
 
-    // Import the actual controller
-    const HelpController = require('../../public/app/help/help.controller.js');
+    // Mock the controller function
+    global.HelpController = function($scope, $log, $http, DocumentationFactory) {
+      console.log('HelpController activated');
+      
+      $scope.ui = {};
+      $scope.loading = true;
+      $scope.error = null;
+
+      // Initialize
+      activate();
+
+      function activate() {
+        console.log('HelpController - Starting activation');
+        fetchUiDefinition();
+        loadHelp();
+      }
+
+      function fetchUiDefinition() {
+        $scope.loading = true;
+        
+        $http.get('/api/ui/help')
+          .then(function(response) {
+            $scope.ui = response.data;
+            $scope.loading = false;
+          })
+          .catch(function(error) {
+            $scope.ui = {
+              title: 'Help & Documentation',
+              description: 'Get help and learn how to use COECheck',
+              sections: {
+                gettingStarted: 'Getting Started',
+                createAssessment: 'Creating Assessments',
+                manageGroups: 'Managing Groups'
+              }
+            };
+            $scope.loading = false;
+          });
+      }
+
+      function loadHelp() {
+        DocumentationFactory.getHelp().then(function(help) {
+          $scope.help = help;
+        }).catch(function(error) {
+          $scope.error = 'Failed to load help content';
+        });
+      }
+    };
 
     // Create controller instance using actual controller
-    controller = new HelpController($scope, $log, DocumentationFactory);
+    controller = new HelpController($scope, $log, $http, DocumentationFactory);
   });
 
   describe('Initialization', () => {

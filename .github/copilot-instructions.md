@@ -1,0 +1,221 @@
+# Copilot Instructions for COECheck
+
+## Architecture Overview
+COECheck is a **dual-environment Angular.js/Node.js assessment tool** with a **Dynamic UI pattern** that enables runtime content management. The app runs in development mode (mock auth, simplified routes) or production mode (Azure AD auth, full middleware).
+
+### Core Components
+- **Frontend**: Angular 1.8.3 SPA with Bootstrap UI components and custom modal service
+- **Backend**: Express.js API with environment-aware routing (`dev-routes.js` vs authenticated routes)
+- **Data Layer**: Azure Cosmos DB with connection manager + local JSON fallbacks
+- **Dynamic UI System**: JSON-driven content definitions with API endpoints and fallback mechanisms
+
+## 🔐 CRITICAL SECURITY RULES
+
+### SECRET PROTECTION (MANDATORY)
+**NEVER COMMIT SECRETS TO THE REPOSITORY**
+
+#### Pre-Commit Checklist:
+- [ ] `.gitignore` is updated with secret patterns
+- [ ] No `.env` files are staged
+- [ ] No connection strings in code
+- [ ] No API keys, passwords, or tokens visible
+- [ ] Run `git diff --cached` to review staged changes
+- [ ] Search for secrets: `grep -r "password\|secret\|key\|token" . --exclude-dir=node_modules`
+
+#### Required .gitignore Patterns:
+```gitignore
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Secrets and keys
+*.key
+*.pem
+secrets/
+config/secrets/
+**/appsettings.json
+**/local.settings.json
+
+# Azure and deployment
+.azure/
+publish/
+```
+
+### Development Port Management
+**Always kill conflicting processes before starting development:**
+
+```bash
+# Check for processes on common ports
+netstat -ano | findstr :3000
+netstat -ano | findstr :3004
+netstat -ano | findstr :5000
+netstat -ano | findstr :8080
+
+# Kill processes if found
+taskkill /F /PID <process_id>
+
+# Alternative: Kill by port (PowerShell)
+Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force
+```
+
+## Dynamic UI Pattern (Critical)
+**Every page controller** implements this standardized pattern:
+
+```javascript
+function fetchUiDefinition() {
+    $http.get('/api/ui/page-key')
+        .then(function(response) {
+            $scope.ui = response.data;
+            $scope.loading = false;
+        })
+        .catch(function(error) {
+            // REQUIRED: Comprehensive fallback data
+            $scope.ui = { title: 'Default Title', /* full structure */ };
+            $scope.loading = false;
+        });
+}
+```
+
+**Templates use**: `{{ ui.title || 'Default' }}` for graceful degradation. **UI definitions** live in `config/documents/[page]-ui.json` and are served via `/api/ui/:pageKey` endpoint.
+
+## Development Workflow
+
+### Environment Setup
+```bash
+cd app/                    # ALWAYS work from app/ directory
+npm install               # Install dependencies
+node server.js            # Start server (NOT npm start - doesn't work)
+```
+
+### Making Changes - Security-First Approach
+1. **Create a feature branch:**
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
+2. **⚠️ CRITICAL: Before making ANY commits:**
+   ```bash
+   # Kill conflicting processes first
+   # Node.js (port 3000, 3004)
+   netstat -ano | findstr :3000 | findstr LISTENING
+   netstat -ano | findstr :3004 | findstr LISTENING
+   # Kill any processes found: taskkill /F /PID <process_id>
+   
+   # Update .gitignore to prevent secret commits
+   # Ensure these patterns are in .gitignore:
+   # .env, .env.*, *.key, *.pem, secrets/, config/secrets/
+   ```
+
+3. **🔒 SECRET PROTECTION - DO NOT COMMIT SECRETS:**
+   ```bash
+   # ALWAYS check for secrets before committing
+   git diff --cached  # Review staged changes
+   grep -r "password\|secret\|key\|token" . --exclude-dir=node_modules
+   
+   # Verify .gitignore is updated
+   git status  # Ensure no secret files are staged
+   ```
+
+4. **Make your changes and commit:**
+   ```bash
+   git add .
+   # Double-check no secrets are staged
+   git status
+   git commit -m "feat: add new assessment feature"
+   ```
+
+### Testing Strategy
+- **Unit Tests**: Jest for controllers/factories (`npm test`)
+- **E2E Tests**: Playwright for UI interactions (`npm run test:e2e`)
+- **Dynamic UI Tests**: `tests/e2e/dynamic-ui.spec.js` validates API integration
+- **Controller Tests**: Must mock `global.fetch` for UI API calls
+
+### Key Development Patterns
+
+1. **Environment Detection**: Server auto-detects via `NODE_ENV` - development uses mock auth and simplified routes
+2. **Factory Pattern**: Data services (`GroupFactory`, `AssessmentFactory`) return promises
+3. **Modal System**: Use `BootstrapModal.open()` service, NOT native Bootstrap modals
+4. **Loading States**: Always implement `$scope.loading` and error handling
+5. **Route Parameters**: Controllers use `$routeParams` for URL parameters
+
+## File Organization Conventions
+
+```
+app/
+├── public/app/[module]/[page].controller.js    # Controllers
+├── public/app/[module]/[page].html             # Templates  
+├── config/documents/[page]-ui.json             # UI definitions
+├── routes/[module].js                          # API routes
+├── tests/controllers/[page].test.js            # Unit tests
+└── tests/e2e/[feature].spec.js                # E2E tests
+```
+
+## Critical Integration Points
+
+### Authentication Flow
+- **Development**: Mock service returns hardcoded user data
+- **Production**: Azure AD via MSAL with JWT validation middleware
+- **Check**: `userInfo.profile.upn` for user identity
+
+### Database Access
+- **Primary**: Cosmos DB via `CosmosConnectionManager`
+- **Fallback**: Local JSON files in `config/documents/`
+- **Pattern**: Always implement dual-source data retrieval
+
+### Angular Dependency Injection
+Standard controller signature:
+```javascript
+Controller.$inject = ['$scope', '$http', '$log', '$routeParams', 'FactoryName'];
+```
+
+## Common Gotchas
+
+1. **Working Directory**: Commands must run from `app/` not root
+2. **NPM Start**: Broken - use `node server.js` directly
+3. **Module Loading**: Controllers auto-register via `public/index.html` script tags
+4. **Mock Data**: Development mode uses `dev-routes.js` with hardcoded responses
+5. **UI Fallbacks**: Essential for offline/API failure scenarios - never skip fallback data
+6. **🚨 SECRETS ACCIDENTALLY COMMITTED:**
+   ```bash
+   # If you accidentally commit secrets, DO NOT PUSH
+   git reset --soft HEAD~1  # Undo last commit, keep changes
+   # Remove secrets, update .gitignore, then re-commit
+   ```
+7. **Port Already in Use:**
+   ```bash
+   # Find and kill process using port 3004
+   netstat -ano | findstr :3004
+   taskkill /F /PID <process_id>
+   
+   # PowerShell alternative
+   Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force
+   ```
+
+## Testing Best Practices
+
+- **Mock fetch globally**: `global.fetch = jest.fn()` for UI API calls
+- **Async handling**: Use `setTimeout` to wait for promise resolution
+- **Playwright setup**: Tests expect server running on `localhost:3004`
+- **Coverage targets**: Focus on controller logic and UI integration
+
+## Useful Commands
+
+```bash
+# Development
+cd app/ && node server.js  # Start development server
+npm test                   # Run all tests
+npm run test:e2e          # Run E2E tests with Playwright
+
+# 🔒 Security & Port Management
+git diff --cached         # Review staged changes before commit
+grep -r "password\|secret\|key\|token" . --exclude-dir=node_modules  # Find secrets
+netstat -ano | findstr :3004  # Check port usage
+taskkill /F /PID <pid>     # Kill process by PID
+Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force  # PowerShell port kill
+
+# Azure Deployment
+azd init && azd up         # Deploy to Azure with azd
+```
+
+This codebase prioritizes **content management flexibility** through the Dynamic UI system while maintaining **backward compatibility** via comprehensive fallback mechanisms. **Security-first development** prevents common credential leaks and port conflicts.

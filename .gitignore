@@ -532,6 +532,8 @@ app/public/lib/css/main.css
 # Development utilities
 **/browser-test*.js
 **/dev_*.json
+**/*-debug.*
+**/debug.*
 
 # Temporary development files
 **/*-temp.*

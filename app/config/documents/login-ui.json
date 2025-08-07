@@ -1,0 +1,34 @@
+{
+  "title": "Sign In to COECheck",
+  "description": "Welcome to the Center of Excellence Assessment Tool",
+  "subtitle": "Microsoft 365 Center of Excellence",
+  "instructions": "Click the button below to sign in with your Microsoft 365 account to begin your assessment journey.",
+  "buttons": {
+    "login": "Sign In with Microsoft 365",
+    "loginDescription": "Use your organizational account to access the assessment tool securely"
+  },
+  "features": {
+    "title": "What you can do with COECheck:",
+    "items": [
+      "Assess your Azure practice maturity across multiple domains",
+      "Track improvement and progress over time",
+      "Generate comprehensive reports and recommendations",
+      "Collaborate with your team and share insights",
+      "Access industry best practices and guidance"
+    ]
+  },
+  "security": {
+    "title": "Secure Access",
+    "description": "Your data is protected with enterprise-grade security using Microsoft 365 authentication and Azure security standards."
+  },
+  "footer": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service", 
+    "support": "Support & Documentation"
+  },
+  "metadata": {
+    "lastUpdated": "2025-08-07",
+    "version": "1.0",
+    "author": "COECheck Team"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "brand": {
+    "title": "COECheck",
+    "subtitle": "Center of Excellence Assessment Tool",
+    "logo": "/images/coe-logo.png"
+  },
+  "navigation": {
+    "home": "Dashboard",
+    "assessments": "Assessments", 
+    "newAssessment": "New Assessment",
+    "groups": "Groups",
+    "admin": "Administration",
+    "help": "Help & Documentation"
+  },
+  "userMenu": {
+    "welcome": "Welcome",
+    "profile": "View Profile",
+    "settings": "Account Settings",
+    "preferences": "Preferences",
+    "logout": "Sign Out"
+  },
+  "tooltips": {
+    "home": "Return to the main dashboard",
+    "newAssessment": "Start a new assessment for your team",
+    "groups": "Manage teams and group permissions",
+    "admin": "System administration and user management",
+    "help": "Access help documentation and support",
+    "logout": "Sign out of your Microsoft 365 account"
+  },
+  "accessibility": {
+    "skipToContent": "Skip to main content",
+    "navigationMenu": "Main navigation menu",
+    "userMenu": "User account menu"
+  },
+  "metadata": {
+    "lastUpdated": "2025-08-07",
+    "version": "1.0",
+    "author": "COECheck Team"
+  }
+}

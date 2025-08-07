@@ -1,9 +1,35 @@
 describe('NewAssessmentController', () => {
-  let $scope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, $uibModal, controller;
+  let $scope, $http, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal, $uibModal, controller;
 
   beforeEach(() => {
     // Mock dependencies
     $scope = {
+      userInfo: {
+        userName: 'testuser',
+        profile: {
+          name: 'Test User',
+          upn: 'test@example.com'
+        }
+      },
+      $watch: jest.fn(),
+      $apply: jest.fn()
+    };
+
+    // Mock $http service for dynamic UI API calls
+    $http = {
+      get: jest.fn(() => Promise.resolve({
+        data: {
+          title: 'New Assessment',
+          description: 'Create a new assessment',
+          sections: {
+            groupSelection: 'Select Group',
+            questions: 'Assessment Questions'
+          }
+        }
+      }))
+    };
+
+    $rootScope = {
       userInfo: {
         userName: 'testuser',
         profile: {
@@ -54,9 +80,19 @@ describe('NewAssessmentController', () => {
       createAssessment: jest.fn(() => Promise.resolve({ id: 'new-assessment-123' }))
     };
 
-    $uibModal = {
+    BootstrapModal = {
       open: jest.fn(() => ({
         result: Promise.resolve({ title: 'New Group' })
+      }))
+    };
+
+    // Mock $uibModal service
+    $uibModal = {
+      open: jest.fn(() => ({
+        result: Promise.resolve({ title: 'New Group' }),
+        opened: Promise.resolve(),
+        closed: Promise.resolve(),
+        rendered: Promise.resolve()
       }))
     };
 
@@ -229,7 +265,7 @@ describe('NewAssessmentController', () => {
 
       // Create new controller instance
       const NewAssessmentController = require('../../public/app/assessments/new/new-assessment.controller.js');
-      controller = new NewAssessmentController($scope, $location, $routeParams, $log, $window, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal);
+      controller = new NewAssessmentController($scope, $http, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal);
       
       // Check that loading is true before promises resolve
       expect($scope.loadingGroups).toBe(true);

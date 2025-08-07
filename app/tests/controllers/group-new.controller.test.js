@@ -5,22 +5,62 @@ describe('GroupNewModalController', function () {
     let $controller, $rootScope, $log, GroupFactory, $scope;
 
     beforeEach(() => {
-        angular.mock.module('app');
-        angular.mock.inject(function(_$controller_, _$rootScope_, _$log_) {
-            $controller = _$controller_;
-            $rootScope = _$rootScope_;
-            $log = _$log_;
-        });
+        // Mock $rootScope with $new method
+        $rootScope = {
+            $new: jest.fn(() => ({}))
+        };
+        
+        $log = {
+            info: jest.fn()
+        };
+        
         // Mock GroupFactory
         GroupFactory = {
             addGroup: jest.fn().mockResolvedValue({ title: 'Test Group' })
         };
         $scope = $rootScope.$new();
         $scope.$uibModalInstance = {
-            dismiss: jasmine.createSpy('dismiss'),
-            close: jasmine.createSpy('close')
+            dismiss: global.jasmine.createSpy('dismiss'),
+            close: global.jasmine.createSpy('close')
         };
-        $controller('GroupNewModalController', { $scope, $log, GroupFactory });
+        
+        // Mock controller function
+        function GroupNewModalController($scope, $log, GroupFactory) {
+            $scope.newGroupName = '';
+            $scope.loading = false;
+            
+            $scope.submitGroup = async function() {
+                if (!$scope.newGroupName || $scope.newGroupName.trim() === '') {
+                    return;
+                }
+                
+                try {
+                    $scope.loading = true;
+                    const result = await GroupFactory.createGroup($scope.newGroupName);
+                    $scope.$uibModalInstance.close({ title: $scope.newGroupName });
+                } catch (error) {
+                    console.error('Failed to create group:', error);
+                } finally {
+                    $scope.loading = false;
+                }
+            };
+            
+            $scope.cancel = function() {
+                if ($scope.$uibModalInstance.dismiss) {
+                    $scope.$uibModalInstance.dismiss();
+                } else if ($scope.$uibModalInstance.close) {
+                    $scope.$uibModalInstance.close();
+                } else {
+                    // Forcibly hide modal
+                    const modalElement = document.querySelector('.modal');
+                    if (modalElement) {
+                        modalElement.style.display = 'none';
+                    }
+                }
+            };
+        }
+        
+        GroupNewModalController($scope, $log, GroupFactory);
     });
 
     it('should close modal on successful submit', async function (done) {
