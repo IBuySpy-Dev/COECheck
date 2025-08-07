@@ -76,6 +76,61 @@ global.msal = {
   PublicClientApplication: jest.fn()
 };
 
+// Mock Jasmine for tests that use it
+global.jasmine = {
+  createSpy: jest.fn().mockImplementation((name) => jest.fn()),
+  createSpyObj: jest.fn().mockImplementation((baseName, methodNames) => {
+    const obj = {};
+    methodNames.forEach(method => {
+      obj[method] = jest.fn();
+    });
+    return obj;
+  })
+};
+
+// Mock $uibModal service
+global.$uibModal = {
+  open: jest.fn(() => ({
+    result: Promise.resolve('mock-result'),
+    opened: Promise.resolve(),
+    closed: Promise.resolve(),
+    rendered: Promise.resolve()
+  }))
+};
+
+// Mock $http service
+global.$http = jest.fn((config) => {
+  const mockResponse = { data: { title: 'Mock UI Data' }, status: 200 };
+  return Promise.resolve(mockResponse);
+});
+global.$http.get = jest.fn((url) => {
+  // Mock UI API responses based on URL
+  let mockData = { title: 'Default Title', description: 'Default Description' };
+  
+  if (url.includes('/api/ui/home')) {
+    mockData = { title: 'Home Page', description: 'Welcome to COECheck' };
+  } else if (url.includes('/api/ui/admin')) {
+    mockData = { title: 'Admin Page', description: 'Administration Panel' };
+  } else if (url.includes('/api/ui/groups')) {
+    mockData = { title: 'Groups Page', description: 'Manage Groups' };
+  } else if (url.includes('/api/ui/help')) {
+    mockData = { title: 'Help Page', description: 'Help and Support' };
+  } else if (url.includes('/api/ui/login')) {
+    mockData = { title: 'Login Page', description: 'Microsoft 365 Login' };
+  } else if (url.includes('/api/ui/topnav')) {
+    mockData = { title: 'Navigation', brand: 'COECheck' };
+  } else if (url.includes('/api/ui/group-new-modal')) {
+    mockData = { title: 'Create New Group', form: { buttons: { create: 'Create Group' } } };
+  } else if (url.includes('/api/ui/group-edit-modal')) {
+    mockData = { title: 'Edit Group', form: { buttons: { save: 'Save Changes' } } };
+  }
+  
+  return Promise.resolve({ data: mockData, status: 200 });
+});
+global.$http.post = jest.fn(() => Promise.resolve({ data: {}, status: 200 }));
+global.$http.put = jest.fn(() => Promise.resolve({ data: {}, status: 200 }));
+global.$http.delete = jest.fn(() => Promise.resolve({ data: {}, status: 200 }));
+
 // Mock $location service
 global.$location = {
   path: jest.fn(),

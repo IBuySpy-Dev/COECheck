@@ -1,27 +1,36 @@
+<!-- Loading overlay -->
+<div ng-if="loading" class="loading-overlay" aria-live="polite">
+    <div class="loading-content">
+        <i class="fa fa-spinner fa-spin fa-2x"></i>
+        <p>{{ (ui.loading && ui.loading.text) || 'Loading...' }}</p>
+    </div>
+</div>
+
+<!-- Debug panel -->
 <div ng-if="debug" class="debug" style="position: absolute; top: 0; right: 0; padding: 20px; background-color: red;z-index:2;width: 400px" ng-class="{'hidden': hidden}" ng-click="hidden=!hidden">
     <pre>{{assessment | json}}</pre>
 </div>
 
-<div class="container-fluid">
+<div class="container-fluid" ng-if="!loading">
 
-    <h1>Assessment</h1>
+    <h1>{{ ui.title || 'Assessment' }}</h1>
     <hr>
     
     <!-- Interaction Buttons-->
     <div class="btn-group btn-group-lg float-end d-print-none" role="group" aria-label="...">
 
         <a class="btn btn-default" ng-click="sendEmail(assessment.group, shareUrl)">
-            <i class="glyphicon glyphicon-envelope"></i> Email
+            <i class="glyphicon glyphicon-envelope"></i> {{ (ui.actions && ui.actions.email && ui.actions.email.text) || 'Email' }}
         </a>
 
         <!--<button type="button" class="btn btn-default">Edit</button>-->
 
         <button type="button" class="btn btn-default" ng-click="printPage()">
-            <i class="glyphicon glyphicon-print"></i> Print
+            <i class="glyphicon glyphicon-print"></i> {{ (ui.actions && ui.actions.print && ui.actions.print.text) || 'Print' }}
         </button>
 
         <button type="button" class="btn btn-danger" ng-click="deleteAssessment(assessment.id)">
-            <i class="fa fa-trash"></i> Delete
+            <i class="fa fa-trash"></i> {{ (ui.actions && ui.actions.delete && ui.actions.delete.text) || 'Delete' }}
         </button>
 
     </div>
@@ -33,23 +42,23 @@
             <table class="table table-striped">
                 <tbody>
                     <tr>
-                        <th>Group</th>
+                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.groupLabel) || 'Group' }}</th>
                         <td><strong>{{assessment.group}}</strong></td>
                     </tr>
                     <tr>
-                        <th>Created</th>
+                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.createdLabel) || 'Created' }}</th>
                         <td>{{formatDate(assessment.created)}}</td>
                     </tr>
                     <tr>
-                        <th>Author</th>
+                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.authorLabel) || 'Author' }}</th>
                         <td><a ng-href="mailto:{{assessment.author.userName}}">{{assessment.author.name}}</a></td>
                     </tr>
                     <tr>
-                        <th>Overall Score</th>
+                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.scoreLabel) || 'Overall Score' }}</th>
                         <td>{{assessment.score.overall | transformScore }}</td>
                     </tr>
                     <tr ng-if="assessment.comment">
-                        <th>Comment</th>
+                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.commentLabel) || 'Comment' }}</th>
                         <td>{{assessment.comment}}</td>
                     </tr>
                 </tbody>
@@ -60,7 +69,7 @@
         <div class="col-sm-6">
 
             <div class="text-center" ng-if="loading">
-                <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;Loading assessment data
+                <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ (ui.loading && ui.loading.text) || 'Loading assessment data' }}
             </div>
 
         </div>
@@ -73,7 +82,7 @@
     <!-- Score -->
     <section class="score" ng-if="sectionScores">
 
-        <h2 class="section-heading">Section Scores</h2>
+        <h2 class="section-heading">{{ (ui.sections && ui.sections.scoreTitle) || 'Section Scores' }}</h2>
 
         <div class="row">
 
@@ -112,11 +121,11 @@
         <table class="table table-striped">
             <thead>
                 <tr>
-                    <th>Activity</th>
-                    <th>Response</th>
-                    <th>Maturity Level</th>
-                    <th>Suggested Steps</th>
-                    <th>Resources</th>
+                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.activityHeader) || 'Activity' }}</th>
+                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.responseHeader) || 'Response' }}</th>
+                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.maturityHeader) || 'Maturity Level' }}</th>
+                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.stepsHeader) || 'Suggested Steps' }}</th>
+                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.resourcesHeader) || 'Resources' }}</th>
                 </tr>
             </thead>
             <tbody>

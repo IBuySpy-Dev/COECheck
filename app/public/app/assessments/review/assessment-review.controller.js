@@ -5,23 +5,75 @@
         .module('app')
         .controller('AssessmentReviewController', AssessmentReviewController);
 
-    AssessmentReviewController.$inject = ['$scope', '$log', '$routeParams', '$window', '$location', 'SchemaFactory', 'AssessmentFactory'];
-    function AssessmentReviewController($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
-        var vm = this;
+    AssessmentReviewController.$inject = ['$scope', '$http', '$log', '$routeParams', '$window', '$location', 'SchemaFactory', 'AssessmentFactory'];
+    function AssessmentReviewController($scope, $http, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+        console.log('AssessmentReviewController activated');
+        
+        $scope.ui = {};
+        $scope.loading = true;
+        $scope.error = null;
 
         activate();
 
         ////////////////
 
         function activate() {
-            $scope.loading = true;
+            console.log('AssessmentReviewController - Starting activation');
+            fetchUiDefinition();
+            
+            $scope.loadingAssessment = true;
             
             $log.info('AssessmentReviewController activated');
 
             getData();
             sharePage();
             setupDebugMode();
+        }
 
+        function fetchUiDefinition() {
+            console.log('AssessmentReviewController - Fetching UI definition from API');
+            $scope.loading = true;
+            
+            $http.get('/api/ui/assessment-review')
+                .then(function(response) {
+                    console.log('AssessmentReviewController - UI API response received:', response.data);
+                    $scope.ui = response.data;
+                    $scope.loading = false;
+                    $scope.error = null;
+                })
+                .catch(function(error) {
+                    console.error('AssessmentReviewController - Failed to fetch UI definition:', error);
+                    $scope.error = 'Failed to load content';
+                    $scope.loading = false;
+                    
+                    // Fallback UI data
+                    $scope.ui = {
+                        title: 'Assessment Review',
+                        description: 'Review the completed assessment results and recommendations',
+                        actions: {
+                            print: {
+                                text: 'Print',
+                                icon: 'fa-print'
+                            },
+                            email: {
+                                text: 'Email',
+                                icon: 'fa-envelope'
+                            },
+                            back: {
+                                text: 'Back to Home',
+                                route: '#/'
+                            }
+                        },
+                        sections: {
+                            scoreTitle: 'Assessment Scores',
+                            detailsTitle: 'Assessment Details',
+                            recommendationsTitle: 'Recommendations'
+                        },
+                        loading: {
+                            text: 'Loading assessment data...'
+                        }
+                    };
+                });
         }
 
         $scope.sendEmail = function(groupName, url) {

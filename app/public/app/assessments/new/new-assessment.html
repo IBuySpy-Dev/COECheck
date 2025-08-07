@@ -23,27 +23,40 @@
 
 <div class="container-fluid">
 
-    <h1 ng-if="!newAssessment.group">Create a New Assessment</h1>
-    <h1 ng-if="newAssessment.group">Creating a New Assessment for {{newAssessment.group}}</h1>
-    <hr>
-    
-    <div class="row group-selection">
+    <!-- Loading state -->
+    <div class="text-center" ng-if="loading">
+        <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;Loading assessment content...
+    </div>
 
-        <div class="text-center" ng-if="loadingGroups">
-            <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;Loading group information
-        </div>
+    <!-- Error state -->
+    <div class="alert alert-danger" ng-if="error">
+        {{error}}
+    </div>
 
-        <div class="col-sm-8" ng-hide="loadingGroups">
+    <!-- Main content -->
+    <div ng-if="!loading && !error">
+        <h1 ng-if="!newAssessment.group">{{ui.title}}</h1>
+        <h1 ng-if="newAssessment.group">{{ui.titleWithGroup.replace('{group}', newAssessment.group)}}</h1>
+        <p ng-if="ui.description">{{ui.description}}</p>
+        <hr>
+        
+        <div class="row group-selection">
 
-            <form name="groupSelect">
-                <div class="form-group group-typeahead-container">
-                    <label for="groupName" class="form-label">Please select a group</label>
+            <div class="text-center" ng-if="loadingGroups">
+                <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ui.loading.groups}}
+            </div>
+
+            <div class="col-sm-8" ng-hide="loadingGroups">
+
+                <form name="groupSelect">
+                    <div class="form-group group-typeahead-container">
+                        <label for="groupName" class="form-label">{{ui.groupSelection.title}}</label>
                     <div class="typeahead-wrapper">
                         <input id="groupName" 
                                name="name" 
                                type="text" 
                                class="form-control form-control-lg group-typeahead-input" 
-                               placeholder="Type to search for a group..." 
+                               placeholder="{{ui.groupSelection.placeholder}}" 
                                autocomplete="off" 
                                ng-model="groupTypeahead" 
                                uib-typeahead="group as group.title for group in groups | filter:$viewValue | limitTo:8" 
@@ -57,7 +70,7 @@
                     </div>
                     <div class="help-text">
                         <i class="fas fa-info-circle"></i>
-                        Not seeing an existing group name? Please <strong><a ng-click="openNewGroupModal()" class="add-group-link">add a new group</a></strong>
+                        {{ui.groupSelection.helpText}}
                     </div>
                 </div>
                 <div class="form-group">
@@ -143,9 +156,11 @@
         <h2>Please click the button to submit</h2>
         <p>You will be automatically redirected to view your newly created assessment</p>
 
-        <a class="btn btn-default btn-lg" ng-click="cancelAssessment()">Cancel</a>
-        <a class="btn btn-success btn-lg" ng-click="submitAssessment()">Submit</a>
+        <a class="btn btn-default btn-lg" ng-click="cancelAssessment()">{{ui.navigation.backText}}</a>
+        <a class="btn btn-success btn-lg" ng-click="submitAssessment()">{{ui.navigation.submitText}}</a>
 
     </section>
+
+    </div>
 
 </div>

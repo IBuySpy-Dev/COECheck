@@ -5,16 +5,22 @@
         .module('app')
         .controller('NewAssessmentController', NewAssessmentController);
 
-    NewAssessmentController.$inject = ['$scope', '$rootScope', '$window', '$location', '$log', 'GroupFactory', 'SchemaFactory', 'AssessmentFactory', 'BootstrapModal'];
-    function NewAssessmentController($scope, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal) {
-            var vm = this;
-
+    NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$log', 'GroupFactory', 'SchemaFactory', 'AssessmentFactory', 'BootstrapModal'];
+    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal) {
+            console.log('NewAssessmentController activated');
+            
+            $scope.ui = {};
+            $scope.loading = true;
+            $scope.error = null;
 
             activate();
         
             ////////////////
         
             function activate() {
+                console.log('NewAssessmentController - Starting activation');
+                fetchUiDefinition();
+                
                 $scope.loadingGroups = true;
                 
                 $log.info('NewAssessmentController activated');
@@ -29,7 +35,45 @@
 
                 // setup debug mode
                 setupDebugMode();
+            }
 
+            function fetchUiDefinition() {
+                console.log('NewAssessmentController - Fetching UI definition from API');
+                $scope.loading = true;
+                
+                $http.get('/api/ui/new-assessment')
+                    .then(function(response) {
+                        console.log('NewAssessmentController - UI API response received:', response.data);
+                        $scope.ui = response.data;
+                        $scope.loading = false;
+                        $scope.error = null;
+                    })
+                    .catch(function(error) {
+                        console.error('NewAssessmentController - Failed to fetch UI definition:', error);
+                        $scope.error = 'Failed to load content';
+                        $scope.loading = false;
+                        
+                        // Fallback UI data
+                        $scope.ui = {
+                            title: 'Create a New Assessment',
+                            titleWithGroup: 'Creating a New Assessment for {group}',
+                            description: 'Complete this assessment to evaluate your organization\'s readiness',
+                            groupSelection: {
+                                title: 'Select a Group',
+                                placeholder: 'Type to search for groups...',
+                                helpText: 'Choose the group this assessment is for'
+                            },
+                            navigation: {
+                                backText: 'Back',
+                                nextText: 'Next',
+                                submitText: 'Submit Assessment'
+                            },
+                            loading: {
+                                groups: 'Loading groups...',
+                                schema: 'Loading assessment schema...'
+                            }
+                        };
+                    });
             }
 
             $scope.answer = function (section, group, answer) {
@@ -294,6 +338,9 @@
                 }
 
             }
+
+            // Expose functions to scope if needed
+            $scope.refreshContent = fetchUiDefinition;
         }
 
         // Export for testing

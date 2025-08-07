@@ -1,9 +1,17 @@
-<div class="container-fluid">
+<!-- Loading overlay -->
+<div ng-if="loading" class="loading-overlay" aria-live="polite">
+    <div class="loading-content">
+        <i class="fa fa-spinner fa-spin fa-2x"></i>
+        <p>{{ (ui.loading && ui.loading.text) || 'Loading...' }}</p>
+    </div>
+</div>
+
+<div class="container-fluid" ng-if="!loading">
 
     <div class="print-break">
         <div class="print-cover">
             <img src="lib/img/print-cover.jpg" alt="Print Cover" class="img-responsive">
-            <h1>Azure Center of Excellence <br /> Assessment Report</h1>
+            <h1>{{ (ui.header && ui.header.companyName) || 'Azure Center of Excellence' }} <br /> {{ (ui.header && ui.header.assessmentTitle) || 'Assessment Report' }}</h1>
             <h2>Prepared for {{assessment.group}} on {{date()}}</h2>
             <h3>{{userInfo.profile.given_name}} {{userInfo.profile.family_name}}</h3>
         </div>
