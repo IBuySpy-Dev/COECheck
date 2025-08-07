@@ -19,35 +19,24 @@
 <div class="container-fluid">
   <div class="row">
     <div class="col-8 offset-2 text-center mx-auto">
-      <h1>Welcome to the COECheck Tool</h1>
+      <h1>{{ui.title}}</h1>
+      <h3>{{ui.description}}</h3>
       <h3>
-        This tool provides you the ability to identify how to grow your Azure
-        Center of Excellence (practice, community, or similar) with the intent
-        to provide resources and suggestions. This tool is not designed to me an
-        analysis of the COE but rather should be used to provide guidance on how
-        to evolve the practice to meet various business objectives. The tool
-        will provide an assessment of three main areas: Readiness, Delivery, &
-        Business Development.
-      </h3>
-      <h3>
-        Below you will find a list of your completed assessments to date. Please
-        click a row for more details, or
-        <a ng-href="#/assessments/new">create a new assessment</a>.
+        {{ui.instructions}}
+        <a ng-href="{{ui.actions.newAssessmentLink.route}}">{{ui.actions.newAssessmentLink.text}}</a>.
       </h3>
     </div>
   </div>
 
   <div class="row">
     <div class="col-8 offset-2 mx-auto">
-      <h2 class="text-center">Your Assessments</h2>
+      <h2 class="text-center">{{ui.table.title}}</h2>
 
       <div class="table-responsive">
         <table class="table table-striped table-hover table-clickable">
           <thead>
             <tr>
-              <th>Group</th>
-              <th>Assessment Date</th>
-              <th>Performed By</th>
+              <th ng-repeat="col in ui.table.columns">{{col.label}}</th>
             </tr>
           </thead>
           <tbody>
@@ -55,13 +44,15 @@
               ng-repeat="assessment in assessments | orderBy: '-created'"
               ng-click="navigate(assessment.id)"
             >
-              <td>{{assessment.group}}</td>
-              <td>{{formatDate(assessment.created)}}</td>
-              <td>{{assessment.author.name}}</td>
+              <td ng-repeat="col in ui.table.columns">
+                <span ng-if="col.key === 'created'">{{formatDate(assessment[col.key])}}</span>
+                <span ng-if="col.key === 'author'">{{assessment.author.name}}</span>
+                <span ng-if="col.key !== 'created' && col.key !== 'author'">{{assessment[col.key]}}</span>
+              </td>
             </tr>
             <tr ng-click="navigate('new')" ng-if="assessments.length === 0">
-              <td colspan="3" class="text-center">
-                It does not appear that you have completed any assessments
+              <td colspan="{{ui.table.columns.length}}" class="text-center">
+                {{ui.table.emptyText}}
               </td>
             </tr>
           </tbody>
@@ -69,8 +60,7 @@
       </div>
 
       <div class="text-center" ng-if="loading">
-        <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;Loading
-        assessment data
+        <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ui.loading.text}}
       </div>
     </div>
   </div>

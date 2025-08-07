@@ -1,0 +1,26 @@
+{
+  "pageKey": "admin",
+  "title": "Administration Panel",
+  "subtitle": "System Management",
+  "description": "Manage groups, assessments, and system settings for the COECheck assessment tool",
+  "groups": {
+    "title": "Groups Management",
+    "addButton": {
+      "text": "Add a New Group",
+      "icon": "fa-plus"
+    },
+    "table": {
+      "headers": ["Name", "Edit", "Delete"]
+    }
+  },
+  "assessments": {
+    "title": "Assessments Management",
+    "table": {
+      "headers": ["Group", "Assessment Date", "Performed By"]
+    }
+  },
+  "loading": {
+    "groups": "Loading groups...",
+    "assessments": "Loading assessments..."
+  }
+}

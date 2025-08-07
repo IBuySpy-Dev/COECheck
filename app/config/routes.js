@@ -20,6 +20,7 @@ module.exports = function (app) {
         app.use('/api/environment', require('../routes/environment'));
         // Documentation route with help endpoint
         app.use('/api/documentation', require('../routes/documentation'));
+        app.use('/api/ui', require('../routes/ui'));
     } else {
         // In production, use the regular routes with authentication
         console.log('Using production routes');
@@ -29,6 +30,7 @@ module.exports = function (app) {
         app.use('/api/schema', require('../routes/schema'));
         app.use('/api/environment', require('../routes/environment'));
         app.use('/api/documentation', require('../routes/documentation'));
+        app.use('/api/ui', require('../routes/ui'));
     }
 
     // 404

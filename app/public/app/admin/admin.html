@@ -1,26 +1,37 @@
 <div class="container-fluid">
 
-    <h1>Admin</h1>
+    <h1>{{ui.title}}</h1>
+    <h3 ng-if="ui.subtitle">{{ui.subtitle}}</h3>
+    <p ng-if="ui.description">{{ui.description}}</p>
     <hr>
 
-    <div class="row">
+    <!-- Loading state -->
+    <div class="text-center" ng-if="loading">
+        <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;Loading admin content...
+    </div>
+
+    <!-- Error state -->
+    <div class="alert alert-danger" ng-if="error">
+        {{error}}
+    </div>
+
+    <!-- Main content -->
+    <div class="row" ng-if="!loading && !error">
 
         <div class="col-sm-4">
 
-            <h2>Groups <i class="fa fa-refresh fa-spin" ng-if="loadingGroups"></i></h2>
+            <h2>{{ui.groups.title}} <i class="fa fa-refresh fa-spin" ng-if="loadingGroups"></i></h2>
 
             <p>
                 <a class="btn btn-secondary" role="button" ng-click="openGroupNewModal()">
-                    <i class="fa fa-plus"></i> Add a New Group
+                    <i class="fa {{ui.groups.addButton.icon}}"></i> {{ui.groups.addButton.text}}
                 </a>
             </p>
 
             <table class="table table-striped table-hover table-clickable" ng-if="!loadingGroups">
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Edit</th>
-                        <th>Delete</th>
+                        <th ng-repeat="header in ui.groups.table.headers">{{header}}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -36,11 +47,16 @@
                 </tbody>
             </table>
 
+            <!-- Groups loading state -->
+            <div class="text-center" ng-if="loadingGroups">
+                <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ui.loading.groups}}
+            </div>
+
         </div>
 
         <div class="col-sm-7 col-sm-offset-1">
 
-            <h2>Assessments <i class="fa fa-refresh fa-spin" ng-if="loadingAssessments"></i></h2>
+            <h2>{{ui.assessments.title}} <i class="fa fa-refresh fa-spin" ng-if="loadingAssessments"></i></h2>
 
             <p>
                 <a class="btn btn-secondary" role="button" href="#/assessments/new">
@@ -52,9 +68,7 @@
                 <table class="table table-striped table-hover table-clickable">
                     <thead>
                         <tr>
-                            <th>Group</th>
-                            <th>Assessment Date</th>
-                            <th>Performed By</th>
+                            <th ng-repeat="header in ui.assessments.table.headers">{{header}}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -65,6 +79,11 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Assessments loading state -->
+            <div class="text-center" ng-if="loadingAssessments">
+                <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ui.loading.assessments}}
             </div>
 
         </div>

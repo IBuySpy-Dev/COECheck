@@ -6,9 +6,22 @@
 
 <div class="container-fluid">
 
-    <h1>Help</h1>
+    <h1>{{ui.title}}</h1>
+    <p ng-if="ui.description">{{ui.description}}</p>
 
-    <p>Please also see <a href="https://github.com/GSIAzureCOE/COECheck" target="_blank">https://github.com/GSIAzureCOE/COECheck</a>        for more details</a>
+    <!-- Loading state -->
+    <div class="text-center" ng-if="loading">
+        <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;Loading help content...
+    </div>
+
+    <!-- Error state -->
+    <div class="alert alert-danger" ng-if="error">
+        {{error}}
+    </div>
+
+    <!-- Main content -->
+    <div ng-if="!loading && !error">
+        <p>Please also see <a href="{{ui.githubLink.url}}" target="_blank">{{ui.githubLink.text}}</a> for more details</p>
 
         <hr>
 
@@ -18,20 +31,27 @@
 
                 <div ng-bind-html="helpContent"></div>
 
+                <!-- Content loading state -->
+                <div class="text-center" ng-if="loadingContent">
+                    <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ui.loading.text}}
+                </div>
+
             </div>
 
             <div class="col-sm-6">
 
-                <h2>Tutorial Video</h2>
-                <i class="glyphicon glyphicon-info-sign"></i> Coming Soon
+                <h2>{{ui.video.title}}</h2>
+                <i class="glyphicon glyphicon-info-sign"></i> {{ui.video.status}}
 
                 <div class="embed-responsive embed-responsive-16by9">
-                    <iframe src="//aka.ms/azuremediaplayeriframe?url=%2F%2Famssamples.streaming.mediaservices.windows.net%2F91492735-c523-432b-ba01-faba6c2206a2%2FAzureMediaServicesPromo.ism%2Fmanifest&autoplay=false"
+                    <iframe title="Tutorial Video" src="//aka.ms/azuremediaplayeriframe?url=%2F%2Famssamples.streaming.mediaservices.windows.net%2F91492735-c523-432b-ba01-faba6c2206a2%2FAzureMediaServicesPromo.ism%2Fmanifest&autoplay=false"
                         name="azuremediaplayer" scrolling="no" frameborder="no" align="center" height="280px" width="500px" allowfullscreen></iframe>
                 </div>
 
             </div>
 
         </div>
+
+    </div>
 
 </div>

@@ -124,6 +124,46 @@ class CosmosConnectionManager {
             // Don't throw here - let the application continue and handle database creation as needed
         }
     }
+
+    async getDocument(collection, id) {
+        try {
+            const client = await this.getClient();
+            const container = client.database(this.database).container(collection);
+            const { resource: document } = await container.item(id, id).read();
+            return document;
+        } catch (error) {
+            if (error.code === 404) {
+                return null;
+            }
+            throw error;
+        }
+    }
+
+    async upsertDocument(collection, id, document) {
+        try {
+            const client = await this.getClient();
+            const container = client.database(this.database).container(collection);
+            document.id = id;
+            const { resource: upsertedDocument } = await container.items.upsert(document);
+            return upsertedDocument;
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    async deleteDocument(collection, id) {
+        try {
+            const client = await this.getClient();
+            const container = client.database(this.database).container(collection);
+            await container.item(id, id).delete();
+            return { success: true };
+        } catch (error) {
+            if (error.code === 404) {
+                return { success: true }; // Already deleted
+            }
+            throw error;
+        }
+    }
 }
 
 module.exports = CosmosConnectionManager;

@@ -5,25 +5,107 @@
         .module('app')
         .controller('AdminController', AdminController);
 
-    AdminController.$inject = ['$scope', '$log', '$location', 'BootstrapModal', 'GroupFactory', 'AssessmentFactory'];
-    function AdminController($scope, $log, $location, BootstrapModal, GroupFactory, AssessmentFactory) {
-        var vm = this;
+    AdminController.$inject = ['$scope', '$http', '$log', '$location', 'BootstrapModal', 'GroupFactory', 'AssessmentFactory'];
+    function AdminController($scope, $http, $log, $location, BootstrapModal, GroupFactory, AssessmentFactory) {
+        console.log('AdminController activated');
+        
+        $scope.ui = {};
+        $scope.loading = true;
+        $scope.error = null;
+        $scope.loadingGroups = true;
+        $scope.loadingAssessments = true;
 
-
+        // Initialize controller
         activate();
 
         ////////////////
 
         function activate() {
-            $scope.loadingGroups = true;
-            $scope.loadingAssessments = true;
-            
-            $log.info('AdminController activated');
-
-            getData();
-
+            console.log('AdminController - Starting activation');
+            fetchUiDefinition();
+            loadGroups();
+            loadAssessments();
         }
 
+        function fetchUiDefinition() {
+            console.log('AdminController - Fetching UI definition from API');
+            $scope.loading = true;
+            
+            $http.get('/api/ui/admin')
+                .then(function(response) {
+                    console.log('AdminController - UI API response received:', response.data);
+                    $scope.ui = response.data;
+                    $scope.loading = false;
+                    $scope.error = null;
+                })
+                .catch(function(error) {
+                    console.error('AdminController - Failed to fetch UI definition:', error);
+                    $scope.error = 'Failed to load content';
+                    $scope.loading = false;
+                    
+                    // Fallback UI data
+                    $scope.ui = {
+                        title: 'Admin',
+                        subtitle: 'Administration Panel',
+                        description: 'Manage groups, assessments, and system settings',
+                        groups: {
+                            title: 'Groups',
+                            addButton: {
+                                text: 'Add a New Group',
+                                icon: 'fa-plus'
+                            },
+                            table: {
+                                headers: ['Name', 'Edit', 'Delete']
+                            }
+                        },
+                        assessments: {
+                            title: 'Assessments',
+                            table: {
+                                headers: ['Title', 'Author', 'Created', 'Group', 'Delete']
+                            }
+                        },
+                        loading: {
+                            groups: 'Loading groups...',
+                            assessments: 'Loading assessments...'
+                        }
+                    };
+                });
+        }
+
+        function loadGroups() {
+            getGroups();
+        }
+
+        function loadAssessments() {
+            getAssessments();
+        }
+
+        function getData() {
+            getGroups();
+            getAssessments();
+        }
+
+        function getGroups() {
+            // get all Groups
+            GroupFactory.getData().then(function(results) {
+                // store data in scope
+                $scope.groups = results;
+                // hide loading indicator
+                $scope.loadingGroups = false;
+            });
+        }
+
+        function getAssessments() {
+            AssessmentFactory.getAssessments().then(function(results) {
+                console.log('Retrieved assessment data');
+                // store the results in the scope
+                $scope.assessments = results;
+                // hide loading indicator
+                $scope.loadingAssessments = false;
+            });
+        }
+
+        // Existing functions preserved
         $scope.openGroupNewModal = function(e) {
                 
             var modalInstance = BootstrapModal.open({
@@ -108,45 +190,8 @@
             $location.path('/assessments/' + id);
         };
 
-        function getData() {
-
-            getGroups();
-            getAssessments();
-
-        }
-
-        function getGroups() {
-            // loading indicator already set in activate()
-
-            // get all Groups
-            GroupFactory.getData().then(function(results) {
-
-                // store data in scope
-                $scope.groups = results;
-
-                // hide loading indicator
-                $scope.loadingGroups = false;
-
-            });
-
-        }
-
-        function getAssessments() {
-            // loading indicator already set in activate()
-
-            AssessmentFactory.getAssessments().then(function(results) {
-
-                console.log('Retrieved assessment data');
-
-                // store the results in the scope
-                $scope.assessments = results;
-
-                // hide loading indicator
-                $scope.loadingAssessments = false;
-
-            });
-
-        }
+        // Expose functions to scope if needed
+        $scope.refreshContent = fetchUiDefinition;
 
     }
 
