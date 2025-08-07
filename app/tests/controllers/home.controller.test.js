@@ -12,7 +12,8 @@ describe('HomeController', () => {
     };
 
     $location = {
-      search: jest.fn(() => ({}))
+      search: jest.fn(() => ({})),
+      path: jest.fn()
     };
 
     $log = {
@@ -27,40 +28,15 @@ describe('HomeController', () => {
     };
 
     // Load the controller file
-    require('../../public/app/home/home.controller.js');
+    // Import the actual controller
+    const HomeController = require('../../public/app/home/home.controller.js');
     
     // Mock the moment function
     global.moment = jest.fn(() => ({
       calendar: jest.fn(() => 'Today at 12:00 PM')
     }));
 
-    // Create controller instance (simulate Angular DI)
-    const HomeController = global.HomeController || function($scope, $location, $log, AssessmentFactory) {
-      const vm = this;
-      
-      // Simulate controller initialization
-      $log.info('HomeController Activated');
-      $scope.loading = true;
-      
-      AssessmentFactory.getMyAssessments($scope.userInfo.profile.upn).then(function(results) {
-        $scope.assessments = results;
-        $scope.loading = false;
-      });
-
-      if ($location.search().debug) {
-        $scope.debug = true;
-        console.info('Debug mode initiated');
-      }
-
-      $scope.formatDate = function(date) {
-        return moment(date).calendar();
-      };
-
-      $scope.navigate = function(id) {
-        document.location.href = '#/assessments/' + id;
-      };
-    };
-
+    // Create controller instance using actual controller
     controller = new HomeController($scope, $location, $log, AssessmentFactory);
   });
 
@@ -69,8 +45,34 @@ describe('HomeController', () => {
       expect($log.info).toHaveBeenCalledWith('HomeController Activated');
     });
 
-    test('should set loading indicator to true initially', () => {
+    test('should set loading indicator to true initially', async () => {
+      // Reset mocks and create a new controller to test initial state
+      jest.clearAllMocks();
+      $scope = {
+        userInfo: {
+          profile: {
+            upn: 'test@example.com'
+          }
+        }
+      };
+      
+      // Make the Promise not resolve immediately
+      let resolvePromise;
+      AssessmentFactory.getMyAssessments = jest.fn(() => new Promise(resolve => {
+        resolvePromise = resolve;
+      }));
+
+      // Create new controller instance
+      const HomeController = require('../../public/app/home/home.controller.js');
+      controller = new HomeController($scope, $location, $log, AssessmentFactory);
+      
+      // Check that loading is true before promise resolves
       expect($scope.loading).toBe(true);
+      
+      // Resolve the promise and verify loading becomes false
+      resolvePromise([]);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect($scope.loading).toBe(false);
     });
 
     test('should call AssessmentFactory.getMyAssessments with user UPN', () => {
@@ -151,15 +153,8 @@ describe('HomeController', () => {
     });
 
     test('navigate should change document location', () => {
-      const originalLocation = document.location;
-      delete document.location;
-      document.location = { href: '' };
-
       $scope.navigate('test-id-123');
-
-      expect(document.location.href).toBe('#/assessments/test-id-123');
-
-      document.location = originalLocation;
+      expect($location.path).toHaveBeenCalledWith('/assessments/test-id-123');
     });
   });
 

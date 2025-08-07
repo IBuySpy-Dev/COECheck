@@ -214,9 +214,30 @@ describe('NewAssessmentController', () => {
     });
 
     test('should load groups', async () => {
+      // Reset mocks and create a new controller to test initial state
+      jest.clearAllMocks();
+      $scope = {};
+      
+      // Make the Promises not resolve immediately
+      let resolveGroupsPromise, resolveSchemaPromise;
+      GroupFactory.getData = jest.fn(() => new Promise(resolve => {
+        resolveGroupsPromise = resolve;
+      }));
+      SchemaFactory.getData = jest.fn(() => new Promise(resolve => {
+        resolveSchemaPromise = resolve;
+      }));
+
+      // Create new controller instance
+      const NewAssessmentController = require('../../public/app/assessments/new/new-assessment.controller.js');
+      controller = new NewAssessmentController($scope, $location, $routeParams, $log, $window, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal);
+      
+      // Check that loading is true before promises resolve
       expect($scope.loadingGroups).toBe(true);
       expect(GroupFactory.getData).toHaveBeenCalled();
       
+      // Resolve the promises and verify loading becomes false
+      resolveGroupsPromise([{ id: '1', title: 'Group 1' }, { id: '2', title: 'Group 2' }]);
+      resolveSchemaPromise({ version: '1.0', values: {} });
       await new Promise(resolve => setTimeout(resolve, 0));
       
       expect($scope.groups).toHaveLength(2);
@@ -302,7 +323,7 @@ describe('NewAssessmentController', () => {
     });
 
     test('should handle submission errors', async () => {
-      AssessmentFactory.createAssessment.mockRejectedValueOnce(new Error('Submission failed'));
+      AssessmentFactory.createAssessment.mockImplementation(() => Promise.reject(new Error('Submission failed')));
       
       try {
         await $scope.submitAssessment();

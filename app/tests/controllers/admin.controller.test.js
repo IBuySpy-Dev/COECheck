@@ -128,9 +128,34 @@ describe('AdminController', () => {
       expect($log.info).toHaveBeenCalledWith('AdminController activated');
     });
 
-    test('should set loading indicators to true initially', () => {
+    test('should set loading indicators to true initially', async () => {
+      // Reset mocks and create a new controller to test initial state
+      jest.clearAllMocks();
+      $scope = {};
+      
+      // Make the Promises not resolve immediately
+      let resolveGroupsPromise, resolveAssessmentsPromise;
+      GroupFactory.getData = jest.fn(() => new Promise(resolve => {
+        resolveGroupsPromise = resolve;
+      }));
+      AssessmentFactory.getAssessments = jest.fn(() => new Promise(resolve => {
+        resolveAssessmentsPromise = resolve;
+      }));
+
+      // Create new controller instance
+      const AdminController = require('../../public/app/admin/admin.controller.js');
+      controller = new AdminController($scope, $location, $log, GroupFactory, AssessmentFactory, BootstrapModal);
+      
+      // Check that loading indicators are true before promises resolve
       expect($scope.loadingGroups).toBe(true);
       expect($scope.loadingAssessments).toBe(true);
+      
+      // Resolve the promises and verify loading becomes false
+      resolveGroupsPromise([]);
+      resolveAssessmentsPromise([]);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect($scope.loadingGroups).toBe(false);
+      expect($scope.loadingAssessments).toBe(false);
     });
 
     test('should call GroupFactory.getData to load groups', () => {
@@ -281,7 +306,7 @@ describe('AdminController', () => {
 
     test('should handle delete error', async () => {
       global.confirm.mockReturnValue(true);
-      GroupFactory.deleteGroup.mockRejectedValueOnce(new Error('Delete failed'));
+      GroupFactory.deleteGroup.mockImplementation(() => Promise.reject(new Error('Delete failed')));
       const groupToDelete = $scope.groups[0];
       
       try {
@@ -294,27 +319,13 @@ describe('AdminController', () => {
 
   describe('Navigation', () => {
     test('should navigate to group page', () => {
-      const originalLocation = document.location;
-      delete document.location;
-      document.location = { href: '' };
-
       $scope.navigateGroup('test-group');
-
-      expect(document.location.href).toBe('#/groups/test-group');
-
-      document.location = originalLocation;
+      expect($location.path).toHaveBeenCalledWith('/groups/test-group');
     });
 
     test('should navigate to assessment page', () => {
-      const originalLocation = document.location;
-      delete document.location;
-      document.location = { href: '' };
-
       $scope.navigateAssessment('test-assessment-123');
-
-      expect(document.location.href).toBe('#/assessments/test-assessment-123');
-
-      document.location = originalLocation;
+      expect($location.path).toHaveBeenCalledWith('/assessments/test-assessment-123');
     });
   });
 

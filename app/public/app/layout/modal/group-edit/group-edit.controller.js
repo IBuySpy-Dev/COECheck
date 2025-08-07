@@ -28,7 +28,7 @@
             // use factory to create new group
             GroupFactory.editGroup($scope.group).then(function(result) {
 
-                if (result === false) {
+                if (result === false || !result) {
                     console.log('There was an issue editing the group');
                 }
                 else {
@@ -38,6 +38,11 @@
                 // close modal
                 $scope.$uibModalInstance.close(result);
 
+            }).catch(function(error) {
+                console.error('Error editing group:', error);
+                // You can also display an error message to the user here
+                // For now, just close the modal
+                $scope.$uibModalInstance.dismiss('error');
             });
 
         };

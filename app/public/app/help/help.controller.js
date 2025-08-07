@@ -14,7 +14,8 @@
         ////////////////
 
         function activate() {
-
+            $scope.loading = true;
+            
             $log.info('HelpController activated');
 
             getData();
@@ -22,8 +23,7 @@
         }       
 
         function getData() {
-
-            $scope.loading = true;
+            // loading indicator already set in activate()
 
             // get all Groups
             DocumentationFactory.getHelp().then(function (results) {
@@ -38,6 +38,11 @@
 
         }
 
+    }
+
+    // Export for testing
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = HelpController;
     }
 
 })();

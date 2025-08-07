@@ -29,7 +29,7 @@ router.get('/', authenticate, function (req, res) {
             // Log the schema version
             console.info('Using schema version ' + result.feed[0].version);
 
-            // Return schema value
+            // Return schema value directly (not as array)
             res.json(result.feed[0]);
 
         })

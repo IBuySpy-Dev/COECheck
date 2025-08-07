@@ -1,7 +1,6 @@
-[
-  {
-    "version": 1,
-    "values": {
+{
+  "version": 1,
+  "values": {
       "readiness": {
         "organizational_support": [
           {
@@ -2337,8 +2336,8 @@
             ]
           }
         ]
-      }
-    },
-    "id": "52b42c67-5cf1-9df8-2229-dac0cd219e6d",
-    "type": "Schema"
-  }]
+    }
+  },
+  "id": "52b42c67-5cf1-9df8-2229-dac0cd219e6d",
+  "type": "Schema"
+}

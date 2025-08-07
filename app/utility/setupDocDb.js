@@ -53,8 +53,11 @@ async function bootstrapCollection(client, config, collectionName, jsonFilePath)
         // Define collection link
         const collLink = `dbs/${config.database}/colls/${collectionName}`;
         
+        // Handle both array and single object formats
+        const documents = Array.isArray(sampleData) ? sampleData : [sampleData];
+        
         // Insert sample documents
-        for (const document of sampleData) {
+        for (const document of documents) {
             try {
                 await client.createDocumentAsync(collLink, document);
                 console.log(`Inserted document into ${collectionName}: ${document.id || 'unnamed'}`);

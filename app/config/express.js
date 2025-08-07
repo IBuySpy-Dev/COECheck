@@ -18,6 +18,19 @@ module.exports = function (app, express) {
     app.use(morgan('combined'));
     app.use(bodyParser.urlencoded({ extended: false }));
     app.use(bodyParser.json());
+    
+    // Add no-cache headers for JavaScript files in development
+    if (process.env.NODE_ENV === 'development') {
+        app.use((req, res, next) => {
+            if (req.url.endsWith('.js') || req.url.endsWith('.html')) {
+                res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+                res.setHeader('Pragma', 'no-cache');
+                res.setHeader('Expires', '0');
+            }
+            next();
+        });
+    }
+    
     app.use(express.static(path.join(__dirname, '../public')));
     app.use(favicon(path.join(__dirname, '../public/favicon.ico')));
 

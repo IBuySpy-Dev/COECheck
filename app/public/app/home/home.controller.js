@@ -22,7 +22,8 @@
         };
 
         function activate() {
-
+            $scope.loading = true;
+            
             $log.info('HomeController Activated');
             getData();
             setupDebugMode();
@@ -30,9 +31,7 @@
         }
 
         function getData() {
-
-            // show loading indicator
-            $scope.loading = true;
+            // loading indicator already set in activate()
 
             AssessmentFactory.getMyAssessments($scope.userInfo.profile.upn).then(function (results) {
 
@@ -56,4 +55,10 @@
         }
 
     }
+
+    // Export for testing
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = HomeController;
+    }
+
 })();

@@ -30,24 +30,10 @@ describe('HelpController', () => {
       }))
     };
 
-    // Load the controller file
-    require('../../public/app/help/help.controller.js');
+    // Import the actual controller
+    const HelpController = require('../../public/app/help/help.controller.js');
 
-    // Create controller instance (simulate Angular DI)
-    const HelpController = function($scope, $log, DocumentationFactory) {
-      const vm = this;
-
-      // Simulate activation
-      $log.info('HelpController activated');
-      
-      $scope.loading = true;
-
-      DocumentationFactory.getHelp().then(function(results) {
-        $scope.helpContent = results;
-        $scope.loading = false;
-      });
-    };
-
+    // Create controller instance using actual controller
     controller = new HelpController($scope, $log, DocumentationFactory);
   });
 
@@ -56,8 +42,28 @@ describe('HelpController', () => {
       expect($log.info).toHaveBeenCalledWith('HelpController activated');
     });
 
-    test('should set loading indicator to true initially', () => {
+    test('should set loading indicator to true initially', async () => {
+      // Reset mocks and create a new controller to test initial state
+      jest.clearAllMocks();
+      $scope = {};
+      
+      // Make the Promise not resolve immediately
+      let resolvePromise;
+      DocumentationFactory.getHelp = jest.fn(() => new Promise(resolve => {
+        resolvePromise = resolve;
+      }));
+
+      // Create new controller instance
+      const HelpController = require('../../public/app/help/help.controller.js');
+      controller = new HelpController($scope, $log, DocumentationFactory);
+      
+      // Check that loading is true before promise resolves
       expect($scope.loading).toBe(true);
+      
+      // Resolve the promise and verify loading becomes false
+      resolvePromise({ content: 'Help content' });
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect($scope.loading).toBe(false);
     });
 
     test('should call DocumentationFactory.getHelp to load help content', () => {
@@ -303,10 +309,29 @@ describe('HelpController', () => {
       expect($scope.loading).toBe(false);
     });
 
-    test('should handle controller lifecycle correctly', () => {
+    test('should handle controller lifecycle correctly', async () => {
+      // Reset mocks and create a new controller to test initial state
+      jest.clearAllMocks();
+      $scope = {};
+      
+      // Make the Promise not resolve immediately
+      let resolvePromise;
+      DocumentationFactory.getHelp = jest.fn(() => new Promise(resolve => {
+        resolvePromise = resolve;
+      }));
+
+      // Create new controller instance
+      const HelpController = require('../../public/app/help/help.controller.js');
+      controller = new HelpController($scope, $log, DocumentationFactory);
+      
       expect($log.info).toHaveBeenCalledWith('HelpController activated');
       expect(DocumentationFactory.getHelp).toHaveBeenCalledTimes(1);
       expect($scope.loading).toBe(true);
+      
+      // Resolve the promise and verify loading becomes false
+      resolvePromise({ content: 'Help content' });
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect($scope.loading).toBe(false);
     });
   });
 });

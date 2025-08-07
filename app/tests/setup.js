@@ -76,6 +76,17 @@ global.msal = {
   PublicClientApplication: jest.fn()
 };
 
+// Mock $location service
+global.$location = {
+  path: jest.fn(),
+  search: jest.fn(() => ({})),
+  url: jest.fn(),
+  protocol: jest.fn(() => 'http'),
+  host: jest.fn(() => 'localhost'),
+  port: jest.fn(() => 3000),
+  absUrl: jest.fn(() => 'http://localhost:3000')
+};
+
 // Suppress console.log in tests unless specifically testing it
 global.console = {
   ...global.console,

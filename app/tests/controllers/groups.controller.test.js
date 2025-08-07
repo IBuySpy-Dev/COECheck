@@ -1,3 +1,6 @@
+// Test the actual controller logic
+const GroupsController = require('../../public/app/groups/groups.controller.js');
+
 describe('GroupsController', () => {
   let $scope, $location, $log, GroupFactory, AssessmentFactory, controller;
 
@@ -26,27 +29,7 @@ describe('GroupsController', () => {
       getAssessments: jest.fn()
     };
 
-    // Load the controller file
-    require('../../public/app/groups/groups.controller.js');
-
-    // Create controller instance (simulate Angular DI)
-    const GroupsController = function($scope, $location, $log, GroupFactory, AssessmentFactory) {
-      const vm = this;
-
-      // Simulate controller initialization
-      $log.info('GroupsController Activated');
-      $scope.loading = true;
-
-      GroupFactory.getData().then(function(results) {
-        $scope.groups = results;
-        $scope.loading = false;
-      });
-
-      $scope.navigate = function(name) {
-        document.location.href = '#/groups/' + name;
-      };
-    };
-
+    // Create the actual controller using the imported function
     controller = new GroupsController($scope, $location, $log, GroupFactory, AssessmentFactory);
   });
 
@@ -55,8 +38,27 @@ describe('GroupsController', () => {
       expect($log.info).toHaveBeenCalledWith('GroupsController Activated');
     });
 
-    test('should set loading indicator to true initially', () => {
+    test('should set loading indicator to true initially', async () => {
+      // Reset mocks and create a new controller to test initial state
+      jest.clearAllMocks();
+      $scope = {};
+      
+      // Make the Promise not resolve immediately
+      let resolvePromise;
+      GroupFactory.getData = jest.fn(() => new Promise(resolve => {
+        resolvePromise = resolve;
+      }));
+
+      // Create controller
+      new GroupsController($scope, $location, $log, GroupFactory, AssessmentFactory);
+      
+      // Check that loading is true before promise resolves
       expect($scope.loading).toBe(true);
+      
+      // Resolve the promise and check loading becomes false
+      resolvePromise([]);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect($scope.loading).toBe(false);
     });
 
     test('should call GroupFactory.getData to load groups', () => {
@@ -118,39 +120,18 @@ describe('GroupsController', () => {
 
   describe('Navigation', () => {
     test('should navigate to specific group when navigate is called', () => {
-      const originalLocation = document.location;
-      delete document.location;
-      document.location = { href: '' };
-
       $scope.navigate('test-group-name');
-
-      expect(document.location.href).toBe('#/groups/test-group-name');
-
-      document.location = originalLocation;
+      expect($location.path).toHaveBeenCalledWith('/groups/test-group-name');
     });
 
     test('should handle special characters in group names', () => {
-      const originalLocation = document.location;
-      delete document.location;
-      document.location = { href: '' };
-
       $scope.navigate('group with spaces & symbols!');
-
-      expect(document.location.href).toBe('#/groups/group with spaces & symbols!');
-
-      document.location = originalLocation;
+      expect($location.path).toHaveBeenCalledWith('/groups/group with spaces & symbols!');
     });
 
     test('should handle empty group names', () => {
-      const originalLocation = document.location;
-      delete document.location;
-      document.location = { href: '' };
-
       $scope.navigate('');
-
-      expect(document.location.href).toBe('#/groups/');
-
-      document.location = originalLocation;
+      expect($location.path).toHaveBeenCalledWith('/groups/');
     });
   });
 

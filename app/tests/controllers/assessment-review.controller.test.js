@@ -129,8 +129,32 @@ describe('AssessmentReviewController', () => {
       expect($log.info).toHaveBeenCalledWith('AssessmentReviewController activated');
     });
 
-    test('should set loading indicator to true initially', () => {
+    test('should set loading indicator to true initially', async () => {
+      // Reset mocks and create a new controller to test initial state
+      jest.clearAllMocks();
+      $scope = {};
+      
+      // Make the Promises not resolve immediately
+      let resolveSchemaPromise, resolveAssessmentPromise;
+      SchemaFactory.getData = jest.fn(() => new Promise(resolve => {
+        resolveSchemaPromise = resolve;
+      }));
+      AssessmentFactory.getAssessment = jest.fn(() => new Promise(resolve => {
+        resolveAssessmentPromise = resolve;
+      }));
+
+      // Create new controller instance
+      const AssessmentReviewController = require('../../public/app/assessments/review/assessment-review.controller.js');
+      controller = new AssessmentReviewController($scope, $location, $routeParams, $log, $window, SchemaFactory, AssessmentFactory);
+      
+      // Check that loading is true before promises resolve
       expect($scope.loading).toBe(true);
+      
+      // Resolve the promises and verify loading becomes false
+      resolveSchemaPromise({ version: '1.0' });
+      resolveAssessmentPromise({ id: 'test', score: { overall: 85 } });
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect($scope.loading).toBe(false);
     });
 
     test('should set share URL', () => {
@@ -245,7 +269,7 @@ describe('AssessmentReviewController', () => {
 
     test('should handle delete errors gracefully', async () => {
       global.confirm.mockReturnValue(true);
-      AssessmentFactory.deleteAssessment.mockRejectedValueOnce(new Error('Delete failed'));
+      AssessmentFactory.deleteAssessment.mockImplementation(() => Promise.reject(new Error('Delete failed')));
       
       try {
         await $scope.deleteAssessment('test-assessment-123');

@@ -10,26 +10,63 @@
     function GroupNewModalController($scope, $log, GroupFactory) {
         console.log('[Modal] Controller initializing. Scope:', $scope);
         console.log('[Modal] Scope parent:', $scope.$parent);
+        console.log('[Modal] Scope root:', $scope.$root);
         
-        // Ensure $uibModalInstance is available on $scope if passed as a local (for Bootstrap 5 custom modal service)
-        if (typeof $scope.$uibModalInstance === 'undefined' && typeof window !== 'undefined') {
-            // Try to find modal instance from parent scope or fallback
-            var parent = $scope.$parent;
-            while (parent) {
-                if (parent.$uibModalInstance) {
-                    $scope.$uibModalInstance = parent.$uibModalInstance;
-                    console.log('[Modal] Found $uibModalInstance on parent scope');
-                    break;
-                }
-                parent = parent.$parent;
-            }
+        // Find and set the modalScope to ensure alertMessage is accessible to ng-include
+        var modalScope = $scope;
+        // If we're inside ng-include, go up one level to the modal scope
+        if ($scope.$parent && $scope.$parent.$uibModalInstance) {
+            modalScope = $scope.$parent;
         }
+        console.log('[Modal] Using modalScope:', modalScope);
+        
+        // Initialize alertMessage on the correct scope level
+        $scope.alertMessage = '';
+        modalScope.alertMessage = '';
+        
+        // Set up bidirectional sync for alertMessage
+        $scope.$watch('alertMessage', function(newVal) {
+            if (modalScope !== $scope) {
+                modalScope.alertMessage = newVal;
+            }
+        });
+        
+        if (modalScope !== $scope) {
+            modalScope.$watch('alertMessage', function(newVal) {
+                $scope.alertMessage = newVal;
+            });
+        }
+        
+        // Ensure $uibModalInstance is available
+        if (!$scope.$uibModalInstance) {
+            $scope.$uibModalInstance = modalScope.$uibModalInstance;
+        }
+        
+        // Initialize the group data object
+        $scope.groupData = { name: '' };
         
         console.log('[Modal] Final $uibModalInstance:', $scope.$uibModalInstance);
         activate();
 
         function activate() {
             $log.info('GroupNewModalController Activated');
+            
+            // Add keyboard event listener for Escape key
+            function handleKeydown(event) {
+                if (event.key === 'Escape' || event.keyCode === 27) {
+                    $scope.$apply(function() {
+                        cancel();
+                    });
+                }
+            }
+            
+            // Add event listener when modal opens
+            document.addEventListener('keydown', handleKeydown);
+            
+            // Clean up event listener when scope is destroyed
+            $scope.$on('$destroy', function() {
+                document.removeEventListener('keydown', handleKeydown);
+            });
         }
 
         // Define controller functions
@@ -38,41 +75,79 @@
             console.log('[Modal] Current scope:', $scope);
             console.log('[Modal] Modal instance:', $scope.$uibModalInstance);
             
-            var name = $scope.newGroupName;
+            var name = $scope.groupData.name;
             console.log('[Modal] Group name entered:', name);
+            
+            // Find the correct scope for alertMessage (the one ng-include can see)
+            var alertScope = $scope;
+            if ($scope.$parent && $scope.$parent.$uibModalInstance) {
+                alertScope = $scope.$parent;
+            }
             
             // Clear previous alert message
             $scope.alertMessage = '';
+            alertScope.alertMessage = '';
             console.log('[Modal] Cleared alertMessage');
             
-            if (!name) {
+            if (!name || name.trim() === '') {
                 $log.error('[Modal] No group name entered');
-                $scope.alertMessage = 'Please enter a group name.';
-                console.log('[Modal] Set alertMessage to:', $scope.alertMessage);
-                $scope.$apply(); // Force digest cycle
+                var errorMsg = 'Please enter a group name.';
+                $scope.alertMessage = errorMsg;
+                alertScope.alertMessage = errorMsg;
+                console.log('[Modal] Set alertMessage to:', errorMsg);
+                
+                // Force digest cycle if not already in progress
+                if (!$scope.$$phase) {
+                    $scope.$apply();
+                }
                 return;
             }
+            
             if (!$scope.$uibModalInstance || typeof $scope.$uibModalInstance.dismiss !== 'function' || typeof $scope.$uibModalInstance.close !== 'function') {
                 $log.error('[Modal] $uibModalInstance is missing or invalid on $scope', $scope.$uibModalInstance);
-                $scope.alertMessage = 'Modal instance error.';
-                console.log('[Modal] Set alertMessage to modal instance error:', $scope.alertMessage);
-                $scope.$apply(); // Force digest cycle
+                var errorMsg = 'Modal instance error.';
+                $scope.alertMessage = errorMsg;
+                alertScope.alertMessage = errorMsg;
+                console.log('[Modal] Set alertMessage to modal instance error:', errorMsg);
+                
+                // Force digest cycle if not already in progress
+                if (!$scope.$$phase) {
+                    $scope.$apply();
+                }
                 return;
             }
             GroupFactory.addGroup(name).then(function (result) {
                 console.log('[Modal] GroupFactory.addGroup resolved:', result);
                 if (!result || typeof result !== 'object' || !result.title) {
                     $log.error('[Modal] addGroup returned invalid result:', result);
-                    $scope.alertMessage = 'Failed to create group. (Is the backend running?)';
-                    $scope.$uibModalInstance.dismiss('error');
+                    var errorMsg = 'Failed to create group. (Is the backend running?)';
+                    $scope.alertMessage = errorMsg;
+                    var alertScope = $scope;
+                    if ($scope.$parent && $scope.$parent.$uibModalInstance) {
+                        alertScope = $scope.$parent;
+                        alertScope.alertMessage = errorMsg;
+                    }
+                    
+                    // Force digest cycle if not already in progress
+                    if (!$scope.$$phase) {
+                        $scope.$apply();
+                    }
                     return;
                 }
                 $scope.$uibModalInstance.close(result);
             }).catch(function (err) {
                 $log.error('[Modal] addGroup error:', err);
-                $scope.alertMessage = 'Error creating group: ' + (err && err.message ? err.message : err);
-                if ($scope.$uibModalInstance && typeof $scope.$uibModalInstance.dismiss === 'function') {
-                    $scope.$uibModalInstance.dismiss('error');
+                var errorMsg = 'Error creating group: ' + (err && err.message ? err.message : err);
+                $scope.alertMessage = errorMsg;
+                var alertScope = $scope;
+                if ($scope.$parent && $scope.$parent.$uibModalInstance) {
+                    alertScope = $scope.$parent;
+                    alertScope.alertMessage = errorMsg;
+                }
+                
+                // Force digest cycle if not already in progress
+                if (!$scope.$$phase) {
+                    $scope.$apply();
                 }
             });
         }
@@ -113,23 +188,10 @@
         $scope.submitGroup = submitGroup;
         $scope.cancel = cancel;
         
-        // Also assign to parent scope so ng-include scope can access them
-        if ($scope.$parent) {
+        // Also assign to modal scope if we're in ng-include
+        if ($scope.$parent && $scope.$parent.$uibModalInstance) {
             $scope.$parent.submitGroup = submitGroup;
             $scope.$parent.cancel = cancel;
-            $scope.$parent.alertMessage = $scope.alertMessage;
-            
-            // Make sure alertMessage updates are synced
-            $scope.$watch('alertMessage', function(newVal) {
-                if ($scope.$parent) {
-                    $scope.$parent.alertMessage = newVal;
-                }
-            });
-            
-            if ($scope.$parent.$parent) {
-                $scope.$parent.$parent.submitGroup = submitGroup;
-                $scope.$parent.$parent.cancel = cancel;
-            }
         }
 
     }

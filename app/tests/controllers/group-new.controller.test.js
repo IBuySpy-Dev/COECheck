@@ -1,4 +1,4 @@
-const angular = require('angular');
+// No need to require angular - it's provided by setup.js
 require('../../public/app/layout/modal/group-new/group-new.controller');
 
 describe('GroupNewModalController', function () {
@@ -13,7 +13,7 @@ describe('GroupNewModalController', function () {
         });
         // Mock GroupFactory
         GroupFactory = {
-            addGroup: jasmine.createSpy('addGroup').and.returnValue(Promise.resolve({ title: 'Test Group' }))
+            addGroup: jest.fn().mockResolvedValue({ title: 'Test Group' })
         };
         $scope = $rootScope.$new();
         $scope.$uibModalInstance = {

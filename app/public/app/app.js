@@ -36,6 +36,7 @@
 			'ngSanitize',
 
 			// Vendor Modules
+			'ui.bootstrap',
 			'ApplicationInsightsModule'
 			//'ng-fx'
 

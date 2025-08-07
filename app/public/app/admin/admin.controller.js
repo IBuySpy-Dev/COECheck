@@ -15,7 +15,9 @@
         ////////////////
 
         function activate() {
-
+            $scope.loadingGroups = true;
+            $scope.loadingAssessments = true;
+            
             $log.info('AdminController activated');
 
             getData();
@@ -114,8 +116,7 @@
         }
 
         function getGroups() {
-
-            $scope.loadingGroups = true;
+            // loading indicator already set in activate()
 
             // get all Groups
             GroupFactory.getData().then(function(results) {
@@ -131,8 +132,7 @@
         }
 
         function getAssessments() {
-
-            $scope.loadingAssessments = true;
+            // loading indicator already set in activate()
 
             AssessmentFactory.getAssessments().then(function(results) {
 
@@ -148,6 +148,11 @@
 
         }
 
+    }
+
+    // Export for testing
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = AdminController;
     }
 
 })();

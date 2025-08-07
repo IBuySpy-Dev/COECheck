@@ -18,16 +18,16 @@
         };
 
         function activate() {
-
+            // show loading indicator immediately
+            $scope.loading = true;
+            
             $log.info('GroupsController Activated');
             getData();
 
         }
 
         function getData() {
-
-            // show loading indicator
-            $scope.loading = true;
+            // loading indicator already set in activate()
 
             GroupFactory.getData().then(function(results) {
 
@@ -42,5 +42,10 @@
         }
 
     }
-    
+
+    // Export for testing
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = GroupsController;
+    }
+
 })();
