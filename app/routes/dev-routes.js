@@ -10,7 +10,7 @@ function getAssessments(req, res) {
     try {
         const path = require('path');
         const fs = require('fs');
-        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -33,7 +33,7 @@ function getMyAssessments(req, res) {
         const upn = req.body.upn;
         const path = require('path');
         const fs = require('fs');
-        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -58,7 +58,7 @@ function getAssessment(req, res) {
         const assessmentId = req.params.id;
         const path = require('path');
         const fs = require('fs');
-        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -85,7 +85,7 @@ function getGroupAssessments(req, res) {
         const groupName = req.params.name;
         const path = require('path');
         const fs = require('fs');
-        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -110,7 +110,7 @@ function getGroups(req, res) {
         // In development mode, serve the local groups.json file
         const path = require('path');
         const fs = require('fs');
-        const groupsPath = path.join(__dirname, '../config/documents/groups.json');
+        const groupsPath = path.join(__dirname, '../config/documents/coecheck/data/groups.json');
         
         if (fs.existsSync(groupsPath)) {
             const groupsData = fs.readFileSync(groupsPath, 'utf8');
@@ -137,7 +137,7 @@ function addGroup(req, res) {
         
         const path = require('path');
         const fs = require('fs');
-        const groupsPath = path.join(__dirname, '../config/documents/groups.json');
+        const groupsPath = path.join(__dirname, '../config/documents/coecheck/data/groups.json');
         
         // Read existing groups
         let groups = [];
@@ -180,7 +180,7 @@ function getSchema(req, res) {
         // In development mode, serve the local schema.json file
         const path = require('path');
         const fs = require('fs');
-        const schemaPath = path.join(__dirname, '../config/documents/schema.json');
+        const schemaPath = path.join(__dirname, '../config/documents/coecheck/schemas/schema.json');
         
         if (fs.existsSync(schemaPath)) {
             const schemaData = fs.readFileSync(schemaPath, 'utf8');
@@ -198,7 +198,7 @@ function getSchema(req, res) {
 // A basic placeholder for assessments route
 function getAssessments(req, res) {
     try {
-        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -220,7 +220,7 @@ function getAssessments(req, res) {
 function getMyAssessments(req, res) {
     try {
         const upn = req.body.upn;
-        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -253,7 +253,7 @@ function createAssessment(req, res) {
         }
 
         // Read existing assessments
-        const assessmentsPath = path.join(__dirname, '../config/documents/assessments.json');
+        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
         let assessments = [];
         
         if (fs.existsSync(assessmentsPath)) {
@@ -292,7 +292,7 @@ function editGroup(req, res) {
         
         const path = require('path');
         const fs = require('fs');
-        const groupsPath = path.join(__dirname, '../config/documents/groups.json');
+        const groupsPath = path.join(__dirname, '../config/documents/coecheck/data/groups.json');
         
         // Read existing groups
         let groups = [];

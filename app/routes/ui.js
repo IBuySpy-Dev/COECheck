@@ -17,7 +17,7 @@ router.get('/:pageKey', async (req, res) => {
     // In development mode, try local files first
     if (process.env.NODE_ENV === 'development') {
       // Try config documents first
-      const configFilePath = path.join(__dirname, `../config/documents/${pageKey}-ui.json`);
+      const configFilePath = path.join(__dirname, `../config/documents/coecheck/ui/${pageKey}-ui.json`);
       if (fs.existsSync(configFilePath)) {
         const fileData = fs.readFileSync(configFilePath, 'utf8');
         return res.json(JSON.parse(fileData));
@@ -46,7 +46,7 @@ router.get('/:pageKey', async (req, res) => {
     }
     
     // Fallback to local file if not found in Cosmos
-    const configFilePath = path.join(__dirname, `../config/documents/${pageKey}-ui.json`);
+    const configFilePath = path.join(__dirname, `../config/documents/coecheck/ui/${pageKey}-ui.json`);
     if (fs.existsSync(configFilePath)) {
       const fileData = fs.readFileSync(configFilePath, 'utf8');
       return res.json(JSON.parse(fileData));
@@ -65,7 +65,7 @@ router.get('/:pageKey', async (req, res) => {
     // In case of any error, try fallback to local files
     const pageKey = req.params.pageKey;
     try {
-      const configFilePath = path.join(__dirname, `../config/documents/${pageKey}-ui.json`);
+      const configFilePath = path.join(__dirname, `../config/documents/coecheck/ui/${pageKey}-ui.json`);
       if (fs.existsSync(configFilePath)) {
         const fileData = fs.readFileSync(configFilePath, 'utf8');
         return res.json(JSON.parse(fileData));
