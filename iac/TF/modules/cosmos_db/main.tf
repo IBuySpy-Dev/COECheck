@@ -7,6 +7,12 @@ resource "azurerm_cosmosdb_account" "cosmos_db" {
 
   # Enable AAD authentication and disable local auth for security
   local_authentication_disabled = true
+  
+  # IP firewall configuration - allow specific IPs and Azure Portal access
+  ip_range_filter = var.allowed_ip_ranges
+  
+  # Enable virtual network filtering for additional security
+  is_virtual_network_filter_enabled = false
 
   consistency_policy {
     consistency_level = "Session"

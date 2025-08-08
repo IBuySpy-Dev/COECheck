@@ -1,3 +1,8 @@
+output "search_service_name" {
+  description = "The name of the Azure Search service"
+  value       = azurerm_search_service.coecheck_search.name
+}
+
 output "primary_key" {
   description = "The primary key for the Azure Search service"
   value       = azurerm_search_service.coecheck_search.primary_key

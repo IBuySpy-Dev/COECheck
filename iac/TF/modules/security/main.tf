@@ -1,11 +1,20 @@
+# Local values for tag management with resource-specific overrides
+locals {
+  # Base tags from variable input
+  base_tags = var.tags
+  
+  # Resource-specific tag overrides
+  identity_tags = merge(local.base_tags, {
+    Purpose = "Managed-Identity"
+  })
+}
+
 # Create user-assigned managed identity
 resource "azurerm_user_assigned_identity" "app_identity" {
   name                = "id-${var.app_name}"
   resource_group_name = var.resource_group_name
   location            = var.location
-  tags = {
-    application = var.app_name
-  }
+  tags = local.identity_tags
 }
 
 # Create Azure AD application registration
@@ -13,7 +22,7 @@ resource "azuread_application" "app_registration" {
   display_name = "app-${var.app_name}"
   
   web {
-    redirect_uris = ["https://${var.app_name}.azurewebsites.net/.auth/login/aad/callback"]
+    redirect_uris = ["https://${var.app_name}.azurewebsites.net/.auth/login/aad/callback"] 
     implicit_grant {
       access_token_issuance_enabled = true
       id_token_issuance_enabled     = true
@@ -29,8 +38,8 @@ resource "azuread_service_principal" "app_sp" {
 # Create a client secret for the application
 resource "azuread_application_password" "app_password" {
   application_id = azuread_application.app_registration.id
-  display_name   = "coecheck-app-secret"
-  end_date       = "2099-01-01T00:00:00Z"
+  display_name   = var.client_secret_display_name
+  end_date       = var.client_secret_end_date
 }
 
 # Assign Storage Blob Data Contributor role to managed identity

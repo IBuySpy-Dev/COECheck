@@ -73,3 +73,87 @@ variable "cosmos_db_database_name" {
   type        = string
   default     = "coecheck"
 }
+
+variable "apim_name" {
+  description = "Name of the Azure API Management service"
+  type        = string
+  default     = "apim-REDACTED"
+}
+
+variable "apim_publisher_email" {
+  description = "Publisher email for the API Management service"
+  type        = string
+  default     = "admin@coecheck.com"
+}
+
+variable "apim_sku_name" {
+  description = "SKU name for the API Management service"
+  type        = string
+  default     = "Developer_1"
+}
+
+variable "cosmos_allowed_ip_ranges" {
+  description = "List of IP address ranges allowed to access Cosmos DB"
+  type        = list(string)
+  default     = [
+    "0.0.0.0",        # Allow all (for development)
+    "REDACTED-IP-1",  # Azure Portal access
+    "REDACTED-IP-2",   # Azure Portal access  
+    "REDACTED-IP-3",    # Azure Portal access
+    "REDACTED-IP-4",   # Azure Portal access
+    "REDACTED-IP-5"   # Azure Portal access
+  ]
+}
+
+variable "managed_storage_account_name" {
+  description = "Name of the managed storage account"
+  type        = string
+  default     = "st-REDACTEDmi"
+}
+
+variable "cdn_location" {
+  description = "Location for CDN resources"
+  type        = string
+  default     = "westeurope"
+}
+
+variable "cosmos_containers" {
+  description = "List of Cosmos DB containers to create"
+  type        = list(string)
+  default     = ["Assessments", "Groups", "Schema"]
+}
+
+variable "app_service_plan_sku" {
+  description = "SKU for the App Service Plan"
+  type        = string
+  default     = "B1"
+}
+
+variable "azure_search_sku" {
+  description = "SKU for Azure Search service"
+  type        = string
+  default     = "basic"
+}
+
+# Global tagging variables
+variable "common_tags" {
+  description = "Common tags to apply to all resources"
+  type        = map(string)
+  default = {
+    Environment = "Production"
+    Application = "COECheck"
+    ManagedBy   = "Terraform"
+  }
+}
+
+variable "environment" {
+  description = "Environment name (e.g., dev, test, prod)"
+  type        = string
+  default     = "Production"
+}
+
+variable "application_name" {
+  description = "Name of the application"
+  type        = string
+  default     = "COECheck"
+}

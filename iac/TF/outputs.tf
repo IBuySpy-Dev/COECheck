@@ -3,6 +3,45 @@ output "managed_storage_url" {
   value       = "https://${azurerm_storage_account.managed_storage.name}.z1.web.core.windows.net/"
 }
 
+output "deployment_summary" {
+  description = "Summary of deployment information"
+  value = {
+    app_service_name           = module.app_service.app_service_name
+    app_service_url           = "https://${module.app_service.app_service_default_hostname}"
+    cosmos_db_endpoint        = module.cosmos_db.cosmos_db_endpoint
+    cosmos_database_name      = module.cosmos_db.cosmos_database_name
+    managed_identity_client_id = module.security.user_assigned_identity_client_id
+    use_managed_identity      = true
+    local_auth_disabled       = true
+  }
+}
+
+# API Management outputs
+output "apim_name" {
+  description = "Name of the API Management service"
+  value       = module.apim.apim_name
+}
+
+output "apim_gateway_url" {
+  description = "Gateway URL of the API Management service"
+  value       = module.apim.apim_gateway_url
+}
+
+output "apim_management_url" {
+  description = "Management URL of the API Management service"
+  value       = module.apim.apim_management_url
+}
+
+output "apim_portal_url" {
+  description = "Developer portal URL of the API Management service"
+  value       = module.apim.apim_portal_url
+}
+
+output "apim_principal_id" {
+  description = "Principal ID of the API Management system-assigned identity"
+  value       = module.apim.apim_principal_id
+}
+
 output "cdn_endpoint_url" {
   description = "The URL of the CDN endpoint"
   value       = "https://${azurerm_cdn_endpoint.cdn_endpoint.fqdn}"
@@ -108,20 +147,18 @@ output "current_user_object_id" {
   value       = data.azurerm_client_config.current.object_id
 }
 
+# Standardized App Service outputs using module references
 output "app_service_url" {
-  description = "The URL of the deployed App Service"
-  value       = "https://${var.app_service_name}.azurewebsites.net"
+  description = "The URL of the App Service"
+  value       = "https://${module.app_service.app_service_default_hostname}"
 }
 
-# Configuration summary for deployment
-output "deployment_summary" {
-  description = "Summary of key deployment information"
-  value = {
-    app_service_name           = var.app_service_name
-    cosmos_db_endpoint        = module.cosmos_db.cosmos_db_endpoint
-    cosmos_database_name      = module.cosmos_db.cosmos_database_name
-    managed_identity_client_id = module.security.user_assigned_identity_client_id
-    use_managed_identity      = true
-    local_auth_disabled       = true
-  }
+output "app_service_name" {
+  description = "The name of the App Service"
+  value       = module.app_service.app_service_name
+}
+
+output "app_service_plan_id" {
+  description = "The ID of the App Service Plan"
+  value       = module.app_service_plan.app_service_plan_id
 }

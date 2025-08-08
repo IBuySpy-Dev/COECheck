@@ -12,3 +12,9 @@ variable "resource_group_name" {
   description = "Name of the Azure Resource Group"
   type        = string
 }
+
+variable "sku_name" {
+  description = "SKU name for the App Service Plan"
+  type        = string
+  default     = "B1"
+}
