@@ -1,0 +1,92 @@
+{
+  "title": "New Infrastructure SE Skills Assessment",
+  "subtitle": "Start your infrastructure solutions engineering skills evaluation",
+  "description": "Begin a new Infrastructure SE Skills Assessment to evaluate your expertise in Azure infrastructure services, cloud architecture, and customer engagement. Receive personalized development recommendations based on your current skill level.",
+  "form": {
+    "title": "Assessment Information",
+    "description": "Please provide the following information to begin your Infrastructure SE skills assessment.",
+    "fields": [
+      {
+        "id": "userName",
+        "label": "Full Name",
+        "type": "text",
+        "required": true,
+        "placeholder": "Enter your full name"
+      },
+      {
+        "id": "userEmail", 
+        "label": "Email Address",
+        "type": "email",
+        "required": true,
+        "placeholder": "Enter your email address"
+      },
+      {
+        "id": "userRole",
+        "label": "Current Role",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "value": "", "text": "Select your role" },
+          { "value": "infra-se", "text": "Infrastructure Solutions Engineer" },
+          { "value": "senior-infra-se", "text": "Senior Infrastructure Solutions Engineer" },
+          { "value": "cloud-architect", "text": "Cloud Architect" },
+          { "value": "infra-consultant", "text": "Infrastructure Consultant" },
+          { "value": "devops-engineer", "text": "DevOps Engineer" },
+          { "value": "sysadmin", "text": "System Administrator" },
+          { "value": "network-engineer", "text": "Network Engineer" },
+          { "value": "other", "text": "Other" }
+        ]
+      },
+      {
+        "id": "experience",
+        "label": "Years of Experience with Azure Infrastructure",
+        "type": "select",
+        "required": true,
+        "options": [
+          { "value": "", "text": "Select experience level" },
+          { "value": "0-1", "text": "0-1 years" },
+          { "value": "1-3", "text": "1-3 years" },
+          { "value": "3-5", "text": "3-5 years" },
+          { "value": "5-10", "text": "5-10 years" },
+          { "value": "10+", "text": "10+ years" }
+        ]
+      },
+      {
+        "id": "focusAreas",
+        "label": "Primary Focus Areas",
+        "type": "multiselect",
+        "required": false,
+        "description": "Select the areas you work with most frequently",
+        "options": [
+          { "value": "compute", "text": "Azure Compute (VMs, Scale Sets)" },
+          { "value": "networking", "text": "Azure Networking" },
+          { "value": "storage", "text": "Azure Storage Solutions" },
+          { "value": "security", "text": "Azure Security & Identity" },
+          { "value": "monitoring", "text": "Azure Monitor & Management" },
+          { "value": "containers", "text": "Container Services (AKS, ACI)" },
+          { "value": "serverless", "text": "Serverless & Functions" },
+          { "value": "hybrid", "text": "Hybrid & Multi-Cloud" }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "title": "Assessment Instructions",
+    "content": [
+      "This assessment covers 6 key skill areas for Infrastructure Solutions Engineers:",
+      "• **Azure Infrastructure Services** - Compute, networking, storage, and security",
+      "• **Azure Consumed Revenue (ACR)** - Cost optimization and infrastructure service consumption",
+      "• **Azure Marketplace & Partner Solutions** - ISV integrations and partner collaboration",
+      "• **Cloud Architecture & Design** - Well-architected framework and best practices",
+      "• **Sales Skills** - Technical sales and competitive positioning",
+      "• **Business Acumen** - Industry expertise and strategic alignment"
+    ],
+    "estimatedTime": "15-20 minutes"
+  },
+  "levels": {
+    "level_100": "Beginner",
+    "level_200": "Intermediate", 
+    "level_300": "Advanced",
+    "level_400": "Expert"
+  }
+}

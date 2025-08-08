@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "values": {
+    "unified_data_platform_analytics": {
+      "name": "Unified Data Platform & Analytics",
+      "description": "Skills related to Microsoft Fabric, Azure Synapse Analytics, Azure Purview for data governance, and Azure Databricks for building unified analytics platforms",
+      "level_100": {
+        "value": 100,
+        "description": "I have basic awareness of modern data platform concepts and understand the value of unified analytics",
+        "suggestedActions": [
+          "Complete Microsoft Fabric overview and fundamentals training",
+          "Learn Azure Synapse Analytics basic concepts and architecture",
+          "Understand data governance principles and Microsoft Purview overview"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/fabric/overview",
+          "https://learn.microsoft.com/azure/synapse-analytics/",
+          "https://learn.microsoft.com/azure/purview/purview-overview"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can implement basic data solutions using Microsoft Fabric and Azure Synapse Analytics with guided assistance",
+        "suggestedActions": [
+          "Build data pipelines using Microsoft Fabric and Azure Synapse",
+          "Set up data governance using Microsoft Purview",
+          "Create basic analytics workloads in Azure Databricks"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/fabric/data-engineering/",
+          "https://learn.microsoft.com/azure/databricks/",
+          "https://learn.microsoft.com/azure/purview/quickstart-data-scan"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can perform data estate assessments for customers and design comprehensive unified analytics solutions",
+        "suggestedActions": [
+          "Conduct customer data estate assessments and gap analysis",
+          "Design and demonstrate Fabric-based unified analytics solutions",
+          "Implement end-to-end data governance and cataloging solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/architecture/data-guide/",
+          "https://github.com/Azure/azure-quickstart-templates/tree/master/quickstarts/microsoft.datafactory",
+          "https://learn.microsoft.com/azure/synapse-analytics/sql-data-warehouse/migrate-data-warehouse-to-synapse"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I am recognized as an expert in modern data platforms and can lead enterprise-scale data transformation initiatives",
+        "suggestedActions": [
+          "Lead complex enterprise data platform modernization projects",
+          "Establish data governance frameworks and best practices",
+          "Mentor teams on unified analytics architecture patterns"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/architecture/data-guide/big-data/",
+          "https://azure.microsoft.com/solutions/data-platform/",
+          "https://techcommunity.microsoft.com/category/azure-data"
+        ]
+      }
+    },
+    "azure_consumed_revenue": {
+      "name": "Azure Consumed Revenue (ACR)",
+      "description": "Skills related to monitoring data service consumption, cost optimization, and identifying opportunities for data workload migration to Azure",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic Azure data services pricing models and consumption patterns",
+        "suggestedActions": [
+          "Learn Azure SQL Database and Cosmos DB pricing tiers",
+          "Understand Azure Synapse and data lake storage costs",
+          "Study Azure reserved capacity options for data services"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/pricing/details/sql-database/",
+          "https://azure.microsoft.com/pricing/details/cosmos-db/",
+          "https://azure.microsoft.com/pricing/details/synapse-analytics/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can monitor data service consumption and implement basic cost optimization strategies",
+        "suggestedActions": [
+          "Use Azure Cost Management to track data service spending",
+          "Implement auto-pause and scaling for Synapse pools",
+          "Optimize database DTU/vCore configurations"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/optimize-data-costs",
+          "https://learn.microsoft.com/azure/cost-management-billing/reservations/save-compute-costs-reservations",
+          "https://learn.microsoft.com/azure/azure-sql/database/resource-limits-dtu-single-databases"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can provide customers with detailed consumption analysis and drive new data projects that increase Azure usage",
+        "suggestedActions": [
+          "Create comprehensive data service cost optimization reports for customers",
+          "Identify and scope data warehouse migration opportunities",
+          "Implement proof-of-concept projects for real-time analytics"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/synapse-analytics/sql-data-warehouse/migrate-data-warehouse-to-synapse",
+          "https://learn.microsoft.com/azure/stream-analytics/stream-analytics-real-time-fraud-detection",
+          "https://azure.microsoft.com/migration/data/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I drive strategic data platform initiatives that result in significant Azure consumption growth and customer value",
+        "suggestedActions": [
+          "Lead enterprise data platform consolidation initiatives",
+          "Develop data consumption optimization strategies for large customers",
+          "Establish data platform cost governance frameworks"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/cloud-adoption-framework/migrate/azure-best-practices/analytics/analytics-solutions-overview",
+          "https://azure.microsoft.com/solutions/big-data/",
+          "https://docs.microsoft.com/azure/cost-management-billing/cost-management-billing-overview"
+        ]
+      }
+    },
+    "azure_marketplace_partner_solutions": {
+      "name": "Azure Marketplace & Partner Solutions",
+      "description": "Skills related to integrating marketplace data analytics solutions and collaborating with ISV partners for comprehensive data solutions",
+      "level_100": {
+        "value": 100,
+        "description": "I understand the Azure Marketplace data and AI offerings and basic partner integration concepts",
+        "suggestedActions": [
+          "Explore Azure Marketplace data and AI categories",
+          "Learn about key data analytics ISVs like Confluent and DataRobot",
+          "Understand partner solution deployment basics"
+        ],
+        "resources": [
+          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps?filters=data-ai",
+          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps/confluent.confluent-cloud",
+          "https://azure.microsoft.com/partners/directory/?solution=data-analytics"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can deploy and integrate marketplace data solutions with Azure data services",
+        "suggestedActions": [
+          "Deploy Confluent Cloud for Kafka streaming scenarios",
+          "Integrate third-party ML platforms with Azure data services",
+          "Configure marketplace solutions for customer environments"
+        ],
+        "resources": [
+          "https://docs.confluent.io/cloud/current/connectors/cc-azure-functions-sink.html",
+          "https://learn.microsoft.com/azure/databricks/",
+          "https://docs.microsoft.com/azure/marketplace/marketplace-virtual-machines"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can collaborate effectively with data analytics partners to deliver comprehensive customer solutions",
+        "suggestedActions": [
+          "Lead joint customer engagements with analytics partners",
+          "Demonstrate integrated solutions combining Azure and partner services",
+          "Coordinate partner resources for complex data projects"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-US/case-studies/databricks-azure",
+          "https://azure.microsoft.com/partners/directory/",
+          "https://docs.microsoft.com/partner-center/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I establish strategic partnerships and lead complex marketplace-based data solutions that drive significant value",
+        "suggestedActions": [
+          "Develop strategic data analytics partner alliances",
+          "Create comprehensive marketplace solution architectures",
+          "Lead partner ecosystem development initiatives"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/solutions/",
+          "https://azure.microsoft.com/partner/programs/",
+          "https://docs.microsoft.com/partner-center/co-sell-overview"
+        ]
+      }
+    },
+    "azure_ai_integration": {
+      "name": "Azure AI Integration",
+      "description": "Skills related to incorporating Azure AI services, Azure Machine Learning, and Azure OpenAI into data solutions for enhanced analytics capabilities",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic AI concepts and how Azure AI services can enhance data solutions",
+        "suggestedActions": [
+          "Learn Azure Cognitive Services for text analytics and vision",
+          "Understand Azure Machine Learning basics and AutoML",
+          "Explore Azure OpenAI Service capabilities and use cases"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cognitive-services/",
+          "https://learn.microsoft.com/azure/machine-learning/",
+          "https://learn.microsoft.com/azure/cognitive-services/openai/overview"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can implement basic AI services integration with data pipelines and analytics workloads",
+        "suggestedActions": [
+          "Build text analytics pipelines using Cognitive Services",
+          "Create basic machine learning models with Azure ML",
+          "Integrate Azure OpenAI with data visualization tools"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cognitive-services/language-service/text-analytics/overview",
+          "https://learn.microsoft.com/azure/machine-learning/tutorial-automate-ml",
+          "https://powerbi.microsoft.com/en-us/blog/using-azure-openai-to-explore-power-bi-datasets/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can design and demonstrate AI-enhanced data solutions for customers using advanced Azure AI capabilities",
+        "suggestedActions": [
+          "Build customer demos showing AI insights from their data",
+          "Implement conversational data query using Azure OpenAI",
+          "Design ML pipelines for predictive analytics scenarios"
+        ],
+        "resources": [
+          "https://github.com/Azure-Samples/openai-dotnet-samples",
+          "https://learn.microsoft.com/azure/machine-learning/how-to-deploy-pipelines",
+          "https://docs.microsoft.com/azure/architecture/example-scenario/ai/intelligent-apps-image-processing"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I lead AI strategy for data platforms and establish innovative AI-powered analytics solutions at enterprise scale",
+        "suggestedActions": [
+          "Architect enterprise AI/ML platforms on Azure",
+          "Lead responsible AI implementation initiatives",
+          "Drive innovation in conversational analytics and AI-powered insights"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/architecture/data-guide/big-data/ai-solutions",
+          "https://learn.microsoft.com/azure/machine-learning/concept-responsible-ai",
+          "https://azure.microsoft.com/solutions/ai/"
+        ]
+      }
+    },
+    "sales_skills": {
+      "name": "Sales Skills",
+      "description": "Skills related to technical sales for data solutions, competitive positioning, and communicating business value of analytics investments",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic principles of selling data and analytics solutions and can communicate technical concepts in business terms",
+        "suggestedActions": [
+          "Learn to frame data projects in terms of business outcomes",
+          "Study competitive landscape for data and analytics platforms",
+          "Practice translating technical features into business benefits"
+        ],
+        "resources": [
+          "https://aka.ms/azuresellinganalyticsvalue",
+          "https://azure.microsoft.com/resources/azure-aws-comparison/",
+          "https://hbr.org/2012/04/good-data-wont-guarantee-good"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can handle competitive objections and present compelling data platform value propositions",
+        "suggestedActions": [
+          "Develop competitive positioning for Azure vs AWS/GCP data services",
+          "Create business value calculators for data platform investments",
+          "Practice handling common objections about cloud data security"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/resources/azure-aws-comparison/",
+          "https://microsoft.sharepoint.com/compete/GCP-analytics",
+          "https://azure.microsoft.com/overview/trusted-cloud/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can lead complex data platform sales cycles and effectively communicate ROI to executive stakeholders",
+        "suggestedActions": [
+          "Lead customer data strategy workshops and discovery sessions",
+          "Present data platform ROI analysis to C-level executives",
+          "Coordinate technical and business stakeholders throughout sales cycles"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/roi-calculator/",
+          "https://customers.microsoft.com/",
+          "https://dynamics.microsoft.com/ai/customerinsights/microsoft-catalyst/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I drive strategic data transformation sales initiatives and establish thought leadership in data analytics",
+        "suggestedActions": [
+          "Develop industry-specific data platform sales strategies",
+          "Lead enterprise-scale competitive displacement initiatives",
+          "Contribute to data analytics thought leadership and industry recognition"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/solutions/",
+          "https://docs.microsoft.com/azure/architecture/data-guide/",
+          "https://techcommunity.microsoft.com/category/azure-data"
+        ]
+      }
+    },
+    "business_acumen": {
+      "name": "Business Acumen",
+      "description": "Skills related to understanding industry-specific data requirements, compliance needs, and aligning data strategy with business objectives",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic business drivers for data analytics and industry-specific data challenges",
+        "suggestedActions": [
+          "Study industry-specific data compliance requirements (HIPAA, GDPR, etc.)",
+          "Learn about common business use cases for data analytics",
+          "Understand data governance and regulatory considerations"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/compliance/offerings/",
+          "https://cloudblogs.microsoft.com/industry-blog/en-us/tag/data-analytics/",
+          "https://azure.microsoft.com/industries/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can tailor data solutions to specific industry requirements and compliance needs",
+        "suggestedActions": [
+          "Design industry-specific data architectures (healthcare, financial services, retail)",
+          "Implement compliance-aware data governance solutions",
+          "Map business processes to data analytics opportunities"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/solutions/industries/healthcare/",
+          "https://azure.microsoft.com/solutions/industries/financial/",
+          "https://docs.microsoft.com/azure/architecture/industries/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can effectively engage with business decision makers and align data strategy with organizational objectives",
+        "suggestedActions": [
+          "Facilitate executive data strategy alignment sessions",
+          "Create industry-specific data transformation roadmaps",
+          "Lead business value assessments for data platform investments"
+        ],
+        "resources": [
+          "https://www.forbes.com/sites/forbestechcouncil/2022/01/31/aligning-your-data-strategy-with-your-business-strategy/",
+          "https://dynamics.microsoft.com/ai/customerinsights/microsoft-catalyst/",
+          "https://azure.microsoft.com/solutions/digital-transformation/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I drive enterprise data transformation strategies and establish data-driven organizational cultures",
+        "suggestedActions": [
+          "Lead organizational data culture transformation initiatives",
+          "Establish enterprise data governance and strategy frameworks",
+          "Drive industry thought leadership in data-driven business transformation"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/cloud-adoption-framework/migrate/azure-best-practices/analytics/analytics-solutions-overview",
+          "https://www.mckinsey.com/business-functions/mckinsey-analytics/",
+          "https://azure.microsoft.com/solutions/data-platform/"
+        ]
+      }
+    }
+  }
+}

@@ -5,14 +5,15 @@
         .module('app')
         .controller('HomeController', HomeController);
 
-    HomeController.$inject = ['$scope', '$http', '$rootScope', 'AssessmentFactory'];
+    HomeController.$inject = ['$scope', '$http', '$rootScope', '$location', 'AssessmentFactory'];
 
-    function HomeController($scope, $http, $rootScope, AssessmentFactory) {
+    function HomeController($scope, $http, $rootScope, $location, AssessmentFactory) {
         console.log('HomeController activated');
         
         $scope.ui = {};
         $scope.loading = true;
         $scope.error = null;
+        $scope.assessments = [];
 
         // Initialize controller
         activate();
@@ -20,6 +21,7 @@
         function activate() {
             console.log('HomeController - Starting activation');
             fetchUiDefinition();
+            loadAssessments();
         }
 
         function fetchUiDefinition() {
@@ -40,26 +42,75 @@
                     
                     // Fallback UI data
                     $scope.ui = {
-                        title: 'Center of Excellence Assessment',
-                        description: 'Welcome to the Power Platform Center of Excellence Assessment Tool',
-                        subtitle: 'Evaluate your organization\'s Power Platform maturity',
-                        features: [
-                            {
-                                title: 'Comprehensive Assessment',
-                                description: 'Detailed evaluation across all key areas'
-                            },
-                            {
-                                title: 'Actionable Insights',
-                                description: 'Get specific recommendations for improvement'
-                            },
-                            {
-                                title: 'Progress Tracking',
-                                description: 'Monitor your organization\'s advancement over time'
-                            }
-                        ]
+                        title: 'Assessment Center',
+                        description: 'Welcome to the Multi-Assessment Platform',
+                        instructions: 'Choose from multiple assessment types including COE, GitHub Skills, and DevOps assessments',
+                        table: {
+                            title: 'Your Assessments',
+                            columns: [
+                                { key: 'assessmentType', label: 'Assessment Type' },
+                                { key: 'created', label: 'Assessment Date' },
+                                { key: 'author', label: 'Performed By' }
+                            ],
+                            emptyText: 'No assessments found. Create your first assessment!'
+                        },
+                        actions: {
+                            newAssessmentLink: { text: 'Create a new assessment', route: '#/assessments/new' }
+                        },
+                        loading: { text: 'Loading assessment data' }
                     };
                 });
         }
+
+        function loadAssessments() {
+            console.log('HomeController - Loading assessments');
+            const userUpn = $rootScope.userInfo && $rootScope.userInfo.profile ? $rootScope.userInfo.profile.upn : 'test@example.com';
+            console.log('HomeController - Using UPN:', userUpn);
+            
+            AssessmentFactory.getMyAssessments(userUpn)
+                .then(function(assessments) {
+                    console.log('HomeController - Assessments loaded:', assessments.length);
+                    console.log('HomeController - Assessments data:', assessments);
+                    $scope.assessments = assessments;
+                    $scope.loading = false;
+                })
+                .catch(function(error) {
+                    console.error('HomeController - Failed to load assessments:', error);
+                    $scope.error = 'Failed to load assessments';
+                    $scope.loading = false;
+                });
+        }
+
+        // Navigation function for table row clicks
+        $scope.navigate = function(assessmentId) {
+            if (assessmentId === 'new') {
+                $location.path('/assessments/new');
+            } else {
+                $location.path('/assessments/' + assessmentId);
+            }
+        };
+
+        // Date formatting function
+        $scope.formatDate = function(date) {
+            if (typeof moment !== 'undefined') {
+                return moment(date).calendar();
+            }
+            return new Date(date).toLocaleDateString();
+        };
+
+        // Assessment type display function (handles both new and legacy data)
+        $scope.getAssessmentTypeDisplay = function(assessment) {
+            // New format: assessment has assessmentType object
+            if (assessment.assessmentType && assessment.assessmentType.name) {
+                return assessment.assessmentType.name;
+            }
+            // Legacy format: assessment has group field
+            if (assessment.group) {
+                return assessment.group;
+            }
+            // Fallback
+            return 'Unknown';
+        };
 
         // Expose functions to scope if needed
         $scope.refreshContent = fetchUiDefinition;

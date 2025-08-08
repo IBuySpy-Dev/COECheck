@@ -1,0 +1,101 @@
+{
+  "title": "New SE Manager Skills Assessment",
+  "description": "Set up a new assessment for Solutions Engineering Manager skills",
+  "form": {
+    "fields": [
+      {
+        "key": "participantName",
+        "label": "Participant Name",
+        "type": "text",
+        "required": true,
+        "validation": {
+          "pattern": "^[A-Za-z\\s]{2,50}$",
+          "message": "Name must be 2-50 characters, letters and spaces only"
+        }
+      },
+      {
+        "key": "participantEmail",
+        "label": "Email Address",
+        "type": "email",
+        "required": true,
+        "validation": {
+          "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+          "message": "Please enter a valid email address"
+        }
+      },
+      {
+        "key": "region",
+        "label": "Region",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "north_america", "label": "North America"},
+          {"value": "europe", "label": "Europe"},
+          {"value": "asia_pacific", "label": "Asia Pacific"},
+          {"value": "latin_america", "label": "Latin America"},
+          {"value": "middle_east_africa", "label": "Middle East & Africa"}
+        ]
+      },
+      {
+        "key": "role",
+        "label": "Current Role",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "se_manager", "label": "Solutions Engineering Manager"},
+          {"value": "technical_manager", "label": "Technical Manager"},
+          {"value": "solution_area_lead", "label": "Solution Area Lead"},
+          {"value": "practice_lead", "label": "Practice Lead"},
+          {"value": "senior_manager", "label": "Senior Manager"},
+          {"value": "other", "label": "Other"}
+        ]
+      },
+      {
+        "key": "teamSize",
+        "label": "Team Size",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "1-5", "label": "1-5 team members"},
+          {"value": "6-10", "label": "6-10 team members"},
+          {"value": "11-20", "label": "11-20 team members"},
+          {"value": "21-50", "label": "21-50 team members"},
+          {"value": "50+", "label": "50+ team members"}
+        ]
+      },
+      {
+        "key": "managementExperience",
+        "label": "Years of Management Experience",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "0-1", "label": "0-1 years"},
+          {"value": "2-3", "label": "2-3 years"},
+          {"value": "4-6", "label": "4-6 years"},
+          {"value": "7-10", "label": "7-10 years"},
+          {"value": "10+", "label": "10+ years"}
+        ]
+      },
+      {
+        "key": "primaryFocus",
+        "label": "Primary Management Focus Area",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "team_development", "label": "Team Development & Coaching"},
+          {"value": "revenue_growth", "label": "Revenue Growth & Pipeline Management"},
+          {"value": "strategic_accounts", "label": "Strategic Account Management"},
+          {"value": "partner_ecosystem", "label": "Partner Ecosystem & Collaboration"},
+          {"value": "business_strategy", "label": "Business Strategy & Industry Focus"},
+          {"value": "operational_excellence", "label": "Operational Excellence"}
+        ]
+      }
+    ]
+  },
+  "submitAction": {
+    "method": "POST",
+    "endpoint": "/api/assessments/semanagerskills/create",
+    "successMessage": "SE Manager Skills assessment created successfully",
+    "errorMessage": "Failed to create assessment. Please try again."
+  }
+}

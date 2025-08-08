@@ -1,11 +1,20 @@
 describe('HomeController UI Components', () => {
-  let $scope, $location, $log, AssessmentFactory, controller;
+  let $scope, $location, $log, $http, $rootScope, AssessmentFactory, controller;
 
   beforeEach(() => {
-    // Mock fetch globally for tests
-    global.fetch = jest.fn(() =>
-      Promise.resolve({
-        json: () => Promise.resolve({
+    // Mock dependencies
+    $scope = {
+      userInfo: {
+        profile: {
+          upn: 'test@contoso.com'
+        }
+      }
+    };
+
+    // Mock $http service for dynamic UI API calls
+    $http = {
+      get: jest.fn(() => Promise.resolve({
+        data: {
           pageKey: 'home',
           title: 'Welcome to the COECheck Tool',
           description: 'Test description',
@@ -23,25 +32,6 @@ describe('HomeController UI Components', () => {
             newAssessmentLink: { text: 'Create a new assessment', route: '#/assessments/new' }
           },
           loading: { text: 'Loading assessment data' }
-        })
-      })
-    );
-
-    // Mock dependencies
-    $scope = {
-      userInfo: {
-        profile: {
-          upn: 'test@contoso.com'
-        }
-      }
-    };
-
-    // Mock $http service for dynamic UI API calls
-    $http = {
-      get: jest.fn(() => Promise.resolve({
-        data: {
-          title: 'Welcome to COECheck',
-          description: 'Your assessment dashboard'
         }
       }))
     };
@@ -76,7 +66,6 @@ describe('HomeController UI Components', () => {
     // Mock controller function with dynamic UI pattern
     function HomeController($scope, $http, $rootScope, AssessmentFactory) {
       console.log('HomeController activated');
-      $log.info('HomeController UI Component Test Activated');
       
       // Initialize scope variables
       $scope.loading = true;
@@ -105,8 +94,8 @@ describe('HomeController UI Components', () => {
           $scope.loading = false;
         });
 
-      // Load assessments
-      AssessmentFactory.getMyAssessments()
+      // Load assessments - use correct parameter from scope
+      AssessmentFactory.getMyAssessments($scope.userInfo.profile.upn)
         .then(function(data) {
           $scope.assessments = data;
         })
@@ -119,16 +108,11 @@ describe('HomeController UI Components', () => {
     controller = HomeController($scope, $http, $rootScope, AssessmentFactory);
   });
 
-  afterEach(() => {
-    // Clean up fetch mock
-    global.fetch.mockClear();
-  });
-
   test('should fetch UI definition from /api/ui/home and populate scope', async () => {
     // Wait for async operations to complete
     await new Promise(resolve => setTimeout(resolve, 50));
     
-    expect(global.fetch).toHaveBeenCalledWith('/api/ui/home');
+    expect($http.get).toHaveBeenCalledWith('/api/ui/home');
     expect($scope.ui).toBeDefined();
     expect($scope.ui.pageKey).toBe('home');
   });

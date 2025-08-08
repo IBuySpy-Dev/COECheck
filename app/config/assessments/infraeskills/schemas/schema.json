@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "values": {
+    "azure_infrastructure_hybrid_cloud": {
+      "name": "Azure Infrastructure & Hybrid Cloud",
+      "description": "Skills related to Azure landing zones, hybrid cloud solutions using Azure Arc, enterprise migration including VMware solutions, and infrastructure modernization",
+      "level_100": {
+        "value": 100,
+        "description": "I have basic understanding of Azure infrastructure concepts and hybrid cloud architecture principles",
+        "suggestedActions": [
+          "Complete Azure fundamentals training focusing on infrastructure services",
+          "Learn Azure landing zone concepts and Cloud Adoption Framework basics",
+          "Understand Azure Arc overview and hybrid cloud scenarios"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/azure/azure-arc/overview",
+          "https://learn.microsoft.com/azure/architecture/hybrid/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can design basic Azure infrastructure solutions and implement simple hybrid connectivity scenarios",
+        "suggestedActions": [
+          "Deploy Azure landing zones using Microsoft recommendations",
+          "Set up Azure Arc for basic hybrid resource management",
+          "Plan and execute simple VM migration scenarios"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/",
+          "https://learn.microsoft.com/azure/migrate/migrate-overview",
+          "https://learn.microsoft.com/azure/azure-vmware/quickstart-create-vmware-solution"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can lead customer infrastructure assessments and design comprehensive hybrid cloud solutions with enterprise migration strategies",
+        "suggestedActions": [
+          "Conduct customer infrastructure assessments and develop migration roadmaps",
+          "Lead landing zone workshops and hybrid architecture design sessions",
+          "Execute complex enterprise migration projects including SAP and Oracle workloads"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/migrate/",
+          "https://learn.microsoft.com/azure/architecture/example-scenario/infrastructure/",
+          "https://azure.microsoft.com/migration/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I am recognized as an expert in enterprise infrastructure transformation and can lead large-scale hybrid cloud initiatives",
+        "suggestedActions": [
+          "Establish enterprise infrastructure transformation frameworks",
+          "Lead complex multi-cloud and hybrid architecture initiatives",
+          "Mentor teams on advanced infrastructure patterns and best practices"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/architecture/framework/",
+          "https://azure.microsoft.com/solutions/hybrid-cloud/",
+          "https://techcommunity.microsoft.com/category/azure-infrastructure"
+        ]
+      }
+    },
+    "azure_consumed_revenue": {
+      "name": "Azure Consumed Revenue (ACR)",
+      "description": "Skills related to monitoring infrastructure consumption, cost optimization, budget management, and identifying new infrastructure opportunities for Azure adoption",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic Azure infrastructure pricing models and cost management concepts",
+        "suggestedActions": [
+          "Learn Azure Cost Management and billing fundamentals",
+          "Understand VM pricing tiers and reserved instance benefits",
+          "Study basic cost optimization techniques for infrastructure workloads"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cost-management-billing/",
+          "https://azure.microsoft.com/pricing/",
+          "https://learn.microsoft.com/azure/cost-management-billing/reservations/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can monitor infrastructure consumption and implement cost optimization strategies using Azure tools",
+        "suggestedActions": [
+          "Use Azure Cost Management to create budgets and alerts",
+          "Identify and resize underutilized infrastructure resources",
+          "Implement automated cost optimization policies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices",
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/manage-budgets",
+          "https://learn.microsoft.com/azure/architecture/framework/cost/overview"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can conduct comprehensive cost reviews with customers and identify strategic infrastructure opportunities that increase Azure consumption",
+        "suggestedActions": [
+          "Lead customer cost optimization workshops and monthly reviews",
+          "Identify and scope disaster recovery and backup projects for Azure",
+          "Develop business cases for infrastructure modernization initiatives"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/resources/videos/migrate-on-premises-to-azure/",
+          "https://learn.microsoft.com/azure/site-recovery/",
+          "https://azure.microsoft.com/solutions/backup-and-disaster-recovery/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I drive strategic infrastructure consumption initiatives and establish enterprise-wide cost governance frameworks",
+        "suggestedActions": [
+          "Establish enterprise cost governance and optimization frameworks",
+          "Lead large-scale infrastructure consumption growth initiatives",
+          "Develop industry-specific infrastructure consumption strategies"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/cloud-adoption-framework/govern/cost-management/",
+          "https://azure.microsoft.com/solutions/",
+          "https://docs.microsoft.com/azure/architecture/framework/cost/"
+        ]
+      }
+    },
+    "azure_marketplace_partner_solutions": {
+      "name": "Azure Marketplace & Partner Solutions",
+      "description": "Skills related to deploying marketplace infrastructure solutions, working with ISV partners, and delivering integrated security and networking solutions",
+      "level_100": {
+        "value": 100,
+        "description": "I understand Azure Marketplace infrastructure offerings and basic partner solution concepts",
+        "suggestedActions": [
+          "Explore Azure Marketplace security and networking solutions",
+          "Learn about key infrastructure ISV partners and their offerings",
+          "Understand partner solution deployment and licensing models"
+        ],
+        "resources": [
+          "https://azuremarketplace.microsoft.com/",
+          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps/category/security",
+          "https://azure.microsoft.com/partners/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can deploy marketplace infrastructure solutions and integrate them with Azure services",
+        "suggestedActions": [
+          "Deploy network security appliances from marketplace",
+          "Configure backup and disaster recovery solutions from ISV partners",
+          "Integrate third-party monitoring and management tools"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/virtual-machines/workloads/fw-deployment-guide",
+          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps?filters=networking",
+          "https://docs.microsoft.com/azure/marketplace/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can collaborate effectively with infrastructure partners to deliver comprehensive customer solutions and joint demonstrations",
+        "suggestedActions": [
+          "Lead joint customer engagements with infrastructure ISV partners",
+          "Demonstrate integrated marketplace solutions in customer environments",
+          "Coordinate partner resources for complex infrastructure projects"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-US/co-sell/overview",
+          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps?filters=networking",
+          "https://docs.microsoft.com/partner-center/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I establish strategic infrastructure partnerships and lead complex marketplace-based solution development initiatives",
+        "suggestedActions": [
+          "Develop strategic infrastructure partner alliances",
+          "Create comprehensive marketplace solution architectures for enterprise customers",
+          "Drive partner ecosystem development for infrastructure solutions"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/solutions/",
+          "https://azure.microsoft.com/partner/programs/",
+          "https://docs.microsoft.com/partner-center/co-sell-overview"
+        ]
+      }
+    },
+    "infrastructure_automation_ai_ops": {
+      "name": "Infrastructure Automation & AI Ops",
+      "description": "Skills related to Infrastructure as Code, Azure automation, AI-driven operations, and intelligent infrastructure management using modern DevOps practices",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic automation concepts and the value of Infrastructure as Code for infrastructure management",
+        "suggestedActions": [
+          "Learn ARM templates and Azure Bicep fundamentals",
+          "Understand Azure Automation and PowerShell basics",
+          "Explore AI Ops concepts and Azure Monitor insights"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview",
+          "https://learn.microsoft.com/azure/automation/",
+          "https://learn.microsoft.com/azure/azure-monitor/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can implement Infrastructure as Code and basic automation scenarios for Azure resources",
+        "suggestedActions": [
+          "Create Bicep templates for common infrastructure deployments",
+          "Implement Azure Automation runbooks for routine tasks",
+          "Use GitHub Copilot for infrastructure script development"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview",
+          "https://learn.microsoft.com/azure/automation/automation-runbook-execution",
+          "https://github.blog/2023-04-03-using-github-copilot-to-automate-infrastructure-tasks/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can design and implement comprehensive automation solutions for customers and demonstrate AI-driven infrastructure operations",
+        "suggestedActions": [
+          "Build end-to-end Infrastructure as Code solutions for customer environments",
+          "Implement AI-driven monitoring and incident response automation",
+          "Demonstrate infrastructure automation value through customer pilots"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/azure-monitor/insights/insights-overview",
+          "https://learn.microsoft.com/azure/architecture/framework/devops/automation-infrastructure",
+          "https://azure.microsoft.com/solutions/devops/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I lead enterprise automation initiatives and establish AI Ops practices that transform infrastructure operations at scale",
+        "suggestedActions": [
+          "Architect enterprise-scale infrastructure automation platforms",
+          "Lead AI Ops transformation initiatives for large organizations",
+          "Establish infrastructure automation best practices and governance frameworks"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/architecture/framework/devops/overview",
+          "https://azure.microsoft.com/solutions/intelligent-operations/",
+          "https://techcommunity.microsoft.com/category/azure-devops"
+        ]
+      }
+    },
+    "sales_skills": {
+      "name": "Sales Skills",
+      "description": "Skills related to technical sales for infrastructure solutions, value selling, negotiation, and structuring Azure consumption commitments",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic principles of selling infrastructure solutions and can communicate technical benefits in business terms",
+        "suggestedActions": [
+          "Learn to translate infrastructure technical benefits into business value",
+          "Study Azure consumption commitment and enterprise agreement structures",
+          "Practice storytelling techniques for infrastructure solutions"
+        ],
+        "resources": [
+          "https://microsoft.github.io/PartnerResources/Infrastructure-Value",
+          "https://learn.microsoft.com/partner-center/azure-consumption-commitment",
+          "https://techcommunity.microsoft.com/t5/educator-developer-blog/storytelling-for-technical-audiences/ba-p/1987746"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can present infrastructure ROI analysis and handle basic objections about cloud migration costs and complexity",
+        "suggestedActions": [
+          "Develop infrastructure business value calculators and ROI models",
+          "Practice handling common migration and cost objections",
+          "Create compelling infrastructure transformation case studies"
+        ],
+        "resources": [
+          "https://www.microsoft.com/en-us/azure/azure-cost-management/calculator",
+          "https://azure.microsoft.com/resources/",
+          "https://customers.microsoft.com/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can lead complex infrastructure sales cycles and effectively negotiate Azure consumption commitments with enterprise customers",
+        "suggestedActions": [
+          "Lead enterprise infrastructure transformation sales opportunities",
+          "Structure creative Azure consumption commitment deals",
+          "Present infrastructure solutions to C-level executives with clear business impact"
+        ],
+        "resources": [
+          "https://www.pluralsight.com/courses/it-professional-negotiation-skills",
+          "https://azure.microsoft.com/solutions/",
+          "https://docs.microsoft.com/azure/architecture/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I drive strategic infrastructure transformation sales initiatives and establish thought leadership in enterprise cloud adoption",
+        "suggestedActions": [
+          "Develop industry-specific infrastructure transformation sales strategies",
+          "Lead large-scale enterprise negotiation and deal structuring",
+          "Establish thought leadership in infrastructure modernization and cloud adoption"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/solutions/",
+          "https://docs.microsoft.com/azure/cloud-adoption-framework/",
+          "https://techcommunity.microsoft.com/category/azure-infrastructure"
+        ]
+      }
+    },
+    "business_acumen": {
+      "name": "Business Acumen",
+      "description": "Skills related to understanding industry infrastructure trends, regulatory requirements, and aligning infrastructure roadmaps with business objectives",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic business drivers for infrastructure modernization and industry-specific challenges",
+        "suggestedActions": [
+          "Study industry infrastructure trends and regulatory requirements",
+          "Learn about business impact of infrastructure decisions on operations and costs",
+          "Understand different industries' infrastructure compliance needs"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/blog/tag/industry/",
+          "https://www.gartner.com/smarterwithgartner/top-trends-impacting-infrastructure-operations",
+          "https://azure.microsoft.com/industries/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can map business objectives to infrastructure solutions and understand industry-specific technology requirements",
+        "suggestedActions": [
+          "Develop industry-specific infrastructure solution frameworks",
+          "Map customer business goals to infrastructure modernization opportunities",
+          "Understand compliance and regulatory impact on infrastructure decisions"
+        ],
+        "resources": [
+          "https://hbr.org/2020/09/how-to-link-technology-to-business-outcomes",
+          "https://azure.microsoft.com/solutions/industries/",
+          "https://learn.microsoft.com/azure/compliance/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can facilitate business-IT alignment sessions and create infrastructure roadmaps that support strategic business objectives",
+        "suggestedActions": [
+          "Lead business-IT alignment workshops for infrastructure planning",
+          "Create strategic infrastructure roadmaps tied to business KPIs",
+          "Facilitate quarterly business reviews with infrastructure focus"
+        ],
+        "resources": [
+          "https://www.microsoft.com/en-us/azure/azure-cost-management/calculator",
+          "https://azure.microsoft.com/solutions/",
+          "https://docs.microsoft.com/azure/architecture/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I drive enterprise business transformation through infrastructure strategy and establish industry thought leadership",
+        "suggestedActions": [
+          "Lead enterprise digital transformation initiatives through infrastructure modernization",
+          "Establish industry-specific infrastructure best practices and frameworks",
+          "Drive thought leadership in business-driven infrastructure strategy"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/cloud-adoption-framework/",
+          "https://azure.microsoft.com/solutions/digital-transformation/",
+          "https://www.mckinsey.com/business-functions/mckinsey-digital/"
+        ]
+      }
+    }
+  }
+}

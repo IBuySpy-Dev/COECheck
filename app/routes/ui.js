@@ -9,6 +9,40 @@ const cosmosManager = new CosmosConnectionManager();
 
 const UI_COLLECTION = 'ui_definitions';
 
+// Helper function to load and extend UI components
+function loadUIWithExtends(filePath) {
+  try {
+    const fileData = fs.readFileSync(filePath, 'utf8');
+    const uiData = JSON.parse(fileData);
+    
+    // Check if this UI extends a common component
+    if (uiData.extends) {
+      const extendsPath = uiData.extends.replace('/common/ui/', '../config/assessments/common/ui/');
+      const commonPath = path.join(__dirname, extendsPath);
+      
+      if (fs.existsSync(commonPath)) {
+        const commonData = fs.readFileSync(commonPath, 'utf8');
+        const commonUI = JSON.parse(commonData);
+        
+        // Merge common UI with specific UI (specific overwrites common)
+        const mergedUI = { ...commonUI, ...uiData };
+        delete mergedUI.extends; // Remove the extends property from final output
+        return mergedUI;
+      } else {
+        console.warn(`Common UI file not found: ${commonPath}`);
+        // Remove extends property and return as-is if common file not found
+        delete uiData.extends;
+        return uiData;
+      }
+    }
+    
+    return uiData;
+  } catch (error) {
+    console.error(`Error loading UI from ${filePath}:`, error);
+    return null;
+  }
+}
+
 // GET /api/ui/:pageKey - Anonymous access
 router.get('/:pageKey', async (req, res) => {
   try {
@@ -16,18 +50,25 @@ router.get('/:pageKey', async (req, res) => {
     
     // In development mode, try local files first
     if (process.env.NODE_ENV === 'development') {
-      // Try config documents first
-      const configFilePath = path.join(__dirname, `../config/documents/coecheck/ui/${pageKey}-ui.json`);
+      // Try config documents first (COECheck)
+      const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);
       if (fs.existsSync(configFilePath)) {
-        const fileData = fs.readFileSync(configFilePath, 'utf8');
-        return res.json(JSON.parse(fileData));
+        const uiData = loadUIWithExtends(configFilePath);
+        if (uiData) return res.json(uiData);
       }
       
-      // Then try the public app directory
+      // Try GitHub Skills assessment
+      const ghSkillsPath = path.join(__dirname, `../config/assessments/ghskills/ui/${pageKey}-ui.json`);
+      if (fs.existsSync(ghSkillsPath)) {
+        const uiData = loadUIWithExtends(ghSkillsPath);
+        if (uiData) return res.json(uiData);
+      }
+      
+      // Then try the public app directory (legacy)
       const filePath = path.join(__dirname, `../public/app/${pageKey}/${pageKey}-ui.json`);
       if (fs.existsSync(filePath)) {
-        const fileData = fs.readFileSync(filePath, 'utf8');
-        return res.json(JSON.parse(fileData));
+        const uiData = loadUIWithExtends(filePath);
+        if (uiData) return res.json(uiData);
       }
       
       // If no local file found, return a basic fallback
@@ -45,17 +86,24 @@ router.get('/:pageKey', async (req, res) => {
       return res.json(uiDef);
     }
     
-    // Fallback to local file if not found in Cosmos
-    const configFilePath = path.join(__dirname, `../config/documents/coecheck/ui/${pageKey}-ui.json`);
+    // Fallback to local files if not found in Cosmos
+    const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);
     if (fs.existsSync(configFilePath)) {
-      const fileData = fs.readFileSync(configFilePath, 'utf8');
-      return res.json(JSON.parse(fileData));
+      const uiData = loadUIWithExtends(configFilePath);
+      if (uiData) return res.json(uiData);
     }
     
+    // Try GitHub Skills assessment
+    const ghSkillsPath = path.join(__dirname, `../config/assessments/ghskills/ui/${pageKey}-ui.json`);
+    if (fs.existsSync(ghSkillsPath)) {
+      const uiData = loadUIWithExtends(ghSkillsPath);
+      if (uiData) return res.json(uiData);
+    }
+
     const filePath = path.join(__dirname, `../public/app/${pageKey}/${pageKey}-ui.json`);
     if (fs.existsSync(filePath)) {
-      const fileData = fs.readFileSync(filePath, 'utf8');
-      return res.json(JSON.parse(fileData));
+      const uiData = loadUIWithExtends(filePath);
+      if (uiData) return res.json(uiData);
     }
     
     res.status(404).json({ error: 'UI definition not found.' });
@@ -65,16 +113,22 @@ router.get('/:pageKey', async (req, res) => {
     // In case of any error, try fallback to local files
     const pageKey = req.params.pageKey;
     try {
-      const configFilePath = path.join(__dirname, `../config/documents/coecheck/ui/${pageKey}-ui.json`);
+      const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);
       if (fs.existsSync(configFilePath)) {
-        const fileData = fs.readFileSync(configFilePath, 'utf8');
-        return res.json(JSON.parse(fileData));
+        const uiData = loadUIWithExtends(configFilePath);
+        if (uiData) return res.json(uiData);
+      }
+      
+      const ghSkillsPath = path.join(__dirname, `../config/assessments/ghskills/ui/${pageKey}-ui.json`);
+      if (fs.existsSync(ghSkillsPath)) {
+        const uiData = loadUIWithExtends(ghSkillsPath);
+        if (uiData) return res.json(uiData);
       }
       
       const filePath = path.join(__dirname, `../public/app/${pageKey}/${pageKey}-ui.json`);
       if (fs.existsSync(filePath)) {
-        const fileData = fs.readFileSync(filePath, 'utf8');
-        return res.json(JSON.parse(fileData));
+        const uiData = loadUIWithExtends(filePath);
+        if (uiData) return res.json(uiData);
       }
     } catch (fallbackErr) {
       console.error('Fallback to local files also failed:', fallbackErr.message);

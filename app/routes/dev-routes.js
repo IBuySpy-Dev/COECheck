@@ -34,15 +34,52 @@ function getMyAssessments(req, res) {
         const path = require('path');
         const fs = require('fs');
         const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
+        const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
             const assessments = JSON.parse(assessmentsData);
             
-            // Filter by upn and not deleted - for dev mode, return all assessments
+            // Load assessment types for transformation
+            let assessmentTypes = [];
+            if (fs.existsSync(assessmentTypesPath)) {
+                const assessmentTypesData = fs.readFileSync(assessmentTypesPath, 'utf8');
+                assessmentTypes = JSON.parse(assessmentTypesData);
+            }
+            
+            // Filter by upn and not deleted - for dev mode, return all assessments regardless of user
             const myAssessments = assessments.filter(assessment => 
-                !assessment.deleted && (assessment.author?.upn === upn || !upn)
-            );
+                !assessment.deleted
+            ).map(assessment => {
+                // Transform legacy assessments to include assessmentType object
+                if (!assessment.assessmentType && assessment.type) {
+                    // Try to find matching assessment type by section (legacy 'type' field)
+                    const matchingType = assessmentTypes.find(at => 
+                        at.sections && at.sections.some(section => section.key === assessment.type)
+                    );
+                    
+                    if (matchingType) {
+                        assessment.assessmentType = {
+                            id: matchingType.id,
+                            name: matchingType.title,
+                            title: matchingType.title
+                        };
+                    } else {
+                        // Fallback to coecheck if no specific match
+                        const coecheckType = assessmentTypes.find(at => at.id === 'coecheck');
+                        if (coecheckType) {
+                            assessment.assessmentType = {
+                                id: coecheckType.id,
+                                name: coecheckType.title,
+                                title: coecheckType.title
+                            };
+                        }
+                    }
+                }
+                
+                return assessment;
+            });
+            
             res.json(myAssessments);
         } else {
             res.json([]); // Return empty array if no assessments file
@@ -177,21 +214,31 @@ function addGroup(req, res) {
 // Schema API - Skip authentication in development and serve local file
 function getSchema(req, res) {
     try {
-        // In development mode, serve the local schema.json file
-        const path = require('path');
-        const fs = require('fs');
-        const schemaPath = path.join(__dirname, '../config/documents/coecheck/schemas/schema.json');
+        const assessmentType = req.params.assessmentType || 'coecheck'; // Default to coecheck
+        const schemaPath = path.join(__dirname, `../config/assessments/${assessmentType}/schemas/schema.json`);
+        
+        console.log('Schema request for assessment type:', assessmentType);
+        console.log('Schema path:', schemaPath);
         
         if (fs.existsSync(schemaPath)) {
             const schemaData = fs.readFileSync(schemaPath, 'utf8');
             const schema = JSON.parse(schemaData);
             res.json(schema);
         } else {
-            res.status(404).send('Schema file not found');
+            console.warn('Schema not found for assessment type:', assessmentType, 'at path:', schemaPath);
+            // Fallback to default coecheck schema
+            const fallbackPath = path.join(__dirname, '../config/assessments/coecheck/schemas/schema.json');
+            if (fs.existsSync(fallbackPath)) {
+                const schemaData = fs.readFileSync(fallbackPath, 'utf8');
+                const schema = JSON.parse(schemaData);
+                res.json(schema);
+            } else {
+                res.status(404).json({ error: 'Schema not found for assessment type: ' + assessmentType });
+            }
         }
     } catch (error) {
-        console.error('Error reading schema file:', error);
-        res.status(500).send('Error reading schema file: ' + error.message);
+        console.error('Error reading schema:', error);
+        res.status(500).json({ error: 'Error reading schema: ' + error.message });
     }
 }
 
@@ -335,6 +382,131 @@ function getDocumentation(req, res) {
     res.json({ message: 'Documentation API is available but not implemented in dev mode' });
 }
 
+// Development fallback for help content
+function getHelp(req, res) {
+    const helpContent = `
+        <h2>COECheck Assessment Tool Help</h2>
+        <p>Welcome to the COECheck assessment tool. This tool helps you evaluate your Azure Center of Excellence capabilities across three key areas:</p>
+        
+        <h3>Assessment Areas</h3>
+        <ul>
+            <li><strong>Readiness:</strong> Evaluate your team's skills and knowledge</li>
+            <li><strong>Delivery:</strong> Assess your delivery processes and methodologies</li>
+            <li><strong>Business Development:</strong> Review your business development and growth strategies</li>
+        </ul>
+        
+        <h3>Getting Started</h3>
+        <ol>
+            <li>Navigate to "New Assessment" to create a new assessment</li>
+            <li>Select or create a group for your assessment</li>
+            <li>Choose the assessment type that best fits your needs</li>
+            <li>Complete the assessment questions</li>
+            <li>Review your results and recommendations</li>
+        </ol>
+        
+        <h3>Managing Groups</h3>
+        <p>Use the Groups section to organize your assessments by team, project, or department. You can create new groups and manage existing ones from the Groups page.</p>
+        
+        <h3>Administration</h3>
+        <p>Administrators can use the Admin panel to manage groups, view all assessments, and configure system settings.</p>
+        
+        <p><strong>Note:</strong> This is development mode with mock data for testing purposes.</p>
+    `;
+    
+    res.send(helpContent);
+}
+
+// Assessment Types APIs - Development mode
+function getAssessmentTypes(req, res) {
+    try {
+        const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+        
+        if (fs.existsSync(assessmentTypesPath)) {
+            const assessmentTypesData = fs.readFileSync(assessmentTypesPath, 'utf8');
+            const assessmentTypes = JSON.parse(assessmentTypesData);
+            res.json(assessmentTypes);
+        } else {
+            // Return default assessment types if file doesn't exist
+            const defaultTypes = [
+                {
+                    id: "coecheck",
+                    title: "COE Readiness Assessment",
+                    description: "Comprehensive assessment of Center of Excellence readiness",
+                    schema: "coecheck/schemas/schema.json",
+                    isDefault: true,
+                    isActive: true,
+                    created: new Date().toISOString(),
+                    creator: "system@default.com",
+                    sections: [
+                        {
+                            key: "readiness",
+                            title: "Readiness",
+                            description: "Technical readiness activities"
+                        },
+                        {
+                            key: "delivery", 
+                            title: "Delivery",
+                            description: "Delivery capability activities"
+                        },
+                        {
+                            key: "business development",
+                            title: "Business Development", 
+                            description: "Business development activities"
+                        }
+                    ]
+                }
+            ];
+            res.json(defaultTypes);
+        }
+    } catch (error) {
+        console.error('Error reading assessment types:', error);
+        res.status(500).json({ error: 'Error reading assessment types: ' + error.message });
+    }
+}
+
+function getAvailableAssessmentTypes(req, res) {
+    try {
+        const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+        
+        if (fs.existsSync(assessmentTypesPath)) {
+            const assessmentTypesData = fs.readFileSync(assessmentTypesPath, 'utf8');
+            const assessmentTypes = JSON.parse(assessmentTypesData);
+            const availableTypes = assessmentTypes.filter(type => type.isActive === true);
+            res.json(availableTypes);
+        } else {
+            res.json([]);
+        }
+    } catch (error) {
+        console.error('Error reading available assessment types:', error);
+        res.status(500).json({ error: 'Error reading available assessment types: ' + error.message });
+    }
+}
+
+function getDefaultAssessmentType(req, res) {
+    try {
+        const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+        
+        if (fs.existsSync(assessmentTypesPath)) {
+            const assessmentTypesData = fs.readFileSync(assessmentTypesPath, 'utf8');
+            const assessmentTypes = JSON.parse(assessmentTypesData);
+            const defaultType = assessmentTypes.find(type => type.isDefault === true);
+            
+            if (!defaultType) {
+                // If no default is set, return the first active assessment type
+                const firstActive = assessmentTypes.find(type => type.isActive === true);
+                res.json(firstActive || null);
+            } else {
+                res.json(defaultType);
+            }
+        } else {
+            res.json(null);
+        }
+    } catch (error) {
+        console.error('Error reading default assessment type:', error);
+        res.status(500).json({ error: 'Error reading default assessment type: ' + error.message });
+    }
+}
+
 module.exports = {
     getGroups,
     addGroup,
@@ -345,5 +517,9 @@ module.exports = {
     getAssessment,
     getGroupAssessments,
     createAssessment,
-    getDocumentation
+    getDocumentation,
+    getHelp,
+    getAssessmentTypes,
+    getAvailableAssessmentTypes,
+    getDefaultAssessmentType
 };

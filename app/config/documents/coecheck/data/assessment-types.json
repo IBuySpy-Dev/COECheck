@@ -1,0 +1,185 @@
+[
+  {
+    "id": "coecheck",
+    "title": "COE Readiness Assessment",
+    "description": "Comprehensive assessment of Center of Excellence readiness across organizational, technical, and business development dimensions",
+    "schema": "coecheck/schemas/schema.json",
+    "isDefault": false,
+    "isActive": true,
+    "created": "2024-01-15T10:00:00Z",
+    "creator": "admin@test.com",
+    "sections": [
+      {
+        "key": "readiness",
+        "title": "Readiness",
+        "description": "Activities that support ongoing technical readiness across the organization"
+      },
+      {
+        "key": "delivery",
+        "title": "Delivery",
+        "description": "Activities that enhance delivery capability through reusable IP and processes"
+      },
+      {
+        "key": "business development",
+        "title": "Business Development",
+        "description": "Activities that strengthen business development capabilities"
+      }
+    ]
+  },
+  {
+    "id": "ghskills",
+    "title": "GitHub Skills Assessment",
+    "description": "Assessment of GitHub skills and development practices",
+    "schema": "ghskills/schemas/schema.json",
+    "isDefault": true,
+    "isActive": true,
+    "created": "2024-01-16T14:30:00Z",
+    "creator": "admin@test.com",
+    "sections": [
+      {
+        "key": "git_fundamentals",
+        "title": "Git Fundamentals",
+        "description": "Basic Git operations and version control concepts"
+      },
+      {
+        "key": "github_features",
+        "title": "GitHub Features",
+        "description": "GitHub-specific features and collaboration tools"
+      },
+      {
+        "key": "advanced_workflows",
+        "title": "Advanced Workflows",
+        "description": "Complex Git workflows and enterprise practices"
+      }
+    ],
+    "updated": "2025-08-08T04:29:31.255Z"
+  },
+  {
+    "id": "appseskills",
+    "title": "Apps SE Skills Assessment",
+    "description": "Comprehensive evaluation of App Solutions Engineer skills including Azure services, development practices, and customer engagement capabilities",
+    "schema": "appseskills/schemas/schema.json",
+    "isDefault": false,
+    "isActive": true,
+    "created": "2025-08-08T06:00:00Z",
+    "creator": "admin@test.com",
+    "sections": [
+      {
+        "key": "azure_app_services",
+        "title": "Azure App Services",
+        "description": "Azure App Service, Functions, and container technologies"
+      },
+      {
+        "key": "development_tools",
+        "title": "Development Tools",
+        "description": "Development frameworks, CI/CD, and debugging tools"
+      },
+      {
+        "key": "customer_engagement",
+        "title": "Customer Engagement",
+        "description": "Customer interaction and solution design skills"
+      },
+      {
+        "key": "business_skills",
+        "title": "Business Skills",
+        "description": "Business acumen and strategic thinking"
+      }
+    ]
+  },
+  {
+    "id": "dataseskills",
+    "title": "Data SE Skills Assessment",
+    "description": "Evaluation of Data Solutions Engineer expertise in analytics, AI/ML, and data platform technologies",
+    "schema": "dataseskills/schemas/schema.json",
+    "isDefault": false,
+    "isActive": true,
+    "created": "2025-08-08T06:00:00Z",
+    "creator": "admin@test.com",
+    "sections": [
+      {
+        "key": "azure_data_services",
+        "title": "Azure Data Services",
+        "description": "Azure data platform services and analytics tools"
+      },
+      {
+        "key": "ai_ml_services",
+        "title": "AI/ML Services",
+        "description": "Azure AI and Machine Learning capabilities"
+      },
+      {
+        "key": "data_engineering",
+        "title": "Data Engineering",
+        "description": "Data pipeline design and implementation"
+      },
+      {
+        "key": "customer_engagement",
+        "title": "Customer Engagement",
+        "description": "Customer solution design and engagement skills"
+      }
+    ]
+  },
+  {
+    "id": "infraeskills",
+    "title": "Infrastructure SE Skills Assessment", 
+    "description": "Assessment of Infrastructure Solutions Engineer skills in cloud architecture, security, and enterprise solutions",
+    "schema": "infraeskills/schemas/schema.json",
+    "isDefault": false,
+    "isActive": true,
+    "created": "2025-08-08T06:00:00Z",
+    "creator": "admin@test.com",
+    "sections": [
+      {
+        "key": "azure_infrastructure",
+        "title": "Azure Infrastructure",
+        "description": "Core Azure infrastructure services and architecture"
+      },
+      {
+        "key": "security_compliance",
+        "title": "Security & Compliance",
+        "description": "Azure security services and compliance frameworks"
+      },
+      {
+        "key": "networking_hybrid",
+        "title": "Networking & Hybrid",
+        "description": "Azure networking and hybrid cloud solutions"
+      },
+      {
+        "key": "customer_engagement",
+        "title": "Customer Engagement",
+        "description": "Architecture design and customer engagement skills"
+      }
+    ]
+  },
+  {
+    "id": "semanagerskills",
+    "title": "SE Manager Skills Assessment",
+    "description": "Evaluation of Solutions Engineering Manager leadership, technical oversight, and team management capabilities",
+    "schema": "semanagerskills/schemas/schema.json",
+    "isDefault": false,
+    "isActive": true,
+    "created": "2025-08-08T06:00:00Z",
+    "creator": "admin@test.com",
+    "sections": [
+      {
+        "key": "leadership_management",
+        "title": "Leadership & Management",
+        "description": "Team leadership and people management skills"
+      },
+      {
+        "key": "technical_oversight",
+        "title": "Technical Oversight",
+        "description": "Technical guidance and solution architecture oversight"
+      },
+      {
+        "key": "business_strategy",
+        "title": "Business Strategy",
+        "description": "Strategic planning and business development"
+      },
+      {
+        "key": "stakeholder_management",
+        "title": "Stakeholder Management",
+        "description": "Customer and internal stakeholder relationship management"
+      }
+    ]
+  }
+]

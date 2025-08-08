@@ -37,8 +37,8 @@
                 deferred.reject(reason);
             }
             
-            // Add modal instance methods directly to the modal scope
-            modalScope.$uibModalInstance = {
+            // Create modal instance object
+            var modalInstance = {
                 close: function(result) {
                     closeModal(result);
                 },
@@ -46,6 +46,9 @@
                     dismissModal(reason);
                 }
             };
+            
+            // Add modal instance methods directly to the modal scope
+            modalScope.$uibModalInstance = modalInstance;
             
             // Add resolve data to scope
             if (options.resolve) {
@@ -58,9 +61,21 @@
             
             // Initialize controller if specified
             if (options.controller) {
-                $controller(options.controller, {
-                    $scope: modalScope
-                });
+                var controllerDependencies = {
+                    $scope: modalScope,
+                    $uibModalInstance: modalInstance
+                };
+                
+                // Add resolve data as dependencies
+                if (options.resolve) {
+                    Object.keys(options.resolve).forEach(function(key) {
+                        controllerDependencies[key] = typeof options.resolve[key] === 'function' 
+                            ? options.resolve[key]() 
+                            : options.resolve[key];
+                    });
+                }
+                
+                $controller(options.controller, controllerDependencies);
             }
             
             // Create modal HTML structure with ng-include

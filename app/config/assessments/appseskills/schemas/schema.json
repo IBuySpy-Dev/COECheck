@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "values": {
+    "azure_application_platform_ai_apps": {
+      "name": "Azure Application Platform & AI Apps",
+      "description": "Skills related to modern app development using Azure services including App Service, Azure Functions, AKS, and incorporating Azure OpenAI and Cognitive Services for intelligent applications",
+      "level_100": {
+        "value": 100,
+        "description": "I have basic awareness of Azure application services and understand the concepts of modern app development and AI integration",
+        "suggestedActions": [
+          "Complete Azure App Service fundamentals training",
+          "Learn basic Azure Functions concepts and serverless architecture",
+          "Understand Azure OpenAI and Cognitive Services overview"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/app-service/",
+          "https://learn.microsoft.com/azure/azure-functions/",
+          "https://learn.microsoft.com/azure/cognitive-services/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have hands-on experience building basic applications on Azure App Service and can implement simple Azure Functions with basic AI features",
+        "suggestedActions": [
+          "Build and deploy web apps on Azure App Service",
+          "Create basic Azure Functions for serverless scenarios",
+          "Integrate Azure OpenAI into simple applications"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/app-service/quickstart-dotnetcore",
+          "https://learn.microsoft.com/azure/cognitive-services/openai/chatgpt-quickstart",
+          "https://learn.microsoft.com/azure/architecture/patterns/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can design cloud-native architectures and develop customer demo applications showcasing Azure services with AI integration",
+        "suggestedActions": [
+          "Design microservices and event-driven architectures for customers",
+          "Develop demo applications for customers using Azure OpenAI",
+          "Implement containerized solutions using AKS"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/architecture/example-scenario/apps/microservices-dotnet",
+          "https://learn.microsoft.com/azure/aks/",
+          "https://github.com/Azure-Samples/openai-dotnet-samples"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I am recognized as an expert in Azure application development and mentor others on cloud-native architecture patterns and AI-powered applications",
+        "suggestedActions": [
+          "Lead complex application modernization initiatives",
+          "Mentor team members on cloud-native architecture best practices",
+          "Contribute to Azure application development communities and standards"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/architecture/",
+          "https://github.com/Azure/azure-quickstart-templates",
+          "https://techcommunity.microsoft.com/category/azure-platform"
+        ]
+      }
+    },
+    "azure_consumed_revenue": {
+      "name": "Azure Consumed Revenue (ACR)",
+      "description": "Skills related to tracking, optimizing, and growing Azure consumption through PaaS services, cost optimization, and identifying opportunities for cloud migration",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic concepts of Azure consumption models and cost optimization for PaaS services",
+        "suggestedActions": [
+          "Learn Azure pricing models and cost management basics",
+          "Understand App Service pricing tiers and scaling options",
+          "Study Azure Functions consumption and premium plans"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/pricing/",
+          "https://learn.microsoft.com/azure/cost-management-billing/",
+          "https://azure.microsoft.com/pricing/calculator/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can track consumption of PaaS services and implement basic cost optimization strategies",
+        "suggestedActions": [
+          "Monitor and optimize App Service plan configurations",
+          "Implement auto-scaling for Azure Functions and App Services",
+          "Use Azure Cost Management tools effectively"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/app-service/manage-cost-optimize",
+          "https://learn.microsoft.com/azure/azure-functions/manage-cost#optimizing-and-scaling",
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices-paasservices"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can provide customers with detailed cost breakdowns and recommend optimization strategies to increase Azure consumption",
+        "suggestedActions": [
+          "Analyze customer environments for modernization opportunities",
+          "Propose moving legacy applications to Azure PaaS services",
+          "Demonstrate ROI and cost benefits of Azure migration"
+        ],
+        "resources": [
+          "https://customers.microsoft.com/en-us/story/app-modernization-business-value",
+          "https://learn.microsoft.com/devops/plan/modernization-guide",
+          "https://azure.microsoft.com/migration/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I lead strategic Azure consumption initiatives and drive organizational cloud transformation with measurable business impact",
+        "suggestedActions": [
+          "Develop enterprise-wide cloud adoption strategies",
+          "Lead complex application portfolio modernization projects",
+          "Mentor teams on consumption optimization best practices"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/cloud-adoption-framework/",
+          "https://azure.microsoft.com/solutions/business-critical-applications/",
+          "https://partner.microsoft.com/solutions/azure-modernization"
+        ]
+      }
+    },
+    "azure_marketplace_partner_solutions": {
+      "name": "Azure Marketplace & Partner Solutions",
+      "description": "Skills related to leveraging Azure Marketplace solutions, working with ISV partners, and delivering composite solutions that accelerate development",
+      "level_100": {
+        "value": 100,
+        "description": "I understand the basics of Azure Marketplace and how third-party solutions can enhance Azure applications",
+        "suggestedActions": [
+          "Explore Azure Marketplace offerings and categories",
+          "Learn about partner solution integration patterns",
+          "Understand co-selling opportunities with partners"
+        ],
+        "resources": [
+          "https://azuremarketplace.microsoft.com/",
+          "https://partner.microsoft.com/en-us/solutions/",
+          "https://docs.microsoft.com/azure/marketplace/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can integrate third-party services from Azure Marketplace into customer applications",
+        "suggestedActions": [
+          "Deploy and configure marketplace solutions like Auth0 or Twilio",
+          "Integrate third-party APIs with Azure Functions and App Services",
+          "Understand marketplace billing and procurement processes"
+        ],
+        "resources": [
+          "https://auth0.com/docs/integrations/azure-marketplace",
+          "https://azure.microsoft.com/features/api-management/partners/",
+          "https://docs.microsoft.com/azure/marketplace/purchase-software-on-appsource"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can work effectively with ISV partners to deliver composite solutions and demonstrate marketplace integrations to customers",
+        "suggestedActions": [
+          "Build partner relationships for customer solution delivery",
+          "Demonstrate marketplace solution value through live integrations",
+          "Coordinate partner resources for customer engagements"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-us/solutions/azure-app-modernization",
+          "https://partner.microsoft.com/en-US/campaigns/azure-apps-and-infra",
+          "https://azure.microsoft.com/partner/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I lead strategic partner initiatives and develop comprehensive marketplace-based solutions that drive significant Azure consumption",
+        "suggestedActions": [
+          "Develop strategic partner alliances for enterprise customers",
+          "Create marketplace solution architectures for complex scenarios",
+          "Mentor teams on partner ecosystem navigation"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/solutions/",
+          "https://azure.microsoft.com/partner/programs/",
+          "https://docs.microsoft.com/partner-center/"
+        ]
+      }
+    },
+    "devops_platform_engineering": {
+      "name": "DevOps & Platform Engineering",
+      "description": "Skills related to implementing DevOps practices, CI/CD pipelines, Infrastructure as Code, and using AI tools for enhanced developer productivity",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic DevOps concepts and the value of CI/CD and Infrastructure as Code",
+        "suggestedActions": [
+          "Learn Git version control and basic pipeline concepts",
+          "Understand Infrastructure as Code fundamentals",
+          "Explore GitHub Copilot and AI-assisted development tools"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/devops/",
+          "https://learn.microsoft.com/azure/devops/",
+          "https://docs.github.com/copilot"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can implement basic CI/CD pipelines and use Infrastructure as Code tools like Bicep or Terraform",
+        "suggestedActions": [
+          "Set up GitHub Actions or Azure DevOps pipelines",
+          "Create basic Infrastructure as Code templates",
+          "Use GitHub Copilot for code development and reviews"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/developer/github/github-actions",
+          "https://learn.microsoft.com/azure/developer/terraform/create-infrastructure",
+          "https://learn.microsoft.com/azure/azure-resource-manager/bicep/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can implement comprehensive DevOps solutions for customers and demonstrate advanced pipeline capabilities with AI-assisted development",
+        "suggestedActions": [
+          "Design and implement end-to-end DevOps solutions for customers",
+          "Demonstrate automated deployment processes and IaC benefits",
+          "Show developer productivity improvements using AI tools"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/solutions/devops/",
+          "https://learn.microsoft.com/azure/architecture/example-scenario/devops/devops-dotnet-webapp",
+          "https://azure.microsoft.com/blog/ai-assisting-development-azure"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I lead enterprise DevOps transformations and establish platform engineering practices that drive organizational efficiency",
+        "suggestedActions": [
+          "Architect enterprise-scale DevOps platforms and practices",
+          "Lead DevOps transformation initiatives across organizations",
+          "Contribute to DevOps tooling and methodology development"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/architecture/framework/devops/overview",
+          "https://platformengineering.org/",
+          "https://learn.microsoft.com/azure/architecture/framework/"
+        ]
+      }
+    },
+    "sales_skills": {
+      "name": "Sales Skills",
+      "description": "Skills related to technical sales, developing compelling case studies, handling pricing objections, and communicating business value of Azure solutions",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic sales principles and can communicate technical concepts to business stakeholders",
+        "suggestedActions": [
+          "Learn storytelling techniques for technical sales",
+          "Study Azure pricing models and cost structures",
+          "Practice explaining technical benefits in business terms"
+        ],
+        "resources": [
+          "https://www.youtube.com/watch?v=9M3Rfy7Zdko",
+          "https://azure.microsoft.com/pricing/calculator/",
+          "https://docs.microsoft.com/learn/modules/plan-manage-azure-costs/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can develop basic case studies and handle common pricing questions about Azure PaaS services",
+        "suggestedActions": [
+          "Create compelling case studies from customer successes",
+          "Use Azure Pricing Calculator effectively for cost estimates",
+          "Practice objection handling for common cost concerns"
+        ],
+        "resources": [
+          "https://customers.microsoft.com/en-us/search?industries=Retail&products=Azure%20App%20Service",
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices-paasservices",
+          "https://azure.microsoft.com/case-studies/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can effectively communicate ROI and business value to customer stakeholders using relevant success stories and transparent pricing",
+        "suggestedActions": [
+          "Develop industry-specific value propositions and case studies",
+          "Conduct customer business value assessments",
+          "Present comprehensive cost-benefit analyses"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/roi-calculator/",
+          "https://customers.microsoft.com/",
+          "https://docs.microsoft.com/azure/architecture/framework/cost/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I lead complex sales cycles and can articulate strategic business transformation value that drives enterprise-level Azure adoption",
+        "suggestedActions": [
+          "Develop strategic account relationship and value proposition frameworks",
+          "Lead enterprise transformation business case development",
+          "Mentor junior sales engineers on consultative selling approaches"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/solutions/",
+          "https://partner.microsoft.com/solutions/",
+          "https://docs.microsoft.com/azure/cloud-adoption-framework/business-value/"
+        ]
+      }
+    },
+    "business_acumen": {
+      "name": "Business Acumen",
+      "description": "Skills related to understanding industry trends, engaging with line-of-business stakeholders, and identifying business scenarios for Azure solutions",
+      "level_100": {
+        "value": 100,
+        "description": "I understand basic business concepts and can identify how technology relates to business outcomes",
+        "suggestedActions": [
+          "Study industry cloud adoption trends and use cases",
+          "Learn to identify business pain points suitable for tech solutions",
+          "Understand how different business functions operate"
+        ],
+        "resources": [
+          "https://cloudblogs.microsoft.com/industry-blog/",
+          "https://www.infoworld.com/article/3271978/how-to-identify-business-use-cases-for-new-applications.html",
+          "https://azure.microsoft.com/industries/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I can research industry trends and engage with business stakeholders to understand their operational challenges",
+        "suggestedActions": [
+          "Research competitors and industry benchmarks for customer context",
+          "Conduct business stakeholder interviews and discovery sessions",
+          "Map business processes to potential technology solutions"
+        ],
+        "resources": [
+          "https://www.gartner.com/doc/reprints?id=1-1ZIGSED1&ct=210715",
+          "https://dynamics.microsoft.com/en-us/microsoft-catalyst/",
+          "https://azure.microsoft.com/blog/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I can effectively engage with C-level and line-of-business managers to propose targeted Azure solutions that address specific business challenges",
+        "suggestedActions": [
+          "Present industry insights and competitive analysis to executives",
+          "Design business-specific Azure solutions for operational challenges",
+          "Facilitate business value workshops and discovery sessions"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/resources/",
+          "https://customers.microsoft.com/",
+          "https://docs.microsoft.com/azure/architecture/industries/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I drive strategic business transformation initiatives and can align Azure technology capabilities with enterprise business strategy",
+        "suggestedActions": [
+          "Lead enterprise digital transformation strategy development",
+          "Establish thought leadership in industry-specific Azure adoption",
+          "Mentor teams on business-technology alignment approaches"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/cloud-adoption-framework/",
+          "https://azure.microsoft.com/solutions/digital-transformation/",
+          "https://www.mckinsey.com/business-functions/mckinsey-digital/"
+        ]
+      }
+    }
+  }
+}

@@ -1,37 +1,93 @@
 [
   {
-    "title": "IOT",
-    "id": "11e847d0-d83b-52db-38d7-8bd6ab6f87c8",
+    "id": "1",
+    "title": "Development Team",
+    "description": "Primary development team for testing",
+    "created": "2024-01-15T10:00:00Z",
+    "creator": "development.user@test.com"
+  },
+  {
+    "id": "2",
+    "title": "QA Team",
+    "description": "Quality assurance team",
+    "created": "2024-01-16T14:30:00Z",
+    "creator": "development.user@test.com"
+  },
+  {
+    "id": "3",
+    "title": "Product Team",
+    "description": "Product management and design team",
+    "created": "2024-01-17T09:15:00Z",
+    "creator": "development.user@test.com"
+  },
+  {
+    "id": "1754623975293",
+    "title": "Test Group 1754623974998",
     "type": "Group"
   },
   {
-    "title": "Big Data & Analytics",
-    "id": "b1ed64d2-8971-d006-b7c5-9410a75bad5a",
+    "id": "1754624015002",
+    "title": "Test Group 1754624014613",
     "type": "Group"
   },
   {
-    "title": "Infrastructure",
-    "id": "229823ce-2510-e6a9-62b8-770a675265e9",
+    "id": "1754624051020",
+    "title": "Test Group 1754624049858",
     "type": "Group"
   },
   {
-    "title": "Modern Applications",
-    "id": "229223ce-2510-e6a9-62b8-770a975265e9",
+    "id": "1754624076966",
+    "title": "Test Group 1754624076742",
     "type": "Group"
   },
   {
-    "id": "1754519539183",
-    "title": "Test Group",
+    "id": "1754624104391",
+    "title": "Test Group 1754624103460",
     "type": "Group"
   },
   {
-    "id": "1754519704845",
-    "title": "Debug Test",
+    "id": "1754624144992",
+    "title": "Test Group 1754624144330",
     "type": "Group"
   },
   {
-    "id": "1754520402921",
-    "title": "Development",
+    "id": "1754624179350",
+    "title": "Test Group 1754624178627",
+    "type": "Group"
+  },
+  {
+    "id": "1754636153794",
+    "title": "Test Group 1754636153246",
+    "type": "Group"
+  },
+  {
+    "id": "1754636195159",
+    "title": "Test Group 1754636194673",
+    "type": "Group"
+  },
+  {
+    "id": "1754636244813",
+    "title": "Test Group 1754636243676",
+    "type": "Group"
+  },
+  {
+    "id": "1754636275157",
+    "title": "Test Group 1754636275020",
+    "type": "Group"
+  },
+  {
+    "id": "1754636306199",
+    "title": "Test Group 1754636304919",
+    "type": "Group"
+  },
+  {
+    "id": "1754636351296",
+    "title": "Test Group 1754636350336",
+    "type": "Group"
+  },
+  {
+    "id": "1754636392053",
+    "title": "Test Group 1754636391407",
     "type": "Group"
   }
 ]

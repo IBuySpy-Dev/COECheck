@@ -15,10 +15,30 @@
   },
   "loading": {
     "groups": "Loading group information...",
-    "schema": "Loading assessment schema..."
+    "schema": "Loading assessment schema...",
+    "content": "Loading assessment content...",
+    "assessmentTypes": "Loading assessment types..."
   },
   "form": {
     "commentsLabel": "Comments (Optional)",
     "commentsPlaceholder": "Assessment context, location, participants, notes, etc."
+  },
+  "levels": {
+    "level_100": "Level 100",
+    "level_200": "Level 200", 
+    "level_300": "Level 300",
+    "level_400": "Level 400"
+  },
+  "assessmentType": {
+    "selectLabel": "Select Assessment Type",
+    "selectPlaceholder": "Choose an assessment type..."
+  },
+  "sections": {
+    "title": "Assessment Sections",
+    "instruction": "For each section below, please click to select which most closely matches your organization's current level. A score is determined for each assessment section and an overall average score is calculated."
+  },
+  "submit": {
+    "title": "Please click the button to submit",
+    "description": "You will be automatically redirected to view your newly created assessment"
   }
 }

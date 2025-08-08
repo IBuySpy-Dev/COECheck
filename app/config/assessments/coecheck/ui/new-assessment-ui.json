@@ -17,6 +17,12 @@
     "groups": "Loading group information...",
     "schema": "Loading assessment schema..."
   },
+  "levels": {
+    "level_100": "Beginner",
+    "level_200": "Intermediate", 
+    "level_300": "Advanced",
+    "level_400": "Expert"
+  },
   "form": {
     "commentsLabel": "Comments (Optional)",
     "commentsPlaceholder": "Assessment context, location, participants, notes, etc."

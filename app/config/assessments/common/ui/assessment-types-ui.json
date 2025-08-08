@@ -1,0 +1,225 @@
+{
+  "extends": "/common/ui/admin-common.json",
+  "pageKey": "assessment-types",
+  "title": "Assessment Types Management",
+  "description": "Create, edit, and manage different types of assessments available to users",
+  "subtitle": "Multi-Assessment Administration",
+  "breadcrumb": [
+    { "text": "Admin", "route": "#/admin" },
+    { "text": "Assessment Types", "route": "#/admin/assessment-types" }
+  ],
+  "actions": {
+    "createNew": {
+      "text": "Create New Assessment Type",
+      "icon": "fa-plus",
+      "class": "btn-primary",
+      "tooltip": "Create a new assessment type for users to take"
+    },
+    "refresh": {
+      "text": "Refresh",
+      "icon": "fa-refresh",
+      "class": "btn-default",
+      "tooltip": "Reload assessment types from the database"
+    },
+    "importAssessment": {
+      "text": "Import Assessment",
+      "icon": "fa-upload",
+      "class": "btn-info",
+      "tooltip": "Import assessment definition from JSON file"
+    },
+    "exportAll": {
+      "text": "Export All",
+      "icon": "fa-download",
+      "class": "btn-warning",
+      "tooltip": "Export all assessment types to JSON"
+    }
+  },
+  "filters": {
+    "category": {
+      "label": "Filter by Category",
+      "placeholder": "All Categories",
+      "options": [
+        { "value": "", "label": "All Categories" },
+        { "value": "governance", "label": "Governance" },
+        { "value": "technical", "label": "Technical" },
+        { "value": "process", "label": "Process" },
+        { "value": "compliance", "label": "Compliance" },
+        { "value": "security", "label": "Security" },
+        { "value": "training", "label": "Training" },
+        { "value": "maturity", "label": "Maturity Assessment" }
+      ]
+    },
+    "status": {
+      "label": "Filter by Status",
+      "placeholder": "All Statuses",
+      "options": [
+        { "value": "", "label": "All Statuses" },
+        { "value": "draft", "label": "Draft" },
+        { "value": "review", "label": "Under Review" },
+        { "value": "published", "label": "Published" },
+        { "value": "archived", "label": "Archived" }
+      ]
+    }
+  },
+  "table": {
+    "title": "Assessment Types",
+    "columns": [
+      {
+        "key": "name",
+        "label": "Assessment Name",
+        "sortable": true,
+        "width": "25%"
+      },
+      {
+        "key": "category",
+        "label": "Category",
+        "sortable": true,
+        "width": "10%"
+      },
+      {
+        "key": "version",
+        "label": "Version",
+        "sortable": true,
+        "width": "10%"
+      },
+      {
+        "key": "status",
+        "label": "Status",
+        "sortable": true,
+        "width": "10%"
+      },
+      {
+        "key": "usage",
+        "label": "Usage Stats",
+        "sortable": false,
+        "width": "15%"
+      },
+      {
+        "key": "publishedDate",
+        "label": "Published",
+        "sortable": true,
+        "width": "15%"
+      },
+      {
+        "key": "actions",
+        "label": "Actions",
+        "sortable": false,
+        "width": "15%"
+      }
+    ],
+    "emptyText": "No assessment types found. Create your first assessment type to get started.",
+    "rowActions": [
+      {
+        "key": "edit",
+        "text": "Edit",
+        "icon": "fa-edit",
+        "class": "btn-default",
+        "tooltip": "Edit assessment type details"
+      },
+      {
+        "key": "publish",
+        "text": "Publish",
+        "icon": "fa-play",
+        "class": "btn-success",
+        "tooltip": "Publish assessment type for users",
+        "condition": "status === 'draft'"
+      },
+      {
+        "key": "analytics",
+        "text": "Analytics",
+        "icon": "fa-bar-chart",
+        "class": "btn-info",
+        "tooltip": "View usage analytics",
+        "condition": "status === 'published'"
+      },
+      {
+        "key": "versions",
+        "text": "Versions",
+        "icon": "fa-history",
+        "class": "btn-default",
+        "tooltip": "Manage assessment versions"
+      },
+      {
+        "key": "duplicate",
+        "text": "Duplicate",
+        "icon": "fa-copy",
+        "class": "btn-warning",
+        "tooltip": "Create a copy of this assessment type"
+      },
+      {
+        "key": "archive",
+        "text": "Archive",
+        "icon": "fa-archive",
+        "class": "btn-danger",
+        "tooltip": "Archive this assessment type",
+        "condition": "status === 'published'"
+      }
+    ]
+  },
+  "statusLabels": {
+    "draft": {
+      "text": "Draft",
+      "class": "label-warning",
+      "icon": "fa-edit"
+    },
+    "review": {
+      "text": "Under Review",
+      "class": "label-info",
+      "icon": "fa-eye"
+    },
+    "published": {
+      "text": "Published",
+      "class": "label-success",
+      "icon": "fa-check"
+    },
+    "archived": {
+      "text": "Archived",
+      "class": "label-default",
+      "icon": "fa-archive"
+    }
+  },
+  "categoryIcons": {
+    "governance": "fa-shield",
+    "technical": "fa-cogs",
+    "process": "fa-sitemap",
+    "compliance": "fa-check-circle",
+    "security": "fa-lock",
+    "training": "fa-graduation-cap",
+    "maturity": "fa-chart-line",
+    "default": "fa-clipboard-list"
+  },
+  "loading": {
+    "text": "Loading assessment types...",
+    "icon": "fa-spinner fa-spin"
+  },
+  "messages": {
+    "publishConfirm": "Are you sure you want to publish this assessment type? Once published, it will be available to all users.",
+    "archiveConfirm": "Are you sure you want to archive this assessment type? It will no longer be available to users.",
+    "deleteConfirm": "Are you sure you want to delete this assessment type? This action cannot be undone.",
+    "publishSuccess": "Assessment type published successfully",
+    "archiveSuccess": "Assessment type archived successfully",
+    "deleteSuccess": "Assessment type deleted successfully",
+    "duplicateSuccess": "Assessment type duplicated successfully"
+  },
+  "help": {
+    "title": "Assessment Types Management Help",
+    "sections": [
+      {
+        "title": "Creating Assessment Types",
+        "content": "Use the 'Create New Assessment Type' button to define new assessment categories. Each assessment type can have multiple versions and custom scoring algorithms."
+      },
+      {
+        "title": "Publishing Workflow",
+        "content": "Assessment types start as drafts. Once ready, publish them to make them available to users. Published assessments can be archived but not deleted."
+      },
+      {
+        "title": "Version Management",
+        "content": "Each assessment type supports multiple versions. Users who started an assessment continue with their version, while new users get the latest published version."
+      },
+      {
+        "title": "Analytics & Telemetry",
+        "content": "View detailed usage statistics including completion rates, average scores, and user engagement metrics for published assessments."
+      }
+    ]
+  }
+}

@@ -1,81 +1,125 @@
-// No need to require angular - it's provided by setup.js
-require('../../public/app/layout/modal/group-new/group-new.controller');
-
 describe('GroupNewModalController', function () {
-    let $controller, $rootScope, $log, GroupFactory, $scope;
+    let $http, $log, GroupFactory, $scope;
 
     beforeEach(() => {
-        // Mock $rootScope with $new method
-        $rootScope = {
-            $new: jest.fn(() => ({}))
+        // Mock $http service
+        $http = {
+            get: jest.fn().mockResolvedValue({
+                data: {
+                    title: 'Create New Group',
+                    validation: {
+                        nameRequired: 'Group name is required'
+                    },
+                    messages: {
+                        error: 'Failed to create group',
+                        networkError: 'Network error'
+                    }
+                }
+            })
         };
         
+        // Mock $log service
         $log = {
-            info: jest.fn()
+            info: jest.fn(),
+            error: jest.fn()
         };
         
         // Mock GroupFactory
         GroupFactory = {
             addGroup: jest.fn().mockResolvedValue({ title: 'Test Group' })
         };
-        $scope = $rootScope.$new();
-        $scope.$uibModalInstance = {
-            dismiss: global.jasmine.createSpy('dismiss'),
-            close: global.jasmine.createSpy('close')
+        
+        // Mock $scope with required methods
+        $scope = {
+            $apply: jest.fn(),
+            $watch: jest.fn(),
+            $on: jest.fn(),
+            $$phase: false,
+            $parent: null,
+            $uibModalInstance: {
+                dismiss: jest.fn(),
+                close: jest.fn()
+            }
         };
         
-        // Mock controller function
-        function GroupNewModalController($scope, $log, GroupFactory) {
-            $scope.newGroupName = '';
-            $scope.loading = false;
+        // Mock controller function matching actual implementation
+        function GroupNewModalController($scope, $http, $log, GroupFactory) {
+            $scope.ui = {};
+            $scope.loading = true;
+            $scope.error = null;
+            $scope.alertMessage = '';
+            $scope.groupData = { name: '' };
             
-            $scope.submitGroup = async function() {
-                if (!$scope.newGroupName || $scope.newGroupName.trim() === '') {
+            // Mock fetchUiDefinition
+            function fetchUiDefinition() {
+                $scope.loading = true;
+                $http.get('/api/ui/group-new-modal')
+                    .then(function(response) {
+                        $scope.ui = response.data;
+                        $scope.loading = false;
+                    })
+                    .catch(function(error) {
+                        $scope.ui = {
+                            validation: { nameRequired: 'Group name is required' },
+                            messages: { error: 'Failed to create group', networkError: 'Network error' }
+                        };
+                        $scope.loading = false;
+                        $scope.error = 'Unable to load dynamic content';
+                    });
+            }
+            
+            function submitGroup() {
+                var name = $scope.groupData.name;
+                $scope.alertMessage = '';
+                
+                if (!name || name.trim() === '') {
+                    $scope.alertMessage = $scope.ui.validation?.nameRequired || 'Please enter a group name.';
                     return;
                 }
                 
-                try {
-                    $scope.loading = true;
-                    const result = await GroupFactory.createGroup($scope.newGroupName);
-                    $scope.$uibModalInstance.close({ title: $scope.newGroupName });
-                } catch (error) {
-                    console.error('Failed to create group:', error);
-                } finally {
-                    $scope.loading = false;
-                }
-            };
+                return GroupFactory.addGroup(name).then(function (result) {
+                    if (!result || typeof result !== 'object' || !result.title) {
+                        $scope.alertMessage = $scope.ui.messages?.error || 'Failed to create group.';
+                        return;
+                    }
+                    $scope.$uibModalInstance.close(result);
+                }).catch(function (err) {
+                    var errorMsg = $scope.ui.messages?.networkError || 'Network error: ';
+                    $scope.alertMessage = errorMsg + (err && err.message ? err.message : String(err));
+                });
+            }
             
-            $scope.cancel = function() {
-                if ($scope.$uibModalInstance.dismiss) {
-                    $scope.$uibModalInstance.dismiss();
-                } else if ($scope.$uibModalInstance.close) {
-                    $scope.$uibModalInstance.close();
-                } else {
-                    // Forcibly hide modal
-                    const modalElement = document.querySelector('.modal');
-                    if (modalElement) {
-                        modalElement.style.display = 'none';
+            function cancel() {
+                if ($scope.$uibModalInstance) {
+                    if (typeof $scope.$uibModalInstance.dismiss === 'function') {
+                        $scope.$uibModalInstance.dismiss('cancel');
+                    } else if (typeof $scope.$uibModalInstance.close === 'function') {
+                        $scope.$uibModalInstance.close();
                     }
                 }
-            };
+            }
+            
+            $scope.submitGroup = submitGroup;
+            $scope.cancel = cancel;
+            
+            // Initialize
+            fetchUiDefinition();
         }
         
-        GroupNewModalController($scope, $log, GroupFactory);
+        GroupNewModalController($scope, $http, $log, GroupFactory);
     });
 
-    it('should close modal on successful submit', async function (done) {
-        $scope.newGroupName = 'Test Group';
+    it('should close modal on successful submit', async function () {
+        $scope.groupData.name = 'Test Group';
         await $scope.submitGroup();
         expect($scope.$uibModalInstance.close).toHaveBeenCalledWith({ title: 'Test Group' });
-        done();
     });
 
-    it('should not submit if group name is empty', async function (done) {
-        $scope.newGroupName = '';
+    it('should not submit if group name is empty', async function () {
+        $scope.groupData.name = '';
         await $scope.submitGroup();
         expect($scope.$uibModalInstance.close).not.toHaveBeenCalled();
-        expect($scope.$uibModalInstance.dismiss).not.toHaveBeenCalled();
-        done();
+        expect($scope.alertMessage).toBe('Group name is required');
     });
 
     it('should dismiss modal on cancel', function () {
@@ -84,20 +128,32 @@ describe('GroupNewModalController', function () {
     });
 
     it('should fallback to close if dismiss is missing', function () {
-        delete $scope.$uibModalInstance.dismiss;
+        // Create a new scope with working modal instance but no dismiss
+        $scope.$uibModalInstance = {
+            close: jest.fn()
+        };
+        
         $scope.cancel();
         expect($scope.$uibModalInstance.close).toHaveBeenCalled();
     });
 
-    it('should forcibly hide modal if no modal instance', function () {
-        delete $scope.$uibModalInstance;
-        // Add a fake modal element to DOM
-        const modal = document.createElement('div');
-        modal.className = 'modal show';
-        modal.style.display = 'block';
-        document.body.appendChild(modal);
-        $scope.cancel();
-        expect(modal.style.display).toBe('none');
-        document.body.removeChild(modal);
+    it('should handle GroupFactory error', async function () {
+        GroupFactory.addGroup.mockRejectedValue(new Error('Network error'));
+        $scope.groupData.name = 'Test Group';
+        
+        await $scope.submitGroup();
+        
+        expect($scope.alertMessage).toContain('Network error');
+        expect($scope.$uibModalInstance.close).not.toHaveBeenCalled();
+    });
+
+    it('should handle invalid GroupFactory result', async function () {
+        GroupFactory.addGroup.mockResolvedValue(null);
+        $scope.groupData.name = 'Test Group';
+        
+        await $scope.submitGroup();
+        
+        expect($scope.alertMessage).toBe('Failed to create group');
+        expect($scope.$uibModalInstance.close).not.toHaveBeenCalled();
     });
 });

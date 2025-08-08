@@ -5,8 +5,8 @@
         .module('app')
         .controller('AdminController', AdminController);
 
-    AdminController.$inject = ['$scope', '$http', '$log', '$location', 'BootstrapModal', 'GroupFactory', 'AssessmentFactory'];
-    function AdminController($scope, $http, $log, $location, BootstrapModal, GroupFactory, AssessmentFactory) {
+    AdminController.$inject = ['$scope', '$http', '$log', '$location', 'BootstrapModal', 'GroupFactory', 'AssessmentFactory', 'AssessmentTypeFactory'];
+    function AdminController($scope, $http, $log, $location, BootstrapModal, GroupFactory, AssessmentFactory, AssessmentTypeFactory) {
         console.log('AdminController activated');
         
         $scope.ui = {};
@@ -14,6 +14,7 @@
         $scope.error = null;
         $scope.loadingGroups = true;
         $scope.loadingAssessments = true;
+        $scope.loadingAssessmentTypes = true;
 
         // Initialize controller
         activate();
@@ -25,6 +26,7 @@
             fetchUiDefinition();
             loadGroups();
             loadAssessments();
+            loadAssessmentTypes();
         }
 
         function fetchUiDefinition() {
@@ -104,6 +106,44 @@
                 $scope.loadingAssessments = false;
             });
         }
+
+        function loadAssessmentTypes() {
+            $scope.loadingAssessmentTypes = true;
+            AssessmentTypeFactory.getData().then(function(results) {
+                console.log('Retrieved assessment types data:', results);
+                $scope.assessmentTypes = results;
+                $scope.loadingAssessmentTypes = false;
+            }).catch(function(error) {
+                console.error('Error loading assessment types:', error);
+                $scope.loadingAssessmentTypes = false;
+            });
+        }
+
+        // Assessment Type Management Functions
+        $scope.setDefaultAssessmentType = function(assessmentType) {
+            AssessmentTypeFactory.setDefaultType(assessmentType.id).then(function() {
+                console.log('Set default assessment type:', assessmentType.title);
+                // Refresh the list
+                loadAssessmentTypes();
+            }).catch(function(error) {
+                console.error('Error setting default assessment type:', error);
+            });
+        };
+
+        $scope.toggleAssessmentTypeStatus = function(assessmentType) {
+            const updatedType = {
+                ...assessmentType,
+                isActive: !assessmentType.isActive
+            };
+            
+            AssessmentTypeFactory.updateAssessmentType(assessmentType.id, updatedType).then(function() {
+                console.log('Toggled assessment type status:', assessmentType.title);
+                // Refresh the list
+                loadAssessmentTypes();
+            }).catch(function(error) {
+                console.error('Error toggling assessment type status:', error);
+            });
+        };
 
         // Existing functions preserved
         $scope.openGroupNewModal = function(e) {

@@ -1,0 +1,88 @@
+{
+  "title": "New Infrastructure SE Skills Assessment",
+  "description": "Set up a new assessment for Infrastructure Solutions Engineering skills",
+  "form": {
+    "fields": [
+      {
+        "key": "participantName",
+        "label": "Participant Name",
+        "type": "text",
+        "required": true,
+        "validation": {
+          "pattern": "^[A-Za-z\\s]{2,50}$",
+          "message": "Name must be 2-50 characters, letters and spaces only"
+        }
+      },
+      {
+        "key": "participantEmail",
+        "label": "Email Address",
+        "type": "email",
+        "required": true,
+        "validation": {
+          "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+          "message": "Please enter a valid email address"
+        }
+      },
+      {
+        "key": "region",
+        "label": "Region",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "north_america", "label": "North America"},
+          {"value": "europe", "label": "Europe"},
+          {"value": "asia_pacific", "label": "Asia Pacific"},
+          {"value": "latin_america", "label": "Latin America"},
+          {"value": "middle_east_africa", "label": "Middle East & Africa"}
+        ]
+      },
+      {
+        "key": "role",
+        "label": "Current Role",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "infrastructure_se", "label": "Infrastructure Solutions Engineer"},
+          {"value": "solution_architect", "label": "Solution Architect"},
+          {"value": "customer_engineer", "label": "Customer Engineer"},
+          {"value": "technical_specialist", "label": "Technical Specialist"},
+          {"value": "partner_engineer", "label": "Partner Engineer"},
+          {"value": "other", "label": "Other"}
+        ]
+      },
+      {
+        "key": "experience",
+        "label": "Years of Infrastructure Experience",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "0-2", "label": "0-2 years"},
+          {"value": "3-5", "label": "3-5 years"},
+          {"value": "6-10", "label": "6-10 years"},
+          {"value": "11-15", "label": "11-15 years"},
+          {"value": "15+", "label": "15+ years"}
+        ]
+      },
+      {
+        "key": "primaryFocus",
+        "label": "Primary Infrastructure Focus Area",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "hybrid_cloud", "label": "Hybrid Cloud & Azure Arc"},
+          {"value": "migration", "label": "Migration & Modernization"},
+          {"value": "automation", "label": "Infrastructure Automation"},
+          {"value": "networking", "label": "Networking & Security"},
+          {"value": "cost_optimization", "label": "Cost Optimization"},
+          {"value": "disaster_recovery", "label": "Disaster Recovery & Backup"}
+        ]
+      }
+    ]
+  },
+  "submitAction": {
+    "method": "POST",
+    "endpoint": "/api/assessments/infraeskills/create",
+    "successMessage": "Infrastructure SE Skills assessment created successfully",
+    "errorMessage": "Failed to create assessment. Please try again."
+  }
+}

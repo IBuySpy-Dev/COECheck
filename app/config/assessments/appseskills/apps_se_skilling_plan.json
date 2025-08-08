@@ -1,0 +1,202 @@
+{
+    "skilling_plan": [
+        {
+            "category_name": "Azure Application Platform & AI Apps",
+            "actions": [
+                {
+                    "action": "Master Azure services for modern app development (App Service, Azure Functions, AKS) and learn how to incorporate Azure OpenAI and Cognitive Services into applications for intelligent features.",
+                    "resources": [
+                        {
+                            "title": "Building Web Apps on Azure App Service (Tutorial)",
+                            "url": "https://learn.microsoft.com/azure/app-service/quickstart-dotnetcore"
+                        },
+                        {
+                            "title": "Integrating Azure OpenAI into Apps (Sample)",
+                            "url": "https://learn.microsoft.com/azure/cognitive-services/openai/chatgpt-quickstart"
+                        }
+                    ],
+                    "customer_facing": "Develop a demo application for the customer – for example, a simple web app hosted on Azure App Service that uses Azure OpenAI to create a Q&A bot from their own FAQs. Show the end-to-end solution: code to deployment to AI interaction. This helps the customer envision how they can modernize their user experience with AI."
+                },
+                {
+                    "action": "Design cloud-native architectures (microservices, event-driven patterns, serverless) that solve customer challenges, focusing on scalability and maintainability.",
+                    "resources": [
+                        {
+                            "title": "Cloud Design Patterns (Microsoft Docs)",
+                            "url": "https://learn.microsoft.com/azure/architecture/patterns/"
+                        },
+                        {
+                            "title": "Microservices Architecture on Azure (Reference)",
+                            "url": "https://learn.microsoft.com/azure/architecture/example-scenario/apps/microservices-dotnet"
+                        }
+                    ],
+                    "customer_facing": "If a customer has a monolithic legacy app, whiteboard a vision for modernizing it: break it into microservices, explain how one service could be containerized and put on AKS, another as a serverless function, and how that makes updates faster. Use a real example from their environment. This consultative approach ties technical possibilities to their business need for agility."
+                }
+            ]
+        },
+        {
+            "category_name": "Azure Consumed Revenue (ACR)",
+            "actions": [
+                {
+                    "action": "Track the consumption of PaaS services (App Services, Functions, Container Instances, etc.) and optimize plans/tiers (e.g., ensure App Service Plans are right-sized, use auto-scaling to control usage).",
+                    "resources": [
+                        {
+                            "title": "Optimize Costs for Azure App Services",
+                            "url": "https://learn.microsoft.com/azure/app-service/manage-cost-optimize"
+                        },
+                        {
+                            "title": "Azure Functions Scaling Best Practices",
+                            "url": "https://learn.microsoft.com/azure/azure-functions/manage-cost#optimizing-and-scaling"
+                        }
+                    ],
+                    "customer_facing": "After deploying an app on Azure for the customer, provide them with a cost breakdown and suggestions: e.g., “Your web app is in a Basic tier; moving to a Standard tier with auto-scaling could handle traffic spikes and might lower costs during low usage periods.” This proactive advice shows you’re caring for their budget while promoting healthy Azure usage."
+                },
+                {
+                    "action": "Identify legacy applications or new initiatives that could run on Azure. Propose moving a piece of an application (like an API or background job) to Azure as a quick win to increase cloud footprint.",
+                    "resources": [
+                        {
+                            "title": "App Modernization ROI Case Study",
+                            "url": "https://customers.microsoft.com/en-us/story/app-modernization-business-value"
+                        },
+                        {
+                            "title": "Azure App Modernization DevOps Guide",
+                            "url": "https://learn.microsoft.com/devops/plan/modernization-guide"
+                        }
+                    ],
+                    "customer_facing": "For example, if the customer has an on-prem scheduling service, suggest rewriting it as an Azure Function. Implement a pilot where a portion of their workload runs in Azure and demonstrate equal or better performance. By achieving a small victory, the customer gains confidence to move more pieces, steadily driving up their Azure consumption."
+                }
+            ]
+        },
+        {
+            "category_name": "Azure Marketplace & Partner Solutions",
+            "actions": [
+                {
+                    "action": "Leverage Azure Marketplace solutions that accelerate app development – for instance, third-party APIs (Twilio for messaging, Auth0 for authentication) or dev tooling (VMs with preconfigured CI/CD).",
+                    "resources": [
+                        {
+                            "title": "Using Auth0 via Azure Marketplace",
+                            "url": "https://auth0.com/docs/integrations/azure-marketplace"
+                        },
+                        {
+                            "title": "Third-Party API Services on Azure",
+                            "url": "https://azure.microsoft.com/features/api-management/partners/"
+                        }
+                    ],
+                    "customer_facing": "If a customer needs a feature outside Azure’s native offerings (say, SMS notifications), show how to quickly procure and integrate a service like Twilio from Azure Marketplace into their app. For example, deploy Twilio’s connector and send a test SMS from an Azure Function. This demonstrates Azure’s extensibility and how it can be a one-stop shop for their app’s needs."
+                },
+                {
+                    "action": "Work with application development partners or ISVs (like a specialized AI ISV or a consulting firm for DevOps) to deliver composite solutions that drive Azure usage (e.g., a partner’s SaaS integrated with Azure backend).",
+                    "resources": [
+                        {
+                            "title": "Azure App Innovation Partner Directory",
+                            "url": "https://partner.microsoft.com/en-us/solutions/azure-app-modernization"
+                        },
+                        {
+                            "title": "Guide to Co-Selling Azure-based Solutions",
+                            "url": "https://partner.microsoft.com/en-US/campaigns/azure-apps-and-infra"
+                        }
+                    ],
+                    "customer_facing": "For a customer project like building a new e-commerce platform, bring in a trusted development partner to handle front-end experience while you focus on the Azure infrastructure and services. Explain to the customer how this collaboration ensures best-in-class implementation: the partner accelerates delivery with their expertise, while you ensure the solution is on Azure (so they benefit from cloud scalability and you hit consumption goals)."
+                }
+            ]
+        },
+        {
+            "category_name": "DevOps & Platform Engineering",
+            "actions": [
+                {
+                    "action": "Implement DevOps practices for applications: set up GitHub or Azure DevOps pipelines for continuous integration and delivery, and use Infrastructure as Code (Bicep/Terraform) for repeatable environments.",
+                    "resources": [
+                        {
+                            "title": "GitHub Actions for Azure – CI/CD Guide",
+                            "url": "https://learn.microsoft.com/azure/developer/github/github-actions"
+                        },
+                        {
+                            "title": "Terraform on Azure – Quickstart",
+                            "url": "https://learn.microsoft.com/azure/developer/terraform/create-infrastructure"
+                        }
+                    ],
+                    "customer_facing": "Offer to streamline the customer’s deployment process: for instance, take one of their apps and set up a GitHub Actions pipeline that automatically builds and deploys it to Azure on code commits. Invite their developers to watch the pipeline in action. This hands-on improvement not only adds value by reducing their time-to-market but also deepens their usage of Azure services (since each environment spin-up consumes Azure resources)."
+                },
+                {
+                    "action": "Use GitHub Copilot or similar AI tools to aid in code reviews and rapid prototyping of application code, highlighting how advanced tooling can improve developer productivity on Azure.",
+                    "resources": [
+                        {
+                            "title": "GitHub Copilot for Developers (Docs)",
+                            "url": "https://docs.github.com/copilot"
+                        },
+                        {
+                            "title": "Azure DevOps with AI (Blog on AI-assisted development)",
+                            "url": "https://azure.microsoft.com/blog/ai-assisting-development-azure"
+                        }
+                    ],
+                    "customer_facing": "During a developer roundtable with the customer, live-demo GitHub Copilot by writing a snippet of code for one of their applications (for example, a function to parse log data). Show how Copilot suggests code that correctly interacts with Azure SDKs or APIs. Then discuss how adopting such tools can speed up their development cycles. This positions you as someone who not only sells Azure, but also helps optimize their use of it."
+                }
+            ]
+        },
+        {
+            "category_name": "Sales Skills",
+            "actions": [
+                {
+                    "action": "Develop case studies and stories that illustrate business outcomes of app innovation – e.g., how a new customer-facing app increased sales or how automating a process saved time.",
+                    "resources": [
+                        {
+                            "title": "App Modernization Business Value (Case Studies)",
+                            "url": "https://customers.microsoft.com/en-us/search?industries=Retail&products=Azure%20App%20Service"
+                        },
+                        {
+                            "title": "Storytelling in Technical Sales (Video)",
+                            "url": "https://www.youtube.com/watch?v=9M3Rfy7Zdko"
+                        }
+                    ],
+                    "customer_facing": "When meeting with a customer’s business stakeholders, recount a relevant success story: \"Our client in the banking sector built a mobile app on Azure and saw a 20% increase in customer engagement within 6 months.\" Then draw a parallel to how a similar Azure-backed app or feature could drive results for them. This makes the value of Azure tangible in their context."
+                },
+                {
+                    "action": "Brush up on licensing and pricing for PaaS and AI services to confidently handle cost objections and to design solutions that fit the customer’s budget constraints.",
+                    "resources": [
+                        {
+                            "title": "Azure Pricing Calculator",
+                            "url": "https://azure.microsoft.com/pricing/calculator/"
+                        },
+                        {
+                            "title": "Azure PaaS Services Cost Optimization",
+                            "url": "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices-paasservices"
+                        }
+                    ],
+                    "customer_facing": "If a customer worries about the cost of a new app with many components, prepare a transparent cost estimate using the Azure Pricing Calculator. Walk them through each line item – for example, \"API Management will cost approximately $X per month for your user load, Azure Functions might be $Y\" – and discuss strategies to optimize (like auto-shutdown of dev/test). This openness builds trust and helps prevent sticker shock, which can be a barrier to deal closure."
+                }
+            ]
+        },
+        {
+            "category_name": "Business Acumen",
+            "actions": [
+                {
+                    "action": "Research how companies in your customer’s industry are leveraging cloud apps and AI. Use examples of competitors or peers to make a compelling point for modernization.",
+                    "resources": [
+                        {
+                            "title": "Industry Cloud Trends (Microsoft Industry Blogs)",
+                            "url": "https://cloudblogs.microsoft.com/industry-blog/"
+                        },
+                        {
+                            "title": "Gartner Magic Quadrant for Cloud App Platforms (Summary)",
+                            "url": "https://www.gartner.com/doc/reprints?id=1-1ZIGSED1&ct=210715"
+                        }
+                    ],
+                    "customer_facing": "Bring insights like, \"In retail, 75% of leading companies have mobile apps with AI personalization – your industry is moving this direction.\" Or, \"Competitor X recently adopted a cloud-based supply chain portal and saw logistics costs drop.\" These fact-based anecdotes make a strong case that investing in Azure-powered app innovation is not just tech for tech’s sake, but a competitive necessity."
+                },
+                {
+                    "action": "Engage not just IT, but also line-of-business managers (marketing, operations, etc.) to understand their challenges. Propose app solutions using Azure that target these business pain points (for example, a custom CRM feature for Sales or a mobile field service app for Operations).",
+                    "resources": [
+                        {
+                            "title": "Identifying Business Scenarios for Cloud Apps (Article)",
+                            "url": "https://www.infoworld.com/article/3271978/how-to-identify-business-use-cases-for-new-applications.html"
+                        },
+                        {
+                            "title": "Microsoft Catalyst Workshop (Discovery)",
+                            "url": "https://dynamics.microsoft.com/en-us/microsoft-catalyst/"
+                        }
+                    ],
+                    "customer_facing": "If talking to the Head of Retail Operations, for instance, you might say: \"I recall you mentioned store restocking is a challenge. We could create a lightweight Azure-based mobile app for store managers to report low inventory, triggering faster HQ response.\" By addressing a specific business problem with a tailored Azure solution, you position yourself as a partner in their success, not just a tech seller."
+                }
+            ]
+        }
+    ]
+}

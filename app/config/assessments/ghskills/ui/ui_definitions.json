@@ -1,0 +1,149 @@
+{
+  "ui_definitions": {
+    "assessment_type": "ghskills",
+    "version": "1.0.0",
+    "last_updated": "2024-01-15",
+    "pages": {
+      "home": {
+        "file": "home-ui.json",
+        "route": "/home",
+        "title": "GitHub Skills Dashboard",
+        "description": "Main dashboard and assessment overview"
+      },
+      "assessment": {
+        "file": "assessment-ui.json", 
+        "route": "/assessment",
+        "title": "Take Assessment",
+        "description": "Main assessment interface"
+      },
+      "results": {
+        "file": "results-ui.json",
+        "route": "/results",
+        "title": "Assessment Results",
+        "description": "View assessment results and recommendations"
+      },
+      "assessment-review": {
+        "file": "assessment-review-ui.json",
+        "route": "/assessment/review",
+        "title": "Review Assessment",
+        "description": "Review and edit assessment responses"
+      },
+      "assessment-print": {
+        "file": "assessment-print-ui.json",
+        "route": "/assessment/print",
+        "title": "Print Assessment",
+        "description": "Print-friendly assessment results"
+      },
+      "new-assessment": {
+        "file": "new-assessment-ui.json",
+        "route": "/new-assessment",
+        "title": "New Assessment",
+        "description": "Start a new assessment"
+      },
+      "login": {
+        "file": "login-ui.json",
+        "route": "/login",
+        "title": "Sign In",
+        "description": "Authentication and login page"
+      },
+      "help": {
+        "file": "help-ui.json",
+        "route": "/help",
+        "title": "Help & Resources",
+        "description": "Help documentation and learning resources"
+      },
+      "admin": {
+        "file": "admin-ui.json",
+        "route": "/admin",
+        "title": "Administration",
+        "description": "Administrative functions and system management",
+        "permissions": ["admin", "system_admin"]
+      },
+      "topnav": {
+        "file": "topnav-ui.json",
+        "component": "navigation",
+        "title": "Top Navigation",
+        "description": "Main navigation component"
+      }
+    },
+    "components": {
+      "navigation": {
+        "topnav": "topnav-ui.json"
+      },
+      "modals": {
+        "confirmation": "Built-in modal components",
+        "user_input": "Built-in modal components"
+      }
+    },
+    "themes": {
+      "default": {
+        "primary_color": "#0366d6",
+        "secondary_color": "#586069",
+        "accent_color": "#28a745",
+        "background": "#f6f8fa",
+        "text": "#24292e"
+      }
+    },
+    "features": {
+      "authentication": {
+        "enabled": true,
+        "methods": ["azure_ad", "development"]
+      },
+      "assessment_tracking": {
+        "enabled": true,
+        "save_progress": true,
+        "retake_allowed": true,
+        "cooldown_period": 30
+      },
+      "analytics": {
+        "enabled": true,
+        "user_analytics": true,
+        "admin_analytics": true
+      },
+      "internationalization": {
+        "enabled": false,
+        "default_locale": "en-US"
+      },
+      "accessibility": {
+        "enabled": true,
+        "keyboard_navigation": true,
+        "screen_reader": true,
+        "high_contrast": true
+      }
+    },
+    "api_endpoints": {
+      "base_url": "/api/ghskills",
+      "assessment": {
+        "start": "/assessment/start",
+        "save": "/assessment/save",
+        "submit": "/assessment/submit",
+        "results": "/assessment/results"
+      },
+      "ui": {
+        "definitions": "/ui/:pageKey",
+        "schema": "/ui/schema"
+      },
+      "admin": {
+        "users": "/admin/users",
+        "assessments": "/admin/assessments",
+        "analytics": "/admin/analytics",
+        "config": "/admin/config"
+      }
+    },
+    "data_sources": {
+      "schema": "config/assessments/ghskills/schemas/assessment-schema.json",
+      "rubrics": "config/assessments/ghskills/rubrics/",
+      "sample_data": "config/assessments/ghskills/data/"
+    },
+    "validation": {
+      "schema_validation": true,
+      "ui_validation": true,
+      "data_validation": true
+    },
+    "deployment": {
+      "environment": "{{NODE_ENV}}",
+      "version": "{{APP_VERSION}}",
+      "build_date": "{{BUILD_DATE}}"
+    }
+  }
+}

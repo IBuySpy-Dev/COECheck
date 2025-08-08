@@ -1,0 +1,307 @@
+{
+  "version": 2,
+  "metadata": {
+    "name": "Skills Assessment Template",
+    "description": "Template for creating skill-based assessments with progressive levels",
+    "type": "levels",
+    "created": "2025-08-08T05:00:00Z",
+    "creator": "system@coecheck.com",
+    "tags": ["template", "skills", "levels"],
+    "estimatedTime": "15-20 minutes",
+    "difficulty": "beginner"
+  },
+  "sections": {
+    "fundamentals": {
+      "name": "Fundamentals",
+      "description": "Basic knowledge and understanding of core concepts",
+      "type": "levels",
+      "weight": 1.0,
+      "items": {
+        "level_100": {
+          "value": 100,
+          "title": "Beginner",
+          "description": "I have no experience with this technology or concept",
+          "suggestedActions": [
+            "Complete introductory training materials",
+            "Review basic documentation and concepts",
+            "Practice with guided tutorials"
+          ],
+          "resources": [
+            {
+              "title": "Getting Started Guide",
+              "url": "https://example.com/getting-started",
+              "type": "documentation"
+            },
+            {
+              "title": "Beginner Tutorial Series",
+              "url": "https://example.com/tutorials",
+              "type": "training"
+            }
+          ]
+        },
+        "level_200": {
+          "value": 200,
+          "title": "Basic",
+          "description": "I have completed basic training and can perform simple tasks with guidance",
+          "suggestedActions": [
+            "Practice core workflows and processes",
+            "Work through intermediate examples",
+            "Join community discussions and forums"
+          ],
+          "resources": [
+            {
+              "title": "Best Practices Guide",
+              "url": "https://example.com/best-practices",
+              "type": "documentation"
+            },
+            {
+              "title": "Community Forum",
+              "url": "https://example.com/community",
+              "type": "tool"
+            }
+          ]
+        },
+        "level_300": {
+          "value": 300,
+          "title": "Intermediate",
+          "description": "I can independently build and deploy solutions using this technology",
+          "suggestedActions": [
+            "Implement advanced patterns and techniques",
+            "Contribute to open source projects",
+            "Share knowledge through presentations or documentation"
+          ],
+          "resources": [
+            {
+              "title": "Advanced Implementation Guide",
+              "url": "https://example.com/advanced",
+              "type": "documentation"
+            },
+            {
+              "title": "Architecture Patterns",
+              "url": "https://example.com/patterns",
+              "type": "article"
+            }
+          ]
+        },
+        "level_400": {
+          "value": 400,
+          "title": "Advanced",
+          "description": "I can design enterprise-scale solutions, optimize performance, and mentor others",
+          "suggestedActions": [
+            "Lead complex implementation projects",
+            "Design scalable architectures",
+            "Mentor junior team members",
+            "Contribute to technology strategy decisions"
+          ],
+          "resources": [
+            {
+              "title": "Enterprise Architecture Guide",
+              "url": "https://example.com/enterprise",
+              "type": "documentation"
+            },
+            {
+              "title": "Leadership in Technology",
+              "url": "https://example.com/leadership",
+              "type": "training"
+            }
+          ]
+        }
+      }
+    },
+    "practical_application": {
+      "name": "Practical Application",
+      "description": "Hands-on experience building and deploying solutions",
+      "type": "levels",
+      "weight": 1.0,
+      "items": {
+        "level_100": {
+          "value": 100,
+          "title": "Beginner",
+          "description": "I have not built any projects using this technology",
+          "suggestedActions": [
+            "Complete a simple project tutorial",
+            "Set up development environment",
+            "Practice basic operations"
+          ],
+          "resources": [
+            {
+              "title": "First Project Tutorial",
+              "url": "https://example.com/first-project",
+              "type": "training"
+            },
+            {
+              "title": "Development Setup Guide",
+              "url": "https://example.com/setup",
+              "type": "documentation"
+            }
+          ]
+        },
+        "level_200": {
+          "value": 200,
+          "title": "Basic",
+          "description": "I have built simple projects and understand basic workflows",
+          "suggestedActions": [
+            "Build more complex projects",
+            "Learn debugging and troubleshooting",
+            "Practice version control and collaboration"
+          ],
+          "resources": [
+            {
+              "title": "Project Examples Repository",
+              "url": "https://example.com/examples",
+              "type": "tool"
+            },
+            {
+              "title": "Debugging Guide",
+              "url": "https://example.com/debugging",
+              "type": "documentation"
+            }
+          ]
+        },
+        "level_300": {
+          "value": 300,
+          "title": "Intermediate", 
+          "description": "I have deployed production solutions and can handle complex requirements",
+          "suggestedActions": [
+            "Optimize performance and scalability",
+            "Implement monitoring and alerting",
+            "Document solutions and create reusable components"
+          ],
+          "resources": [
+            {
+              "title": "Performance Optimization Guide",
+              "url": "https://example.com/performance",
+              "type": "documentation"
+            },
+            {
+              "title": "Monitoring Best Practices",
+              "url": "https://example.com/monitoring",
+              "type": "article"
+            }
+          ]
+        },
+        "level_400": {
+          "value": 400,
+          "title": "Advanced",
+          "description": "I design and implement enterprise solutions with high availability and security",
+          "suggestedActions": [
+            "Architect multi-region solutions",
+            "Implement advanced security patterns",
+            "Lead technical architecture decisions",
+            "Create organizational standards and guidelines"
+          ],
+          "resources": [
+            {
+              "title": "Enterprise Security Patterns",
+              "url": "https://example.com/security",
+              "type": "documentation"
+            },
+            {
+              "title": "Multi-Region Architecture",
+              "url": "https://example.com/multi-region",
+              "type": "article"
+            }
+          ]
+        }
+      }
+    },
+    "collaboration_and_leadership": {
+      "name": "Collaboration and Leadership",
+      "description": "Working with teams and sharing knowledge",
+      "type": "levels",
+      "weight": 1.0,
+      "items": {
+        "level_100": {
+          "value": 100,
+          "title": "Beginner",
+          "description": "I work independently and am learning to collaborate with others",
+          "suggestedActions": [
+            "Participate in team meetings and discussions",
+            "Ask questions and seek help when needed",
+            "Contribute to team documentation"
+          ],
+          "resources": [
+            {
+              "title": "Effective Team Collaboration",
+              "url": "https://example.com/collaboration",
+              "type": "training"
+            },
+            {
+              "title": "Communication Best Practices",
+              "url": "https://example.com/communication",
+              "type": "article"
+            }
+          ]
+        },
+        "level_200": {
+          "value": 200,
+          "title": "Basic",
+          "description": "I collaborate effectively with team members and contribute to discussions",
+          "suggestedActions": [
+            "Lead small project workstreams",
+            "Mentor new team members",
+            "Present solutions to stakeholders"
+          ],
+          "resources": [
+            {
+              "title": "Project Leadership Skills",
+              "url": "https://example.com/leadership",
+              "type": "training"
+            },
+            {
+              "title": "Presentation Skills",
+              "url": "https://example.com/presentations",
+              "type": "training"
+            }
+          ]
+        },
+        "level_300": {
+          "value": 300,
+          "title": "Intermediate",
+          "description": "I lead project teams and help establish technical standards and practices",
+          "suggestedActions": [
+            "Drive architectural decisions",
+            "Establish coding standards and reviews",
+            "Facilitate knowledge sharing sessions",
+            "Coordinate with multiple stakeholder groups"
+          ],
+          "resources": [
+            {
+              "title": "Technical Leadership Guide",
+              "url": "https://example.com/tech-leadership",
+              "type": "documentation"
+            },
+            {
+              "title": "Stakeholder Management",
+              "url": "https://example.com/stakeholders",
+              "type": "training"
+            }
+          ]
+        },
+        "level_400": {
+          "value": 400,
+          "title": "Advanced", 
+          "description": "I provide strategic technical leadership and drive organizational technology adoption",
+          "suggestedActions": [
+            "Define technology strategy and roadmaps",
+            "Build centers of excellence",
+            "Influence technology decisions across the organization",
+            "Represent the organization in technical communities"
+          ],
+          "resources": [
+            {
+              "title": "Technology Strategy Planning",
+              "url": "https://example.com/strategy",
+              "type": "training"
+            },
+            {
+              "title": "Building Centers of Excellence",
+              "url": "https://example.com/coe-building",
+              "type": "documentation"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

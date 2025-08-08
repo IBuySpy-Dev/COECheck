@@ -25,7 +25,7 @@
 
     <!-- Loading state -->
     <div class="text-center" ng-if="loading">
-        <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;Loading assessment content...
+        <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ui.loading.content}}
     </div>
 
     <!-- Error state -->
@@ -35,66 +35,59 @@
 
     <!-- Main content -->
     <div ng-if="!loading && !error">
-        <h1 ng-if="!newAssessment.group">{{ui.title}}</h1>
-        <h1 ng-if="newAssessment.group">{{ui.titleWithGroup.replace('{group}', newAssessment.group)}}</h1>
+        <h1 ng-if="!newAssessment.assessmentType">{{ui.title}}</h1>
+        <h1 ng-if="newAssessment.assessmentType">{{newAssessment.assessmentType.title}}</h1>
         <p ng-if="ui.description">{{ui.description}}</p>
         <hr>
         
-        <div class="row group-selection">
+        <div class="row assessment-type-selection">
 
-            <div class="text-center" ng-if="loadingGroups">
-                <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ui.loading.groups}}
+            <div class="text-center" ng-if="loadingAssessmentTypes">
+                <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ui.loading.assessmentTypes}}
             </div>
 
-            <div class="col-sm-8" ng-hide="loadingGroups">
+            <div class="col-sm-8" ng-hide="loadingAssessmentTypes">
 
-                <form name="groupSelect">
-                    <div class="form-group group-typeahead-container">
-                        <label for="groupName" class="form-label">{{ui.groupSelection.title}}</label>
-                    <div class="typeahead-wrapper">
-                        <input id="groupName" 
-                               name="name" 
-                               type="text" 
-                               class="form-control form-control-lg group-typeahead-input" 
-                               placeholder="{{ui.groupSelection.placeholder}}" 
-                               autocomplete="off" 
-                               ng-model="groupTypeahead" 
-                               uib-typeahead="group as group.title for group in groups | filter:$viewValue | limitTo:8" 
-                               typeahead-focus-first="false" 
-                               typeahead-no-results="noGroup" 
-                               typeahead-on-select="selectGroup($item)" 
-                               typeahead-focus-on-select="false"
-                               typeahead-popup-template-url="customPopupTemplate.html"
-                               typeahead-template-url="customMatchTemplate.html">
-                        <i class="fas fa-search typeahead-search-icon"></i>
+                <form name="assessmentTypeSelect">
+                    <div class="form-group">
+                        <label for="assessmentTypeName" class="form-label">{{ui.assessmentType.selectLabel}}</label>
+                        <select id="assessmentTypeName" 
+                                name="assessmentType" 
+                                class="form-control form-control-lg" 
+                                ng-model="newAssessment.assessmentType"
+                                ng-options="type as type.title for type in assessmentTypes"
+                                ng-change="selectAssessmentType(newAssessment.assessmentType)"
+                                required>
+                            <option value="">{{ui.assessmentType.selectPlaceholder}}</option>
+                        </select>
+                        <div class="help-text" ng-if="newAssessment.assessmentType">
+                            <i class="fas fa-info-circle"></i>
+                            {{newAssessment.assessmentType.description}}
+                        </div>
                     </div>
-                    <div class="help-text">
-                        <i class="fas fa-info-circle"></i>
-                        {{ui.groupSelection.helpText}}
+                    <div class="form-group">
+                        <label for="assessmentNote">{{ui.form.commentsLabel}}</label>
+                        <textarea id="assessmentNote" class="form-control" rows="5" placeholder="{{ui.form.commentsPlaceholder}}" ng-model="newAssessment.comment"></textarea>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label for="assessmentNote">Comments (Optional)</label>
-                    <textarea id="assessmentNote" class="form-control" rows="5" placeholder="Assessment context, location, participants, notes, etc." ng-model="newAssessment.comment"></textarea>
-                </div>
-            </form>
+                </form>
+
+            </div>
+
+        </div><!--./row-->
+
+        <div ng-if="newAssessment.assessmentType && newAssessment.assessmentType.sections">
+            <h2>{{ui.sections.title}}</h2>
+            <p>{{newAssessment.assessmentType.description}}</p>
+            <ul>
+                <li ng-repeat="section in newAssessment.assessmentType.sections">
+                    <strong>{{section.title}}</strong>: {{section.description}}
+                </li>
+            </ul>
+            <p><em>{{ui.sections.instruction}}</em></p>
+
+            <hr />
 
         </div>
-
-    </div><!--./row-->
-
-    <div ng-if="newAssessment.group">
-        <h2>For each section below, please click to select which most closely matches the COE's existing delivery level.</h2>
-        <ul>
-            <li><strong>Readiness</strong> activities support ongoing technical readiness across the organization</li>
-            <li><strong>Delivery</strong> activities enhance delivery capability through reusable IP and processes</li>
-            <li><strong>Business Development</strong> strengthen business development capabilities</li>
-            <li>A <strong>score</strong> is determined for each assessment. Each tile has a value of 1 through 4, corresponding to the "Basic" through "Dynamic" column headers. The score is calculated by averaging the values of each answer, with the most mature score possible being a perfect 4 (averaging together all values of "4" for Dynamic)</li>
-        </ul>
-
-        <hr />
-
-    </div>
 
     <!-- Debug Information -->
     <div class="alert alert-info" ng-if="debug">
@@ -105,56 +98,71 @@
         <p><strong>Schema Version:</strong> {{rubricData.version || 'N/A'}}</p>
         <p><strong>Schema Values Exist:</strong> {{(rubricData && rubricData.values) ? 'Yes' : 'No'}}</p>
         <p><strong>Schema Sections:</strong> {{rubricData && rubricData.values ? Object.keys(rubricData.values).join(', ') : 'None'}}</p>
-        <p><strong>Grid Display Condition:</strong> {{(newAssessment.group && rubricData && rubricData.values) ? 'TRUE - Should Show' : 'FALSE - Will Not Show'}}</p>
+        <p><strong>Grid Display Condition:</strong> {{(newAssessment.assessmentType && rubricData && rubricData.values) ? 'TRUE - Should Show' : 'FALSE - Will Not Show'}}</p>
         <p><strong>Assessment Object:</strong> {{newAssessment.assessment | json}}</p>
     </div>
 
-    <section ng-repeat="(sectionName, sectionValues) in rubricData.values" ng-if="newAssessment.group">
+    <section ng-repeat="(sectionName, sectionValues) in rubricData.values" ng-if="newAssessment.assessmentType">
 
-        <h2 class="section-heading">{{sectionName}}</h2>
+        <h2 class="section-heading">{{sectionValues.name || sectionName}}</h2>
+        <p ng-if="sectionValues.description">{{sectionValues.description}}</p>
 
-        <div class="row">
-            <div class="col-sm-2"></div>
-            <div class="col-sm-2">
-                <h3 class="text-center">Basic</h3>
-            </div>
-            <div class="col-sm-2">
-                <h3 class="text-center">Standardized</h3>
-            </div>
-            <div class="col-sm-2">
-                <h3 class="text-center">Advanced</h3>
-            </div>
-            <div class="col-sm-2">
-                <h3 class="text-center">Dynamic</h3>
-            </div>
-        </div>
-
-        <div class="row" ng-repeat="(groupName, groupValues) in sectionValues">
-
-            <div class="col-sm-2 option-heading">
-                <h3>{{groupName.replace('_', ' ')}}</h3>
-            </div>
-
-            <div class="col-sm-2" ng-repeat="option in groupValues">
-                <div class="panel panel-default option"
-                     ng-click="answer(sectionName, groupName, option)"
-                     ng-class="{'active': newAssessment.assessment[sectionName][groupName] == option}">
-                    <div class="panel-body">
-                        <span>{{option.title}}</span>
-                    </div>
+        <!-- GitHub Skills Style (flat structure with level_100, level_200, etc.) -->
+        <div ng-if="sectionValues.level_100" class="github-skills-assessment">
+            <div class="row">
+                <div class="col-sm-2"></div>
+                <div class="col-sm-2" ng-repeat="levelKey in ['level_100', 'level_200', 'level_300', 'level_400']">
+                    <h3 class="text-center">{{ui.levels[levelKey]}}</h3>
                 </div>
             </div>
 
-        </div><!--./row-->
+            <div class="row">
+                <div class="col-sm-2 option-heading">
+                    <h3>Select Level</h3>
+                </div>
+
+                <div class="col-sm-2" ng-repeat="levelKey in ['level_100', 'level_200', 'level_300', 'level_400']">
+                    <div class="panel panel-default option"
+                         ng-click="answerSimple(sectionName, sectionValues[levelKey])"
+                         ng-class="{'active': newAssessment.assessment[sectionName] && newAssessment.assessment[sectionName].value === sectionValues[levelKey].value}">
+                        <div class="panel-body">
+                            <span>{{sectionValues[levelKey].description}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COE Style (array structure) -->
+        <div ng-if="!sectionValues.level_100" class="coe-assessment">
+            <div ng-repeat="(groupName, groupValues) in sectionValues">
+                <h3>{{groupName | capitalize}}</h3>
+                <div class="row">
+                    <div class="col-sm-2 option-heading">
+                        <h4>Select Option</h4>
+                    </div>
+                    <div class="col-sm-2" ng-repeat="option in groupValues">
+                        <div class="panel panel-default option"
+                             ng-click="answer(sectionName, groupName, option)"
+                             ng-class="{'active': newAssessment.assessment[sectionName] && newAssessment.assessment[sectionName][groupName] && newAssessment.assessment[sectionName][groupName].value === option.value}">
+                            <div class="panel-body">
+                                <span class="option-title">{{option.title}}</span>
+                                <small class="text-muted">Score: {{option.value}}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <hr />
 
     </section>
 
-    <section ng-if="newAssessment.group">
+    <section ng-if="newAssessment.assessmentType">
 
-        <h2>Please click the button to submit</h2>
-        <p>You will be automatically redirected to view your newly created assessment</p>
+        <h2>{{ui.submit.title}}</h2>
+        <p>{{ui.submit.description}}</p>
 
         <a class="btn btn-default btn-lg" ng-click="cancelAssessment()">{{ui.navigation.backText}}</a>
         <a class="btn btn-success btn-lg" ng-click="submitAssessment()">{{ui.navigation.submitText}}</a>
@@ -164,3 +172,20 @@
     </div>
 
 </div>
+
+<!-- Modal template for assessment type switch confirmation -->
+<script type="text/ng-template" id="switchAssessmentTypeModal.html">
+    <div class="modal-header">
+        <h4 class="modal-title">Switch Assessment Type</h4>
+        <button type="button" class="btn-close" aria-label="Close" ng-click="cancel()"></button>
+    </div>
+    <div class="modal-body">
+        <p>You have already made selections for the <strong>{{currentType}}</strong> assessment.</p>
+        <p>Switching to <strong>{{newType}}</strong> will clear all your current selections.</p>
+        <p><strong>Are you sure you want to continue?</strong></p>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" ng-click="cancel()">Cancel</button>
+        <button type="button" class="btn btn-danger" ng-click="confirm()">Yes, Switch Type</button>
+    </div>
+</script>

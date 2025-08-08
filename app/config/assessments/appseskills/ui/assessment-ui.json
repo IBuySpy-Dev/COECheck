@@ -1,0 +1,86 @@
+{
+  "title": "Apps SE Skills Assessment",
+  "subtitle": "Evaluate your current skill level in application solutions engineering",
+  "description": "Please select your current level for each skill area. Be honest in your self-assessment to receive the most valuable development recommendations.",
+  "levels": {
+    "level_100": "Foundational",
+    "level_200": "Functional", 
+    "level_300": "Proficient",
+    "level_400": "Expert"
+  },
+  "levelDescriptions": {
+    "level_100": "Basic awareness and understanding of concepts",
+    "level_200": "Hands-on experience with guided implementation",
+    "level_300": "Advanced implementation and customer-facing expertise",
+    "level_400": "Expert-level knowledge with leadership and mentoring capabilities"
+  },
+  "instructions": {
+    "title": "How to Complete This Assessment",
+    "steps": [
+      "Read each skill area description carefully",
+      "Select the level that best describes your current capabilities",
+      "Consider both your technical knowledge and practical experience",
+      "Think about your confidence in customer-facing scenarios",
+      "Be honest - this helps create better development recommendations"
+    ],
+    "note": "You can change your selections before submitting the assessment."
+  },
+  "sections": {
+    "azure_application_platform_ai_apps": {
+      "title": "Azure Application Platform & AI Apps",
+      "description": "Modern application development using Azure services including App Service, Azure Functions, AKS, and AI integration",
+      "icon": "fa-code",
+      "weight": 1.0
+    },
+    "azure_consumed_revenue": {
+      "title": "Azure Consumed Revenue (ACR)",
+      "description": "Cost optimization, consumption tracking, and identifying opportunities for Azure growth", 
+      "icon": "fa-chart-line",
+      "weight": 1.0
+    },
+    "azure_marketplace_partner_solutions": {
+      "title": "Azure Marketplace & Partner Solutions",
+      "description": "Leveraging third-party solutions and working with ISV partners for comprehensive customer solutions",
+      "icon": "fa-store",
+      "weight": 1.0
+    },
+    "devops_platform_engineering": {
+      "title": "DevOps & Platform Engineering", 
+      "description": "CI/CD pipelines, Infrastructure as Code, and AI-assisted development practices",
+      "icon": "fa-cogs",
+      "weight": 1.0
+    },
+    "sales_skills": {
+      "title": "Sales Skills",
+      "description": "Technical sales capabilities, pricing knowledge, and business value communication",
+      "icon": "fa-handshake",
+      "weight": 1.0
+    },
+    "business_acumen": {
+      "title": "Business Acumen",
+      "description": "Industry knowledge, stakeholder engagement, and aligning technology with business objectives",
+      "icon": "fa-briefcase", 
+      "weight": 1.0
+    }
+  },
+  "navigation": {
+    "previous": "Previous Section",
+    "next": "Next Section", 
+    "submit": "Complete Assessment",
+    "save": "Save Progress"
+  },
+  "progress": {
+    "showProgress": true,
+    "showSectionProgress": true,
+    "completionText": "sections completed"
+  },
+  "validation": {
+    "requireAllSections": true,
+    "message": "Please complete all sections before submitting your assessment"
+  },
+  "helpText": {
+    "selectionHelp": "Select the level that best matches your current capabilities and experience",
+    "changeHelp": "You can change your selections at any time before submitting",
+    "progressHelp": "Your progress is automatically saved as you complete each section"
+  }
+}

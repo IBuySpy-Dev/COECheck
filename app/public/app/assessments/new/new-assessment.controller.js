@@ -5,8 +5,8 @@
         .module('app')
         .controller('NewAssessmentController', NewAssessmentController);
 
-    NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$log', 'GroupFactory', 'SchemaFactory', 'AssessmentFactory', 'BootstrapModal'];
-    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal) {
+    NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$log', 'GroupFactory', 'SchemaFactory', 'AssessmentFactory', 'AssessmentTypeFactory', 'BootstrapModal'];
+    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {
             console.log('NewAssessmentController activated');
             
             $scope.ui = {};
@@ -21,7 +21,7 @@
                 console.log('NewAssessmentController - Starting activation');
                 fetchUiDefinition();
                 
-                $scope.loadingGroups = true;
+                $scope.loadingAssessmentTypes = true;
                 
                 $log.info('NewAssessmentController activated');
 
@@ -30,7 +30,7 @@
                     assessment: {}
                 };
 
-                // retrieve rubric data
+                // retrieve assessment types and rubric data
                 getData();
 
                 // setup debug mode
@@ -78,6 +78,16 @@
 
             $scope.answer = function (section, group, answer) {
             
+                // Initialize section if it doesn't exist
+                if (!$scope.newAssessment.assessment[section]) {
+                    $scope.newAssessment.assessment[section] = {};
+                }
+                
+                // Initialize group if it doesn't exist
+                if (!$scope.newAssessment.assessment[section][group]) {
+                    $scope.newAssessment.assessment[section][group] = {};
+                }
+            
                 // store the selected answer in the scope
                 // check first if value exists for toggle behavior
                 if ($scope.newAssessment.assessment[section][group].title == answer.title) {
@@ -94,6 +104,27 @@
 
                 }
 
+            };
+
+            // Simple answer function for GitHub Skills schema structure
+            $scope.answerSimple = function (section, answer) {
+                console.log('Simple answer for section:', section, 'answer:', answer);
+                
+                // Initialize assessment section if it doesn't exist
+                if (!$scope.newAssessment.assessment[section]) {
+                    $scope.newAssessment.assessment[section] = {};
+                }
+                
+                // Toggle behavior: if same answer is selected, clear it
+                if ($scope.newAssessment.assessment[section] && 
+                    $scope.newAssessment.assessment[section].value === answer.value) {
+                    $scope.newAssessment.assessment[section] = {};
+                } else {
+                    // Store the selected answer
+                    $scope.newAssessment.assessment[section] = answer;
+                }
+                
+                console.log('Updated assessment:', $scope.newAssessment.assessment);
             };
 
             $scope.submitAssessment = function () {
@@ -131,14 +162,95 @@
 
             };
 
+            $scope.selectAssessmentType = function (assessmentType) {
+                console.log('selectAssessmentType called with:', assessmentType);
+                
+                // Check if user has already made selections and warn before switching
+                if ($scope.newAssessment.assessmentType && 
+                    $scope.newAssessment.assessmentType.id !== assessmentType.id && 
+                    $scope.hasUserMadeSelections()) {
+                    
+                    // Show confirmation dialog
+                    var modalInstance = BootstrapModal.open({
+                        templateUrl: 'switchAssessmentTypeModal.html',
+                        controller: ['$scope', '$uibModalInstance', function($modalScope, $uibModalInstance) {
+                            $modalScope.currentType = $scope.newAssessment.assessmentType.title;
+                            $modalScope.newType = assessmentType.title;
+                            
+                            $modalScope.confirm = function() {
+                                $uibModalInstance.close(true);
+                            };
+                            
+                            $modalScope.cancel = function() {
+                                $uibModalInstance.dismiss('cancel');
+                            };
+                        }],
+                        size: 'md'
+                    });
+
+                    modalInstance.result.then(function (confirmed) {
+                        if (confirmed) {
+                            // User confirmed, proceed with switch
+                            performAssessmentTypeSwitch(assessmentType);
+                        }
+                        // If cancelled, do nothing (keep current selection)
+                    });
+                } else {
+                    // No existing selections or same type, proceed directly
+                    performAssessmentTypeSwitch(assessmentType);
+                }
+            };
+
+            function performAssessmentTypeSwitch(assessmentType) {
+                console.log('Switching to assessment type:', assessmentType);
+                $scope.newAssessment.assessmentType = assessmentType;
+                $scope.newAssessment.assessmentTypeId = assessmentType.id;
+                $scope.newAssessment.assessmentTitle = assessmentType.title;
+                
+                // Reset assessment data when switching types
+                if ($scope.newAssessment.assessment) {
+                    $scope.newAssessment.assessment = {};
+                }
+                
+                console.log('Assessment type selected:', $scope.newAssessment.assessmentType);
+                console.log('Assessment object:', $scope.newAssessment);
+                
+                // Load the schema for this assessment type
+                $scope.loadAssessmentSchema(assessmentType);
+            }
+
+            // Helper function to check if user has made any selections
+            $scope.hasUserMadeSelections = function() {
+                if (!$scope.newAssessment.assessment) {
+                    return false;
+                }
+                
+                // Check if any section has any selections
+                for (let section in $scope.newAssessment.assessment) {
+                    if ($scope.newAssessment.assessment[section]) {
+                        // For GitHub Skills (simple structure) - check if the section has a value
+                        if ($scope.newAssessment.assessment[section].value !== undefined) {
+                            return true;
+                        }
+                        // For COE assessments (complex structure) - check for group selections
+                        for (let group in $scope.newAssessment.assessment[section]) {
+                            if ($scope.newAssessment.assessment[section][group]) {
+                                return true; // Found a selection
+                            }
+                        }
+                    }
+                }
+                return false;
+            };
+
             $scope.selectGroup = function (group) {
-                console.log('selectGroup called with:', group);
-                $scope.newAssessment.group = group.title;
-                console.log('newAssessment.group set to:', $scope.newAssessment.group);
-                console.log('newAssessment object:', $scope.newAssessment);
-                console.log('rubricData available:', !!$scope.rubricData);
-                console.log('rubricData.values available:', $scope.rubricData ? !!$scope.rubricData.values : false);
-                console.log('Should show grid:', !!($scope.newAssessment.group && $scope.rubricData && $scope.rubricData.values));
+                // Backward compatibility - redirect to assessment type selection
+                console.log('selectGroup called (deprecated) with:', group);
+                // For now, just select the default assessment type
+                if ($scope.assessmentTypes && $scope.assessmentTypes.length > 0) {
+                    const defaultType = $scope.assessmentTypes.find(type => type.isDefault) || $scope.assessmentTypes[0];
+                    $scope.selectAssessmentType(defaultType);
+                }
             };
 
             $scope.selectGroupNew = function () {
@@ -172,40 +284,55 @@
                 // loading indicator already set in activate()
                 console.log('getData() called');
 
-                // get all Groups
-                GroupFactory.getData().then(function (results) {
+                // get available assessment types
+                AssessmentTypeFactory.getAvailableTypes().then(function (results) {
                 
                     // store data in scope
-                    $scope.groups = results;
-                    console.log('Groups loaded:', $scope.groups);
+                    $scope.assessmentTypes = results;
+                    console.log('Assessment types loaded:', $scope.assessmentTypes);
 
                     // hide loading indicator
-                    $scope.loadingGroups = false;
+                    $scope.loadingAssessmentTypes = false;
 
-                });
-            
-                // get rubric questions
-                SchemaFactory.getData().then(function (results) {
-
-                    console.log('SchemaFactory raw response:', results);
-                    console.log('Response type:', typeof results);
-                    console.log('Is array:', Array.isArray(results));
-
-                    // The API now returns a single schema object directly
-                    $scope.rubricData = results;
-                    console.log('Schema loaded:', $scope.rubricData);
-                    console.log('Schema values exist:', $scope.rubricData ? !!$scope.rubricData.values : 'NO RUBRIC DATA');
-                    
-                    if ($scope.rubricData && $scope.rubricData.values) {
-                        console.log('Schema sections available:', Object.keys($scope.rubricData.values));
+                    // Set default assessment type if available
+                    if ($scope.assessmentTypes && $scope.assessmentTypes.length > 0) {
+                        const defaultType = $scope.assessmentTypes.find(type => type.isDefault) || $scope.assessmentTypes[0];
+                        // Set it directly without triggering selectAssessmentType to avoid switch warning
+                        $scope.newAssessment.assessmentType = defaultType;
+                        $scope.loadAssessmentSchema(defaultType);
                     }
-
-                    setupNewAssessmentObject();
-
-                }).catch(function(error) {
-                    console.error('Error loading schema:', error);
                 });
 
+                // This will be called when an assessment type is selected
+                $scope.loadAssessmentSchema = function(assessmentType) {
+                    console.log('Loading schema for assessment type:', assessmentType);
+                    
+                    // Construct schema path based on assessment type
+                    const schemaPath = '/api/schema/' + assessmentType.id;
+                    
+                    // get rubric questions for the selected assessment type
+                    $http.get(schemaPath).then(function (response) {
+                        console.log('Schema response for', assessmentType.id, ':', response.data);
+                        
+                        // The API returns a single schema object directly
+                        $scope.rubricData = response.data;
+                        console.log('Schema loaded:', $scope.rubricData);
+                        console.log('Schema values exist:', $scope.rubricData ? !!$scope.rubricData.values : 'NO RUBRIC DATA');
+                        
+                        if ($scope.rubricData && $scope.rubricData.values) {
+                            console.log('Schema sections available:', Object.keys($scope.rubricData.values));
+                        }
+
+                        setupNewAssessmentObject();
+                    }).catch(function(error) {
+                        console.error('Error loading schema for', assessmentType.id, ':', error);
+                        // Fallback to default schema
+                        SchemaFactory.getData().then(function (results) {
+                            $scope.rubricData = results;
+                            setupNewAssessmentObject();
+                        });
+                    });
+                };
             }
 
             function setupNewAssessmentObject() {         
@@ -232,6 +359,7 @@
 
                 // instantiate an object to hold a new assessment
                 $scope.newAssessment = {
+                    ...$scope.newAssessment, // Preserve existing data like assessmentType
                     version: $scope.rubricData.version,
                     author: {
                         userName: userInfo.userName,

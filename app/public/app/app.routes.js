@@ -48,6 +48,16 @@
                     controller: 'AdminController',
                     requiresAuth: true
                 })
+                .when('/admin/assessment-types', {
+                    templateUrl: 'app/admin/assessment-types/assessment-types.html',
+                    controller: 'AssessmentTypesController',
+                    requiresAuth: true
+                })
+                .when('/dashboard', {
+                    templateUrl: 'app/dashboard/assessment-dashboard.html',
+                    controller: 'AssessmentDashboardController',
+                    requiresAuth: true
+                })
                 .when('/help', {
                     templateUrl: 'app/help/help.html',
                     controller: 'HelpController',

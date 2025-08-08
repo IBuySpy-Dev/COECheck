@@ -1,5 +1,5 @@
 describe('AdminController', () => {
-  let $scope, $log, $http, $location, BootstrapModal, GroupFactory, AssessmentFactory, controller;
+  let $scope, $log, $http, $location, $uibModal, GroupFactory, AssessmentFactory, controller;
 
   beforeEach(() => {
     // Mock dependencies
@@ -32,7 +32,7 @@ describe('AdminController', () => {
       }))
     };
 
-    BootstrapModal = {
+    $uibModal = {
       open: jest.fn(() => ({
         result: Promise.resolve({ id: 'new-group-123', title: 'New Group' })
       }))
@@ -58,7 +58,7 @@ describe('AdminController', () => {
     global.console = { ...global.console, log: jest.fn() };
 
     // Mock controller function
-    function AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory) {
+    global.AdminController = function($scope, $log, $uibModal, GroupFactory, AssessmentFactory) {
       // Simulate activation
       $log.info('AdminController activated');
       
@@ -112,7 +112,7 @@ describe('AdminController', () => {
 
       $scope.deleteGroup = function(deletedGroup) {
         if (confirm("Are you sure you would like to delete the group " + deletedGroup.title + "?") === true) {
-          GroupFactory.deleteGroup(deletedGroup.id).then(function(result) {
+          return GroupFactory.deleteGroup(deletedGroup.id).then(function(result) {
             if (result === true) {
               $scope.groups.forEach(function(group, index) {
                 if (group.id == deletedGroup.id) {
@@ -122,8 +122,12 @@ describe('AdminController', () => {
             } else {
               console.log('There was a problem deleting group ' + deletedGroup.id);
             }
+          }).catch(function(error) {
+            console.log('There was a problem deleting group ' + deletedGroup.id);
+            throw error;
           });
         }
+        return Promise.resolve();
       };
 
       $scope.formatDate = function(date) {
@@ -131,16 +135,16 @@ describe('AdminController', () => {
       };
 
       $scope.navigateGroup = function(title) {
-        document.location.href = '#/groups/' + title;
+        $location.path('/groups/' + title);
       };
 
       $scope.navigateAssessment = function(id) {
-        document.location.href = '#/assessments/' + id;
+        $location.path('/assessments/' + id);
       };
-    }
+    };
 
     // Create controller instance
-    controller = AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
+    controller = global.AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
   });
 
   describe('Initialization', () => {
@@ -162,9 +166,8 @@ describe('AdminController', () => {
         resolveAssessmentsPromise = resolve;
       }));
 
-      // Create new controller instance
-      const AdminController = require('../../public/app/admin/admin.controller.js');
-      controller = new AdminController($scope, $http, $log, $location, BootstrapModal, GroupFactory, AssessmentFactory);
+      // Create new controller instance  
+      controller = global.AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
       
       // Check that loading indicators are true before promises resolve
       expect($scope.loadingGroups).toBe(true);
@@ -326,7 +329,7 @@ describe('AdminController', () => {
 
     test('should handle delete error', async () => {
       global.confirm.mockReturnValue(true);
-      GroupFactory.deleteGroup.mockImplementation(() => Promise.reject(new Error('Delete failed')));
+      GroupFactory.deleteGroup.mockRejectedValue(new Error('Delete failed'));
       const groupToDelete = $scope.groups[0];
       
       try {

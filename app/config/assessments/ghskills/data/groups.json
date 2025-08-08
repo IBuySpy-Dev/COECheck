@@ -1,0 +1,40 @@
+[
+  {
+    "id": "github-skills-team",
+    "name": "GitHub Skills Development Team",
+    "description": "Team focused on building GitHub and Azure platform expertise",
+    "assessmentType": "ghskills",
+    "members": [
+      {
+        "userId": "demo-user-1",
+        "userName": "Demo User",
+        "userEmail": "demo.user@company.com",
+        "role": "team-member",
+        "joinDate": "2024-01-01T00:00:00Z",
+        "lastAssessment": "2024-01-15T10:45:00Z"
+      }
+    ],
+    "managers": [
+      {
+        "userId": "manager-1",
+        "userName": "Team Manager",
+        "userEmail": "manager@company.com",
+        "role": "manager"
+      }
+    ],
+    "settings": {
+      "assessmentFrequency": "quarterly",
+      "autoReminders": true,
+      "skillsTracking": true,
+      "benchmarking": true
+    },
+    "metrics": {
+      "totalMembers": 1,
+      "completedAssessments": 1,
+      "averageScore": 1.9,
+      "lastUpdated": "2024-01-15T10:45:00Z"
+    },
+    "created": "2024-01-01T00:00:00Z",
+    "updated": "2024-01-15T10:45:00Z"
+  }
+]

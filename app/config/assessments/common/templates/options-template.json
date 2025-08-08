@@ -1,0 +1,415 @@
+{
+  "version": 2,
+  "metadata": {
+    "name": "Organizational Readiness Assessment Template",
+    "description": "Template for creating organizational maturity assessments with multiple choice options",
+    "type": "options",
+    "created": "2025-08-08T05:00:00Z",
+    "creator": "system@coecheck.com",
+    "tags": ["template", "organizational", "maturity", "options"],
+    "estimatedTime": "20-30 minutes",
+    "difficulty": "intermediate"
+  },
+  "sections": {
+    "organizational_structure": {
+      "name": "Organizational Structure",
+      "description": "How your organization is structured to support technology initiatives",
+      "type": "options",
+      "weight": 1.0,
+      "items": {
+        "governance_model": {
+          "name": "Governance Model",
+          "description": "The formal structure for technology decision-making and oversight",
+          "options": [
+            {
+              "value": 1,
+              "title": "No formal governance exists",
+              "description": "Technology decisions are made ad-hoc without formal processes or oversight",
+              "suggestedActions": [
+                "Establish a technology steering committee",
+                "Define basic governance processes and decision rights",
+                "Document technology standards and policies"
+              ],
+              "resources": [
+                {
+                  "title": "IT Governance Framework Guide",
+                  "url": "https://example.com/governance-framework",
+                  "type": "documentation"
+                },
+                {
+                  "title": "Technology Steering Committee Best Practices",
+                  "url": "https://example.com/steering-committee",
+                  "type": "article"
+                }
+              ]
+            },
+            {
+              "value": 2,
+              "title": "Basic governance processes exist",
+              "description": "Some formal processes exist but may not be consistently followed",
+              "suggestedActions": [
+                "Strengthen governance processes and enforcement",
+                "Improve communication of policies and standards",
+                "Establish regular governance review meetings"
+              ],
+              "resources": [
+                {
+                  "title": "Governance Maturity Assessment",
+                  "url": "https://example.com/governance-maturity",
+                  "type": "tool"
+                },
+                {
+                  "title": "Policy Communication Strategies",
+                  "url": "https://example.com/policy-communication",
+                  "type": "article"
+                }
+              ]
+            },
+            {
+              "value": 3,
+              "title": "Well-defined governance with clear processes",
+              "description": "Formal governance exists with documented processes that are generally followed",
+              "suggestedActions": [
+                "Optimize governance processes for efficiency",
+                "Implement governance automation where possible",
+                "Regularly review and update governance frameworks"
+              ],
+              "resources": [
+                {
+                  "title": "Governance Automation Tools",
+                  "url": "https://example.com/governance-automation",
+                  "type": "tool"
+                },
+                {
+                  "title": "Governance Framework Optimization",
+                  "url": "https://example.com/governance-optimization",
+                  "type": "documentation"
+                }
+              ]
+            },
+            {
+              "value": 4,
+              "title": "Optimized governance with continuous improvement",
+              "description": "Mature governance processes that are regularly evaluated and improved",
+              "suggestedActions": [
+                "Share governance best practices with other organizations",
+                "Contribute to industry governance standards",
+                "Mentor other organizations on governance maturity"
+              ],
+              "resources": [
+                {
+                  "title": "Governance Excellence Framework",
+                  "url": "https://example.com/governance-excellence",
+                  "type": "documentation"
+                },
+                {
+                  "title": "Industry Governance Communities",
+                  "url": "https://example.com/governance-communities",
+                  "type": "tool"
+                }
+              ]
+            }
+          ]
+        },
+        "team_structure": {
+          "name": "Team Structure",
+          "description": "How technology teams are organized and managed",
+          "options": [
+            {
+              "value": 1,
+              "title": "Siloed teams with limited collaboration",
+              "description": "Teams work independently with minimal cross-functional collaboration",
+              "suggestedActions": [
+                "Establish cross-functional team structures",
+                "Implement regular inter-team communication",
+                "Create shared goals and success metrics"
+              ],
+              "resources": [
+                {
+                  "title": "Cross-Functional Team Design",
+                  "url": "https://example.com/cross-functional-teams",
+                  "type": "article"
+                },
+                {
+                  "title": "Team Collaboration Tools",
+                  "url": "https://example.com/collaboration-tools",
+                  "type": "tool"
+                }
+              ]
+            },
+            {
+              "value": 2,
+              "title": "Some cross-functional collaboration exists",
+              "description": "Teams occasionally work together on projects with mixed success",
+              "suggestedActions": [
+                "Formalize cross-team collaboration processes",
+                "Implement shared project management practices",
+                "Establish clear communication channels"
+              ],
+              "resources": [
+                {
+                  "title": "Collaboration Process Framework",
+                  "url": "https://example.com/collaboration-process",
+                  "type": "documentation"
+                },
+                {
+                  "title": "Project Management Best Practices",
+                  "url": "https://example.com/project-management",
+                  "type": "training"
+                }
+              ]
+            },
+            {
+              "value": 3,
+              "title": "Well-integrated teams with regular collaboration",
+              "description": "Teams work together effectively with established processes and communication",
+              "suggestedActions": [
+                "Optimize team collaboration practices",
+                "Implement advanced collaboration technologies",
+                "Share successful collaboration patterns across the organization"
+              ],
+              "resources": [
+                {
+                  "title": "Advanced Collaboration Techniques",
+                  "url": "https://example.com/advanced-collaboration",
+                  "type": "training"
+                },
+                {
+                  "title": "Collaboration Technology Stack",
+                  "url": "https://example.com/collaboration-stack",
+                  "type": "tool"
+                }
+              ]
+            },
+            {
+              "value": 4,
+              "title": "Highly optimized collaborative organization",
+              "description": "Teams seamlessly collaborate across all initiatives with mature practices",
+              "suggestedActions": [
+                "Lead industry collaboration initiatives",
+                "Contribute to collaboration methodology development",
+                "Mentor other organizations on collaboration excellence"
+              ],
+              "resources": [
+                {
+                  "title": "Collaboration Excellence Framework",
+                  "url": "https://example.com/collaboration-excellence",
+                  "type": "documentation"
+                },
+                {
+                  "title": "Industry Collaboration Networks",
+                  "url": "https://example.com/collaboration-networks",
+                  "type": "tool"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "process_maturity": {
+      "name": "Process Maturity",
+      "description": "The maturity of your technology processes and practices",
+      "type": "options",
+      "weight": 1.0,
+      "items": {
+        "development_lifecycle": {
+          "name": "Development Lifecycle",
+          "description": "How software development and deployment processes are managed",
+          "options": [
+            {
+              "value": 1,
+              "title": "Ad-hoc development with manual processes",
+              "description": "Development follows informal processes with mostly manual deployment",
+              "suggestedActions": [
+                "Implement version control systems",
+                "Establish basic CI/CD pipelines",
+                "Document development standards and processes"
+              ],
+              "resources": [
+                {
+                  "title": "DevOps Foundation Course",
+                  "url": "https://example.com/devops-foundation",
+                  "type": "training"
+                },
+                {
+                  "title": "CI/CD Implementation Guide",
+                  "url": "https://example.com/cicd-guide",
+                  "type": "documentation"
+                }
+              ]
+            },
+            {
+              "value": 2,
+              "title": "Basic automated processes with some standards",
+              "description": "Some automation exists with documented processes that are sometimes followed",
+              "suggestedActions": [
+                "Improve process consistency and enforcement",
+                "Expand automation coverage",
+                "Implement code quality gates and testing"
+              ],
+              "resources": [
+                {
+                  "title": "Process Standardization Framework",
+                  "url": "https://example.com/process-standards",
+                  "type": "documentation"
+                },
+                {
+                  "title": "Quality Gate Implementation",
+                  "url": "https://example.com/quality-gates",
+                  "type": "article"
+                }
+              ]
+            },
+            {
+              "value": 3,
+              "title": "Well-defined processes with comprehensive automation",
+              "description": "Mature development practices with extensive automation and quality controls",
+              "suggestedActions": [
+                "Optimize pipeline performance and reliability",
+                "Implement advanced monitoring and observability",
+                "Share process innovations across teams"
+              ],
+              "resources": [
+                {
+                  "title": "Pipeline Optimization Guide",
+                  "url": "https://example.com/pipeline-optimization",
+                  "type": "documentation"
+                },
+                {
+                  "title": "Observability Best Practices",
+                  "url": "https://example.com/observability",
+                  "type": "article"
+                }
+              ]
+            },
+            {
+              "value": 4,
+              "title": "Continuously improving processes with innovation",
+              "description": "Industry-leading practices with continuous optimization and innovation",
+              "suggestedActions": [
+                "Lead industry process innovation initiatives",
+                "Contribute to open source tooling and practices",
+                "Mentor other organizations on process excellence"
+              ],
+              "resources": [
+                {
+                  "title": "Process Innovation Framework",
+                  "url": "https://example.com/process-innovation",
+                  "type": "documentation"
+                },
+                {
+                  "title": "Industry Process Communities",
+                  "url": "https://example.com/process-communities",
+                  "type": "tool"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "technology_adoption": {
+      "name": "Technology Adoption",
+      "description": "How your organization adopts and manages new technologies",
+      "type": "options",
+      "weight": 1.0,
+      "items": {
+        "adoption_strategy": {
+          "name": "Adoption Strategy",
+          "description": "The approach used for evaluating and adopting new technologies",
+          "options": [
+            {
+              "value": 1,
+              "title": "Reactive adoption without formal strategy",
+              "description": "Technology adoption happens reactively based on immediate needs",
+              "suggestedActions": [
+                "Develop a formal technology adoption strategy",
+                "Establish technology evaluation criteria",
+                "Create a technology roadmap aligned with business goals"
+              ],
+              "resources": [
+                {
+                  "title": "Technology Strategy Development",
+                  "url": "https://example.com/tech-strategy",
+                  "type": "training"
+                },
+                {
+                  "title": "Technology Evaluation Framework",
+                  "url": "https://example.com/tech-evaluation",
+                  "type": "documentation"
+                }
+              ]
+            },
+            {
+              "value": 2,
+              "title": "Basic strategy with informal evaluation processes",
+              "description": "Some strategic thinking exists but evaluation processes are inconsistent",
+              "suggestedActions": [
+                "Formalize technology evaluation processes",
+                "Establish pilot project frameworks",
+                "Improve strategic planning and roadmap development"
+              ],
+              "resources": [
+                {
+                  "title": "Technology Pilot Framework",
+                  "url": "https://example.com/pilot-framework",
+                  "type": "documentation"
+                },
+                {
+                  "title": "Strategic Technology Planning",
+                  "url": "https://example.com/strategic-planning",
+                  "type": "training"
+                }
+              ]
+            },
+            {
+              "value": 3,
+              "title": "Strategic adoption with formal evaluation",
+              "description": "Well-defined strategy with formal evaluation and adoption processes",
+              "suggestedActions": [
+                "Optimize adoption processes for speed and effectiveness",
+                "Implement advanced technology scouting capabilities",
+                "Share adoption best practices across the organization"
+              ],
+              "resources": [
+                {
+                  "title": "Technology Scouting Methods",
+                  "url": "https://example.com/tech-scouting",
+                  "type": "article"
+                },
+                {
+                  "title": "Adoption Process Optimization",
+                  "url": "https://example.com/adoption-optimization",
+                  "type": "documentation"
+                }
+              ]
+            },
+            {
+              "value": 4,
+              "title": "Innovation-driven adoption with continuous scanning",
+              "description": "Proactive technology scanning with rapid evaluation and adoption capabilities",
+              "suggestedActions": [
+                "Lead industry technology innovation initiatives",
+                "Contribute to technology standards development",
+                "Partner with technology vendors on emerging solutions"
+              ],
+              "resources": [
+                {
+                  "title": "Technology Innovation Leadership",
+                  "url": "https://example.com/innovation-leadership",
+                  "type": "training"
+                },
+                {
+                  "title": "Industry Innovation Networks",
+                  "url": "https://example.com/innovation-networks",
+                  "type": "tool"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

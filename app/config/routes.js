@@ -11,16 +11,25 @@ module.exports = function (app) {
         app.put('/api/groups', devRoutes.editGroup);  // Add PUT route for group editing
         app.get('/api/groups/:name/assessments', devRoutes.getGroupAssessments);  // Add group assessments route
         app.get('/api/schema', devRoutes.getSchema);
+        app.get('/api/schema/:assessmentType', devRoutes.getSchema);  // Add assessment type specific schema route
         app.get('/api/assessments', devRoutes.getAssessments);
         app.get('/api/assessments/:id', devRoutes.getAssessment);  // Add single assessment route
         app.post('/api/assessments/my', devRoutes.getMyAssessments);  // Add the missing /my endpoint
         app.post('/api/assessments', devRoutes.createAssessment);  // Add POST route for assessment creation
+        // Assessment Types routes for development
+        app.get('/api/assessment-types', devRoutes.getAssessmentTypes);
+        app.get('/api/assessment-types/available', devRoutes.getAvailableAssessmentTypes);
+        app.get('/api/assessment-types/default', devRoutes.getDefaultAssessmentType);
         app.get('/api/documentation', devRoutes.getDocumentation);
+        app.get('/api/documentation/help', devRoutes.getHelp);  // Add help endpoint fallback BEFORE middleware
         // Environment route is already working
         app.use('/api/environment', require('../routes/environment'));
-        // Documentation route with help endpoint
-        app.use('/api/documentation', require('../routes/documentation'));
         app.use('/api/ui', require('../routes/ui'));
+        // Documentation route with help endpoint - AFTER specific routes
+        app.use('/api/documentation', require('../routes/documentation'));
+        // Multi-assessment system routes
+        app.use('/api/assessment-types', require('../routes/assessment-types'));
+        app.use('/api/assessment-instances', require('../routes/assessment-instances'));
     } else {
         // In production, use the regular routes with authentication
         console.log('Using production routes');
@@ -31,6 +40,9 @@ module.exports = function (app) {
         app.use('/api/environment', require('../routes/environment'));
         app.use('/api/documentation', require('../routes/documentation'));
         app.use('/api/ui', require('../routes/ui'));
+        // Multi-assessment system routes
+        app.use('/api/assessment-types', require('../routes/assessment-types'));
+        app.use('/api/assessment-instances', require('../routes/assessment-instances'));
     }
 
     // 404

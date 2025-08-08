@@ -1,0 +1,38 @@
+{
+  "extends": "/common/ui/navigation-common.json",
+  "brand": {
+    "title": "COECheck",
+    "subtitle": "Center of Excellence Assessment Tool",
+    "logo": {
+      "url": "/images/coe-logo.png",
+      "alt": "COECheck",
+      "width": "150px"
+    }
+  },
+  "quick_actions": {
+    "enabled": true,
+    "items": [
+      {
+        "id": "azure-docs",
+        "label": "Azure Documentation",
+        "icon": "fa-book",
+        "url": "https://docs.microsoft.com/azure/",
+        "external": true,
+        "color": "primary"
+      },
+      {
+        "id": "coe-guide",
+        "label": "COE Best Practices",
+        "icon": "fa-lightbulb",
+        "url": "https://docs.microsoft.com/azure/cloud-adoption-framework/",
+        "external": true,
+        "color": "secondary"
+      }
+    ]
+  },
+  "theme": {
+    "primary_color": "#0078d4",
+    "secondary_color": "#6c757d",
+    "accent_color": "#107c10"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "validation_patterns": {
+    "email": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+    "name": "^[a-zA-Z\\s]+$",
+    "phone": "^[\\+]?[1-9][\\d]{0,15}$"
+  },
+  "form_structure": {
+    "participant_info": {
+      "title": "Assessment Information",
+      "description": "Please provide the following information to begin your assessment.",
+      "fields": [
+        {
+          "id": "userName",
+          "label": "Full Name",
+          "type": "text",
+          "required": true,
+          "placeholder": "Enter your full name",
+          "validation": {
+            "minLength": 2,
+            "pattern": "name",
+            "message": "Please enter a valid name"
+          }
+        },
+        {
+          "id": "userEmail", 
+          "label": "Email Address",
+          "type": "email",
+          "required": true,
+          "placeholder": "Enter your email address",
+          "validation": {
+            "pattern": "email",
+            "message": "Please enter a valid email address"
+          }
+        },
+        {
+          "id": "department",
+          "label": "Department/Team",
+          "type": "text",
+          "required": false,
+          "placeholder": "Enter your department or team name"
+        },
+        {
+          "id": "role",
+          "label": "Job Role",
+          "type": "select",
+          "required": false,
+          "placeholder": "Select your role",
+          "options": [
+            { "value": "developer", "label": "Software Developer" },
+            { "value": "architect", "label": "Solution Architect" },
+            { "value": "devops", "label": "DevOps Engineer" },
+            { "value": "sales", "label": "Sales Professional" },
+            { "value": "consultant", "label": "Technical Consultant" },
+            { "value": "manager", "label": "Engineering Manager" },
+            { "value": "other", "label": "Other" }
+          ]
+        },
+        {
+          "id": "experience",
+          "label": "Years of Experience",
+          "type": "select",
+          "required": false,
+          "placeholder": "Select your experience level",
+          "options": [
+            { "value": "0-2", "label": "0-2 years" },
+            { "value": "3-5", "label": "3-5 years" },
+            { "value": "6-10", "label": "6-10 years" },
+            { "value": "11-15", "label": "11-15 years" },
+            { "value": "16+", "label": "16+ years" }
+          ]
+        }
+      ]
+    }
+  },
+  "instructions": {
+    "standard_items": [
+      "This assessment takes approximately 15-20 minutes to complete",
+      "Answer all questions honestly to receive accurate recommendations",
+      "You can save your progress and return later if needed",
+      "Your responses will be used only to generate your personalized development plan"
+    ]
+  },
+  "buttons": {
+    "start": {
+      "text": "Start Assessment",
+      "color": "primary",
+      "icon": "fa-play"
+    },
+    "cancel": {
+      "text": "Cancel",
+      "color": "secondary",
+      "icon": "fa-times"
+    }
+  },
+  "validation_messages": {
+    "required_fields": "Please complete all required fields before starting the assessment",
+    "email_exists": "An assessment with this email address already exists. Would you like to continue your previous assessment?",
+    "confirm_start": "Are you ready to begin your assessment?"
+  },
+  "privacy": {
+    "title": "Privacy & Data Use",
+    "text": "Your assessment data will be used solely to generate your personalized development recommendations. Individual results are kept confidential and will only be shared with you and authorized personnel.",
+    "consent": "I understand how my data will be used and consent to participate in this assessment"
+  }
+}

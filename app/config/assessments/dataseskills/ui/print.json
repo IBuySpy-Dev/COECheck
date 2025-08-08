@@ -1,0 +1,162 @@
+{
+  "title": "Data SE Skills Assessment Results",
+  "description": "Printable Data Solutions Engineering skills assessment results",
+  "layout": {
+    "pageSize": "A4",
+    "orientation": "portrait",
+    "margins": {
+      "top": "2cm",
+      "bottom": "2cm", 
+      "left": "2cm",
+      "right": "2cm"
+    }
+  },
+  "header": {
+    "logo": {
+      "src": "/images/microsoft-logo.png",
+      "width": "150px",
+      "position": "left"
+    },
+    "title": "Data SE Skills Assessment",
+    "subtitle": "Professional Development Report",
+    "date": {
+      "format": "MMMM DD, YYYY",
+      "position": "right"
+    }
+  },
+  "sections": [
+    {
+      "type": "participant_summary",
+      "title": "Participant Information",
+      "layout": "two_column",
+      "fields": [
+        {"key": "name", "label": "Name"},
+        {"key": "email", "label": "Email"},
+        {"key": "role", "label": "Current Role"},
+        {"key": "region", "label": "Region"},
+        {"key": "experience", "label": "Years of Experience"},
+        {"key": "primaryFocus", "label": "Primary Focus Area"},
+        {"key": "assessmentDate", "label": "Assessment Date"},
+        {"key": "overallScore", "label": "Overall Score", "format": "percentage"}
+      ]
+    },
+    {
+      "type": "skills_overview",
+      "title": "Data Skills Overview",
+      "layout": "full_width",
+      "components": [
+        {
+          "type": "skills_bar_chart",
+          "height": "200px",
+          "skillAreas": [
+            "unified_data_platform",
+            "azure_consumed_revenue",
+            "azure_marketplace_solutions",
+            "ai_integration_advancement",
+            "sales_skills",
+            "business_acumen"
+          ],
+          "showTargetLevels": true
+        }
+      ]
+    },
+    {
+      "type": "detailed_results",
+      "title": "Detailed Results by Data Skill Area",
+      "layout": "skill_cards",
+      "skillAreas": [
+        {
+          "key": "unified_data_platform",
+          "title": "Unified Data Platform",
+          "includeDescription": true,
+          "includeCurrentLevel": true,
+          "includeNextSteps": true,
+          "pageBreakBefore": false
+        },
+        {
+          "key": "ai_integration_advancement",
+          "title": "AI Integration & Advancement",
+          "includeDescription": true,
+          "includeCurrentLevel": true,
+          "includeNextSteps": true,
+          "pageBreakBefore": false
+        },
+        {
+          "key": "azure_consumed_revenue",
+          "title": "Azure Consumed Revenue (ACR)",
+          "includeDescription": true,
+          "includeCurrentLevel": true,
+          "includeNextSteps": true,
+          "pageBreakBefore": false
+        },
+        {
+          "key": "azure_marketplace_solutions",
+          "title": "Azure Marketplace Solutions",
+          "includeDescription": true,
+          "includeCurrentLevel": true,
+          "includeNextSteps": true,
+          "pageBreakBefore": true
+        },
+        {
+          "key": "sales_skills",
+          "title": "Sales Skills",
+          "includeDescription": true,
+          "includeCurrentLevel": true,
+          "includeNextSteps": true,
+          "pageBreakBefore": false
+        },
+        {
+          "key": "business_acumen",
+          "title": "Business Acumen",
+          "includeDescription": true,
+          "includeCurrentLevel": true,
+          "includeNextSteps": true,
+          "pageBreakBefore": false
+        }
+      ]
+    },
+    {
+      "type": "development_recommendations",
+      "title": "Data Development Recommendations",
+      "layout": "full_width",
+      "pageBreakBefore": true,
+      "components": [
+        {
+          "type": "priority_skills",
+          "title": "Priority Data Development Areas",
+          "maxItems": 3,
+          "includeActions": true
+        },
+        {
+          "type": "learning_resources",
+          "title": "Recommended Data Learning Resources",
+          "groupBySkillArea": true,
+          "includeUrls": true
+        },
+        {
+          "type": "action_plan",
+          "title": "90-Day Data Action Plan",
+          "timeframes": ["immediate", "30_days", "90_days"]
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "text": "Microsoft Data SE Skills Assessment - Confidential",
+    "fontSize": "10px",
+    "position": "center",
+    "includePageNumbers": true
+  },
+  "styling": {
+    "primaryColor": "#0078d4",
+    "secondaryColor": "#6bb6ff",
+    "accentColor": "#8661c5",
+    "fontFamily": "Segoe UI, Arial, sans-serif",
+    "fontSize": {
+      "body": "11px",
+      "heading1": "18px",
+      "heading2": "14px",
+      "heading3": "12px"
+    }
+  }
+}

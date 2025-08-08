@@ -58,3 +58,6 @@ resource "azurerm_role_assignment" "search_contributor" {
 
 # Note: Cosmos DB role assignments are now handled in the cosmos_db module
 # This ensures proper dependency management and uses the custom role definitions
+
+# Include Entra ID groups for assessment management
+# These groups provide role-based access control for the assessment system

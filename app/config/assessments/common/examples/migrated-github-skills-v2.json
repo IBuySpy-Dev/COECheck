@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "metadata": {
+    "name": "JavaScript Fundamentals Assessment",
+    "description": "Core JavaScript programming concepts",
+    "type": "levels",
+    "created": "2025-08-08T06:18:47.299Z",
+    "creator": "migration-tool@coecheck.com",
+    "tags": [
+      "javascript",
+      "programming",
+      "fundamentals"
+    ],
+    "estimatedTime": "15-25 minutes",
+    "difficulty": "intermediate",
+    "originalVersion": "1.0"
+  },
+  "sections": {
+    "skill_levels": {
+      "name": "Skill Levels",
+      "description": "Progressive skill development levels",
+      "type": "levels",
+      "weight": 1,
+      "levels": {
+        "level_100": {
+          "value": 100,
+          "description": "Basic syntax and variables",
+          "suggestedActions": [
+            "Learn variable declaration",
+            "Practice basic syntax"
+          ],
+          "resources": [
+            {
+              "title": "MDN JavaScript Guide",
+              "url": "#",
+              "type": "article"
+            }
+          ]
+        },
+        "level_200": {
+          "value": 200,
+          "description": "Functions and scope",
+          "suggestedActions": [
+            "Master function declarations",
+            "Understand scope"
+          ],
+          "resources": [
+            {
+              "title": "Functions Guide",
+              "url": "https://example.com/functions",
+              "type": "article"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

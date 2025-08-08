@@ -1,0 +1,603 @@
+const express = require('express');
+const router = express.Router();
+const authenticate = require('../middleware/authenticate');
+const CosmosConnectionManager = require('../config/cosmos-connection-manager');
+const { v4: uuidv4 } = require('uuid');
+const path = require('path');
+const fs = require('fs');
+
+const cosmosManager = new CosmosConnectionManager();
+
+// Collection names
+const ASSESSMENT_TYPES_COLLECTION = 'AssessmentTypes';
+const ASSESSMENT_VERSIONS_COLLECTION = 'AssessmentVersions';
+const ASSESSMENT_ANALYTICS_COLLECTION = 'AssessmentAnalytics';
+
+// Path to assessment types data file for development
+const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+
+// Helper function to read assessment types from file (development mode)
+function readAssessmentTypesFromFile() {
+    try {
+        const data = fs.readFileSync(assessmentTypesPath, 'utf8');
+        return JSON.parse(data);
+    } catch (error) {
+        console.error('Error reading assessment types:', error);
+        // Return default assessment types if file doesn't exist
+        return [
+            {
+                id: "coecheck",
+                title: "COE Readiness Assessment",
+                description: "Comprehensive assessment of Center of Excellence readiness",
+                schema: "coecheck/schemas/schema.json",
+                isDefault: true,
+                isActive: true,
+                created: new Date().toISOString(),
+                creator: "system@default.com",
+                sections: [
+                    {
+                        key: "readiness",
+                        title: "Readiness",
+                        description: "Technical readiness activities"
+                    },
+                    {
+                        key: "delivery", 
+                        title: "Delivery",
+                        description: "Delivery capability activities"
+                    },
+                    {
+                        key: "business development",
+                        title: "Business Development", 
+                        description: "Business development activities"
+                    }
+                ]
+            }
+        ];
+    }
+}
+
+// Helper function to write assessment types to file (development mode)
+function writeAssessmentTypesToFile(assessmentTypes) {
+    try {
+        fs.writeFileSync(assessmentTypesPath, JSON.stringify(assessmentTypes, null, 2));
+        return true;
+    } catch (error) {
+        console.error('Error writing assessment types:', error);
+        return false;
+    }
+}
+
+// Middleware to check admin permissions
+const requireAdmin = (req, res, next) => {
+    // In development mode, allow all users to be admin
+    if (process.env.NODE_ENV === 'development') {
+        return next();
+    }
+    
+    // In production, check if user is in admin group
+    // This would be enhanced with actual Entra ID group checking
+    const userRoles = req.user?.roles || [];
+    if (!userRoles.includes('admin')) {
+        return res.status(403).json({ error: 'Admin access required' });
+    }
+    next();
+};
+
+// GET /api/assessment-types - Get all assessment types
+router.get('/', async (req, res) => {
+    try {
+        // In development mode, use file-based storage
+        if (process.env.NODE_ENV === 'development') {
+            const assessmentTypes = readAssessmentTypesFromFile();
+            return res.json(assessmentTypes);
+        }
+
+        // Production mode - use Cosmos DB
+        const { status, category, includeAnalytics } = req.query;
+        
+        let query = 'SELECT * FROM c';
+        const parameters = [];
+        const conditions = [];
+        
+        // Filter by status if provided
+        if (status) {
+            conditions.push('c.status = @status');
+            parameters.push({ name: '@status', value: status });
+        }
+        
+        // Filter by category if provided
+        if (category) {
+            conditions.push('c.category = @category');
+            parameters.push({ name: '@category', value: category });
+        }
+        
+        // Add conditions to query
+        if (conditions.length > 0) {
+            query += ' WHERE ' + conditions.join(' AND ');
+        }
+        
+        query += ' ORDER BY c.name ASC';
+        
+        const querySpec = { query, parameters };
+        const assessmentTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, querySpec);
+        
+        // Include analytics data if requested
+        if (includeAnalytics === 'true') {
+            for (let type of assessmentTypes) {
+                const analyticsQuery = {
+                    query: 'SELECT * FROM c WHERE c.assessmentTypeKey = @typeKey ORDER BY c.period DESC OFFSET 0 LIMIT 1',
+                    parameters: [{ name: '@typeKey', value: type.typeKey }]
+                };
+                const analytics = await cosmosManager.queryDocuments(ASSESSMENT_ANALYTICS_COLLECTION, analyticsQuery);
+                type.analytics = analytics[0] || null;
+            }
+        }
+        
+        res.json(assessmentTypes);
+    } catch (error) {
+        console.error('Error fetching assessment types:', error);
+        res.status(500).json({ error: 'Failed to fetch assessment types' });
+    }
+});
+
+// GET /api/assessment-types/available - Get only active assessment types
+router.get('/available', async (req, res) => {
+    try {
+        // In development mode, use file-based storage
+        if (process.env.NODE_ENV === 'development') {
+            const assessmentTypes = readAssessmentTypesFromFile();
+            const availableTypes = assessmentTypes.filter(type => type.isActive === true);
+            return res.json(availableTypes);
+        }
+
+        // Production mode - use Cosmos DB
+        const querySpec = {
+            query: 'SELECT * FROM c WHERE c.status = @status ORDER BY c.name ASC',
+            parameters: [{ name: '@status', value: 'active' }]
+        };
+        const availableTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, querySpec);
+        res.json(availableTypes);
+    } catch (error) {
+        console.error('Error getting available assessment types:', error);
+        res.status(500).json({ error: 'Failed to retrieve available assessment types' });
+    }
+});
+
+// GET /api/assessment-types/default - Get the default assessment type
+router.get('/default', async (req, res) => {
+    try {
+        // In development mode, use file-based storage
+        if (process.env.NODE_ENV === 'development') {
+            const assessmentTypes = readAssessmentTypesFromFile();
+            const defaultType = assessmentTypes.find(type => type.isDefault === true);
+            
+            if (!defaultType) {
+                // If no default is set, return the first active assessment type
+                const firstActive = assessmentTypes.find(type => type.isActive === true);
+                return res.json(firstActive || null);
+            }
+            return res.json(defaultType);
+        }
+
+        // Production mode - use Cosmos DB
+        const querySpec = {
+            query: 'SELECT * FROM c WHERE c.isDefault = @isDefault',
+            parameters: [{ name: '@isDefault', value: true }]
+        };
+        const defaultTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, querySpec);
+        const defaultType = defaultTypes[0];
+        
+        if (!defaultType) {
+            // If no default is set, return the first active assessment type
+            const fallbackQuery = {
+                query: 'SELECT * FROM c WHERE c.status = @status ORDER BY c.name ASC OFFSET 0 LIMIT 1',
+                parameters: [{ name: '@status', value: 'active' }]
+            };
+            const fallbackTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, fallbackQuery);
+            return res.json(fallbackTypes[0] || null);
+        }
+        
+        res.json(defaultType);
+    } catch (error) {
+        console.error('Error getting default assessment type:', error);
+        res.status(500).json({ error: 'Failed to retrieve default assessment type' });
+    }
+});
+
+// GET /api/assessment-types/:typeKey - Get specific assessment type
+router.get('/:typeKey', authenticate, async (req, res) => {
+    try {
+        const { typeKey } = req.params;
+        const { version, includeVersions } = req.query;
+        
+        // Get the assessment type
+        const query = version 
+            ? 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.version = @version'
+            : 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.isLatestVersion = true';
+        
+        const parameters = [{ name: '@typeKey', value: typeKey }];
+        if (version) {
+            parameters.push({ name: '@version', value: version });
+        }
+        
+        const querySpec = { query, parameters };
+        const results = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, querySpec);
+        
+        if (results.length === 0) {
+            return res.status(404).json({ error: 'Assessment type not found' });
+        }
+        
+        const assessmentType = results[0];
+        
+        // Include version history if requested
+        if (includeVersions === 'true') {
+            const versionQuery = {
+                query: 'SELECT * FROM c WHERE c.typeKey = @typeKey ORDER BY c.version DESC',
+                parameters: [{ name: '@typeKey', value: typeKey }]
+            };
+            assessmentType.versions = await cosmosManager.queryDocuments(ASSESSMENT_VERSIONS_COLLECTION, versionQuery);
+        }
+        
+        res.json(assessmentType);
+    } catch (error) {
+        console.error('Error fetching assessment type:', error);
+        res.status(500).json({ error: 'Failed to fetch assessment type' });
+    }
+});
+
+// POST /api/assessment-types - Create new assessment type (Admin only)
+router.post('/', requireAdmin, async (req, res) => {
+    try {
+        const {
+            typeKey,
+            id,
+            title,
+            name,
+            description,
+            category,
+            schema,
+            isDefault,
+            isActive,
+            sections,
+            metadata,
+            settings,
+            schemaDefinition
+        } = req.body;
+        
+        // Development mode - use file-based storage
+        if (process.env.NODE_ENV === 'development') {
+            const assessmentTypes = readAssessmentTypesFromFile();
+            const newAssessmentType = {
+                id: id || typeKey || Date.now().toString(),
+                title: title || name,
+                description: description,
+                schema: schema,
+                isDefault: isDefault || false,
+                isActive: isActive !== undefined ? isActive : true,
+                created: new Date().toISOString(),
+                creator: 'admin@test.com',
+                sections: sections || []
+            };
+
+            // Check if assessment type already exists
+            const existing = assessmentTypes.find(type => type.id === newAssessmentType.id);
+            if (existing) {
+                return res.status(409).json({ error: 'Assessment type with this ID already exists' });
+            }
+
+            // If this is being set as default, remove default from others
+            if (newAssessmentType.isDefault) {
+                assessmentTypes.forEach(type => {
+                    type.isDefault = false;
+                });
+            }
+
+            assessmentTypes.push(newAssessmentType);
+            
+            if (writeAssessmentTypesToFile(assessmentTypes)) {
+                return res.status(201).json(newAssessmentType);
+            } else {
+                return res.status(500).json({ error: 'Failed to save assessment type' });
+            }
+        }
+
+        // Production mode - use Cosmos DB
+        // Validate required fields
+        if (!typeKey || !name || !description) {
+            return res.status(400).json({ error: 'typeKey, name, and description are required' });
+        }
+        
+        // Check if assessment type already exists
+        const existingQuery = {
+            query: 'SELECT * FROM c WHERE c.typeKey = @typeKey',
+            parameters: [{ name: '@typeKey', value: typeKey }]
+        };
+        const existing = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, existingQuery);
+        
+        if (existing.length > 0) {
+            return res.status(409).json({ error: 'Assessment type with this key already exists' });
+        }
+        
+        const now = new Date().toISOString();
+        const userUPN = req.user?.emails?.[0]?.value || 'system';
+        
+        // Create assessment type document
+        const assessmentType = {
+            id: uuidv4(),
+            typeKey,
+            name,
+            description,
+            category: category || 'general',
+            status: 'draft',
+            version: '1.0.0',
+            isLatestVersion: true,
+            publishedBy: null,
+            publishedDate: null,
+            createdBy: userUPN,
+            createdDate: now,
+            lastModifiedBy: userUPN,
+            lastModifiedDate: now,
+            metadata: {
+                estimatedDuration: 30,
+                targetAudience: [],
+                prerequisites: [],
+                tags: [],
+                icon: 'fa-clipboard-list',
+                color: '#007cba',
+                ...metadata
+            },
+            settings: {
+                allowAnonymous: false,
+                requiresApproval: false,
+                maxAttempts: 0,
+                timeLimit: 0,
+                showScores: true,
+                showRecommendations: true,
+                ...settings
+            },
+            telemetry: {
+                totalAttempts: 0,
+                completedAttempts: 0,
+                averageCompletionTime: 0,
+                averageScore: 0,
+                lastUsed: null
+            }
+        };
+        
+        // Create initial version document
+        const versionDoc = {
+            id: uuidv4(),
+            typeKey,
+            version: '1.0.0',
+            isLatest: true,
+            schemaVersion: 1,
+            compatibilityLevel: '1.0.0',
+            changeLog: [{
+                version: '1.0.0',
+                date: now,
+                changes: ['Initial version'],
+                breakingChanges: false,
+                migrationRequired: false,
+                author: userUPN
+            }],
+            schemaDefinition: schemaDefinition || {}
+        };
+        
+        // Save both documents
+        await cosmosManager.createDocument(ASSESSMENT_TYPES_COLLECTION, assessmentType);
+        await cosmosManager.createDocument(ASSESSMENT_VERSIONS_COLLECTION, versionDoc);
+        
+        res.status(201).json({
+            message: 'Assessment type created successfully',
+            assessmentType,
+            version: versionDoc
+        });
+        
+    } catch (error) {
+        console.error('Error creating assessment type:', error);
+        res.status(500).json({ error: 'Failed to create assessment type' });
+    }
+});
+
+// PUT /api/assessment-types/:typeKey - Update assessment type (Admin only)
+router.put('/:typeKey', authenticate, requireAdmin, async (req, res) => {
+    try {
+        const { typeKey } = req.params;
+        const updates = req.body;
+        const userUPN = req.user?.emails?.[0]?.value || 'system';
+        const now = new Date().toISOString();
+        
+        // Get current assessment type
+        const query = {
+            query: 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.isLatestVersion = true',
+            parameters: [{ name: '@typeKey', value: typeKey }]
+        };
+        const results = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, query);
+        
+        if (results.length === 0) {
+            return res.status(404).json({ error: 'Assessment type not found' });
+        }
+        
+        const current = results[0];
+        
+        // Update the document
+        const updated = {
+            ...current,
+            ...updates,
+            lastModifiedBy: userUPN,
+            lastModifiedDate: now
+        };
+        
+        // Don't allow changing critical fields
+        delete updated.id;
+        delete updated.typeKey;
+        delete updated.createdBy;
+        delete updated.createdDate;
+        
+        await cosmosManager.updateDocument(ASSESSMENT_TYPES_COLLECTION, current.id, updated);
+        
+        res.json({
+            message: 'Assessment type updated successfully',
+            assessmentType: updated
+        });
+        
+    } catch (error) {
+        console.error('Error updating assessment type:', error);
+        res.status(500).json({ error: 'Failed to update assessment type' });
+    }
+});
+
+// PUT /api/assessment-types/:id/set-default - Set as default assessment type
+router.put('/:id/set-default', requireAdmin, async (req, res) => {
+    try {
+        // Development mode - use file-based storage
+        if (process.env.NODE_ENV === 'development') {
+            const assessmentTypes = readAssessmentTypesFromFile();
+            const targetType = assessmentTypes.find(type => type.id === req.params.id);
+            
+            if (!targetType) {
+                return res.status(404).json({ error: 'Assessment type not found' });
+            }
+
+            // Remove default from all types
+            assessmentTypes.forEach(type => {
+                type.isDefault = false;
+            });
+
+            // Set the target type as default
+            targetType.isDefault = true;
+            targetType.updated = new Date().toISOString();
+            
+            if (writeAssessmentTypesToFile(assessmentTypes)) {
+                return res.json(targetType);
+            } else {
+                return res.status(500).json({ error: 'Failed to set default assessment type' });
+            }
+        }
+
+        // Production mode - use Cosmos DB
+        const typeKey = req.params.id;
+        
+        // First, remove default from all assessment types
+        const allTypesQuery = {
+            query: 'SELECT * FROM c',
+            parameters: []
+        };
+        const allTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, allTypesQuery);
+        
+        for (const type of allTypes) {
+            if (type.isDefault) {
+                await cosmosManager.updateDocument(ASSESSMENT_TYPES_COLLECTION, type.id, {
+                    ...type,
+                    isDefault: false,
+                    lastModifiedDate: new Date().toISOString()
+                });
+            }
+        }
+        
+        // Set the target type as default
+        const targetQuery = {
+            query: 'SELECT * FROM c WHERE c.typeKey = @typeKey',
+            parameters: [{ name: '@typeKey', value: typeKey }]
+        };
+        const targetResults = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, targetQuery);
+        
+        if (targetResults.length === 0) {
+            return res.status(404).json({ error: 'Assessment type not found' });
+        }
+        
+        const targetType = targetResults[0];
+        const updatedType = {
+            ...targetType,
+            isDefault: true,
+            lastModifiedDate: new Date().toISOString()
+        };
+        
+        await cosmosManager.updateDocument(ASSESSMENT_TYPES_COLLECTION, targetType.id, updatedType);
+        
+        res.json(updatedType);
+    } catch (error) {
+        console.error('Error setting default assessment type:', error);
+        res.status(500).json({ error: 'Failed to set default assessment type' });
+    }
+});
+
+// POST /api/assessment-types/:typeKey/publish - Publish assessment type (Admin only)
+router.post('/:typeKey/publish', authenticate, requireAdmin, async (req, res) => {
+    try {
+        const { typeKey } = req.params;
+        const userUPN = req.user?.emails?.[0]?.value || 'system';
+        const now = new Date().toISOString();
+        
+        // Get current assessment type
+        const query = {
+            query: 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.isLatestVersion = true',
+            parameters: [{ name: '@typeKey', value: typeKey }]
+        };
+        const results = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, query);
+        
+        if (results.length === 0) {
+            return res.status(404).json({ error: 'Assessment type not found' });
+        }
+        
+        const current = results[0];
+        
+        if (current.status === 'published') {
+            return res.status(400).json({ error: 'Assessment type is already published' });
+        }
+        
+        // Update status to published
+        const updated = {
+            ...current,
+            status: 'published',
+            publishedBy: userUPN,
+            publishedDate: now,
+            lastModifiedBy: userUPN,
+            lastModifiedDate: now
+        };
+        
+        await cosmosManager.updateDocument(ASSESSMENT_TYPES_COLLECTION, current.id, updated);
+        
+        res.json({
+            message: 'Assessment type published successfully',
+            assessmentType: updated
+        });
+        
+    } catch (error) {
+        console.error('Error publishing assessment type:', error);
+        res.status(500).json({ error: 'Failed to publish assessment type' });
+    }
+});
+
+// GET /api/assessment-types/:typeKey/analytics - Get analytics for assessment type
+router.get('/:typeKey/analytics', authenticate, requireAdmin, async (req, res) => {
+    try {
+        const { typeKey } = req.params;
+        const { period, aggregationType } = req.query;
+        
+        let query = 'SELECT * FROM c WHERE c.assessmentTypeKey = @typeKey';
+        const parameters = [{ name: '@typeKey', value: typeKey }];
+        
+        if (period) {
+            query += ' AND c.period = @period';
+            parameters.push({ name: '@period', value: period });
+        }
+        
+        if (aggregationType) {
+            query += ' AND c.aggregationType = @aggregationType';
+            parameters.push({ name: '@aggregationType', value: aggregationType });
+        }
+        
+        query += ' ORDER BY c.period DESC';
+        
+        const querySpec = { query, parameters };
+        const analytics = await cosmosManager.queryDocuments(ASSESSMENT_ANALYTICS_COLLECTION, querySpec);
+        
+        res.json(analytics);
+    } catch (error) {
+        console.error('Error fetching analytics:', error);
+        res.status(500).json({ error: 'Failed to fetch analytics' });
+    }
+});
+
+module.exports = router;

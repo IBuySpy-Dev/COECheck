@@ -1,0 +1,88 @@
+{
+  "authentication": {
+    "primary_method": {
+      "type": "azure_ad",
+      "title": "Sign in with Microsoft",
+      "description": "Use your Microsoft work or school account",
+      "button": {
+        "text": "Sign in with Microsoft",
+        "icon": "fab fa-microsoft",
+        "color": "primary"
+      }
+    },
+    "development": {
+      "enabled": true,
+      "title": "Development Access",
+      "description": "For testing and development purposes",
+      "button": {
+        "text": "Continue as Demo User",
+        "icon": "fa-user-cog",
+        "color": "secondary"
+      }
+    }
+  },
+  "security_notice": {
+    "title": "Your Data is Secure",
+    "content": "This assessment uses Microsoft Azure Active Directory for secure authentication. Your assessment data is encrypted and used solely for generating your personalized development recommendations.",
+    "privacy_link": {
+      "text": "Privacy Policy",
+      "url": "/privacy"
+    }
+  },
+  "system_requirements": {
+    "title": "System Requirements",
+    "items": [
+      "Modern web browser (Chrome, Firefox, Safari, Edge)",
+      "Internet connection for assessment completion",
+      "JavaScript enabled",
+      "Cookies enabled for session management"
+    ]
+  },
+  "footer": {
+    "links": [
+      {
+        "text": "About",
+        "url": "/about"
+      },
+      {
+        "text": "Terms of Service",
+        "url": "/terms"
+      },
+      {
+        "text": "Privacy Policy",
+        "url": "/privacy"
+      },
+      {
+        "text": "Contact Support",
+        "url": "/support"
+      }
+    ],
+    "copyright": "© 2024 Microsoft Corporation. All rights reserved."
+  },
+  "loading": {
+    "message": "Initializing assessment platform...",
+    "spinner": true
+  },
+  "error_handling": {
+    "auth_failed": {
+      "title": "Authentication Failed",
+      "message": "Unable to sign you in. Please try again or contact support if the problem persists.",
+      "retry_button": "Try Again"
+    },
+    "network_error": {
+      "title": "Connection Error",
+      "message": "Unable to connect to the assessment platform. Please check your internet connection and try again.",
+      "retry_button": "Retry Connection"
+    },
+    "maintenance": {
+      "title": "System Maintenance",
+      "message": "The assessment platform is currently undergoing maintenance. Please try again later.",
+      "estimated_time": "Estimated completion: {{time}}"
+    }
+  },
+  "accessibility": {
+    "skip_to_content": "Skip to main content",
+    "keyboard_instructions": "Use Tab to navigate, Enter to select",
+    "screen_reader_content": "Assessment platform login page. Choose your sign-in method to continue."
+  }
+}

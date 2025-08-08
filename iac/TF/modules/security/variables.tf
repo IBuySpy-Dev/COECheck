@@ -41,4 +41,41 @@ variable "tags" {
   default     = {}
 }
 
+# Entra ID Groups variables
+variable "admin_group_owners" {
+  description = "List of object IDs for admin group owners"
+  type        = list(string)
+  default     = null
+}
+
+variable "user_group_owners" {
+  description = "List of object IDs for user group owners"
+  type        = list(string)
+  default     = null
+}
+
+variable "enable_dynamic_membership" {
+  description = "Enable dynamic membership for groups based on user attributes"
+  type        = bool
+  default     = false
+}
+
+variable "admin_dynamic_rule" {
+  description = "Dynamic membership rule for admin group"
+  type        = string
+  default     = null
+}
+
+variable "user_dynamic_rule" {
+  description = "Dynamic membership rule for user group"
+  type        = string
+  default     = null
+}
+
+variable "create_app_role_assignments" {
+  description = "Create app role assignments for the groups"
+  type        = bool
+  default     = false
+}
+
 # Note: cosmos_db_id variable removed as role assignments are now handled in cosmos_db module

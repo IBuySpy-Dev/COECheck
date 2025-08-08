@@ -47,7 +47,8 @@
               <td ng-repeat="col in ui.table.columns">
                 <span ng-if="col.key === 'created'">{{formatDate(assessment[col.key])}}</span>
                 <span ng-if="col.key === 'author'">{{assessment.author.name}}</span>
-                <span ng-if="col.key !== 'created' && col.key !== 'author'">{{assessment[col.key]}}</span>
+                <span ng-if="col.key === 'assessmentType'">{{getAssessmentTypeDisplay(assessment)}}</span>
+                <span ng-if="col.key !== 'created' && col.key !== 'author' && col.key !== 'assessmentType'">{{assessment[col.key]}}</span>
               </td>
             </tr>
             <tr ng-click="navigate('new')" ng-if="assessments.length === 0">
