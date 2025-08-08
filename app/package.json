@@ -44,7 +44,6 @@
     "morgan": "^1.10.0",
     "passport": "^0.7.0",
     "passport-azure-ad": "^4.3.5",
-    "request": "^2.88.2",
     "sass": "^1.90.0",
     "serve-favicon": "^2.5.0",
     "uuid": "^9.0.0"

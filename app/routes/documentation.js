@@ -2,7 +2,7 @@ var express = require('express');
 var router = express.Router();
 const marked = require("marked");
 
-var request = require('request');
+const axios = require('axios');
 
 /* GET rubric */
 router.get('/help', function (req, res) {
@@ -17,36 +17,22 @@ router.get('/help', function (req, res) {
         });
     }
 
-    // GET the Markdown file
-    request(url, function (error, response, body) {
-      
-        // Check for request errors
-        if (error) {
-            console.error('Error fetching documentation:', error);
+    // GET the Markdown file using axios
+    axios.get(url)
+        .then(response => {
+            // Parse Markdown content into HTML
+            const parsedContent = marked(response.data); 
+
+            // Return HTML
+            res.send(parsedContent);
+        })
+        .catch(error => {
+            console.error('Error fetching documentation:', error.message);
             return res.status(500).json({
                 error: 'Failed to fetch documentation',
                 message: 'Sorry, there was an error fetching the documentation. Please try again later.'
             });
-        }
-
-        // Check status code to ensure successful response
-        if (response && response.statusCode == 200) {
-
-            // Parse Markdown content into HTML
-            const parsedContent = marked(body); 
-
-            // Return HTML
-            res.send(parsedContent);
-
-        } else {
-            console.error('Documentation request failed with status:', response ? response.statusCode : 'unknown');
-            return res.status(500).json({
-                error: 'Documentation not available',
-                message: 'Sorry, the documentation could not be retrieved at this time.'
-            });
-        }
-
-    });
+        });
 
 });
 
