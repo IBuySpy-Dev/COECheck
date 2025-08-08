@@ -1,0 +1,24 @@
+{
+  "pageKey": "new-assessment",
+  "title": "Create a New Assessment",
+  "titleWithGroup": "Creating a New Assessment for {group}",
+  "description": "Complete this assessment to evaluate your organization's Power Platform readiness and maturity",
+  "groupSelection": {
+    "title": "Please select a group",
+    "placeholder": "Type to search for groups...",
+    "helpText": "Not seeing an existing group name? Please add a new group using the link below."
+  },
+  "navigation": {
+    "backText": "Cancel",
+    "nextText": "Next",
+    "submitText": "Submit Assessment"
+  },
+  "loading": {
+    "groups": "Loading group information...",
+    "schema": "Loading assessment schema..."
+  },
+  "form": {
+    "commentsLabel": "Comments (Optional)",
+    "commentsPlaceholder": "Assessment context, location, participants, notes, etc."
+  }
+}

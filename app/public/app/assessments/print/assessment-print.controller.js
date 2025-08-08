@@ -5,21 +5,68 @@
         .module('app')
         .controller('AssessmentPrintController', AssessmentPrintController);
 
-    AssessmentPrintController.$inject = ['$scope', '$log', '$routeParams', '$window', '$location', 'SchemaFactory', 'AssessmentFactory'];
-    function AssessmentPrintController($scope, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
-        var vm = this;
-
+    AssessmentPrintController.$inject = ['$scope', '$http', '$log', '$routeParams', '$window', '$location', 'SchemaFactory', 'AssessmentFactory'];
+    function AssessmentPrintController($scope, $http, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+        console.log('AssessmentPrintController activated');
+        
+        $scope.ui = {};
+        $scope.loading = true;
+        $scope.error = null;
 
         activate();
 
         ////////////////
 
         function activate() {
-
+            console.log('AssessmentPrintController - Starting activation');
+            fetchUiDefinition();
+            
             $log.info('AssessmentPrintController activated');
 
             getData();
+        }
 
+        function fetchUiDefinition() {
+            console.log('AssessmentPrintController - Fetching UI definition from API');
+            $scope.loading = true;
+            
+            $http.get('/api/ui/assessment-print')
+                .then(function(response) {
+                    console.log('AssessmentPrintController - UI API response received:', response.data);
+                    $scope.ui = response.data;
+                    $scope.loading = false;
+                    $scope.error = null;
+                })
+                .catch(function(error) {
+                    console.error('AssessmentPrintController - Failed to fetch UI definition:', error);
+                    $scope.error = 'Failed to load content';
+                    $scope.loading = false;
+                    
+                    // Fallback UI data
+                    $scope.ui = {
+                        title: 'Assessment Print View',
+                        header: {
+                            companyName: 'Microsoft 365 Center of Excellence',
+                            assessmentTitle: 'Assessment Summary Report',
+                            dateLabel: 'Generated on:'
+                        },
+                        sections: {
+                            detailsTitle: 'Assessment Details',
+                            scoresTitle: 'Maturity Scores by Section',
+                            recommendationsTitle: 'Detailed Recommendations'
+                        },
+                        labels: {
+                            group: 'Group',
+                            created: 'Created',
+                            author: 'Author',
+                            overallScore: 'Overall Score',
+                            comment: 'Comment'
+                        },
+                        loading: {
+                            text: 'Preparing print view...'
+                        }
+                    };
+                });
         }
 
         $scope.date = function() {

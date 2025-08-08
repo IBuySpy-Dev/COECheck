@@ -1,6 +1,8 @@
 (function () {
     'use strict';
 
+    // Application Insights configuration - commented out for now as module is not loaded
+    /*
     angular
         .module('app')
         .config(['applicationInsightsServiceProvider', 'environment', function (applicationInsightsServiceProvider, environment) {
@@ -23,5 +25,6 @@
             }
 
         }]);
+    */
 
 })();

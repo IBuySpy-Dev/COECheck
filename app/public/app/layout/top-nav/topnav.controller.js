@@ -5,16 +5,21 @@
         .module('app')
         .controller('TopNavController', TopNavController);
 
-    TopNavController.$inject = ['$scope', 'msalAuthService'];
+    TopNavController.$inject = ['$scope', '$http', 'msalAuthService'];
 
-    function TopNavController($scope, msalAuthService) {
+    function TopNavController($scope, $http, msalAuthService) {
         /* jshint validthis:true */
         var vm = this;
         vm.title = 'topnav';
 
+        $scope.ui = {};
+        $scope.loading = true;
+        $scope.error = null;
+
         activate();
 
         function activate() {
+            fetchUiDefinition();
             //setup the navigation
             initNav();
             
@@ -45,6 +50,49 @@
             });
         }
 
+        function fetchUiDefinition() {
+            $scope.loading = true;
+            
+            $http.get('/api/ui/topnav')
+                .then(function(response) {
+                    console.log('TopNavController - UI API response received:', response.data);
+                    $scope.ui = response.data;
+                    $scope.loading = false;
+                })
+                .catch(function(error) {
+                    console.error('TopNavController - UI API failed, using fallback:', error);
+                    // Comprehensive fallback data for navigation
+                    $scope.ui = {
+                        brand: {
+                            title: 'COECheck',
+                            subtitle: 'Assessment Tool'
+                        },
+                        navigation: {
+                            home: 'Home',
+                            assessments: 'Assessments',
+                            groups: 'Groups',
+                            admin: 'Admin',
+                            help: 'Help'
+                        },
+                        userMenu: {
+                            profile: 'Profile',
+                            settings: 'Settings',
+                            logout: 'Sign Out'
+                        },
+                        tooltips: {
+                            home: 'Go to dashboard',
+                            newAssessment: 'Create a new assessment',
+                            groups: 'Manage groups',
+                            admin: 'Administration panel',
+                            help: 'Help and documentation',
+                            logout: 'Sign out of your account'
+                        }
+                    };
+                    $scope.loading = false;
+                    $scope.error = 'Unable to load navigation content. Using default content.';
+                });
+        }
+
         function initNav() {
             // logout of the current user with the msal service
             $scope.logout = function () {
@@ -66,5 +114,8 @@
                 $scope.status.isopen = !$scope.status.isopen;
             };
         }
+
+        // Refresh function for dynamic content updates
+        $scope.refreshContent = fetchUiDefinition;
     }
 })();
