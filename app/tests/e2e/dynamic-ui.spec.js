@@ -8,7 +8,24 @@ test.describe('Dynamic UI Pages', () => {
 
   test('Admin page should load dynamic UI content from API', async ({ page }) => {
     // Navigate to admin page
-    await page.click('a.nav-link[ng-href="#/admin"]');
+    // Open collapsed navbar on mobile if needed
+    const toggler = page.locator('button.navbar-toggler');
+    const navCollapse = page.locator('#navbarNav');
+    if (await toggler.isVisible()) {
+      const cls = (await navCollapse.getAttribute('class')) || '';
+      if (!/show/.test(cls)) {
+        await toggler.click();
+        await page.waitForTimeout(250);
+      }
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const adminLink = page.locator('a.nav-link[ng-href="#/admin"]');
+    await expect(adminLink).toBeVisible({ timeout: 10000 });
+    try {
+      await adminLink.click({ timeout: 5000 });
+    } catch {
+      await adminLink.click({ force: true });
+    }
     await page.waitForLoadState('networkidle');
     
     // Wait for UI content to load
@@ -17,33 +34,36 @@ test.describe('Dynamic UI Pages', () => {
     // Verify dynamic content is displayed
     await expect(page.locator('h1')).toContainText('Administration Panel');
     await expect(page.locator('h3')).toContainText('System Management');
-    await expect(page.locator('p[ng-if="ui.description"]')).toContainText('Manage groups, assessments, and system settings');
+    await expect(page.locator('p[ng-if="ui.description"]')).toContainText('Manage assessments and system settings for the COECheck assessment tool');
     
-    // Verify groups section has dynamic content
-    await expect(page.locator('h2').first()).toContainText('Groups Management');
-    await expect(page.locator('a.btn:has-text("Add a New Group")')).toBeVisible();
-    
-    // Verify assessments section has dynamic content
-    await expect(page.locator('h2').nth(1)).toContainText('Assessments Management');
-  });
-
-  test('Groups page should load dynamic UI content from API', async ({ page }) => {
-    // Navigate to groups page
-    await page.click('a.nav-link[ng-href="#/groups"]');
-    await page.waitForLoadState('networkidle');
-    
-    // Wait for UI content to load
-    await page.waitForSelector('h1:has-text("Assessment Groups")', { timeout: 10000 });
-    
-    // Verify dynamic content is displayed
-    await expect(page.locator('h1')).toContainText('Assessment Groups');
-    await expect(page.locator('h3')).toContainText('Available Groups');
-    await expect(page.locator('p')).toContainText('Select a group to view assessments');
+  // Verify assessments section has dynamic content
+  await expect(page.locator('h2:has-text("Assessments Management")')).toBeVisible();
   });
 
   test('Help page should load dynamic UI content from API', async ({ page }) => {
     // Navigate to help page
-    await page.click('a.nav-link[ng-href="#/help"]');
+    const toggler2 = page.locator('button.navbar-toggler');
+    const navCollapse2 = page.locator('#navbarNav');
+    if (await toggler2.isVisible()) {
+      const cls = (await navCollapse2.getAttribute('class')) || '';
+      if (!/show/.test(cls)) {
+        await toggler2.click();
+        await page.waitForTimeout(300);
+      }
+    }
+    await page.waitForFunction(() => !!document.querySelector('ul.navbar-nav'), { timeout: 10000 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    let helpLink = page.locator('a.nav-link[ng-href="#/help"]');
+    if (!(await helpLink.count())) {
+      // Fallback to href attribute if Angular hasn't populated ng-href
+      helpLink = page.locator('a.nav-link[href="#/help"]');
+    }
+    await expect(helpLink).toBeVisible({ timeout: 10000 });
+    try {
+      await helpLink.click({ timeout: 5000 });
+    } catch {
+      await helpLink.click({ force: true });
+    }
     await page.waitForLoadState('networkidle');
     
     // Wait for UI content to load
@@ -57,6 +77,6 @@ test.describe('Dynamic UI Pages', () => {
     await expect(page.locator('a[href*="github.com"]')).toBeVisible();
     
     // Verify video section has dynamic content
-    await expect(page.locator('h2')).toContainText('Tutorial Video');
+    await expect(page.locator('h2:has-text("Tutorial Video")')).toBeVisible();
   });
 });

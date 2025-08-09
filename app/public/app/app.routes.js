@@ -18,16 +18,6 @@
                     templateUrl: 'app/login/login.html',
                     controller: 'LoginController'
                 })
-                .when('/groups', {
-                    templateUrl: 'app/groups/groups.html',
-                    controller: 'GroupsController',
-                    requiresAuth: true
-                })
-                .when('/groups/:name', {
-                    templateUrl: 'app/groups/group/group.html',
-                    controller: 'GroupController',
-                    requiresAuth: true
-                })
                 .when('/assessments/new', {
                     templateUrl: 'app/assessments/new/new-assessment.html',
                     controller: 'NewAssessmentController',

@@ -1,5 +1,5 @@
 describe('AdminController', () => {
-  let $scope, $log, $http, $location, $uibModal, GroupFactory, AssessmentFactory, controller;
+  let $scope, $log, $http, $location, $uibModal, AssessmentFactory, controller;
 
   beforeEach(() => {
     // Mock dependencies
@@ -18,14 +18,12 @@ describe('AdminController', () => {
       get: jest.fn(() => Promise.resolve({
         data: {
           title: 'Admin Dashboard',
-          description: 'Manage groups and assessments',
+          description: 'Manage assessments and system settings',
           actions: {
-            newGroup: 'Create New Group',
-            deleteGroup: 'Delete Group',
+            newAssessment: 'Create New Assessment',
             exportData: 'Export Data'
           },
           sections: {
-            groups: 'Groups Management',
             assessments: 'Assessments Overview'
           }
         }
@@ -34,22 +32,14 @@ describe('AdminController', () => {
 
     $uibModal = {
       open: jest.fn(() => ({
-        result: Promise.resolve({ id: 'new-group-123', title: 'New Group' })
+        result: Promise.resolve({ id: 'new-assessment-123', title: 'New Assessment' })
       }))
-    };
-
-    GroupFactory = {
-      getData: jest.fn(() => Promise.resolve([
-        { id: '1', title: 'Group 1', description: 'Test Group 1' },
-        { id: '2', title: 'Group 2', description: 'Test Group 2' }
-      ])),
-      deleteGroup: jest.fn(() => Promise.resolve(true))
     };
 
     AssessmentFactory = {
       getAssessments: jest.fn(() => Promise.resolve([
-        { id: 'assessment-1', title: 'Assessment 1', group: 'Group 1', created: '2025-08-01' },
-        { id: 'assessment-2', title: 'Assessment 2', group: 'Group 2', created: '2025-08-02' }
+        { id: 'assessment-1', title: 'Assessment 1', created: '2025-08-01', author: { name: 'Test User' } },
+        { id: 'assessment-2', title: 'Assessment 2', created: '2025-08-02', author: { name: 'Another User' } }
       ]))
     };
 

@@ -325,11 +325,16 @@ node_modules/
 .env.production
 .env.staging
 *.env
+!.env.example
 config/secrets.json
 secrets.json
 appsettings.*.json
 appsettings.Development.json
 appsettings.Production.json
+**/appsettings.json
+**/local.settings.json
+config/secrets/
+secrets/
 
 # SSL certificates and keys
 *.pem
@@ -390,6 +395,11 @@ flake.lock
 test-results/
 playwright-report/
 playwright/.cache/
+
+# Also ignore nested Playwright artifacts anywhere
+**/test-results/
+**/playwright-report/
+**/playwright/.cache/
 
 # E2E Testing artifacts
 screenshots/

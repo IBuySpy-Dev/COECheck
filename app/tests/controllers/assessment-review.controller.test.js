@@ -59,7 +59,6 @@ describe('AssessmentReviewController', () => {
       getAssessment: jest.fn(() => Promise.resolve({
         id: 'test-assessment-123',
         title: 'Test Assessment',
-        group: 'Test Group',
         author: {
           name: 'Test User',
           upn: 'test@example.com'

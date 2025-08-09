@@ -6,10 +6,6 @@ module.exports = function (app) {
         // Use dev-routes.js which has simplified routes without authentication
         const devRoutes = require('../routes/dev-routes');
         // Register direct routes
-        app.get('/api/groups', devRoutes.getGroups);
-        app.post('/api/groups', devRoutes.addGroup);  // Add POST route for group creation
-        app.put('/api/groups', devRoutes.editGroup);  // Add PUT route for group editing
-        app.get('/api/groups/:name/assessments', devRoutes.getGroupAssessments);  // Add group assessments route
         app.get('/api/schema', devRoutes.getSchema);
         app.get('/api/schema/:assessmentType', devRoutes.getSchema);  // Add assessment type specific schema route
         app.get('/api/assessments', devRoutes.getAssessments);
@@ -35,7 +31,6 @@ module.exports = function (app) {
         console.log('Using production routes');
         // Custom routes
         app.use('/api/assessments', require('../routes/assessments'));
-        app.use('/api/groups', require('../routes/groups'));
         app.use('/api/schema', require('../routes/schema'));
         app.use('/api/environment', require('../routes/environment'));
         app.use('/api/documentation', require('../routes/documentation'));

@@ -7,83 +7,58 @@ test.describe('New Assessment Page', () => {
   });
 
   test('should display new assessment page elements', async ({ page }) => {
-    // Check main heading
-    await expect(page.locator('h1:has-text("Create a New Assessment")')).toBeVisible();
-    
-    // Wait for groups to load
+    // Wait for page to load first
     await page.waitForLoadState('networkidle');
     
     // Check if loading spinner is gone
     await expect(page.locator('i.fa-refresh.fa-spin')).not.toBeVisible({ timeout: 10000 });
-  });
-
-  test('should display group selection form', async ({ page }) => {
-    await page.waitForLoadState('networkidle');
     
-    // Check form elements
-    await expect(page.locator('label[for="groupName"]:has-text("Please select a group")')).toBeVisible();
-    await expect(page.locator('input#groupName')).toBeVisible();
-    await expect(page.locator('textarea#assessmentNote')).toBeVisible();
-    
-    // Check the help text
-    await expect(page.locator('p:has-text("Not seeing an existing group name?")')).toBeVisible();
-    await expect(page.locator('a:has-text("add a new group")')).toBeVisible();
-  });
-
-  test('should show assessment instructions when group is selected', async ({ page }) => {
-    await page.waitForLoadState('networkidle');
-    
-    // Try to type in the group field to trigger typeahead
-    const groupInput = page.locator('input#groupName');
-    await groupInput.fill('Test Group');
-    
-    // The assessment sections should appear if a group is selected
-    // Note: This depends on having groups in the system
-    await page.waitForTimeout(1000);
-    
-    // Check if instructions appear (they depend on ng-if="newAssessment.group")
-    const instructions = page.locator('h2:has-text("For each section below")');
-    if (await instructions.isVisible()) {
-      await expect(instructions).toBeVisible();
-      
-      // Check for assessment categories
-      await expect(page.locator('li:has-text("Readiness")')).toBeVisible();
-      await expect(page.locator('li:has-text("Delivery")')).toBeVisible();
-      await expect(page.locator('li:has-text("Business Development")')).toBeVisible();
+    // New UI shows grid until a type is selected. Ensure an h1 is present and non-empty.
+    // Try selecting a card if present to ensure content renders
+    const maybeCardCount = await page.locator('.assessment-type-card').count();
+    if (maybeCardCount > 0) {
+      await page.locator('.assessment-type-card').first().click();
     }
+    await page.waitForFunction(() => {
+      const h1 = document.querySelector('h1');
+      return !!(h1 && h1.textContent && h1.textContent.trim().length > 0);
+    }, { timeout: 15000 });
+    await expect(page.locator('h1')).toBeVisible();
   });
 
-  test('should open new group modal when link is clicked', async ({ page }) => {
+  test('should display assessment form', async ({ page }) => {
     await page.waitForLoadState('networkidle');
-    
-    await page.click('a:has-text("add a new group")');
-    
-    // Wait for modal to appear
-    await expect(page.locator('.modal.show')).toBeVisible();
-    
-    // Check modal content
-    await expect(page.locator('.modal-title:has-text("Add a New Group")')).toBeVisible();
+
+    // Select an assessment type card first
+    const firstCard = page.locator('.assessment-type-card').first();
+    await expect(firstCard).toBeVisible();
+    await firstCard.click();
+
+    // Now the comments textarea should be visible
+    await expect(page.locator('textarea#assessmentNote')).toBeVisible();
   });
 
-  test('should handle typeahead functionality for group selection', async ({ page }) => {
+  test('should show assessment instructions', async ({ page }) => {
     await page.waitForLoadState('networkidle');
-    
-    const groupInput = page.locator('input#groupName');
-    await expect(groupInput).toBeVisible();
-    
-    // Test typing in the input
-    await groupInput.type('t');
-    
-    // Wait a moment for typeahead to potentially show
-    await page.waitForTimeout(500);
-    
-    // The input should contain what we typed
-    await expect(groupInput).toHaveValue('t');
+
+    // Select an assessment type to reveal sections and instructions
+    const firstCard = page.locator('.assessment-type-card').first();
+    await expect(firstCard).toBeVisible();
+    await firstCard.click();
+
+  // Check if a key section heading appears (driven by UI JSON)
+  const possibleHeadings = page.locator('h2:has-text("Assessment Sections"), h2:has-text("Ready to Begin")');
+  await expect(possibleHeadings.first()).toBeVisible();
   });
 
   test('should allow adding comments in textarea', async ({ page }) => {
     await page.waitForLoadState('networkidle');
-    
+
+    // Select a type to reveal the comments textarea
+    const firstCard = page.locator('.assessment-type-card').first();
+    await expect(firstCard).toBeVisible();
+    await firstCard.click();
+
     const commentsTextarea = page.locator('textarea#assessmentNote');
     await expect(commentsTextarea).toBeVisible();
     
@@ -96,23 +71,7 @@ test.describe('New Assessment Page', () => {
     // Reload to catch loading state
     await page.reload();
     
-    // Check if loading message appears
-    const loadingText = page.locator('text=Loading group information');
-    
     // Wait for loading to complete
     await page.waitForLoadState('networkidle');
-  });
-
-  test('should handle no results in typeahead gracefully', async ({ page }) => {
-    await page.waitForLoadState('networkidle');
-    
-    const groupInput = page.locator('input#groupName');
-    await groupInput.fill('NonExistentGroupNameThatShouldNotMatch');
-    
-    // Wait a moment for typeahead processing
-    await page.waitForTimeout(500);
-    
-    // Input should still contain the typed text
-    await expect(groupInput).toHaveValue('NonExistentGroupNameThatShouldNotMatch');
   });
 });

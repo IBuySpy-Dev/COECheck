@@ -46,30 +46,58 @@
                 <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ui.loading.assessmentTypes}}
             </div>
 
-            <div class="col-sm-8" ng-hide="loadingAssessmentTypes">
+            <div class="col-12" ng-hide="loadingAssessmentTypes">
 
-                <form name="assessmentTypeSelect">
-                    <div class="form-group">
-                        <label for="assessmentTypeName" class="form-label">{{ui.assessmentType.selectLabel}}</label>
-                        <select id="assessmentTypeName" 
-                                name="assessmentType" 
-                                class="form-control form-control-lg" 
-                                ng-model="newAssessment.assessmentType"
-                                ng-options="type as type.title for type in assessmentTypes"
-                                ng-change="selectAssessmentType(newAssessment.assessmentType)"
-                                required>
-                            <option value="">{{ui.assessmentType.selectPlaceholder}}</option>
-                        </select>
-                        <div class="help-text" ng-if="newAssessment.assessmentType">
-                            <i class="fas fa-info-circle"></i>
-                            {{newAssessment.assessmentType.description}}
+                <!-- Assessment Type Grid Selection -->
+                <div class="assessment-type-grid">
+                    <h3>{{ui.assessmentType.selectLabel}}</h3>
+                    <p class="text-muted">{{ui.assessmentType.gridInstructions}}</p>
+                    
+                    <div class="row">
+                        <div class="col-md-4 col-sm-6 mb-4" ng-repeat="type in assessmentTypes">
+                            <div class="card assessment-type-card h-100" 
+                                 ng-class="{'selected': newAssessment.assessmentType && newAssessment.assessmentType.id === type.id}"
+                                 ng-click="selectAssessmentType(type)">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="assessment-type-icon">
+                                            <i class="fas fa-clipboard-check" ng-if="type.id === 'coecheck'"></i>
+                                            <i class="fab fa-github" ng-if="type.id === 'ghskills'"></i>
+                                            <i class="fas fa-mobile-alt" ng-if="type.id === 'appseskills'"></i>
+                                            <i class="fas fa-database" ng-if="type.id === 'dataseskills'"></i>
+                                            <i class="fas fa-server" ng-if="type.id === 'infraeskills'"></i>
+                                            <i class="fas fa-assessment" ng-if="!['coecheck', 'ghskills', 'appseskills', 'dataseskills', 'infraeskills'].includes(type.id)"></i>
+                                        </div>
+                                        <h5 class="card-title mb-0">{{type.title}}</h5>
+                                    </div>
+                                    <p class="card-text">{{type.description}}</p>
+                                    <div class="assessment-type-metadata">
+                                        <small class="text-muted">
+                                            <i class="fas fa-layer-group"></i> 
+                                            {{type.sections ? type.sections.length : 0}} sections
+                                        </small>
+                                        <span class="badge badge-primary" ng-if="type.isDefault">Default</span>
+                                    </div>
+                                </div>
+                                <div class="card-footer text-center" ng-if="newAssessment.assessmentType && newAssessment.assessmentType.id === type.id">
+                                    <small class="text-success">
+                                        <i class="fas fa-check-circle"></i> Selected
+                                    </small>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label for="assessmentNote">{{ui.form.commentsLabel}}</label>
-                        <textarea id="assessmentNote" class="form-control" rows="5" placeholder="{{ui.form.commentsPlaceholder}}" ng-model="newAssessment.comment"></textarea>
-                    </div>
-                </form>
+                </div>
+
+                <!-- Assessment Comments -->
+                <div class="form-group mt-4" ng-if="newAssessment.assessmentType">
+                    <label for="assessmentNote">{{ui.form.commentsLabel}}</label>
+                    <textarea id="assessmentNote" 
+                              class="form-control" 
+                              rows="3" 
+                              placeholder="{{ui.form.commentsPlaceholder}}" 
+                              ng-model="newAssessment.comment"></textarea>
+                </div>
 
             </div>
 

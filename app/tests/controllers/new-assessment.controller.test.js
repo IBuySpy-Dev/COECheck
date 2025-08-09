@@ -1,5 +1,5 @@
 describe('NewAssessmentController', () => {
-  let $scope, $http, $rootScope, $window, $location, $log, AssessmentTypeFactory, SchemaFactory, AssessmentFactory, GroupFactory, BootstrapModal, $uibModal, controller;
+  let $scope, $http, $rootScope, $window, $location, $log, AssessmentTypeFactory, SchemaFactory, AssessmentFactory, BootstrapModal, $uibModal, controller;
 
   beforeEach(() => {
     // Mock dependencies
@@ -98,23 +98,16 @@ describe('NewAssessmentController', () => {
       createAssessment: jest.fn(() => Promise.resolve({ id: 'new-assessment-123' }))
     };
 
-    GroupFactory = {
-      getData: jest.fn(() => Promise.resolve([
-        { id: '1', title: 'Group 1', description: 'Test Group 1' },
-        { id: '2', title: 'Group 2', description: 'Test Group 2' }
-      ]))
-    };
-
     BootstrapModal = {
       open: jest.fn(() => ({
-        result: Promise.resolve({ title: 'New Group' })
+        result: Promise.resolve({ title: 'New Assessment' })
       }))
     };
 
     // Mock $uibModal service
     $uibModal = {
       open: jest.fn(() => ({
-        result: Promise.resolve({ title: 'New Group' }),
+        result: Promise.resolve({ title: 'New Assessment' }),
         opened: Promise.resolve(),
         closed: Promise.resolve(),
         rendered: Promise.resolve()
@@ -139,7 +132,7 @@ describe('NewAssessmentController', () => {
     require('../../public/app/assessments/new/new-assessment.controller.js');
 
     // Create controller instance (simulate Angular DI)
-    const NewAssessmentController = function($scope, $http, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {
+    const NewAssessmentController = function($scope, $http, $rootScope, $window, $location, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {
       const vm = this;
 
       // Simulate activation

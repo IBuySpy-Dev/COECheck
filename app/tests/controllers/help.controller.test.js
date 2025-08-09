@@ -20,7 +20,7 @@ describe('HelpController', () => {
           sections: {
             gettingStarted: 'Getting Started',
             createAssessment: 'Creating Assessments',
-            manageGroups: 'Managing Groups'
+            manageUsers: 'Managing Users'
           }
         }
       }))
@@ -39,8 +39,8 @@ describe('HelpController', () => {
             content: 'To create a new assessment, navigate to the New Assessment page.'
           },
           {
-            title: 'Managing Groups',
-            content: 'Groups help organize your assessments by team or department.'
+            title: 'Managing Users',
+            content: 'Learn how to manage user access and permissions in COECheck.'
           }
         ],
         lastUpdated: '2025-08-05'
@@ -79,7 +79,7 @@ describe('HelpController', () => {
               sections: {
                 gettingStarted: 'Getting Started',
                 createAssessment: 'Creating Assessments',
-                manageGroups: 'Managing Groups'
+                manageUsers: 'Managing Users'
               }
             };
             $scope.loading = false;
@@ -384,7 +384,7 @@ describe('HelpController', () => {
             content: 'Follow these steps to begin using COECheck.',
             steps: [
               'Log in with your Azure AD credentials',
-              'Create or join a group',
+              'Select an assessment type',
               'Start a new assessment'
             ]
           }

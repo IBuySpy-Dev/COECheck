@@ -3,91 +3,71 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('Admin Page', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:3004/#/admin');
+  await page.goto('http://localhost:3004/#/admin');
+  await page.waitForLoadState('networkidle');
   });
 
   test('should display admin page elements', async ({ page }) => {
     // Check main heading
-    await expect(page.locator('h1:has-text("Admin")')).toBeVisible();
-    
-    // Check Groups section
-    await expect(page.locator('h2:has-text("Groups")')).toBeVisible();
-    await expect(page.locator('a.btn:has-text("Add a New Group")')).toBeVisible();
+  await page.waitForSelector('h1:has-text("Administration Panel")', { timeout: 10000 });
+  await expect(page.locator('h1:has-text("Administration Panel")')).toBeVisible();
     
     // Check Assessments section
-    await expect(page.locator('h2:has-text("Assessments")')).toBeVisible();
+  await expect(page.locator('h2:has-text("Assessments Management")')).toBeVisible();
     await expect(page.locator('a.btn:has-text("Add a New Assessment")')).toBeVisible();
-  });
-
-  test('should display groups table with correct headers', async ({ page }) => {
-    // Wait for groups to load
-    await page.waitForSelector('table.table-striped', { timeout: 5000 });
-    
-    // Check groups table headers
-    const groupsTable = page.locator('table.table-striped').first();
-    await expect(groupsTable.locator('th:has-text("Name")')).toBeVisible();
-    await expect(groupsTable.locator('th:has-text("Edit")')).toBeVisible();
-    await expect(groupsTable.locator('th:has-text("Delete")')).toBeVisible();
   });
 
   test('should display assessments table with correct headers', async ({ page }) => {
     // Wait for assessments to load
-    await page.waitForSelector('table.table-striped', { timeout: 5000 });
+  await page.waitForSelector('table.table-striped', { timeout: 10000 });
     
-    // Check assessments table headers (second table)
-    const assessmentsTable = page.locator('table.table-striped').last();
-    await expect(assessmentsTable.locator('th:has-text("Group")')).toBeVisible();
+    // Check assessments table headers
+    const assessmentsTable = page.locator('table.table-striped');
     await expect(assessmentsTable.locator('th:has-text("Assessment Date")')).toBeVisible();
     await expect(assessmentsTable.locator('th:has-text("Performed By")')).toBeVisible();
   });
 
-  test('should open new group modal when add button is clicked', async ({ page }) => {
-    await page.click('a.btn:has-text("Add a New Group")');
-    
-    // Wait for modal to appear
-    await expect(page.locator('.modal.show')).toBeVisible();
-    
-    // Check modal content
-    await expect(page.locator('.modal-title:has-text("Add a New Group")')).toBeVisible();
-    await expect(page.locator('input#groupName')).toBeVisible();
-    await expect(page.locator('button:has-text("Submit")')).toBeVisible();
-    await expect(page.locator('button:has-text("Cancel")')).toBeVisible();
-  });
-
   test('should navigate to new assessment when button is clicked', async ({ page }) => {
-    await page.click('a[href="#/assessments/new"]');
-    await expect(page.locator('h1:has-text("Create a New Assessment")')).toBeVisible();
-  });
-
-  test('should show edit icon for existing groups', async ({ page }) => {
-    // Wait for groups to load
-    await page.waitForSelector('table.table-striped tbody tr', { timeout: 5000 });
-    
-    const groupRows = page.locator('table.table-striped tbody tr').first();
-    const editIcon = groupRows.locator('i.fa-pencil-alt');
-    
-    if (await editIcon.count() > 0) {
-      await expect(editIcon).toBeVisible();
-    }
-  });
-
-  test('should show delete icon for existing groups', async ({ page }) => {
-    // Wait for groups to load
-    await page.waitForSelector('table.table-striped tbody tr', { timeout: 5000 });
-    
-    const groupRows = page.locator('table.table-striped tbody tr').first();
-    const deleteIcon = groupRows.locator('i.fa-trash');
-    
-    if (await deleteIcon.count() > 0) {
-      await expect(deleteIcon).toBeVisible();
-    }
-  });
-
-  test('should handle empty groups gracefully', async ({ page }) => {
-    // Wait for the table to load
+    // Wait for page to be fully loaded first
     await page.waitForLoadState('networkidle');
     
-    // Check if loading spinner disappears
-    await expect(page.locator('i.fa-refresh.fa-spin')).not.toBeVisible({ timeout: 10000 });
+    // Prefer the visible CTA button in the main content area
+    const ctaButton = page.locator('a.btn:has-text("Add a New Assessment")');
+    if (await ctaButton.isVisible()) {
+      await ctaButton.click();
+    } else {
+      // Fallback: open collapsed navbar if present and click the nav item
+      const toggler = page.locator('button.navbar-toggler');
+      if (await toggler.isVisible()) {
+        await toggler.click();
+      }
+      const navLink = page.locator('a.nav-link[ng-href="#/assessments/new"]');
+      await expect(navLink.first()).toBeVisible();
+      await navLink.first().click();
+    }
+    
+    // Wait for page to load
+    await page.waitForLoadState('networkidle');
+    
+    // Wait for any loading spinners to disappear
+    await page.waitForFunction(() => {
+      const spinners = document.querySelectorAll('i.fa-refresh.fa-spin');
+      return spinners.length === 0;
+    }, { timeout: 10000 });
+    
+    // The page auto-selects an assessment type, so just verify an h1 exists
+    await expect(page.locator('h1')).toBeVisible();
+  });
+
+  test('should handle page loading gracefully', async ({ page }) => {
+    // Wait for the page to load
+    await page.waitForLoadState('networkidle');
+    
+    // Wait until no visible loading spinners remain (covers multiple sections)
+    await page.waitForFunction(() => {
+      const isVisible = (el) => !!(el && el.offsetParent !== null);
+      const spinners = Array.from(document.querySelectorAll('i.fa-refresh.fa-spin'));
+      return spinners.every(s => !isVisible(s));
+    }, { timeout: 10000 });
   });
 });

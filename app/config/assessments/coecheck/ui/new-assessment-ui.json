@@ -3,6 +3,11 @@
   "title": "Create a New Assessment",
   "titleWithGroup": "Creating a New Assessment for {group}",
   "description": "Complete this assessment to evaluate your organization's Power Platform readiness and maturity",
+  "assessmentType": {
+    "selectLabel": "Choose Assessment Type",
+    "selectPlaceholder": "Select an assessment type...",
+    "gridInstructions": "Select the type of assessment you want to create. Each assessment type focuses on different skills and competencies."
+  },
   "groupSelection": {
     "title": "Please select a group",
     "placeholder": "Type to search for groups...",
@@ -10,12 +15,14 @@
   },
   "navigation": {
     "backText": "Cancel",
-    "nextText": "Next",
+    "nextText": "Next", 
     "submitText": "Submit Assessment"
   },
   "loading": {
     "groups": "Loading group information...",
-    "schema": "Loading assessment schema..."
+    "schema": "Loading assessment schema...",
+    "content": "Loading assessment configuration...",
+    "assessmentTypes": "Loading assessment types..."
   },
   "levels": {
     "level_100": "Beginner",
@@ -23,8 +30,16 @@
     "level_300": "Advanced",
     "level_400": "Expert"
   },
+  "sections": {
+    "title": "Assessment Sections",
+    "instruction": "Click \"Submit Assessment\" when ready to begin the assessment."
+  },
   "form": {
     "commentsLabel": "Comments (Optional)",
     "commentsPlaceholder": "Assessment context, location, participants, notes, etc."
+  },
+  "submit": {
+    "title": "Ready to Begin",
+    "description": "Once you submit, you'll begin the assessment process. You can save your progress and return later if needed."
   }
 }

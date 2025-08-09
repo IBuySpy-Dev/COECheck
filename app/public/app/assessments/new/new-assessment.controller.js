@@ -5,8 +5,8 @@
         .module('app')
         .controller('NewAssessmentController', NewAssessmentController);
 
-    NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$log', 'GroupFactory', 'SchemaFactory', 'AssessmentFactory', 'AssessmentTypeFactory', 'BootstrapModal'];
-    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {
+    NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$log', 'SchemaFactory', 'AssessmentFactory', 'AssessmentTypeFactory', 'BootstrapModal'];
+    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {
             console.log('NewAssessmentController activated');
             
             $scope.ui = {};
@@ -94,6 +94,9 @@
                 
                     // a value exists, clear the object
                     $scope.newAssessment.assessment[section][group] = {};
+                    
+                    // Clean up empty structures
+                    $scope.cleanupEmptyAssessmentData();
 
                 }
                 else {
@@ -119,12 +122,46 @@
                 if ($scope.newAssessment.assessment[section] && 
                     $scope.newAssessment.assessment[section].value === answer.value) {
                     $scope.newAssessment.assessment[section] = {};
+                    
+                    // Clean up empty structures
+                    $scope.cleanupEmptyAssessmentData();
                 } else {
                     // Store the selected answer
                     $scope.newAssessment.assessment[section] = answer;
                 }
                 
                 console.log('Updated assessment:', $scope.newAssessment.assessment);
+            };
+
+            // Helper function to clean up empty assessment data structures
+            $scope.cleanupEmptyAssessmentData = function() {
+                if (!$scope.newAssessment.assessment) return;
+                
+                // Clean up empty groups and sections
+                for (let section in $scope.newAssessment.assessment) {
+                    if ($scope.newAssessment.assessment[section]) {
+                        const sectionData = $scope.newAssessment.assessment[section];
+                        
+                        // For complex structure (COE assessments)
+                        if (typeof sectionData === 'object' && !sectionData.hasOwnProperty('value')) {
+                            // Remove empty group objects
+                            for (let group in sectionData) {
+                                if (sectionData[group] && typeof sectionData[group] === 'object' && Object.keys(sectionData[group]).length === 0) {
+                                    delete sectionData[group];
+                                }
+                            }
+                            
+                            // If section is now empty, remove it
+                            if (Object.keys(sectionData).length === 0) {
+                                delete $scope.newAssessment.assessment[section];
+                            }
+                        }
+                        // For simple structure (GitHub Skills), if empty object, remove it
+                        else if (typeof sectionData === 'object' && Object.keys(sectionData).length === 0) {
+                            delete $scope.newAssessment.assessment[section];
+                        }
+                    }
+                }
             };
 
             $scope.submitAssessment = function () {
@@ -208,9 +245,7 @@
                 $scope.newAssessment.assessmentTitle = assessmentType.title;
                 
                 // Reset assessment data when switching types
-                if ($scope.newAssessment.assessment) {
-                    $scope.newAssessment.assessment = {};
-                }
+                $scope.newAssessment.assessment = {};
                 
                 console.log('Assessment type selected:', $scope.newAssessment.assessmentType);
                 console.log('Assessment object:', $scope.newAssessment);
@@ -225,17 +260,29 @@
                     return false;
                 }
                 
-                // Check if any section has any selections
+                // Check if any section has any meaningful selections
                 for (let section in $scope.newAssessment.assessment) {
                     if ($scope.newAssessment.assessment[section]) {
+                        const sectionData = $scope.newAssessment.assessment[section];
+                        
                         // For GitHub Skills (simple structure) - check if the section has a value
-                        if ($scope.newAssessment.assessment[section].value !== undefined) {
+                        if (sectionData.value !== undefined && sectionData.value !== null && sectionData.value !== '') {
                             return true;
                         }
+                        
                         // For COE assessments (complex structure) - check for group selections
-                        for (let group in $scope.newAssessment.assessment[section]) {
-                            if ($scope.newAssessment.assessment[section][group]) {
-                                return true; // Found a selection
+                        if (typeof sectionData === 'object' && !sectionData.hasOwnProperty('value')) {
+                            for (let group in sectionData) {
+                                if (sectionData[group] && typeof sectionData[group] === 'object') {
+                                    // Check if the group object has meaningful content (not just empty object)
+                                    const hasContent = Object.keys(sectionData[group]).length > 0 && 
+                                                     (sectionData[group].value !== undefined || 
+                                                      sectionData[group].title !== undefined ||
+                                                      Object.keys(sectionData[group]).some(key => sectionData[group][key] !== undefined && sectionData[group][key] !== null));
+                                    if (hasContent) {
+                                        return true;
+                                    }
+                                }
                             }
                         }
                     }
@@ -294,13 +341,9 @@
                     // hide loading indicator
                     $scope.loadingAssessmentTypes = false;
 
-                    // Set default assessment type if available
-                    if ($scope.assessmentTypes && $scope.assessmentTypes.length > 0) {
-                        const defaultType = $scope.assessmentTypes.find(type => type.isDefault) || $scope.assessmentTypes[0];
-                        // Set it directly without triggering selectAssessmentType to avoid switch warning
-                        $scope.newAssessment.assessmentType = defaultType;
-                        $scope.loadAssessmentSchema(defaultType);
-                    }
+                    // Don't auto-select default type - let user choose from grid
+                    // This ensures they make an explicit choice from the new grid UI
+                    console.log('Assessment types ready for user selection:', $scope.assessmentTypes.length, 'types available');
                 });
 
                 // This will be called when an assessment type is selected
