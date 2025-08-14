@@ -38,7 +38,6 @@ Edit `.env` file with your Azure configuration:
 ```bash
 # Required: Azure Cosmos DB
 COSMOS_DB_ENDPOINT=https://your-cosmos-account.documents.azure.com:443/
-COSMOS_DB_KEY=your-cosmos-db-primary-key
 
 # Required: Azure Active Directory
 AAD_CLIENT_ID=your-aad-client-id
@@ -141,7 +140,7 @@ docker stop coecheck-app && docker rm coecheck-app
 | `NODE_ENV` | Environment (development/production) | No |
 | `PORT` | Application port | No (default: 3001) |
 | `COSMOS_DB_ENDPOINT` | Azure Cosmos DB endpoint | Yes |
-| `COSMOS_DB_KEY` | Azure Cosmos DB key | Yes |
+| `COSMOS_DB_KEY` | Azure Cosmos DB key | No (MI preferred). Optional for explicit local dev fallback |
 | `AAD_CLIENT_ID` | Azure AD client ID | Yes |
 | `AAD_CLIENT_SECRET` | Azure AD client secret | Yes |
 | `AAD_TENANT_ID` | Azure AD tenant ID | Yes |
@@ -191,7 +190,8 @@ curl http://localhost:3001/health
 2. Configure production secrets:
    ```bash
    # Use secure methods to set sensitive values
-   echo "COSMOS_DB_KEY=your-production-key" >> .env
+   # Optional: for explicit local development only (not for prod)
+   # echo "COSMOS_DB_KEY=your-local-dev-key" >> .env
    ```
 
 3. Run with restart policy:

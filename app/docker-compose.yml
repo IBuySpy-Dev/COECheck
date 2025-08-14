@@ -12,7 +12,8 @@ services:
       - NODE_ENV=${NODE_ENV:-production}
       - PORT=${PORT:-3001}
       - COSMOS_DB_ENDPOINT=${COSMOS_DB_ENDPOINT}
-      - COSMOS_DB_KEY=${COSMOS_DB_KEY}
+  # COSMOS_DB_KEY is not required; only for explicit local dev fallback
+  # - COSMOS_DB_KEY=${COSMOS_DB_KEY}
       - AAD_CLIENT_ID=${AAD_CLIENT_ID}
       - AAD_CLIENT_SECRET=${AAD_CLIENT_SECRET}
       - AAD_TENANT_ID=${AAD_TENANT_ID}

@@ -1,0 +1,12 @@
+# AzureRM backend config via Azure AD (no account keys)
+# Copy to backend.hcl and fill in your values, then run:
+#   terraform init -reconfigure -backend-config=backend.hcl
+# Note: Ensure your signed-in principal has 'Storage Blob Data Contributor' on the storage account.
+
+resource_group_name  = "rg-coecheck-STATE"
+storage_account_name = "stcoecheckstate001"
+container_name       = "tfstate"
+key                  = "coecheck/terraform.tfstate"
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+# optional: tenant_id can be inferred from your login; set if needed
+# tenant_id           = "00000000-0000-0000-0000-000000000000"

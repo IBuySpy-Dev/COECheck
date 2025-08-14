@@ -5,20 +5,20 @@ data "azurerm_client_config" "current" {}
 locals {
   # Base tags that apply to all resources
   base_tags = var.tags
-  
+
   # Resource-specific tag overrides
   key_vault_tags = merge(local.base_tags, {
     Purpose = "AI-Foundry-KeyVault"
   })
-  
+
   ai_services_tags = merge(local.base_tags, {
     Purpose = "AI-Foundry-Services"
   })
-  
+
   ai_foundry_workspace_tags = merge(local.base_tags, {
     Purpose = "AI-Foundry-Workspace"
   })
-  
+
   ai_foundry_project_tags = merge(local.base_tags, {
     Purpose = "AI-Foundry-Project"
   })
@@ -31,21 +31,21 @@ resource "azurerm_key_vault" "ai_foundry_kv" {
   resource_group_name = var.resource_group_name
   tenant_id           = data.azurerm_client_config.current.tenant_id
   sku_name            = "standard"
-  
+
   # Enable Azure services to access the key vault
   enabled_for_deployment          = true
   enabled_for_disk_encryption     = true
   enabled_for_template_deployment = true
-  
+
   # Required for AI Foundry
-  purge_protection_enabled = false  # Set to true in production
+  purge_protection_enabled   = false # Set to true in production
   soft_delete_retention_days = 7
-  
+
   network_acls {
     default_action = "Allow"
     bypass         = "AzureServices"
   }
-  
+
   tags = local.key_vault_tags
 }
 
@@ -54,8 +54,8 @@ resource "azurerm_ai_services" "ai_foundry" {
   name                = var.foundry_name
   location            = var.location
   resource_group_name = var.resource_group_name
-  sku_name            = "S0"  # Standard pricing tier
-  
+  sku_name            = "S0" # Standard pricing tier
+
   # Identity configuration for secure access
   identity {
     type = "SystemAssigned"
@@ -69,19 +69,19 @@ resource "azurerm_ai_foundry" "ai_foundry_workspace" {
   name                = "${var.foundry_name}-workspace"
   location            = var.location
   resource_group_name = var.resource_group_name
-  
+
   # Required dependencies
   application_insights_id = var.application_insights_id
   storage_account_id      = var.storage_account_id
-  key_vault_id           = azurerm_key_vault.ai_foundry_kv.id
-  
+  key_vault_id            = azurerm_key_vault.ai_foundry_kv.id
+
   # Identity configuration
   identity {
     type = "SystemAssigned"
   }
-  
+
   tags = local.ai_foundry_workspace_tags
-  
+
   depends_on = [azurerm_ai_services.ai_foundry, azurerm_key_vault.ai_foundry_kv]
 }
 
@@ -89,16 +89,16 @@ resource "azurerm_ai_foundry" "ai_foundry_workspace" {
 resource "azurerm_ai_foundry_project" "ai_foundry_project" {
   name     = "${var.foundry_name}-project"
   location = var.location
-  
+
   # Link to the AI Foundry workspace (hub)
   ai_services_hub_id = azurerm_ai_foundry.ai_foundry_workspace.id
-  
+
   # Identity configuration
   identity {
     type = "SystemAssigned"
   }
-  
+
   tags = local.ai_foundry_project_tags
-  
+
   depends_on = [azurerm_ai_foundry.ai_foundry_workspace]
 }

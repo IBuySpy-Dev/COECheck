@@ -41,6 +41,7 @@ variable "tags" {
   default     = {}
 }
 
+
 # Entra ID Groups variables
 variable "admin_group_owners" {
   description = "List of object IDs for admin group owners"

@@ -38,12 +38,12 @@ variable "current_user_principal_id" {
 variable "allowed_ip_ranges" {
   description = "List of IP address ranges allowed to access Cosmos DB"
   type        = list(string)
-  default     = [
-    "0.0.0.0",        # Azure Portal access
-    "REDACTED-IP-1",  # Azure Portal access
-    "REDACTED-IP-2",   # Azure Portal access
-    "REDACTED-IP-3",    # Azure Portal access
-    "REDACTED-IP-4",   # Azure Portal access
-    "REDACTED-IP-5"   # Azure Portal access
+  default = [
+    "0.0.0.0",       # Azure Portal access
+    "REDACTED-IP-1", # Azure Portal access
+    "REDACTED-IP-2",  # Azure Portal access
+    "REDACTED-IP-3",   # Azure Portal access
+    "REDACTED-IP-4",  # Azure Portal access
+    "REDACTED-IP-5"  # Azure Portal access
   ]
 }

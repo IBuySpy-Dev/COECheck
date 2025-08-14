@@ -7,10 +7,10 @@ resource "azurerm_cosmosdb_account" "cosmos_db" {
 
   # Enable AAD authentication and disable local auth for security
   local_authentication_disabled = true
-  
+
   # IP firewall configuration - allow specific IPs and Azure Portal access
   ip_range_filter = var.allowed_ip_ranges
-  
+
   # Enable virtual network filtering for additional security
   is_virtual_network_filter_enabled = false
 
@@ -61,20 +61,20 @@ resource "azurerm_cosmosdb_sql_role_definition" "cosmos_data_contributor" {
 
 # Assign Cosmos DB Data Contributor role to the app's managed identity
 resource "azurerm_cosmosdb_sql_role_assignment" "app_data_contributor" {
-  resource_group_name   = var.resource_group_name
-  account_name          = azurerm_cosmosdb_account.cosmos_db.name
-  role_definition_id    = azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor.id
-  principal_id          = var.app_managed_identity_principal_id
-  scope                 = azurerm_cosmosdb_account.cosmos_db.id
+  resource_group_name = var.resource_group_name
+  account_name        = azurerm_cosmosdb_account.cosmos_db.name
+  role_definition_id  = azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor.id
+  principal_id        = var.app_managed_identity_principal_id
+  scope               = azurerm_cosmosdb_account.cosmos_db.id
 }
 
 # Assign Cosmos DB Data Contributor role to the current user (for development)
 resource "azurerm_cosmosdb_sql_role_assignment" "user_data_contributor" {
-  resource_group_name   = var.resource_group_name
-  account_name          = azurerm_cosmosdb_account.cosmos_db.name
-  role_definition_id    = azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor.id
-  principal_id          = var.current_user_principal_id
-  scope                 = azurerm_cosmosdb_account.cosmos_db.id
+  resource_group_name = var.resource_group_name
+  account_name        = azurerm_cosmosdb_account.cosmos_db.name
+  role_definition_id  = azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor.id
+  principal_id        = var.current_user_principal_id
+  scope               = azurerm_cosmosdb_account.cosmos_db.id
 }
 
 # Also assign the built-in Cosmos DB Account Reader Role for account-level operations

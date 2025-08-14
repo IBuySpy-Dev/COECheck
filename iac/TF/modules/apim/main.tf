@@ -2,7 +2,7 @@
 locals {
   # Base tags from variable input
   base_tags = var.tags
-  
+
   # Resource-specific tag overrides
   apim_tags = merge(local.base_tags, {
     Purpose = "API-Management"
@@ -163,13 +163,13 @@ XML
 
 # Product for API access control
 resource "azurerm_api_management_product" "coecheck_product" {
-  product_id          = var.product_id
-  api_management_name = azurerm_api_management.apim.name
-  resource_group_name = var.resource_group_name
-  display_name        = var.product_display_name
-  description         = var.product_description
-  published           = true
-  approval_required   = false
+  product_id            = var.product_id
+  api_management_name   = azurerm_api_management.apim.name
+  resource_group_name   = var.resource_group_name
+  display_name          = var.product_display_name
+  description           = var.product_description
+  published             = true
+  approval_required     = false
   subscription_required = false
 }
 

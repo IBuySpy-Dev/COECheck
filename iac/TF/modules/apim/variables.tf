@@ -28,9 +28,9 @@ variable "sku_name" {
   description = "SKU name for the API Management service"
   type        = string
   default     = "Developer_1"
-  
+
   validation {
-    condition = can(regex("^(Developer_1|Basic_1|Basic_2|Standard_1|Standard_2|Premium_1|Premium_2|Premium_4|Premium_8|Premium_12|Consumption_0)$", var.sku_name))
+    condition     = can(regex("^(Developer_1|Basic_1|Basic_2|Standard_1|Standard_2|Premium_1|Premium_2|Premium_4|Premium_8|Premium_12|Consumption_0)$", var.sku_name))
     error_message = "SKU name must be a valid API Management SKU."
   }
 }

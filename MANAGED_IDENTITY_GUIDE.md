@@ -4,7 +4,7 @@ This guide explains how to configure Azure Managed Identity for Cosmos DB access
 
 ## Overview
 
-Managed Identity provides a secure way for your Azure App Service to access Cosmos DB without storing sensitive connection strings. The application now supports both key-based authentication (for development) and managed identity (for production).
+Managed Identity provides a secure way for your Azure App Service to access Cosmos DB without storing sensitive connection strings. The application uses managed identity in production. Key-based authentication is supported only for explicit local development fallback.
 
 ## Architecture Changes
 
@@ -34,7 +34,7 @@ For local development, continue using the existing configuration:
 # .env file
 USE_MANAGED_IDENTITY=false
 COSMOS_DB_ENDPOINT=https://your-cosmos-account.documents.azure.com:443/
-COSMOS_DB_KEY=your-cosmos-key
+# COSMOS_DB_KEY is only for explicit local development fallback
 COSMOS_DB_DATABASE=coecheck
 ```
 
@@ -87,12 +87,12 @@ Run the provided PowerShell script to automatically configure everything:
      "COSMOS_DB_DATABASE=coecheck"
    ```
 
-4. **Remove the Cosmos DB Key** (for security):
+4. **Do NOT use Cosmos DB keys in production** (for security):
    ```bash
    az webapp config appsettings delete \
      --resource-group your-rg \
      --name your-app-service \
-     --setting-names "COSMOS_DB_KEY"
+   --setting-names "COSMOS_DB_KEY"
    ```
 
 ## Environment Variables Reference
@@ -102,7 +102,7 @@ Run the provided PowerShell script to automatically configure everything:
 NODE_ENV=development
 USE_MANAGED_IDENTITY=false
 COSMOS_DB_ENDPOINT=https://your-cosmos-account.documents.azure.com:443/
-COSMOS_DB_KEY=your-cosmos-key
+# COSMOS_DB_KEY should not be present in production
 COSMOS_DB_DATABASE=coecheck
 ```
 

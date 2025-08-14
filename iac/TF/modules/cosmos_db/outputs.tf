@@ -3,11 +3,7 @@ output "cosmos_db_endpoint" {
   value       = azurerm_cosmosdb_account.cosmos_db.endpoint
 }
 
-output "cosmos_db_primary_key" {
-  description = "The primary key of the Cosmos DB account (deprecated - use managed identity)"
-  value       = azurerm_cosmosdb_account.cosmos_db.primary_key
-  sensitive   = true
-}
+// Primary key intentionally not exposed to enforce Managed Identity usage only
 
 output "cosmos_db_id" {
   description = "The ID of the Cosmos DB account"

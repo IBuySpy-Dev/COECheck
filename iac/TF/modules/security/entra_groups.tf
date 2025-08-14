@@ -12,13 +12,13 @@ resource "azuread_group" "assessment_admin" {
   display_name     = "acheck_${local.deployment_id}_admin"
   description      = "Assessment administrators with full management permissions for COECheck deployment ${local.deployment_id}"
   security_enabled = true
-  
+
   # Group owners (optional - can be set to deployment user)
-  owners = var.admin_group_owners != null ? var.admin_group_owners : []
-  
+  owners = var.admin_group_owners != null && length(var.admin_group_owners) > 0 ? var.admin_group_owners : null
+
   # Enable dynamic membership if needed (optional)
   types = var.enable_dynamic_membership ? ["DynamicMembership"] : []
-  
+
   # Dynamic membership rule for admins (optional)
   dynamic_membership {
     enabled = var.enable_dynamic_membership
@@ -36,13 +36,13 @@ resource "azuread_group" "assessment_user" {
   display_name     = "acheck_${local.deployment_id}_user"
   description      = "Assessment users with standard permissions for COECheck deployment ${local.deployment_id}"
   security_enabled = true
-  
+
   # Group owners (optional)
-  owners = var.user_group_owners != null ? var.user_group_owners : []
-  
+  owners = var.user_group_owners != null && length(var.user_group_owners) > 0 ? var.user_group_owners : null
+
   # Enable dynamic membership if needed
   types = var.enable_dynamic_membership ? ["DynamicMembership"] : []
-  
+
   # Dynamic membership rule for users (optional)
   dynamic_membership {
     enabled = var.enable_dynamic_membership

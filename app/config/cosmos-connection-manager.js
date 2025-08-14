@@ -13,7 +13,8 @@ class CosmosConnectionManager {
         this.host = process.env.COSMOS_DB_ENDPOINT || process.env.DOCUMENTDB_ENDPOINT;
         this.masterKey = process.env.COSMOS_DB_KEY || process.env.DOCUMENTDB_PRIMARY_KEY;
         this.database = process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'coecheck';
-        this.useManagedIdentity = process.env.USE_MANAGED_IDENTITY === 'true' || process.env.NODE_ENV === 'production';
+    this.useManagedIdentity = process.env.USE_MANAGED_IDENTITY === 'true' || process.env.NODE_ENV === 'production';
+    this.allowKeyFallbackInDev = process.env.ALLOW_COSMOS_KEY_FALLBACK === 'true' && process.env.NODE_ENV === 'development';
         this.azureClientId = process.env.AZURE_CLIENT_ID;
     }
 
@@ -42,7 +43,7 @@ class CosmosConnectionManager {
         console.log('Use Managed Identity:', this.useManagedIdentity);
         console.log('Azure Client ID:', this.azureClientId || 'Not specified');
 
-        if (this.useManagedIdentity) {
+    if (this.useManagedIdentity) {
             return await this.createManagedIdentityClient();
         } else {
             return this.createKeyBasedClient();
@@ -80,11 +81,11 @@ class CosmosConnectionManager {
         } catch (error) {
             console.error('AAD authentication failed:', error.message);
             
-            if (this.masterKey) {
-                console.log('Falling back to key-based authentication...');
+            if (this.allowKeyFallbackInDev && this.masterKey) {
+                console.log('Falling back to key-based authentication (dev only, explicitly allowed)...');
                 return this.createKeyBasedClient();
             } else {
-                throw new Error(`AAD authentication failed and no fallback key available: ${error.message}`);
+                throw new Error(`AAD authentication failed and key fallback is disabled: ${error.message}`);
             }
         }
     }

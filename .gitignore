@@ -310,6 +310,10 @@ lib
 .terraform.lock.hcl
 terraform_output.json
 *_output.json
+*.tfplan
+# Specific plan files used during local workflows
+iac/TF/tfplan
+iac/TF/tfplan_after_import
 
 # Node.js dependencies
 node_modules/
@@ -398,6 +402,9 @@ playwright/.cache/
 
 # Also ignore nested Playwright artifacts anywhere
 **/test-results/
+
+# Terraform backend config (local, environment-specific)
+iac/TF/backend.hcl
 **/playwright-report/
 **/playwright/.cache/
 

@@ -17,9 +17,9 @@ resource "azurerm_windows_web_app" "coecheck_app" {
   }
 
   site_config {
-    always_on        = true
-    http2_enabled    = true
-    ftps_state       = "Disabled"
+    always_on          = true
+    http2_enabled      = true
+    ftps_state         = "Disabled"
     websockets_enabled = true
 
     application_stack {

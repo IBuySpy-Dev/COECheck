@@ -95,13 +95,13 @@ variable "apim_sku_name" {
 variable "cosmos_allowed_ip_ranges" {
   description = "List of IP address ranges allowed to access Cosmos DB"
   type        = list(string)
-  default     = [
-    "0.0.0.0",        # Allow all (for development)
-    "REDACTED-IP-1",  # Azure Portal access
-    "REDACTED-IP-2",   # Azure Portal access  
-    "REDACTED-IP-3",    # Azure Portal access
-    "REDACTED-IP-4",   # Azure Portal access
-    "REDACTED-IP-5"   # Azure Portal access
+  default = [
+    "0.0.0.0",       # Allow all (for development)
+    "REDACTED-IP-1", # Azure Portal access
+    "REDACTED-IP-2",  # Azure Portal access  
+    "REDACTED-IP-3",   # Azure Portal access
+    "REDACTED-IP-4",  # Azure Portal access
+    "REDACTED-IP-5"  # Azure Portal access
   ]
 }
 
@@ -156,4 +156,48 @@ variable "application_name" {
   description = "Name of the application"
   type        = string
   default     = "COECheck"
+}
+
+# Azure Container Registry (ACR)
+variable "acr_name" {
+  description = "Name of the Azure Container Registry"
+  type        = string
+  default     = "acr-REDACTED"
+}
+
+variable "acr_sku" {
+  description = "SKU for the Azure Container Registry"
+  type        = string
+  default     = "Standard"
+}
+
+variable "assign_acr_pull_to_webapp" {
+  description = "Assign AcrPull role to the App's managed identity (for future container usage)"
+  type        = bool
+  default     = true
+}
+
+# GitHub OIDC Federated Identity for CI/CD
+variable "enable_github_oidc" {
+  description = "Enable GitHub OIDC federated credentials on the Azure AD application"
+  type        = bool
+  default     = true
+}
+
+variable "github_oidc_issuer" {
+  description = "OIDC issuer for GitHub Actions"
+  type        = string
+  default     = "https://token.actions.githubusercontent.com"
+}
+
+variable "github_oidc_audiences" {
+  description = "Audiences for federated credential"
+  type        = list(string)
+  default     = ["api://AzureADTokenExchange"]
+}
+
+variable "github_oidc_subjects" {
+  description = "List of GitHub OIDC subjects to trust (e.g., repo:ORG/REPO:ref:refs/heads/main)"
+  type        = list(string)
+  default     = []
 }

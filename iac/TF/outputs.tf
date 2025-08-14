@@ -7,12 +7,12 @@ output "deployment_summary" {
   description = "Summary of deployment information"
   value = {
     app_service_name           = module.app_service.app_service_name
-    app_service_url           = "https://${module.app_service.app_service_default_hostname}"
-    cosmos_db_endpoint        = module.cosmos_db.cosmos_db_endpoint
-    cosmos_database_name      = module.cosmos_db.cosmos_database_name
+    app_service_url            = "https://${module.app_service.app_service_default_hostname}"
+    cosmos_db_endpoint         = module.cosmos_db.cosmos_db_endpoint
+    cosmos_database_name       = module.cosmos_db.cosmos_database_name
     managed_identity_client_id = module.security.user_assigned_identity_client_id
-    use_managed_identity      = true
-    local_auth_disabled       = true
+    use_managed_identity       = true
+    local_auth_disabled        = true
   }
 }
 
@@ -47,11 +47,6 @@ output "cdn_endpoint_url" {
   value       = "https://${azurerm_cdn_endpoint.cdn_endpoint.fqdn}"
 }
 
-output "app_insights_instrumentation_key" {
-  description = "The instrumentation key for Application Insights"
-  value       = module.app_insights.instrumentation_key
-  sensitive   = true
-}
 
 output "app_insights_connection_string" {
   description = "The connection string for Application Insights"
@@ -64,16 +59,6 @@ output "app_insights_app_id" {
   value       = module.app_insights.app_id
 }
 
-output "azure_search_primary_key" {
-  description = "The primary key for Azure Search"
-  value       = module.azure_search.primary_key
-  sensitive   = true
-}
-
-output "azure_search_query_keys" {
-  description = "The query keys for Azure Search"
-  value       = module.azure_search.query_keys
-}
 
 output "managed_storage_account_name" {
   description = "The name of the managed storage account"
@@ -90,11 +75,6 @@ output "cosmos_db_endpoint" {
   value       = module.cosmos_db.cosmos_db_endpoint
 }
 
-output "cosmos_db_primary_key" {
-  description = "The primary key of the Cosmos DB account"
-  value       = module.cosmos_db.cosmos_db_primary_key
-  sensitive   = true
-}
 
 output "user_assigned_identity_id" {
   description = "The ID of the user-assigned managed identity"
@@ -161,4 +141,25 @@ output "app_service_name" {
 output "app_service_plan_id" {
   description = "The ID of the App Service Plan"
   value       = module.app_service_plan.app_service_plan_id
+}
+
+# ACR outputs
+output "acr_name" {
+  description = "The name of the Azure Container Registry"
+  value       = azurerm_container_registry.acr.name
+}
+
+output "acr_login_server" {
+  description = "The login server (registry URL) of the ACR"
+  value       = azurerm_container_registry.acr.login_server
+}
+
+output "acr_resource_id" {
+  description = "The resource ID of the ACR"
+  value       = azurerm_container_registry.acr.id
+}
+
+output "github_oidc_federated_credential_ids" {
+  description = "IDs of the created GitHub OIDC federated identity credentials"
+  value       = var.enable_github_oidc ? [for c in azuread_application_federated_identity_credential.github : c.id] : []
 }

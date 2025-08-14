@@ -2,7 +2,7 @@
 locals {
   # Base tags from variable input
   base_tags = var.tags
-  
+
   # Resource-specific tag overrides
   identity_tags = merge(local.base_tags, {
     Purpose = "Managed-Identity"
@@ -14,15 +14,15 @@ resource "azurerm_user_assigned_identity" "app_identity" {
   name                = "id-${var.app_name}"
   resource_group_name = var.resource_group_name
   location            = var.location
-  tags = local.identity_tags
+  tags                = local.identity_tags
 }
 
 # Create Azure AD application registration
 resource "azuread_application" "app_registration" {
   display_name = "app-${var.app_name}"
-  
+
   web {
-    redirect_uris = ["https://${var.app_name}.azurewebsites.net/.auth/login/aad/callback"] 
+    redirect_uris = ["https://${var.app_name}.azurewebsites.net/.auth/login/aad/callback"]
     implicit_grant {
       access_token_issuance_enabled = true
       id_token_issuance_enabled     = true
@@ -41,6 +41,8 @@ resource "azuread_application_password" "app_password" {
   display_name   = var.client_secret_display_name
   end_date       = var.client_secret_end_date
 }
+
+# Optionally create GitHub OIDC federated credentials for workload identity federation
 
 # Assign Storage Blob Data Contributor role to managed identity
 resource "azurerm_role_assignment" "storage_blob_contributor" {
