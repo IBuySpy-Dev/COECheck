@@ -1,0 +1,52 @@
+name: 21 - Release App Service (Start/Swap)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'GitHub environment (e.g., dev, prod)'
+        required: true
+      webapp_name:
+        description: 'Azure Web App name'
+        required: true
+      slot:
+        description: 'Slot to start/swap (optional)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  id-token: write
+  deployments: write
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Start slot or production
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            if [ -z "${{ github.event.inputs.slot }}" ]; then
+              az webapp start --name ${{ github.event.inputs.webapp_name }} --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }}
+            else
+              az webapp start --name ${{ github.event.inputs.webapp_name }} --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --slot ${{ github.event.inputs.slot }}
+            fi
+      - name: Swap slots (optional)
+        if: ${{ github.event.inputs.slot != '' }}
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp deployment slot swap \
+              --name ${{ github.event.inputs.webapp_name }} \
+              --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
+              --slot ${{ github.event.inputs.slot }} \
+              --target-slot production

@@ -1,0 +1,36 @@
+name: 20 - Build App (Zip)
+
+on:
+  push:
+    branches: [ "**" ]
+    paths:
+      - 'app/**'
+      - '!app/tests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-zip:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+      - name: Install dependencies
+        run: npm ci --omit=dev
+      - name: Prepare artifact (zip)
+        run: |
+          zip -r app.zip . -x "tests/*" -x "*.map" -x "node_modules/.cache/*"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-zip
+          path: app/app.zip

@@ -1,0 +1,49 @@
+name: 31 - Release App Service (Container)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'GitHub environment (e.g., dev, prod)'
+        required: true
+      webapp_name:
+        description: 'Azure Web App name'
+        required: true
+      image_tag:
+        description: 'Image tag to deploy'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+  deployments: write
+
+env:
+  AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Configure Web App container
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp config container set \
+              --name ${{ env.AZURE_WEBAPP_NAME }} \
+              --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
+              --docker-custom-image-name ${{ secrets.ACR_NAME }}.azurecr.io/coecheck:${{ github.event.inputs.image_tag }} \
+              --docker-registry-server-url https://${{ secrets.ACR_NAME }}.azurecr.io
+      - name: Restart Web App
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp restart --name ${{ env.AZURE_WEBAPP_NAME }} --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }}
