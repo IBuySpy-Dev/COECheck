@@ -76,6 +76,17 @@ global.msal = {
   PublicClientApplication: jest.fn()
 };
 
+// Mock GroupFactory used by some controller tests
+global.GroupFactory = {
+  getData: jest.fn(() => Promise.resolve([
+    { id: '1', title: 'Group 1' },
+    { id: '2', title: 'Group 2' }
+  ])),
+  deleteGroup: jest.fn(() => Promise.resolve(true)),
+  createGroup: jest.fn(group => Promise.resolve({ id: 'new-id', ...group })),
+  updateGroup: jest.fn(group => Promise.resolve(group))
+};
+
 // Mock Jasmine for tests that use it
 global.jasmine = {
   createSpy: jest.fn().mockImplementation((name) => jest.fn()),

@@ -128,11 +128,11 @@ describe('NewAssessmentController', () => {
       })
     };
 
-    // Load the controller file
-    require('../../public/app/assessments/new/new-assessment.controller.js');
+  // Load the controller file (registers with angular; not used directly in this unit test)
+  require('../../public/app/assessments/new/new-assessment.controller.js');
 
-    // Create controller instance (simulate Angular DI)
-    const NewAssessmentController = function($scope, $http, $rootScope, $window, $location, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {
+  // Create controller instance (simulate Angular DI)
+  const NewAssessmentController = function($scope, $http, $rootScope, $window, $location, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {
       const vm = this;
 
       // Simulate activation
@@ -201,7 +201,7 @@ describe('NewAssessmentController', () => {
       };
 
       $scope.submitAssessment = function() {
-        AssessmentFactory.createAssessment($scope.newAssessment).then(function(response) {
+        return AssessmentFactory.createAssessment($scope.newAssessment).then(function(response) {
           $log.log('Finished posting new assessment');
           $location.path('assessments/' + response.id);
         });
@@ -225,6 +225,9 @@ describe('NewAssessmentController', () => {
         SchemaFactory.getData().then(function(data) {
           $scope.rubricData = data;
           setupNewAssessmentObject();
+          // Mark assessment types loading complete in this mocked path
+          $scope.loadingAssessmentTypes = false;
+          $scope.loading = false;
         });
       };
 
@@ -307,6 +310,22 @@ describe('NewAssessmentController', () => {
       };
     };
 
+    // Instantiate the controller so tests have a configured $scope by default
+    // Many tests rely on initialized methods like answer/submitAssessment and data like assessmentTypes
+    // This mirrors how Angular would instantiate the controller at runtime
+    controller = new NewAssessmentController(
+      $scope,
+      $http,
+      $rootScope,
+      $window,
+      $location,
+      $log,
+      SchemaFactory,
+      AssessmentFactory,
+      AssessmentTypeFactory,
+      BootstrapModal
+    );
+
   });
 
   describe('Initialization', () => {
@@ -325,17 +344,22 @@ describe('NewAssessmentController', () => {
       $scope = {};
       
       // Make the Promises not resolve immediately
-      let resolveAssessmentTypesPromise, resolveSchemaPromise;
+      let resolveAssessmentTypesPromise, resolveSchemaPromise, resolveGroupsPromise;
       AssessmentTypeFactory.getAvailableTypes = jest.fn(() => new Promise(resolve => {
         resolveAssessmentTypesPromise = resolve;
       }));
       SchemaFactory.getData = jest.fn(() => new Promise(resolve => {
         resolveSchemaPromise = resolve;
       }));
+      // Allow test to control when groups load resolves
+      global.GroupFactory.getData = jest.fn(() => new Promise(resolve => {
+        resolveGroupsPromise = resolve;
+      }));
 
-      // Create a mock controller function
-      global.NewAssessmentController = function($scope, $http, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, BootstrapModal) {
+  // Create a mock controller function
+  global.NewAssessmentController = function($scope, $http, $rootScope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {
         $scope.ui = {};
+        $scope.loading = true;
         $scope.loadingAssessmentTypes = true;
         $scope.assessmentTypes = [];
         $scope.newAssessment = {};
@@ -364,6 +388,12 @@ describe('NewAssessmentController', () => {
         GroupFactory.getData().then(function(groups) {
           $scope.groups = groups;
           $scope.loadingGroups = false;
+        });
+
+        // Load assessment types and flip loading flag when done
+        AssessmentTypeFactory.getAvailableTypes().then(function(types) {
+          $scope.assessmentTypes = types;
+          $scope.loadingAssessmentTypes = false;
         });
 
         SchemaFactory.getData().then(function(data) {
@@ -420,13 +450,17 @@ describe('NewAssessmentController', () => {
       expect($scope.loadingAssessmentTypes).toBe(true);
       expect($scope.loading).toBe(true);
       
-      // Resolve the promises and verify loading becomes false
-      resolveGroupsPromise([{ id: '1', title: 'Group 1' }, { id: '2', title: 'Group 2' }]);
-      resolveSchemaPromise({ version: '1.0', values: {} });
+  // Resolve the promises and verify loading becomes false
+  resolveAssessmentTypesPromise([
+    { id: 'coecheck', title: 'COE Check Assessment', isDefault: true, isActive: true },
+    { id: 'ghskills', title: 'GitHub Skills Assessment', isDefault: false, isActive: true }
+  ]);
+  resolveGroupsPromise([{ id: '1', title: 'Group 1' }, { id: '2', title: 'Group 2' }]);
+  resolveSchemaPromise({ version: '1.0', values: {} });
       await new Promise(resolve => setTimeout(resolve, 0));
       
       expect($scope.groups).toHaveLength(2);
-      expect($scope.loadingAssessmentTypes).toBe(false);
+  expect($scope.loadingAssessmentTypes).toBe(false);
     });
 
     test('should load rubric data', async () => {

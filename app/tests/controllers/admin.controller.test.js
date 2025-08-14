@@ -1,5 +1,5 @@
 describe('AdminController', () => {
-  let $scope, $log, $http, $location, $uibModal, AssessmentFactory, controller;
+  let $scope, $log, $http, $location, $uibModal, AssessmentFactory, GroupFactory, controller;
 
   beforeEach(() => {
     // Mock dependencies
@@ -43,6 +43,14 @@ describe('AdminController', () => {
       ]))
     };
 
+    // Bind and reset GroupFactory from global test setup to avoid leakage from other tests
+    GroupFactory = global.GroupFactory;
+    GroupFactory.getData = jest.fn(() => Promise.resolve([
+      { id: '1', title: 'Group 1' },
+      { id: '2', title: 'Group 2' }
+    ]));
+    GroupFactory.deleteGroup = jest.fn(() => Promise.resolve(true));
+
     // Mock global functions
     global.confirm = jest.fn();
     global.console = { ...global.console, log: jest.fn() };
@@ -55,8 +63,11 @@ describe('AdminController', () => {
       // Load data
       $scope.loadingGroups = true;
       $scope.loadingAssessments = true;
+      // Seed arrays to avoid undefined before async resolution
+      $scope.groups = [];
+      $scope.assessments = [];
       
-      GroupFactory.getData().then(function(results) {
+  GroupFactory.getData().then(function(results) {
         $scope.groups = results;
         $scope.loadingGroups = false;
       });
@@ -134,7 +145,7 @@ describe('AdminController', () => {
     };
 
     // Create controller instance
-    controller = global.AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
+  controller = global.AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
   });
 
   describe('Initialization', () => {
