@@ -207,6 +207,21 @@ npm run dev
 
 This will start the backend server in the app directory and watch for changes.
 
+## GitHub Secrets from Terraform Outputs
+
+Use the provided script to populate repository or environment secrets used by the GitHub Actions workflows.
+
+Prereqs: Terraform applied in `iac/TF`, Azure CLI logged in (az login), GitHub CLI authenticated (gh auth login).
+
+- Dry run (preview values): from `app/` run
+   - npm run secrets:update
+- Apply to repo (no environment):
+   - pwsh -NoProfile -ExecutionPolicy Bypass -File ./iac/TF/scripts/set-github-secrets-from-terraform.ps1
+- Scope to an environment (e.g., prod):
+   - pwsh -NoProfile -ExecutionPolicy Bypass -File ./iac/TF/scripts/set-github-secrets-from-terraform.ps1 -Environment prod
+
+Sets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_RESOURCE_GROUP, ACR_NAME, ACR_LOGIN_SERVER.
+
 ## Troubleshooting
 
 1. **Authentication Issues**

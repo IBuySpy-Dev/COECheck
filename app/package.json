@@ -10,6 +10,7 @@
     "dev": "nodemon ./server.js",
     "test": "jest",
   "env:generate": "pwsh -NoProfile -ExecutionPolicy Bypass -File ../iac/TF/scripts/generate-env-from-terraform.ps1",
+  "secrets:update": "pwsh -NoProfile -ExecutionPolicy Bypass -File ../iac/TF/scripts/set-github-secrets-from-terraform.ps1 -DryRun",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:e2e": "playwright test",

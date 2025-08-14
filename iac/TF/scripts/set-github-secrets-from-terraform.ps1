@@ -1,0 +1,163 @@
+<#!
+.SYNOPSIS
+  Populate GitHub Secrets from current Terraform deployment outputs.
+
+.DESCRIPTION
+  Reads `terraform output -json` from iac/TF and uses Azure CLI to get Subscription/Tenant.
+  Sets GitHub repository or environment secrets via GitHub CLI (gh).
+
+.PARAMETER Repo
+  Optional. owner/repo slug. If omitted, auto-detected from `git remote origin`.
+
+.PARAMETER Environment
+  Optional. GitHub Environment name (e.g., dev, prod). If provided, secrets are scoped to that env.
+
+.PARAMETER DryRun
+  Optional. If set, prints the would-be secret values but does not set them in GitHub.
+
+.EXAMPLE
+  pwsh -NoProfile -ExecutionPolicy Bypass -File ./iac/TF/scripts/set-github-secrets-from-terraform.ps1
+
+.EXAMPLE
+  pwsh -NoProfile -ExecutionPolicy Bypass -File ./iac/TF/scripts/set-github-secrets-from-terraform.ps1 -Environment prod
+
+.NOTES
+  Requires: Azure CLI (az), GitHub CLI (gh), Terraform installed and initialized/applied.
+#>
+
+[CmdletBinding()]
+param(
+  [string]$Repo,
+  [string]$Environment,
+  [switch]$DryRun
+)
+
+function Test-CliPresent {
+  param([string]$Name, [string]$Exe)
+  if (-not (Get-Command $Exe -ErrorAction SilentlyContinue)) {
+    throw "Required CLI '$Name' not found or not working. Please install and authenticate."
+  }
+}
+
+function Get-RepoSlug {
+  param([string]$Explicit)
+  if ($Explicit) { return $Explicit }
+  $remote = git config --get remote.origin.url 2>$null
+  if (-not $remote) { throw "Cannot detect repo slug; pass -Repo owner/repo." }
+  # Support SSH and HTTPS
+  if ($remote -match "git@github.com:(.+?)/(.+?)\.git") { return "$($Matches[1])/$($Matches[2])" }
+  if ($remote -match "https://github.com/(.+?)/(.+?)(\.git)?$") { return "$($Matches[1])/$($Matches[2])" }
+  throw "Unsupported remote URL: $remote. Pass -Repo explicitly."
+}
+
+function Read-TerraformOutputsJson {
+  param([string]$TfDir)
+  if (-not (Test-Path -Path $TfDir)) { throw "Terraform dir not found: $TfDir" }
+  Push-Location $TfDir
+  try {
+    $json = terraform output -json 2>$null
+    if (-not $json) { throw "No terraform outputs found. Have you run 'terraform apply'?" }
+    return $json | ConvertFrom-Json
+  } finally { Pop-Location }
+}
+
+function Get-AzureContextIds {
+  $subId   = az account show --query id -o tsv 2>$null
+  $tenantId = az account show --query tenantId -o tsv 2>$null
+  if (-not $subId -or -not $tenantId) {
+    throw "Azure CLI not logged in or subscription/tenant not set. Run 'az login' and 'az account set --subscription <id>'."
+  }
+  [pscustomobject]@{ SubscriptionId = $subId; TenantId = $tenantId }
+}
+
+function Get-OutVal {
+  param($Outputs, [string]$Key)
+  if ($Outputs.$Key -and $Outputs.$Key.value) { return $Outputs.$Key.value }
+  return $null
+}
+
+function Set-RepoSecret {
+  param(
+    [string]$Slug,
+    [string]$Key,
+    [string]$Value,
+    [string]$Environment,
+    [switch]$DryRun
+  )
+  if (-not $Value) { Write-Warning "Skipping $Key (no value)"; return }
+  if ($DryRun) {
+    Write-Host "[DryRun] $Key=$Value" -ForegroundColor Yellow
+    return
+  }
+  $envArg = @()
+  if ($Environment) { $envArg = @('-e', $Environment) }
+  $null = & gh secret set $Key -R $Slug @envArg -b $Value
+  Write-Host "Set secret: $Key" -ForegroundColor Green
+}
+
+# 1) Preconditions
+# Terraform may be missing on some machines; allow DryRun to exit gracefully.
+$hasTerraform = $null -ne (Get-Command terraform -ErrorAction SilentlyContinue)
+if (-not $hasTerraform) {
+  if ($DryRun) {
+    Write-Warning "Terraform CLI not found; cannot preview outputs. Install Terraform or run on a machine with it installed."
+    return
+  } else {
+    throw "Terraform CLI not found. Please install Terraform to read outputs."
+  }
+}
+
+if (-not $DryRun) {
+  Test-CliPresent -Name 'Azure CLI' -Exe 'az'
+  Test-CliPresent -Name 'GitHub CLI' -Exe 'gh'
+}
+
+if (-not $DryRun) {
+  try { gh auth status 1>$null 2>$null } catch { throw "GitHub CLI not authenticated. Run 'gh auth login'." }
+}
+
+try {
+  $repoSlug = Get-RepoSlug -Explicit $Repo
+} catch {
+  if ($DryRun) { $repoSlug = '(unknown - DryRun)'; Write-Warning "Repo slug could not be detected in DryRun." }
+  else { throw }
+}
+
+# 2) Gather data
+$tfDir = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) # iac/TF/scripts -> iac/TF
+$outs = Read-TerraformOutputsJson -TfDir $tfDir
+
+$tenantId = $null
+$subscriptionId = $null
+if (Get-Command az -ErrorAction SilentlyContinue) {
+  try {
+    $az = Get-AzureContextIds
+    $tenantId = $az.TenantId
+    $subscriptionId = $az.SubscriptionId
+  } catch {
+    if (-not $DryRun) { throw }
+    else { Write-Warning "Azure CLI not logged in; Tenant/Subscription will be blank in DryRun." }
+  }
+} else {
+  if ($DryRun) { Write-Warning "Azure CLI not found; Tenant/Subscription will be blank in DryRun." }
+  else { throw "Azure CLI not found. Please install and login (az login)." }
+}
+
+$map = [ordered]@{
+  'AZURE_CLIENT_ID'       = (Get-OutVal $outs 'user_assigned_identity_client_id')
+  'AZURE_TENANT_ID'       = $tenantId
+  'AZURE_SUBSCRIPTION_ID' = $subscriptionId
+  'AZURE_RESOURCE_GROUP'  = (Get-OutVal $outs 'resource_group_name')
+  'ACR_NAME'              = (Get-OutVal $outs 'acr_name')
+  'ACR_LOGIN_SERVER'      = (Get-OutVal $outs 'acr_login_server')
+}
+
+Write-Host "Repo: $repoSlug" -ForegroundColor Cyan
+if ($Environment) { Write-Host "Environment: $Environment" -ForegroundColor Cyan }
+Write-Host "Setting GitHub secrets:" -ForegroundColor Cyan
+
+$map.GetEnumerator() | ForEach-Object {
+  Set-RepoSecret -Slug $repoSlug -Key $_.Key -Value $_.Value -Environment $Environment -DryRun:$DryRun
+}
+
+Write-Host "Done." -ForegroundColor Green
