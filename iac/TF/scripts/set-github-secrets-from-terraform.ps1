@@ -10,7 +10,7 @@
   Optional. owner/repo slug. If omitted, auto-detected from `git remote origin`.
 
 .PARAMETER Environment
-  Optional. GitHub Environment name (e.g., dev, prod). If provided, secrets are scoped to that env.
+  Deprecated. Secrets are set at the repository level for this private repo. If provided, it will be ignored with a warning.
 
 .PARAMETER DryRun
   Optional. If set, prints the would-be secret values but does not set them in GitHub.
@@ -89,9 +89,8 @@ function Set-RepoSecret {
     Write-Host "[DryRun] $Key=$Value" -ForegroundColor Yellow
     return
   }
-  $envArg = @()
-  if ($Environment) { $envArg = @('-e', $Environment) }
-  $null = & gh secret set $Key -R $Slug @envArg -b $Value
+  # Enforce repository-level secrets regardless of Environment
+  $null = & gh secret set $Key -R $Slug -b $Value
   Write-Host "Set secret: $Key" -ForegroundColor Green
 }
 
@@ -121,6 +120,12 @@ try {
 } catch {
   if ($DryRun) { $repoSlug = '(unknown - DryRun)'; Write-Warning "Repo slug could not be detected in DryRun." }
   else { throw }
+}
+
+# Warn and ignore Environment to ensure repo-level secrets
+if ($Environment) {
+  Write-Warning "-Environment parameter is ignored. Setting repository-level secrets as this repo is private."
+  $Environment = $null
 }
 
 # 2) Gather data
@@ -162,8 +167,7 @@ $map = [ordered]@{
 }
 
 Write-Host "Repo: $repoSlug" -ForegroundColor Cyan
-if ($Environment) { Write-Host "Environment: $Environment" -ForegroundColor Cyan }
-Write-Host "Setting GitHub secrets:" -ForegroundColor Cyan
+Write-Host "Setting GitHub repository-level secrets:" -ForegroundColor Cyan
 
 $map.GetEnumerator() | ForEach-Object {
   Set-RepoSecret -Slug $repoSlug -Key $_.Key -Value $_.Value -Environment $Environment -DryRun:$DryRun
