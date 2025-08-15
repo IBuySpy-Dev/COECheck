@@ -39,6 +39,26 @@ function Test-CliPresent {
   }
 }
 
+function Resolve-GitHubCli {
+  # Returns the full path to gh.exe on Windows or 'gh' if resolvable
+  if ($env:OS -like "*Windows*") {
+    $ghCmd = Get-Command gh -ErrorAction SilentlyContinue
+    if ($ghCmd -and $ghCmd.Source) { return $ghCmd.Source }
+
+    $candidates = @(
+      "C:\\Program Files\\GitHub CLI\\gh.exe",
+      Join-Path $env:LOCALAPPDATA 'Programs/GitHub CLI/gh.exe'
+    ) | Where-Object { $_ -and (Test-Path $_) }
+    if ($candidates.Count -gt 0) { return $candidates[0] }
+
+    throw "GitHub CLI (gh) not found. Install from https://cli.github.com/ or ensure it's on PATH."
+  }
+  # Non-Windows: rely on PATH
+  $ghCmd = Get-Command gh -ErrorAction SilentlyContinue
+  if ($ghCmd -and $ghCmd.Source) { return $ghCmd.Source }
+  throw "GitHub CLI (gh) not found. Install from https://cli.github.com/ or ensure it's on PATH."
+}
+
 function Get-RepoSlug {
   param([string]$Explicit)
   if ($Explicit) { return $Explicit }
@@ -82,7 +102,8 @@ function Set-RepoSecret {
     [string]$Key,
     [string]$Value,
     [string]$Environment,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [string]$GhExe
   )
   if (-not $Value) { Write-Warning "Skipping $Key (no value)"; return }
   if ($DryRun) {
@@ -90,7 +111,7 @@ function Set-RepoSecret {
     return
   }
   # Enforce repository-level secrets regardless of Environment
-  $null = & gh secret set $Key -R $Slug -b $Value
+  $null = & $GhExe secret set $Key -R $Slug -b $Value
   Write-Host "Set secret: $Key" -ForegroundColor Green
 }
 
@@ -107,28 +128,12 @@ if (-not $hasTerraform) {
 }
 
 if (-not $DryRun) {
-  # Ensure GitHub CLI is accessible if installed in default locations but not yet on PATH
-  if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-    try {
-      $ghDirs = @(
-        "C:\\Program Files\\GitHub CLI",
-        "$env:LOCALAPPDATA\Programs\GitHub CLI"
-      )
-      foreach ($d in $ghDirs) {
-        $exe = Join-Path $d 'gh.exe'
-        if (Test-Path $exe) {
-          $env:Path = "$d;$env:Path"
-          break
-        }
-      }
-    } catch { }
-  }
   Test-CliPresent -Name 'Azure CLI' -Exe 'az'
-  Test-CliPresent -Name 'GitHub CLI' -Exe 'gh'
+  $script:GhExe = Resolve-GitHubCli
 }
 
 if (-not $DryRun) {
-  try { gh auth status 1>$null 2>$null } catch { throw "GitHub CLI not authenticated. Run 'gh auth login'." }
+  try { & $script:GhExe auth status 1>$null 2>$null } catch { throw "GitHub CLI not authenticated. Run 'gh auth login'." }
 }
 
 try {
@@ -190,7 +195,7 @@ Write-Host "Repo: $repoSlug" -ForegroundColor Cyan
 Write-Host "Setting GitHub repository-level secrets:" -ForegroundColor Cyan
 
 $map.GetEnumerator() | ForEach-Object {
-  Set-RepoSecret -Slug $repoSlug -Key $_.Key -Value $_.Value -Environment $Environment -DryRun:$DryRun
+  Set-RepoSecret -Slug $repoSlug -Key $_.Key -Value $_.Value -Environment $Environment -DryRun:$DryRun -GhExe $script:GhExe
 }
 
 Write-Host "Done." -ForegroundColor Green

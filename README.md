@@ -213,12 +213,28 @@ Use the provided script to populate repository or environment secrets used by th
 
 Prereqs: Terraform applied in `iac/TF`, Azure CLI logged in (az login), GitHub CLI authenticated (gh auth login).
 
+Windows note: If `gh` is not on PATH, it’s typically installed at one of:
+- `C:\\Program Files\\GitHub CLI\\gh.exe`
+- `%LOCALAPPDATA%\\Programs\\GitHub CLI\\gh.exe`
+
+The secrets script now resolves and uses the full path to `gh.exe` automatically. If you invoke `gh` yourself, prefer the full path to avoid PATH issues.
+
 - Dry run (preview values): from `app/` run
    - npm run secrets:update
 - Apply to repo (no environment):
    - pwsh -NoProfile -ExecutionPolicy Bypass -File ./iac/TF/scripts/set-github-secrets-from-terraform.ps1
 - Scope to an environment (e.g., prod):
    - pwsh -NoProfile -ExecutionPolicy Bypass -File ./iac/TF/scripts/set-github-secrets-from-terraform.ps1 -Environment prod
+
+Optional: Full-path `gh` examples (PowerShell):
+
+```powershell
+# Authenticate with GitHub CLI using full path
+& "C:\\Program Files\\GitHub CLI\\gh.exe" auth login
+
+# View a workflow run log with full path
+& "$env:LOCALAPPDATA\\Programs\\GitHub CLI\\gh.exe" run view --repo ivegamsft/COECheck --log
+```
 
 Sets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_RESOURCE_GROUP, ACR_NAME, ACR_LOGIN_SERVER.
 
