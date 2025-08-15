@@ -41,7 +41,9 @@ jobs:
               --name ${{ env.AZURE_WEBAPP_NAME }} \
               --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
               --docker-custom-image-name ${{ secrets.ACR_NAME }}.azurecr.io/coecheck:${{ github.event.inputs.image_tag }} \
-              --docker-registry-server-url https://${{ secrets.ACR_NAME }}.azurecr.io
+              --docker-registry-server-url https://${{ secrets.ACR_NAME }}.azurecr.io \
+              --acr-use-managed-identity-cred true \
+              --acr-user-managed-identity-client-id ${{ secrets.USER_ASSIGNED_IDENTITY_CLIENT_ID }}
       - name: Restart Web App
         uses: azure/cli@v2
         with:
