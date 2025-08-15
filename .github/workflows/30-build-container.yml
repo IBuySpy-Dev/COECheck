@@ -36,11 +36,18 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: ACR login with OIDC
-        uses: azure/cli@v2
-        with:
-          inlineScript: |
-            az acr login --name ${{ secrets.ACR_NAME }}
+      - name: Get ACR access token (OIDC)
+        id: acr
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOKEN=$(az acr login -n "${{ secrets.ACR_NAME }}" --expose-token --output tsv --query accessToken)
+          echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+          echo "registry=${{ secrets.ACR_NAME }}.azurecr.io" >> "$GITHUB_OUTPUT"
+      - name: Docker login to ACR
+        shell: bash
+        run: |
+          echo "${{ steps.acr.outputs.token }}" | docker login "${{ steps.acr.outputs.registry }}" -u 00000000-0000-0000-0000-000000000000 --password-stdin
       - name: Build and push image
         uses: docker/build-push-action@v6
         with:
@@ -65,11 +72,18 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: ACR login with OIDC
-        uses: azure/cli@v2
-        with:
-          inlineScript: |
-            az acr login --name ${{ secrets.ACR_NAME }}
+      - name: Get ACR access token (OIDC)
+        id: acr
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOKEN=$(az acr login -n "${{ secrets.ACR_NAME }}" --expose-token --output tsv --query accessToken)
+          echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+          echo "registry=${{ secrets.ACR_NAME }}.azurecr.io" >> "$GITHUB_OUTPUT"
+      - name: Docker login to ACR
+        shell: bash
+        run: |
+          echo "${{ steps.acr.outputs.token }}" | docker login "${{ steps.acr.outputs.registry }}" -u 00000000-0000-0000-0000-000000000000 --password-stdin
       - name: Build and push image
         uses: docker/build-push-action@v6
         with:
