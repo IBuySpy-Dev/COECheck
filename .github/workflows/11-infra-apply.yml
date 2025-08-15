@@ -65,8 +65,10 @@ jobs:
           set -e
           if [ -f backend.hcl ]; then
             if ! terraform init -reconfigure -backend-config=backend.hcl -input=false; then
-              echo "Remote backend init failed; falling back to local backend."
-              terraform init -reconfigure -backend=false -input=false
+              echo "Remote backend init failed; falling back to local backend by disabling backend block."
+              # Remove the azurerm backend stanza (one-liner) to allow local backend usage
+              sed -i '/backend "azurerm" {}/d' provider.tf || true
+              terraform init -reconfigure -input=false
             fi
           else
             echo "backend.hcl not found; attempting to init with secret-based backend config if provided"
@@ -82,12 +84,16 @@ jobs:
                 -backend-config="tenant_id=${{ secrets.AZURE_TENANT_ID }}" \
                 -backend-config="client_id=${{ secrets.AZURE_CLIENT_ID }}" \
                 -input=false; then
-                echo "Remote backend init failed; falling back to local backend."
-                terraform init -reconfigure -backend=false -input=false
+                echo "Remote backend init failed; falling back to local backend by disabling backend block."
+                # Remove the azurerm backend stanza (one-liner) to allow local backend usage
+                sed -i '/backend "azurerm" {}/d' provider.tf || true
+                terraform init -reconfigure -input=false
               fi
             else
               echo "backend config secrets not set; falling back to local backend"
-              terraform init -reconfigure -backend=false -input=false
+              # Remove the azurerm backend stanza (one-liner) to allow local backend usage
+              sed -i '/backend "azurerm" {}/d' provider.tf || true
+              terraform init -reconfigure -input=false
             fi
           fi
       - name: Terraform Apply (Auto-Approve)
