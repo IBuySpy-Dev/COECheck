@@ -23,6 +23,12 @@ jobs:
   apply:
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment }}
+    env:
+      # Enable Terraform AzureRM provider & backend OIDC auth
+      ARM_USE_OIDC: 'true'
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
     steps:
       - uses: actions/checkout@v4
       - name: Setup Terraform
@@ -46,10 +52,14 @@ jobs:
             if [ -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ] && [ -n "${{ secrets.TF_STATE_CONTAINER }}" ] && [ -n "${{ secrets.TF_STATE_KEY }}" ]; then
               terraform init -reconfigure \
                 -backend-config="use_azuread_auth=true" \
+                -backend-config="use_oidc=true" \
                 -backend-config="resource_group_name=${{ secrets.AZURE_RESOURCE_GROUP }}" \
                 -backend-config="storage_account_name=${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
                 -backend-config="container_name=${{ secrets.TF_STATE_CONTAINER }}" \
                 -backend-config="key=${{ secrets.TF_STATE_KEY }}" \
+                -backend-config="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}" \
+                -backend-config="tenant_id=${{ secrets.AZURE_TENANT_ID }}" \
+                -backend-config="client_id=${{ secrets.AZURE_CLIENT_ID }}" \
                 -input=false
             else
               echo "backend config secrets not set; falling back to local backend"
