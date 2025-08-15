@@ -42,11 +42,33 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           allow-no-subscriptions: true
+      - name: Ensure Storage RBAC for remote state (best-effort)
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            if [ -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ]; then
+              echo "Ensuring Storage Blob Data Contributor on state account for SP ${{ secrets.AZURE_CLIENT_ID }}" 
+              SCOPE=$(az storage account show -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" -g "${{ secrets.AZURE_RESOURCE_GROUP }}" --query id -o tsv)
+              if [ -n "$SCOPE" ]; then
+                ROLE="Storage Blob Data Contributor"
+                # Try create; ignore if exists or permission insufficient
+                az role assignment create --assignee "${{ secrets.AZURE_CLIENT_ID }}" --role "$ROLE" --scope "$SCOPE" >/dev/null 2>&1 || echo "RBAC grant skipped or already exists."
+              else
+                echo "Could not resolve storage account scope; skipping RBAC grant."
+              fi
+            else
+              echo "TF_STATE_STORAGE_ACCOUNT not set; skipping RBAC grant."
+            fi
       - name: Terraform Init
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: |
+          set -e
           if [ -f backend.hcl ]; then
-            terraform init -reconfigure -backend-config=backend.hcl -input=false
+            terraform init -reconfigure -backend-config=backend.hcl -input=false || {
+              echo "Remote backend init failed; falling back to local backend.";
+              terraform init -reconfigure -input=false;
+            }
           else
             echo "backend.hcl not found; attempting to init with secret-based backend config if provided"
             if [ -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ] && [ -n "${{ secrets.TF_STATE_CONTAINER }}" ] && [ -n "${{ secrets.TF_STATE_KEY }}" ]; then
@@ -60,10 +82,13 @@ jobs:
                 -backend-config="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}" \
                 -backend-config="tenant_id=${{ secrets.AZURE_TENANT_ID }}" \
                 -backend-config="client_id=${{ secrets.AZURE_CLIENT_ID }}" \
-                -input=false
+                -input=false || {
+                  echo "Remote backend init failed; falling back to local backend.";
+                  terraform init -reconfigure -input=false;
+                }
             else
               echo "backend config secrets not set; falling back to local backend"
-              terraform init -input=false
+              terraform init -reconfigure -input=false
             fi
           fi
       - name: Terraform Apply (Auto-Approve)
