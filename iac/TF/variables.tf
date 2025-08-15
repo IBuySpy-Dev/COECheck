@@ -208,3 +208,40 @@ variable "load_test_name" {
   type        = string
   default     = null
 }
+
+# Azure Container Apps (ACA)
+variable "aca_environment_name" {
+  description = "Name of the Azure Container Apps Environment"
+  type        = string
+  default     = "acae-coecheck-86950"
+}
+
+variable "aca_app_name" {
+  description = "Name of the Azure Container App"
+  type        = string
+  default     = "aca-REDACTED"
+}
+
+variable "aca_image_repository" {
+  description = "Name of the container repository inside ACR (e.g., coecheck)"
+  type        = string
+  default     = "coecheck"
+}
+
+variable "aca_target_port" {
+  description = "Container port exposed by the app"
+  type        = number
+  default     = 3001
+}
+
+variable "aca_cpu" {
+  description = "CPU cores for ACA container"
+  type        = number
+  default     = 0.5
+}
+
+variable "aca_memory" {
+  description = "Memory for ACA container (Gi)"
+  type        = string
+  default     = "1.0Gi"
+}

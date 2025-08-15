@@ -183,3 +183,19 @@ output "load_test_resource_id" {
   description = "Resource ID of the Azure Load Testing resource"
   value       = try(azurerm_load_test.frontend.id, null)
 }
+
+# ACA outputs
+output "aca_environment_name" {
+  description = "Name of the Azure Container Apps Environment"
+  value       = try(azurerm_container_app_environment.coecheck_acae.name, null)
+}
+
+output "aca_app_name" {
+  description = "Name of the Azure Container App"
+  value       = try(azurerm_container_app.coecheck_aca.name, null)
+}
+
+output "aca_app_hostname" {
+  description = "Default hostname of the Azure Container App"
+  value       = try(azurerm_container_app.coecheck_aca.latest_revision_fqdn, null)
+}

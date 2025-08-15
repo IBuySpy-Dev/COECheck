@@ -76,13 +76,13 @@ module "azure_search" {
 
 # Create a new storage account for use with managed identity
 resource "azurerm_storage_account" "managed_storage" {
-  name                            = var.managed_storage_account_name
-  resource_group_name             = module.resource_group.resource_group_name
-  location                        = var.location
-  account_tier                    = "Standard"
-  account_replication_type        = "LRS"
-  account_kind                    = "StorageV2"
-  min_tls_version                 = "TLS1_2"
+  name                     = var.managed_storage_account_name
+  resource_group_name      = module.resource_group.resource_group_name
+  location                 = var.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+  account_kind             = "StorageV2"
+  min_tls_version          = "TLS1_2"
   # Enforce MI/RBAC only: disallow shared key access
   shared_access_key_enabled       = false
   allow_nested_items_to_be_public = true
@@ -174,12 +174,12 @@ resource "azurerm_role_assignment" "storage_blob_contributor_oidc" {
 
 # Create GitHub OIDC federated credentials at the root using the app registration from the security module
 resource "azuread_application_federated_identity_credential" "github" {
-  count          = var.enable_github_oidc ? length(var.github_oidc_subjects) : 0
-  application_id = module.security.app_object_id
-  display_name   = "github-oidc-${count.index}"
-  audiences      = var.github_oidc_audiences
-  issuer         = var.github_oidc_issuer
-  subject        = var.github_oidc_subjects[count.index]
+  count                 = var.enable_github_oidc ? length(var.github_oidc_subjects) : 0
+  application_object_id = module.security.app_object_id
+  display_name          = "github-oidc-${count.index}"
+  audiences             = var.github_oidc_audiences
+  issuer                = var.github_oidc_issuer
+  subject               = var.github_oidc_subjects[count.index]
 }
 
 # App Service Plan module
@@ -236,6 +236,15 @@ module "app_service" {
   ]
 }
 
+# Grant the GitHub OIDC service principal permissions to manage the Web App
+# This unblocks the release workflow which needs Microsoft.Web/sites config actions
+resource "azurerm_role_assignment" "webapp_contributor_app_sp" {
+  count                = var.enable_github_oidc ? 1 : 0
+  scope                = module.app_service.app_service_id
+  role_definition_name = "Contributor"
+  principal_id         = module.security.service_principal_id
+}
+
 # Azure Load Testing resource for frontend performance tests
 resource "azurerm_load_test" "frontend" {
   name                = local.derived_load_test_name
@@ -263,4 +272,70 @@ module "apim" {
   tags = merge(local.common_tags, {
     Purpose = "API-Management"
   })
+}
+
+# -------------------------
+# Azure Container Apps (ACA)
+# -------------------------
+
+resource "azurerm_container_app_environment" "coecheck_acae" {
+  name                = var.aca_environment_name
+  location            = var.location
+  resource_group_name = module.resource_group.resource_group_name
+
+  tags = merge(local.common_tags, { Purpose = "Container-Apps-Env" })
+}
+
+resource "azurerm_container_app" "coecheck_aca" {
+  name                         = var.aca_app_name
+  container_app_environment_id = azurerm_container_app_environment.coecheck_acae.id
+  resource_group_name          = module.resource_group.resource_group_name
+  revision_mode                = "Single"
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  registry {
+    server   = azurerm_container_registry.acr.login_server
+    identity = "System"
+  }
+
+  template {
+    container {
+      name   = "app"
+      image  = "${azurerm_container_registry.acr.login_server}/${var.aca_image_repository}:latest"
+      cpu    = var.aca_cpu
+      memory = var.aca_memory
+      env {
+        name  = "NODE_ENV"
+        value = "production"
+      }
+      env {
+        name  = "PORT"
+        value = tostring(var.aca_target_port)
+      }
+    }
+  }
+
+  ingress {
+    external_enabled = true
+    target_port      = var.aca_target_port
+    transport        = "auto"
+    traffic_weight {
+      latest_revision = true
+      percentage      = 100
+    }
+  }
+
+  tags = merge(local.common_tags, { Purpose = "Container-App" })
+
+  depends_on = [azurerm_container_registry.acr]
+}
+
+# Allow ACA to pull images from ACR
+resource "azurerm_role_assignment" "acr_pull_aca" {
+  scope                = azurerm_container_registry.acr.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_container_app.coecheck_aca.identity[0].principal_id
 }

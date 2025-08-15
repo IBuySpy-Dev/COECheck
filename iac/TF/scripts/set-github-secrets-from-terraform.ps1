@@ -107,6 +107,22 @@ if (-not $hasTerraform) {
 }
 
 if (-not $DryRun) {
+  # Ensure GitHub CLI is accessible if installed in default locations but not yet on PATH
+  if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+    try {
+      $ghDirs = @(
+        "C:\\Program Files\\GitHub CLI",
+        "$env:LOCALAPPDATA\Programs\GitHub CLI"
+      )
+      foreach ($d in $ghDirs) {
+        $exe = Join-Path $d 'gh.exe'
+        if (Test-Path $exe) {
+          $env:Path = "$d;$env:Path"
+          break
+        }
+      }
+    } catch { }
+  }
   Test-CliPresent -Name 'Azure CLI' -Exe 'az'
   Test-CliPresent -Name 'GitHub CLI' -Exe 'gh'
 }
@@ -164,6 +180,10 @@ $map = [ordered]@{
   'CDN_ENDPOINT_NAME'     = (Get-OutVal $outs 'cdn_endpoint_name')
   'CDN_ENDPOINT_URL'      = (Get-OutVal $outs 'cdn_endpoint_url')
   'LOAD_TEST_RESOURCE_NAME' = (Get-OutVal $outs 'load_test_name')
+  # ACA (optional convenience for deployments)
+  'ACA_ENVIRONMENT_NAME'  = (Get-OutVal $outs 'aca_environment_name')
+  'ACA_APP_NAME'          = (Get-OutVal $outs 'aca_app_name')
+  'ACA_APP_HOSTNAME'      = (Get-OutVal $outs 'aca_app_hostname')
 }
 
 Write-Host "Repo: $repoSlug" -ForegroundColor Cyan

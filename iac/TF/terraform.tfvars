@@ -9,3 +9,9 @@ app_service_plan_name = "asp-coecheck-86950"
 app_service_name      = "app-REDACTED"
 subscription_id       = "REDACTED-SUBSCRIPTION-ID"
 tenant_id             = "72f988bf-86f1-41af-91ab-2d7cd011db47" # Replace with your actual tenant ID
+
+# GitHub OIDC subjects trusted for federated credentials
+# Allows GitHub Actions runs in the specified environment to obtain tokens
+github_oidc_subjects = [
+  "repo:ivegamsft/COECheck:environment:Production"
+]
