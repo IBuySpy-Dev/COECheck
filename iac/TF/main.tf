@@ -296,13 +296,16 @@ resource "azurerm_container_app" "coecheck_aca" {
   resource_group_name          = module.resource_group.resource_group_name
   revision_mode                = "Single"
 
+  # Use user-assigned managed identity for all access (ACR pulls, data-plane auth)
   identity {
-    type = "SystemAssigned"
+    type         = "UserAssigned"
+    identity_ids = [module.security.user_assigned_identity_id]
   }
 
   registry {
     server   = azurerm_container_registry.acr.login_server
-    identity = "System"
+    # Instruct ACA to use the user-assigned identity for ACR authentication (no admin keys)
+    identity = "UserAssigned"
   }
 
   template {
@@ -311,6 +314,11 @@ resource "azurerm_container_app" "coecheck_aca" {
       image  = "${azurerm_container_registry.acr.login_server}/${var.aca_image_repository}:latest"
       cpu    = var.aca_cpu
       memory = var.aca_memory
+      # Surface MI client ID for SDKs that accept explicit client ID (optional but helpful)
+      env {
+        name  = "AZURE_CLIENT_ID"
+        value = module.security.user_assigned_identity_client_id
+      }
       env {
         name  = "NODE_ENV"
         value = "production"
@@ -337,9 +345,9 @@ resource "azurerm_container_app" "coecheck_aca" {
   depends_on = [azurerm_container_registry.acr]
 }
 
-# Allow ACA to pull images from ACR
+# Allow the user-assigned managed identity to pull images from ACR (required when using MI for registry auth)
 resource "azurerm_role_assignment" "acr_pull_aca" {
   scope                = azurerm_container_registry.acr.id
   role_definition_name = "AcrPull"
-  principal_id         = azurerm_container_app.coecheck_aca.identity[0].principal_id
+  principal_id         = module.security.user_assigned_identity_principal_id
 }

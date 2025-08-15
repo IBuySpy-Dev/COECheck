@@ -199,3 +199,14 @@ output "aca_app_hostname" {
   description = "Default hostname of the Azure Container App"
   value       = try(azurerm_container_app.coecheck_aca.latest_revision_fqdn, null)
 }
+
+# Principal ID used by ACA (user-assigned MI) for role assignments
+output "aca_identity_principal_id" {
+  description = "Principal ID of the user-assigned managed identity used by ACA"
+  value       = try(module.security.user_assigned_identity_principal_id, null)
+}
+
+output "aca_identity_client_id" {
+  description = "Client ID of the user-assigned managed identity used by ACA"
+  value       = try(module.security.user_assigned_identity_client_id, null)
+}
