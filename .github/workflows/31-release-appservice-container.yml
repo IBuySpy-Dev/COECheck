@@ -42,6 +42,14 @@ jobs:
               --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
               --docker-custom-image-name ${{ secrets.ACR_NAME }}.azurecr.io/coecheck:${{ github.event.inputs.image_tag }} \
               --docker-registry-server-url https://${{ secrets.ACR_NAME }}.azurecr.io \
+      - name: Enable ACR pull via managed identity
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp config set \
+              --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
+              --name ${{ env.AZURE_WEBAPP_NAME }} \
+              --generic-configurations '{"acrUseManagedIdentityCreds": true, "acrUserManagedIdentityID": "${{ secrets.USER_ASSIGNED_IDENTITY_CLIENT_ID }}"}'
               --acr-use-managed-identity-cred true \
               --acr-user-managed-identity-client-id ${{ secrets.USER_ASSIGNED_IDENTITY_CLIENT_ID }}
       - name: Restart Web App
