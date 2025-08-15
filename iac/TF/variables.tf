@@ -126,7 +126,7 @@ variable "cosmos_containers" {
 variable "app_service_plan_sku" {
   description = "SKU for the App Service Plan"
   type        = string
-  default     = "B1"
+  default     = "B2"
 }
 
 variable "azure_search_sku" {

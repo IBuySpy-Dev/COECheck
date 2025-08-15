@@ -2,6 +2,7 @@ var morgan = require('morgan');
 var bodyParser = require('body-parser');
 var favicon = require('serve-favicon');
 var path = require('path');
+const { logger, requestIdMiddleware } = require('../utility/logger');
 
 module.exports = function (app, express) {
 
@@ -15,7 +16,15 @@ module.exports = function (app, express) {
         });
     }
 
-    app.use(morgan('combined'));
+    // Attach request correlation id
+    app.use(requestIdMiddleware);
+
+    // Structured request logging (morgan -> winston)
+    app.use(morgan('combined', {
+        stream: {
+            write: (message) => logger.info(message.trim())
+        }
+    }));
     app.use(bodyParser.urlencoded({ extended: false }));
     app.use(bodyParser.json());
     
@@ -63,4 +72,5 @@ module.exports = function (app, express) {
         res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
         next();
     });
+
 };

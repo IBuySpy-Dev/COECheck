@@ -43,6 +43,7 @@
     "lodash": "^4.17.21",
     "marked": "^11.2.0",
     "minimist": "^1.2.8",
+  "winston": "^3.13.0",
     "morgan": "^1.10.0",
     "passport": "^0.7.0",
     "passport-azure-ad": "^4.3.5",

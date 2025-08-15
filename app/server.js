@@ -63,6 +63,19 @@ app.use(express.Router());
 // Configure Application Insights
 require('./config/appInsights')(app);
 
+// Final error handler (after routes)
+const { logger } = require('./utility/logger');
+app.use((err, req, res, next) => {
+    logger.error('Unhandled error', {
+        correlationId: req && req.correlationId,
+        method: req && req.method,
+        url: req && req.originalUrl,
+        message: err && err.message,
+        stack: err && err.stack
+    });
+    res.status(500).json({ error: 'Internal Server Error', requestId: req && req.correlationId });
+});
+
 // Start Server
 var port = process.env.PORT || 3001; // Configurable port from environment or default to 3001
 

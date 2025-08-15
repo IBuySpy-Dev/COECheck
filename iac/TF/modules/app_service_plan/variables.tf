@@ -16,5 +16,5 @@ variable "resource_group_name" {
 variable "sku_name" {
   description = "SKU name for the App Service Plan"
   type        = string
-  default     = "B1"
+  default     = "B2"
 }

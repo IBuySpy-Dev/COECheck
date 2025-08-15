@@ -226,8 +226,12 @@ module "app_service" {
     # Azure Search Configuration (Managed Identity/RBAC only)
     "AZURE_SEARCH_NAME" = module.azure_search.search_service_name
 
-    # Application Insights
-    "APPINSIGHTS_INSTRUMENTATIONKEY" = module.app_insights.instrumentation_key
+  # Application Insights (prefer connection string; keep ikey for backward compat)
+  "APPLICATIONINSIGHTS_CONNECTION_STRING" = module.app_insights.connection_string
+  "APPINSIGHTS_INSTRUMENTATIONKEY"        = module.app_insights.instrumentation_key
+
+  # Logging
+  "LOG_LEVEL" = "info"
   }
 
   cors_allowed_origins = [
