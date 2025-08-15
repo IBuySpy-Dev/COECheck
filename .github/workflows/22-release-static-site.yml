@@ -1,0 +1,80 @@
+name: 22 - Release Static Site + CDN
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub Environment (dev, prod, etc.)
+        required: true
+        type: environment
+      source_path:
+        description: Path to static site assets (relative to repo root)
+        required: false
+        default: app/public
+        type: string
+      purge_paths:
+        description: Comma-separated CDN paths to purge (e.g., /*,/index.html)
+        required: false
+        default: /*
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  release:
+    name: Upload to $web and purge CDN
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install Azure CLI storage extension (optional)
+        run: |
+          az extension add -n storage-preview || true
+
+      - name: Upload static assets to $web
+        shell: bash
+        env:
+          STORAGE_ACCOUNT: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
+          SRC: ${{ inputs.source_path }}
+        run: |
+          if [[ -z "$STORAGE_ACCOUNT" ]]; then echo "MANAGED_STORAGE_ACCOUNT_NAME secret missing"; exit 1; fi
+          if [[ ! -d "$SRC" ]]; then echo "Source path $SRC not found"; exit 1; fi
+          az storage blob upload-batch \
+            --account-name "$STORAGE_ACCOUNT" \
+            --destination '$web' \
+            --source "$SRC" \
+            --overwrite
+
+      - name: Purge CDN endpoint
+        shell: bash
+        env:
+          CDN_PROFILE: ${{ secrets.CDN_PROFILE_NAME }}
+          CDN_ENDPOINT: ${{ secrets.CDN_ENDPOINT_NAME }}
+          RG: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          PURGE: ${{ inputs.purge_paths }}
+        run: |
+          if [[ -z "$CDN_PROFILE" || -z "$CDN_ENDPOINT" || -z "$RG" ]]; then echo "CDN secrets missing"; exit 1; fi
+          IFS=',' read -ra PATHS <<< "$PURGE"
+          JSON_PATHS=$(printf '"%s",' "${PATHS[@]}")
+          JSON_PATHS="[${JSON_PATHS%,}]"
+          az cdn endpoint purge \
+            --profile-name "$CDN_PROFILE" \
+            --name "$CDN_ENDPOINT" \
+            --resource-group "$RG" \
+            --content-paths "$JSON_PATHS" \
+            --no-wait
+
+      - name: Logout
+        if: always()
+        run: az logout || true

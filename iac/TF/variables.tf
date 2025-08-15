@@ -201,3 +201,10 @@ variable "github_oidc_subjects" {
   type        = list(string)
   default     = []
 }
+
+# Azure Load Testing
+variable "load_test_name" {
+  description = "Name of the Azure Load Testing resource"
+  type        = string
+  default     = null
+}

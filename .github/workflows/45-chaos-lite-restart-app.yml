@@ -1,0 +1,65 @@
+name: 45 - Chaos Lite - Restart App Service
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub Environment (dev, prod, etc.)
+        required: true
+        type: environment
+      check_url:
+        description: URL to probe for health after restart (defaults to APP_SERVICE_URL secret)
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  chaos-restart:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve health check URL
+        id: resolve
+        shell: bash
+        run: |
+          if [[ -n "${{ inputs.check_url }}" ]]; then echo "url=${{ inputs.check_url }}" >> $GITHUB_OUTPUT; exit 0; fi
+          if [[ -n "${{ secrets.APP_SERVICE_URL }}" ]]; then echo "url=${{ secrets.APP_SERVICE_URL }}" >> $GITHUB_OUTPUT; exit 0; fi
+          echo "No check_url input or APP_SERVICE_URL secret provided" >&2; exit 1
+
+      - name: Restart App Service
+        run: |
+          az webapp restart \
+            --name "${{ secrets.APP_SERVICE_NAME }}" \
+            --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}"
+
+      - name: Wait for warm-up and probe
+        shell: bash
+        run: |
+          url='${{ steps.resolve.outputs.url }}'
+          echo "Probing $url until HTTP 200 (timeout 5m)"
+          end=$((SECONDS+300))
+          while (( SECONDS < end )); do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" "$url" || true)
+            if [[ "$code" == "200" ]]; then echo "Healthy"; exit 0; fi
+            echo "Got $code, retrying..."; sleep 5
+          done
+          echo "Health check failed within timeout" >&2
+          exit 1
+
+      - name: Record chaos drill metadata
+        run: |
+          echo "timestamp=$(date -u +%FT%TZ)" >> $GITHUB_OUTPUT
+          echo "app_service=${{ secrets.APP_SERVICE_NAME }}" >> $GITHUB_OUTPUT

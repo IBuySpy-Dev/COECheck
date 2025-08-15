@@ -12,6 +12,8 @@ locals {
   cdn_endpoint_url     = "${var.cdn_endpoint_name}.azureedge.net"
   storage_https_url    = "https://${local.storage_web_endpoint}"
   cdn_https_url        = "https://${local.cdn_endpoint_url}"
+  # Derived names
+  derived_load_test_name = coalesce(var.load_test_name, "alt-${var.application_name}-${var.environment}")
 
   # Consistent tagging strategy across all resources
   common_tags = merge(var.common_tags, {
@@ -162,6 +164,14 @@ resource "azurerm_role_assignment" "acr_push_app_sp" {
   principal_id         = module.security.service_principal_id
 }
 
+# Allow the GitHub OIDC service principal to upload static assets to Storage (for static site deploy)
+resource "azurerm_role_assignment" "storage_blob_contributor_oidc" {
+  count                = var.enable_github_oidc ? 1 : 0
+  scope                = azurerm_storage_account.managed_storage.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = module.security.service_principal_id
+}
+
 # Create GitHub OIDC federated credentials at the root using the app registration from the security module
 resource "azuread_application_federated_identity_credential" "github" {
   count          = var.enable_github_oidc ? length(var.github_oidc_subjects) : 0
@@ -224,6 +234,15 @@ module "app_service" {
     local.storage_https_url,
     local.cdn_https_url
   ]
+}
+
+# Azure Load Testing resource for frontend performance tests
+resource "azurerm_load_test" "frontend" {
+  name                = local.derived_load_test_name
+  location            = var.location
+  resource_group_name = module.resource_group.resource_group_name
+
+  tags = merge(local.common_tags, { Purpose = "Load-Testing" })
 }
 
 # API Management module

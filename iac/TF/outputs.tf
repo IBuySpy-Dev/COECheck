@@ -47,6 +47,16 @@ output "cdn_endpoint_url" {
   value       = "https://${azurerm_cdn_endpoint.cdn_endpoint.fqdn}"
 }
 
+output "cdn_profile_name" {
+  description = "The name of the CDN profile"
+  value       = azurerm_cdn_profile.cdn_profile.name
+}
+
+output "cdn_endpoint_name" {
+  description = "The name of the CDN endpoint"
+  value       = azurerm_cdn_endpoint.cdn_endpoint.name
+}
+
 
 output "app_insights_connection_string" {
   description = "The connection string for Application Insights"
@@ -162,4 +172,14 @@ output "acr_resource_id" {
 output "github_oidc_federated_credential_ids" {
   description = "IDs of the created GitHub OIDC federated identity credentials"
   value       = var.enable_github_oidc ? [for c in azuread_application_federated_identity_credential.github : c.id] : []
+}
+
+output "load_test_name" {
+  description = "Name of the Azure Load Testing resource"
+  value       = try(azurerm_load_test.frontend.name, null)
+}
+
+output "load_test_resource_id" {
+  description = "Resource ID of the Azure Load Testing resource"
+  value       = try(azurerm_load_test.frontend.id, null)
 }
