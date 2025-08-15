@@ -50,13 +50,12 @@ jobs:
             # Best-effort: never fail this step
             if [ -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ]; then
               echo "Ensuring Storage Blob Data Contributor on state account for SP ${{ secrets.AZURE_CLIENT_ID }}"
-              SCOPE=$(az storage account show -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" -g "${{ secrets.AZURE_RESOURCE_GROUP }}" --query id -o tsv 2>/dev/null || true)
-              if [ -n "$SCOPE" ]; then
-                ROLE="Storage Blob Data Contributor"
-                az role assignment create --assignee "${{ secrets.AZURE_CLIENT_ID }}" --role "$ROLE" --scope "$SCOPE" >/dev/null 2>&1 || echo "RBAC grant skipped or already exists (or insufficient perms)."
-              else
-                echo "Could not resolve storage account scope; skipping RBAC grant."
-              fi
+              SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+              RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+              SA="${{ secrets.TF_STATE_STORAGE_ACCOUNT }}"
+              SCOPE="/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Storage/storageAccounts/${SA}"
+              ROLE="Storage Blob Data Contributor"
+              az role assignment create --assignee "${{ secrets.AZURE_CLIENT_ID }}" --role "$ROLE" --scope "$SCOPE" >/dev/null 2>&1 || echo "RBAC grant skipped or already exists (or insufficient perms)."
             else
               echo "TF_STATE_STORAGE_ACCOUNT not set; skipping RBAC grant."
             fi
@@ -65,14 +64,14 @@ jobs:
         run: |
           set -e
           if [ -f backend.hcl ]; then
-            terraform init -reconfigure -backend-config=backend.hcl -input=false || {
-              echo "Remote backend init failed; falling back to local backend.";
-              terraform init -reconfigure -input=false;
-            }
+            if ! terraform init -reconfigure -backend-config=backend.hcl -input=false; then
+              echo "Remote backend init failed; falling back to local backend."
+              terraform init -reconfigure -backend=false -input=false
+            fi
           else
             echo "backend.hcl not found; attempting to init with secret-based backend config if provided"
             if [ -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ] && [ -n "${{ secrets.TF_STATE_CONTAINER }}" ] && [ -n "${{ secrets.TF_STATE_KEY }}" ]; then
-              terraform init -reconfigure \
+              if ! terraform init -reconfigure \
                 -backend-config="use_azuread_auth=true" \
                 -backend-config="use_oidc=true" \
                 -backend-config="resource_group_name=${{ secrets.AZURE_RESOURCE_GROUP }}" \
@@ -82,13 +81,13 @@ jobs:
                 -backend-config="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}" \
                 -backend-config="tenant_id=${{ secrets.AZURE_TENANT_ID }}" \
                 -backend-config="client_id=${{ secrets.AZURE_CLIENT_ID }}" \
-                -input=false || {
-                  echo "Remote backend init failed; falling back to local backend.";
-                  terraform init -reconfigure -input=false;
-                }
+                -input=false; then
+                echo "Remote backend init failed; falling back to local backend."
+                terraform init -reconfigure -backend=false -input=false
+              fi
             else
               echo "backend config secrets not set; falling back to local backend"
-              terraform init -reconfigure -input=false
+              terraform init -reconfigure -backend=false -input=false
             fi
           fi
       - name: Terraform Apply (Auto-Approve)
