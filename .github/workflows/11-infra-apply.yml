@@ -38,7 +38,13 @@ jobs:
           allow-no-subscriptions: true
       - name: Terraform Init
         working-directory: ${{ env.TF_WORKING_DIR }}
-        run: terraform init -input=false
+        run: |
+          if [ -f backend.hcl ]; then
+            terraform init -reconfigure -backend-config=backend.hcl -input=false
+          else
+            echo "backend.hcl not found; initializing with default local backend"
+            terraform init -input=false
+          fi
       - name: Terraform Apply (Auto-Approve)
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform apply -input=false -auto-approve
