@@ -207,7 +207,7 @@ module "app_service" {
   managed_identity_client_id = module.security.user_assigned_identity_client_id
 
   app_settings = {
-    "WEBSITE_NODE_DEFAULT_VERSION"        = "~18"
+  "WEBSITE_NODE_DEFAULT_VERSION"        = "~20"
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "true"
     "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"

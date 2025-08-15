@@ -62,6 +62,9 @@ jobs:
   build-and-push-push:
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
+    # Use an environment so the OIDC subject becomes repo:ORG/REPO:environment:Production
+    # This aligns with the federated credential configured in Terraform
+    environment: Production
     env:
       IMAGE_TAG: ${{ github.sha }}
     steps:

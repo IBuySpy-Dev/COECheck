@@ -94,7 +94,7 @@ try {
     $envMap.AZURE_SEARCH_NAME     = Get-OutVal 'search_service_name'
 
     # App Service
-    $envMap.WEBSITE_NODE_DEFAULT_VERSION = '~18'
+    $envMap.WEBSITE_NODE_DEFAULT_VERSION = '~20'
 
     # Cosmos DB
     $cosmosEndpoint = (Get-OutVal 'cosmos_db_endpoint')
