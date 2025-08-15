@@ -42,8 +42,19 @@ jobs:
           if [ -f backend.hcl ]; then
             terraform init -reconfigure -backend-config=backend.hcl -input=false
           else
-            echo "backend.hcl not found; initializing with default local backend"
-            terraform init -input=false
+            echo "backend.hcl not found; attempting to init with secret-based backend config if provided"
+            if [ -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ] && [ -n "${{ secrets.TF_STATE_CONTAINER }}" ] && [ -n "${{ secrets.TF_STATE_KEY }}" ]; then
+              terraform init -reconfigure \
+                -backend-config="use_azuread_auth=true" \
+                -backend-config="resource_group_name=${{ secrets.AZURE_RESOURCE_GROUP }}" \
+                -backend-config="storage_account_name=${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
+                -backend-config="container_name=${{ secrets.TF_STATE_CONTAINER }}" \
+                -backend-config="key=${{ secrets.TF_STATE_KEY }}" \
+                -input=false
+            else
+              echo "backend config secrets not set; falling back to local backend"
+              terraform init -input=false
+            fi
           fi
       - name: Terraform Apply (Auto-Approve)
         working-directory: ${{ env.TF_WORKING_DIR }}
