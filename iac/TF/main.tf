@@ -184,6 +184,23 @@ resource "azurerm_role_assignment" "storage_blob_contributor_user" {
   principal_id         = data.azurerm_client_config.current.object_id
 }
 
+# CRITICAL: Grant GitHub OIDC service principal Contributor access at subscription level
+# This enables Infrastructure Apply workflows to read/modify all resources
+resource "azurerm_role_assignment" "subscription_contributor_oidc" {
+  count                = var.enable_github_oidc ? 1 : 0
+  scope                = "/subscriptions/${var.subscription_id}"
+  role_definition_name = "Contributor"
+  principal_id         = module.security.service_principal_id
+}
+
+# CRITICAL: Grant GitHub OIDC service principal Azure AD Application Administrator role
+# This enables Infrastructure Apply workflows to manage Azure AD app registrations
+resource "azuread_directory_role_assignment" "app_admin_oidc" {
+  count               = var.enable_github_oidc ? 1 : 0
+  role_id             = "9b895d92-2cd3-44c7-9d02-a6ac2d5ea5c3" # Application Administrator role ID
+  principal_object_id = module.security.service_principal_id
+}
+
 # Create GitHub OIDC federated credentials at the root using the app registration from the security module
 resource "azuread_application_federated_identity_credential" "github" {
   count          = var.enable_github_oidc ? length(var.github_oidc_subjects) : 0

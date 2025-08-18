@@ -179,6 +179,17 @@ output "github_oidc_federated_credential_ids" {
   value       = var.enable_github_oidc ? [for c in azuread_application_federated_identity_credential.github : c.id] : []
 }
 
+# GitHub OIDC Permissions - Critical for CI/CD workflows
+output "github_oidc_subscription_contributor_assignment_id" {
+  description = "ID of the subscription-level Contributor role assignment for GitHub OIDC"
+  value       = var.enable_github_oidc ? try(azurerm_role_assignment.subscription_contributor_oidc[0].id, null) : null
+}
+
+output "github_oidc_app_admin_assignment_id" {
+  description = "ID of the Azure AD Application Administrator role assignment for GitHub OIDC"
+  value       = var.enable_github_oidc ? try(azuread_directory_role_assignment.app_admin_oidc[0].id, null) : null
+}
+
 output "load_test_name" {
   description = "Name of the Azure Load Testing resource"
   value       = try(azurerm_load_test.frontend.name, null)

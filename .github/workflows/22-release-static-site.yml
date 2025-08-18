@@ -54,7 +54,8 @@ jobs:
             --account-name "$STORAGE_ACCOUNT" \
             --destination '$web' \
             --source "$SRC" \
-            --overwrite
+            --overwrite \
+            --auth-mode login
 
       - name: Purge CDN endpoint
         shell: bash
