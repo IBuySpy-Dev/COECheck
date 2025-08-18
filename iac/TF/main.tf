@@ -1,11 +1,6 @@
 # Get current client configuration
 data "azurerm_client_config" "current" {}
 
-# Get current user information
-data "azuread_user" "current_user" {
-  object_id = data.azurerm_client_config.current.object_id
-}
-
 # Local values for computed/derived names, URLs, and tags
 locals {
   storage_web_endpoint = "${var.storage_account_name}.z1.web.core.windows.net"
