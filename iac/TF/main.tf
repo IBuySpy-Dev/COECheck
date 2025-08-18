@@ -85,6 +85,13 @@ resource "azurerm_storage_account" "managed_storage" {
   tags = local.storage_tags
 }
 
+# Enable static website hosting for the storage account
+resource "azurerm_storage_account_static_website" "static_website" {
+  storage_account_id = azurerm_storage_account.managed_storage.id
+  index_document     = "index.html"
+  error_404_document = "index.html"
+}
+
 resource "azurerm_cdn_profile" "cdn_profile" {
   name                = var.cdn_profile_name
   location            = var.cdn_location
@@ -168,6 +175,13 @@ resource "azurerm_role_assignment" "storage_blob_contributor_oidc" {
   scope                = azurerm_storage_account.managed_storage.id
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = module.security.service_principal_id
+}
+
+# Allow the current user to upload static assets to Storage (for manual deployment)
+resource "azurerm_role_assignment" "storage_blob_contributor_user" {
+  scope                = azurerm_storage_account.managed_storage.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
 }
 
 # Create GitHub OIDC federated credentials at the root using the app registration from the security module
