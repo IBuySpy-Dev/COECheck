@@ -45,11 +45,13 @@ function Resolve-GitHubCli {
     $ghCmd = Get-Command gh -ErrorAction SilentlyContinue
     if ($ghCmd -and $ghCmd.Source) { return $ghCmd.Source }
 
+    # Build candidate paths and then filter existing ones (PowerShell-friendly formatting)
     $candidates = @(
-      "C:\\Program Files\\GitHub CLI\\gh.exe",
-      Join-Path $env:LOCALAPPDATA 'Programs/GitHub CLI/gh.exe'
-    ) | Where-Object { $_ -and (Test-Path $_) }
-    if ($candidates.Count -gt 0) { return $candidates[0] }
+      "C:\\Program Files\\GitHub CLI\\gh.exe";
+      (Join-Path $env:LOCALAPPDATA 'Programs/GitHub CLI/gh.exe')
+    )
+    $candidates = $candidates | Where-Object { $_ -and (Test-Path $_) }
+    if ($candidates -and $candidates.Count -gt 0) { return $candidates[0] }
 
     throw "GitHub CLI (gh) not found. Install from https://cli.github.com/ or ensure it's on PATH."
   }

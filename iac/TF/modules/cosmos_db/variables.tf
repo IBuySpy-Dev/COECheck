@@ -47,3 +47,21 @@ variable "allowed_ip_ranges" {
     "REDACTED-IP-5"  # Azure Portal access
   ]
 }
+
+variable "create_custom_role" {
+  description = "Whether to create the custom Cosmos DB role definition"
+  type        = bool
+  default     = false
+}
+
+variable "create_role_assignments" {
+  description = "Whether to create role assignments inside this module"
+  type        = bool
+  default     = false
+}
+
+variable "existing_custom_role_id" {
+  description = "Optional existing custom role definition ID to use for assignments"
+  type        = string
+  default     = ""
+}

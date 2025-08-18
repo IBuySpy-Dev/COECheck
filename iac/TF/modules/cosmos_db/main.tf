@@ -45,6 +45,7 @@ resource "azurerm_cosmosdb_sql_container" "containers" {
 
 # Create custom Cosmos DB Data Contributor role definition
 resource "azurerm_cosmosdb_sql_role_definition" "cosmos_data_contributor" {
+  count               = var.create_custom_role ? 1 : 0
   name                = "CosmosDataContributor"
   resource_group_name = var.resource_group_name
   account_name        = azurerm_cosmosdb_account.cosmos_db.name
@@ -61,30 +62,34 @@ resource "azurerm_cosmosdb_sql_role_definition" "cosmos_data_contributor" {
 
 # Assign Cosmos DB Data Contributor role to the app's managed identity
 resource "azurerm_cosmosdb_sql_role_assignment" "app_data_contributor" {
+  count               = var.create_role_assignments ? 1 : 0
   resource_group_name = var.resource_group_name
   account_name        = azurerm_cosmosdb_account.cosmos_db.name
-  role_definition_id  = azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor.id
+  role_definition_id  = coalesce(try(azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor[0].id, null), var.existing_custom_role_id)
   principal_id        = var.app_managed_identity_principal_id
   scope               = azurerm_cosmosdb_account.cosmos_db.id
 }
 
 # Assign Cosmos DB Data Contributor role to the current user (for development)
 resource "azurerm_cosmosdb_sql_role_assignment" "user_data_contributor" {
+  count               = var.create_role_assignments ? 1 : 0
   resource_group_name = var.resource_group_name
   account_name        = azurerm_cosmosdb_account.cosmos_db.name
-  role_definition_id  = azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor.id
+  role_definition_id  = coalesce(try(azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor[0].id, null), var.existing_custom_role_id)
   principal_id        = var.current_user_principal_id
   scope               = azurerm_cosmosdb_account.cosmos_db.id
 }
 
 # Also assign the built-in Cosmos DB Account Reader Role for account-level operations
 resource "azurerm_role_assignment" "app_account_reader" {
+  count                = var.create_role_assignments ? 1 : 0
   scope                = azurerm_cosmosdb_account.cosmos_db.id
   role_definition_name = "Cosmos DB Account Reader Role"
   principal_id         = var.app_managed_identity_principal_id
 }
 
 resource "azurerm_role_assignment" "user_account_reader" {
+  count                = var.create_role_assignments ? 1 : 0
   scope                = azurerm_cosmosdb_account.cosmos_db.id
   role_definition_name = "Cosmos DB Account Reader Role"
   principal_id         = var.current_user_principal_id

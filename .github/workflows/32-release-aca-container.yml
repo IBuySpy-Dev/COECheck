@@ -36,18 +36,54 @@ jobs:
           inlineScript: |
             set -euo pipefail
             APP_NAME="${{ github.event.inputs.aca_app_name || secrets.ACA_APP_NAME }}"
+            RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+            if [ -z "$APP_NAME" ]; then
+              echo "ACA app name not provided via input or secret. Attempting to infer from resource group '$RG'..."
+              names=$(az containerapp list -g "$RG" --query "[].name" -o tsv)
+              if [ -z "$names" ]; then
+                echo "No container apps found in resource group '$RG'. Set secret ACA_APP_NAME or provide aca_app_name input." >&2
+                exit 1
+              fi
+              count=$(echo "$names" | wc -w)
+              if [ "$count" -eq 1 ]; then
+                APP_NAME="$names"
+                echo "Inferred ACA app: $APP_NAME"
+              else
+                echo "Multiple container apps found in '$RG': $names" >&2
+                echo "Provide aca_app_name input or set secret ACA_APP_NAME to disambiguate." >&2
+                exit 1
+              fi
+            fi
             TAG="${{ github.event.inputs.image_tag || github.sha }}"
             IMAGE="${{ secrets.ACR_NAME }}.azurecr.io/coecheck:${TAG}"
+            echo "Updating ACA app '$APP_NAME' in RG '$RG' to image '$IMAGE'..."
             az containerapp update \
               --name "$APP_NAME" \
-              --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+              --resource-group "$RG" \
               --image "$IMAGE"
       - name: Show ACA revision
         uses: azure/cli@v2
         with:
           inlineScript: |
+            set -euo pipefail
             APP_NAME="${{ github.event.inputs.aca_app_name || secrets.ACA_APP_NAME }}"
+            RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+            if [ -z "$APP_NAME" ]; then
+              names=$(az containerapp list -g "$RG" --query "[].name" -o tsv)
+              if [ -z "$names" ]; then
+                echo "No container apps found in resource group '$RG'." >&2
+                exit 1
+              fi
+              count=$(echo "$names" | wc -w)
+              if [ "$count" -eq 1 ]; then
+                APP_NAME="$names"
+              else
+                echo "Multiple container apps found in '$RG': $names" >&2
+                exit 1
+              fi
+            fi
+            echo "Latest revision FQDN for '$APP_NAME':"
             az containerapp revision list \
               --name "$APP_NAME" \
-              --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}" \
+              --resource-group "$RG" \
               --query "[0].fqdn" -o tsv

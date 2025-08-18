@@ -123,6 +123,9 @@ module "cosmos_db" {
   app_managed_identity_principal_id = module.security.user_assigned_identity_principal_id
   current_user_principal_id         = data.azurerm_client_config.current.object_id
   allowed_ip_ranges                 = var.cosmos_allowed_ip_ranges
+  create_custom_role                = false
+  create_role_assignments           = false
+  existing_custom_role_id           = ""
 }
 
 # Add security module
@@ -174,12 +177,12 @@ resource "azurerm_role_assignment" "storage_blob_contributor_oidc" {
 
 # Create GitHub OIDC federated credentials at the root using the app registration from the security module
 resource "azuread_application_federated_identity_credential" "github" {
-  count                 = var.enable_github_oidc ? length(var.github_oidc_subjects) : 0
-  application_object_id = module.security.app_object_id
-  display_name          = "github-oidc-${count.index}"
-  audiences             = var.github_oidc_audiences
-  issuer                = var.github_oidc_issuer
-  subject               = var.github_oidc_subjects[count.index]
+  count          = var.enable_github_oidc ? length(var.github_oidc_subjects) : 0
+  application_id = module.security.app_application_id
+  display_name   = "github-oidc-${count.index}"
+  audiences      = var.github_oidc_audiences
+  issuer         = var.github_oidc_issuer
+  subject        = var.github_oidc_subjects[count.index]
 }
 
 # App Service Plan module
@@ -207,7 +210,7 @@ module "app_service" {
   managed_identity_client_id = module.security.user_assigned_identity_client_id
 
   app_settings = {
-  "WEBSITE_NODE_DEFAULT_VERSION"        = "~20"
+    "WEBSITE_NODE_DEFAULT_VERSION"        = "~20"
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "true"
     "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
@@ -226,12 +229,12 @@ module "app_service" {
     # Azure Search Configuration (Managed Identity/RBAC only)
     "AZURE_SEARCH_NAME" = module.azure_search.search_service_name
 
-  # Application Insights (prefer connection string; keep ikey for backward compat)
-  "APPLICATIONINSIGHTS_CONNECTION_STRING" = module.app_insights.connection_string
-  "APPINSIGHTS_INSTRUMENTATIONKEY"        = module.app_insights.instrumentation_key
+    # Application Insights (prefer connection string; keep ikey for backward compat)
+    "APPLICATIONINSIGHTS_CONNECTION_STRING" = module.app_insights.connection_string
+    "APPINSIGHTS_INSTRUMENTATIONKEY"        = module.app_insights.instrumentation_key
 
-  # Logging
-  "LOG_LEVEL" = "info"
+    # Logging
+    "LOG_LEVEL" = "info"
   }
 
   cors_allowed_origins = [
@@ -303,9 +306,10 @@ resource "azurerm_container_app" "coecheck_aca" {
   }
 
   registry {
-    server   = azurerm_container_registry.acr.login_server
+    server = azurerm_container_registry.acr.login_server
     # Instruct ACA to use the user-assigned identity for ACR authentication (no admin keys)
-    identity = "UserAssigned"
+    # Provide the resource ID of the user-assigned identity
+    identity = module.security.user_assigned_identity_id
   }
 
   template {
@@ -318,6 +322,35 @@ resource "azurerm_container_app" "coecheck_aca" {
       env {
         name  = "AZURE_CLIENT_ID"
         value = module.security.user_assigned_identity_client_id
+      }
+      # Application configuration required by the Node app
+      env {
+        name  = "COSMOS_DB_ENDPOINT"
+        value = module.cosmos_db.cosmos_db_endpoint
+      }
+      env {
+        name  = "COSMOS_DB_DATABASE"
+        value = module.cosmos_db.cosmos_database_name
+      }
+      env {
+        name  = "USE_MANAGED_IDENTITY"
+        value = "true"
+      }
+      env {
+        name  = "AAD_CLIENT_ID"
+        value = module.security.app_client_id
+      }
+      env {
+        name  = "AAD_TENANT_ID"
+        value = var.tenant_id
+      }
+      env {
+        name  = "APPLICATIONINSIGHTS_CONNECTION_STRING"
+        value = module.app_insights.connection_string
+      }
+      env {
+        name  = "AZURE_SEARCH_NAME"
+        value = module.azure_search.search_service_name
       }
       env {
         name  = "NODE_ENV"
@@ -345,9 +378,4 @@ resource "azurerm_container_app" "coecheck_aca" {
   depends_on = [azurerm_container_registry.acr]
 }
 
-# Allow the user-assigned managed identity to pull images from ACR (required when using MI for registry auth)
-resource "azurerm_role_assignment" "acr_pull_aca" {
-  scope                = azurerm_container_registry.acr.id
-  role_definition_name = "AcrPull"
-  principal_id         = module.security.user_assigned_identity_principal_id
-}
+# Note: AcrPull for the user-assigned identity is handled by azurerm_role_assignment.acr_pull_mi (conditional)

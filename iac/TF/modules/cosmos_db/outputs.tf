@@ -22,5 +22,5 @@ output "cosmos_database_name" {
 
 output "role_definition_id" {
   description = "The ID of the custom Cosmos DB role definition"
-  value       = azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor.id
+  value       = try(azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor[0].id, "")
 }

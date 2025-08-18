@@ -94,3 +94,11 @@ jobs:
           file: app/Dockerfile
           push: true
           tags: ${{ secrets.ACR_NAME }}.azurecr.io/coecheck:${{ env.IMAGE_TAG }}
+      - name: Also tag and push :latest (main branch only)
+        if: github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v6
+        with:
+          context: app
+          file: app/Dockerfile
+          push: true
+          tags: ${{ secrets.ACR_NAME }}.azurecr.io/coecheck:latest

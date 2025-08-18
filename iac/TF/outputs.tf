@@ -101,6 +101,11 @@ output "user_assigned_identity_client_id" {
   value       = module.security.user_assigned_identity_client_id
 }
 
+output "search_service_name" {
+  description = "The name of the Azure Cognitive Search service"
+  value       = module.azure_search.search_service_name
+}
+
 output "app_client_id" {
   description = "The client ID of the app registration"
   value       = module.security.app_client_id

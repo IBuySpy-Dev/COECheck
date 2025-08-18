@@ -1,0 +1,226 @@
+{
+  "aca_app_hostname": {
+    "sensitive": false,
+    "type": "string",
+    "value": "aca-REDACTED--0000001.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io"
+  },
+  "aca_app_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "aca-REDACTED"
+  },
+  "aca_environment_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "acae-coecheck-86950"
+  },
+  "aca_identity_client_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "REDACTED-MANAGED-IDENTITY-CLIENT-ID"
+  },
+  "aca_identity_principal_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "099051cd-046b-4e29-99fd-05aa029d1c33"
+  },
+  "acr_login_server": {
+    "sensitive": false,
+    "type": "string",
+    "value": "acr-REDACTED.azurecr.io"
+  },
+  "acr_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "acr-REDACTED"
+  },
+  "acr_resource_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "/subscriptions/REDACTED-SUBSCRIPTION-ID/resourceGroups/rg-REDACTED/providers/Microsoft.ContainerRegistry/registries/acr-REDACTED"
+  },
+  "apim_gateway_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://apim-REDACTED.azure-api.net"
+  },
+  "apim_management_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://apim-REDACTED.management.azure-api.net"
+  },
+  "apim_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "apim-REDACTED"
+  },
+  "apim_portal_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": ""
+  },
+  "apim_principal_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "0d1c3a58-24b3-4b7d-b914-eb9e86c48416"
+  },
+  "app_client_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "REDACTED-CLIENT-ID"
+  },
+  "app_client_secret": {
+    "sensitive": true,
+    "type": "string",
+    "value": "DKR8Q~d1frPnZzoBsITWohgs27zpCZGwT3DCFazc"
+  },
+  "app_insights_app_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "6e583abf-2dc6-4856-9a7d-5e77bd0ff81a"
+  },
+  "app_insights_connection_string": {
+    "sensitive": true,
+    "type": "string",
+    "value": "InstrumentationKey=7d029760-c01d-4054-af54-163341f084c4;IngestionEndpoint=https://swedencentral-0.in.applicationinsights.azure.com/;LiveEndpoint=https://swedencentral.livediagnostics.monitor.azure.com/;ApplicationId=6e583abf-2dc6-4856-9a7d-5e77bd0ff81a"
+  },
+  "app_object_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "04f5e5d3-0469-48ef-8f41-ddbd35a9b700"
+  },
+  "app_service_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "app-REDACTED"
+  },
+  "app_service_plan_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "/subscriptions/REDACTED-SUBSCRIPTION-ID/resourceGroups/rg-REDACTED/providers/Microsoft.Web/serverFarms/asp-coecheck-86950"
+  },
+  "app_service_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://app-REDACTED.azurewebsites.net"
+  },
+  "cdn_endpoint_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "cdne-coecheck-86950"
+  },
+  "cdn_endpoint_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://cdne-coecheck-86950.azureedge.net"
+  },
+  "cdn_profile_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "cdnp-coecheck-86950"
+  },
+  "cosmos_database_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "coecheck"
+  },
+  "cosmos_db_endpoint": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://cosmos-REDACTED.documents.azure.com:443/"
+  },
+  "cosmos_db_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "cosmos-REDACTED"
+  },
+  "current_user_object_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "dbb98842-0024-4474-a69a-a27acd735bef"
+  },
+  "deployment_summary": {
+    "sensitive": false,
+    "type": [
+      "object",
+      {
+        "app_service_name": "string",
+        "app_service_url": "string",
+        "cosmos_database_name": "string",
+        "cosmos_db_endpoint": "string",
+        "local_auth_disabled": "bool",
+        "managed_identity_client_id": "string",
+        "use_managed_identity": "bool"
+      }
+    ],
+    "value": {
+      "app_service_name": "app-REDACTED",
+      "app_service_url": "https://app-REDACTED.azurewebsites.net",
+      "cosmos_database_name": "coecheck",
+      "cosmos_db_endpoint": "https://cosmos-REDACTED.documents.azure.com:443/",
+      "local_auth_disabled": true,
+      "managed_identity_client_id": "REDACTED-MANAGED-IDENTITY-CLIENT-ID",
+      "use_managed_identity": true
+    }
+  },
+  "github_oidc_federated_credential_ids": {
+    "sensitive": false,
+    "type": [
+      "list",
+      "string"
+    ],
+    "value": [
+      "04f5e5d3-0469-48ef-8f41-ddbd35a9b700/federatedIdentityCredential/876ad3ba-22a5-4036-a929-0b8dfd635427"
+    ]
+  },
+  "load_test_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "alt-COECheck-Production"
+  },
+  "load_test_resource_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "/subscriptions/REDACTED-SUBSCRIPTION-ID/resourceGroups/rg-REDACTED/providers/Microsoft.LoadTestService/loadTests/alt-COECheck-Production"
+  },
+  "managed_storage_account_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "st-REDACTEDmi"
+  },
+  "managed_storage_url": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://st-REDACTEDmi.z1.web.core.windows.net/"
+  },
+  "resource_group_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "rg-REDACTED"
+  },
+  "search_service_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "srch-coecheck-44729"
+  },
+  "service_principal_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "fb708398-194a-41ea-993e-72e8350fa4b6"
+  },
+  "user_assigned_identity_client_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "REDACTED-MANAGED-IDENTITY-CLIENT-ID"
+  },
+  "user_assigned_identity_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "/subscriptions/REDACTED-SUBSCRIPTION-ID/resourceGroups/rg-REDACTED/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-app-REDACTED"
+  },
+  "user_assigned_identity_principal_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "099051cd-046b-4e29-99fd-05aa029d1c33"
+  }
+}

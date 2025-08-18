@@ -23,6 +23,11 @@ output "app_object_id" {
   value       = azuread_application.app_registration.object_id
 }
 
+output "app_application_id" {
+  description = "The application resource ID in the form applications/{id}"
+  value       = azuread_application.app_registration.id
+}
+
 output "app_client_secret" {
   description = "The client secret of the app registration"
   value       = azuread_application_password.app_password.value
@@ -30,8 +35,8 @@ output "app_client_secret" {
 }
 
 output "service_principal_id" {
-  description = "The ID of the service principal"
-  value       = azuread_service_principal.app_sp.id
+  description = "The object ID of the service principal"
+  value       = azuread_service_principal.app_sp.object_id
 }
 
 # Entra ID Groups outputs
