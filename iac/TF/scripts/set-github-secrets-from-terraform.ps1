@@ -173,21 +173,43 @@ if (Get-Command az -ErrorAction SilentlyContinue) {
 }
 
 $map = [ordered]@{
+  # Core Azure Authentication (for OIDC)
   'AZURE_CLIENT_ID'       = (Get-OutVal $outs 'app_client_id')
   'AZURE_TENANT_ID'       = $tenantId
   'AZURE_SUBSCRIPTION_ID' = $subscriptionId
   'AZURE_RESOURCE_GROUP'  = (Get-OutVal $outs 'resource_group_name')
+  
+  # Terraform State Management (from backend.hcl)
+  'TF_STATE_STORAGE_ACCOUNT' = 'strgcoecheck86950state01'
+  'TF_STATE_CONTAINER'       = 'tfstate'
+  'TF_STATE_KEY'            = 'coecheck/terraform.tfstate'
+  
+  # Application Authentication & Configuration (Critical for app runtime)
+  'AAD_CLIENT_SECRET'     = (Get-OutVal $outs 'app_client_secret')
+  'COSMOS_DB_ENDPOINT'    = (Get-OutVal $outs 'cosmos_db_endpoint')
+  'COSMOS_DB_DATABASE'    = (Get-OutVal $outs 'cosmos_database_name')
+  'APPLICATIONINSIGHTS_CONNECTION_STRING' = (Get-OutVal $outs 'app_insights_connection_string')
+  
+  # Application Deployment Targets
   'APP_SERVICE_NAME'      = (Get-OutVal $outs 'app_service_name')
   'APP_SERVICE_URL'       = (Get-OutVal $outs 'app_service_url')
   'ACR_NAME'              = (Get-OutVal $outs 'acr_name')
   'ACR_LOGIN_SERVER'      = (Get-OutVal $outs 'acr_login_server')
+  
+  # Identity and Storage
   'USER_ASSIGNED_IDENTITY_CLIENT_ID' = (Get-OutVal $outs 'user_assigned_identity_client_id')
   'MANAGED_STORAGE_ACCOUNT_NAME' = (Get-OutVal $outs 'managed_storage_account_name')
+  
+  # CDN Configuration
   'CDN_PROFILE_NAME'      = (Get-OutVal $outs 'cdn_profile_name')
   'CDN_ENDPOINT_NAME'     = (Get-OutVal $outs 'cdn_endpoint_name')
   'CDN_ENDPOINT_URL'      = (Get-OutVal $outs 'cdn_endpoint_url')
+  
+  # Load Testing
   'LOAD_TEST_RESOURCE_NAME' = (Get-OutVal $outs 'load_test_name')
-  # ACA (optional convenience for deployments)
+  'LOAD_TEST_RESOURCE_ID'   = (Get-OutVal $outs 'load_test_resource_id')
+  
+  # Container Apps (ACA) - optional convenience for deployments
   'ACA_ENVIRONMENT_NAME'  = (Get-OutVal $outs 'aca_environment_name')
   'ACA_APP_NAME'          = (Get-OutVal $outs 'aca_app_name')
   'ACA_APP_HOSTNAME'      = (Get-OutVal $outs 'aca_app_hostname')
