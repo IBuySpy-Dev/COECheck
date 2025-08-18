@@ -14,7 +14,7 @@ resource "azuread_group" "assessment_admin" {
   security_enabled = true
 
   # Group owners (optional - can be set to deployment user)
-  owners = var.admin_group_owners != null && length(var.admin_group_owners) > 0 ? var.admin_group_owners : null
+  owners = try(length(var.admin_group_owners), 0) > 0 ? var.admin_group_owners : null
 
   # Enable dynamic membership if needed (optional)
   types = var.enable_dynamic_membership ? ["DynamicMembership"] : []
@@ -38,7 +38,7 @@ resource "azuread_group" "assessment_user" {
   security_enabled = true
 
   # Group owners (optional)
-  owners = var.user_group_owners != null && length(var.user_group_owners) > 0 ? var.user_group_owners : null
+  owners = try(length(var.user_group_owners), 0) > 0 ? var.user_group_owners : null
 
   # Enable dynamic membership if needed
   types = var.enable_dynamic_membership ? ["DynamicMembership"] : []
