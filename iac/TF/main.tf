@@ -125,7 +125,7 @@ module "cosmos_db" {
   app_managed_identity_principal_id = module.security.user_assigned_identity_principal_id
   current_user_principal_id         = data.azurerm_client_config.current.object_id
   allowed_ip_ranges                 = var.cosmos_allowed_ip_ranges
-  create_custom_role                = false
+  create_custom_role                = true   # <-- create the Cosmos DB SQL role definition
   create_role_assignments           = true
   existing_custom_role_id           = ""
 }
