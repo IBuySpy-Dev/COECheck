@@ -12,7 +12,7 @@ const path = require('path');
 
 const paths = {
     scripts: [
-        './public/node_modules/angular-applicationinsights/build/angular-applicationinsights.min.js',
+        './node_modules/angular-applicationinsights/build/angular-applicationinsights.min.js',
         './public/app/app.js',
         './public/app/app.routes.js',
         './public/app/app.auth.js',
