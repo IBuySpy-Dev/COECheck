@@ -20,7 +20,8 @@
     "test:e2e:report": "playwright show-report",
     "update": "npm update",
     "check-updates": "npx npm-check-updates",
-    "apply-updates": "npx npm-check-updates -u && npm install"
+    "apply-updates": "npx npm-check-updates -u && npm install",
+    "build": "gulp"
   },
   "dependencies": {
     "@azure/cosmos": "^4.0.0",

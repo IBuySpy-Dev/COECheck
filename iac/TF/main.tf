@@ -126,7 +126,7 @@ module "cosmos_db" {
   current_user_principal_id         = data.azurerm_client_config.current.object_id
   allowed_ip_ranges                 = var.cosmos_allowed_ip_ranges
   create_custom_role                = false
-  create_role_assignments           = false
+  create_role_assignments           = true
   existing_custom_role_id           = ""
 }
 
