@@ -76,15 +76,13 @@
             }
             
             // Create modal HTML structure with ng-include
-            var modalHtml = `
-                <div class="modal fade" id="${modalId}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog ${options.size === 'sm' ? 'modal-sm' : options.size === 'lg' ? 'modal-lg' : ''}">
-                        <div class="modal-content">
-                            <div ng-include="'${options.templateUrl}'"></div>
-                        </div>
-                    </div>
-                </div>
-            `;
+            var modalHtml = '<div class="modal fade" id="' + modalId + '" tabindex="-1" aria-hidden="true">' +
+                '<div class="modal-dialog ' + (options.size === 'sm' ? 'modal-sm' : options.size === 'lg' ? 'modal-lg' : '') + '">' +
+                    '<div class="modal-content">' +
+                        '<div ng-include="\'' + options.templateUrl + '\'"></div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
 
             // Compile and append to body
             var modalElement = $compile(modalHtml)(modalScope);
