@@ -40,7 +40,8 @@ function lint() {
 
 // Build JS (minify using terser which supports ES6+)
 function buildJS() {
-    return gulp.src(paths.scripts)
+    // allowEmpty: true makes missing optional vendor files safe in CI
+    return gulp.src(paths.scripts, { allowEmpty: true })
         .pipe(sourcemaps.init())
         .pipe(terser())
         .pipe(concat('app.js'))
