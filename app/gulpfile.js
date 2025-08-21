@@ -2,7 +2,7 @@
 const concat = require('gulp-concat');
 const sass = require('gulp-sass')(require('sass'));
 const sourcemaps = require('gulp-sourcemaps');
-const uglify = require('gulp-uglify');
+const terser = require('gulp-terser');
 const imagemin = require('gulp-imagemin');
 const jshint = require('gulp-jshint');
 const del = require('del');
@@ -24,15 +24,27 @@ const paths = {
     images: './public/images/**/*'
 };
 
-// Scripts
-function scripts() {
-    return gulp.src(paths.scripts)
-        .pipe(jshint())
+// Files to lint (exclude node_modules/vendor files)
+const lintFiles = [
+    './public/app/**/*.js',
+    './public/app/*.js'
+];
+
+// Lint task - fail on errors
+function lint() {
+    return gulp.src(lintFiles)
+        .pipe(jshint({ esversion: 9, moz: true, loopfunc: true }))
         .pipe(jshint.reporter('default'))
+        .pipe(jshint.reporter('fail'));
+}
+
+// Build JS (minify using terser which supports ES6+)
+function buildJS() {
+    return gulp.src(paths.scripts)
         .pipe(sourcemaps.init())
-        .pipe(uglify())
+        .pipe(terser())
         .pipe(concat('app.js'))
-        .pipe(sourcemaps.write())
+        .pipe(sourcemaps.write('.'))
         .pipe(gulp.dest('./public/lib/js'));
 }
 
@@ -54,7 +66,7 @@ function imageminTask() {
 
 // Watch
 function watchFiles() {
-    gulp.watch(paths.scripts, scripts);
+    gulp.watch(paths.scripts, gulp.series(lint, buildJS));
     gulp.watch(paths.stylesheets, sassTask);
 }
 
@@ -68,6 +80,7 @@ const knownOptions = {
 const options = minimist(process.argv.slice(2), knownOptions);
 
 // Default Task
+const scripts = gulp.series(lint, buildJS);
 const build = gulp.series(gulp.parallel(imageminTask, sassTask, scripts));
 
 exports.scripts = scripts;
