@@ -1,5 +1,6 @@
 (function() {
     'use strict';
+    /* jshint esversion: 6 */
 
     angular
         .module('app')
@@ -53,9 +54,7 @@
             // Add resolve data to scope
             if (options.resolve) {
                 Object.keys(options.resolve).forEach(function(key) {
-                    modalScope[key] = typeof options.resolve[key] === 'function' 
-                        ? options.resolve[key]() 
-                        : options.resolve[key];
+                    modalScope[key] = (typeof options.resolve[key] === 'function') ? options.resolve[key]() : options.resolve[key];
                 });
             }
             
@@ -69,9 +68,7 @@
                 // Add resolve data as dependencies
                 if (options.resolve) {
                     Object.keys(options.resolve).forEach(function(key) {
-                        controllerDependencies[key] = typeof options.resolve[key] === 'function' 
-                            ? options.resolve[key]() 
-                            : options.resolve[key];
+                        controllerDependencies[key] = (typeof options.resolve[key] === 'function') ? options.resolve[key]() : options.resolve[key];
                     });
                 }
                 
