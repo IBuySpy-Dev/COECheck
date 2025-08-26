@@ -30,6 +30,11 @@ resource "azuread_application" "app_registration" {
       id_token_issuance_enabled     = true
     }
   }
+  
+  # Add SPA configuration for MSAL.js cross-origin token redemption
+  single_page_application {
+    redirect_uris = var.spa_redirect_uris
+  }
 }
 
 # Create service principal for the application

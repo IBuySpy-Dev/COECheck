@@ -45,3 +45,9 @@ additional_redirect_uris = [
   "https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/.auth/login/aad/callback",
   "https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/"
 ]
+
+# SPA redirect URIs for MSAL.js Single-Page Application configuration
+# Required for cross-origin token redemption with MSAL.js
+spa_redirect_uris = [
+  "https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/"
+]

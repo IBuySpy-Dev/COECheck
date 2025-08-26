@@ -265,3 +265,10 @@ variable "additional_redirect_uris" {
   type        = list(string)
   default     = []
 }
+
+# SPA redirect URIs for MSAL.js Single-Page Application configuration
+variable "spa_redirect_uris" {
+  description = "Single-Page Application redirect URIs for MSAL.js cross-origin token redemption"
+  type        = list(string)
+  default     = []
+}

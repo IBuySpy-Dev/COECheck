@@ -147,6 +147,7 @@ module "security" {
   search_service_id   = module.azure_search.id
   tags                = local.common_tags
   additional_redirect_uris = var.additional_redirect_uris
+  spa_redirect_uris   = var.spa_redirect_uris
 }
 
 # Azure Container Registry (for containerized deployment pipelines)
