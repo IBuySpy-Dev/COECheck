@@ -82,6 +82,12 @@ resource "azurerm_storage_account" "managed_storage" {
   shared_access_key_enabled       = false
   allow_nested_items_to_be_public = true
 
+  network_rules {
+    default_action             = "Deny"
+    ip_rules                  = var.storage_allowed_ip_ranges
+    bypass                    = ["AzureServices"]
+  }
+
   tags = local.storage_tags
 }
 
@@ -140,6 +146,7 @@ module "security" {
   storage_account_id  = azurerm_storage_account.managed_storage.id
   search_service_id   = module.azure_search.id
   tags                = local.common_tags
+  additional_redirect_uris = var.additional_redirect_uris
 }
 
 # Azure Container Registry (for containerized deployment pipelines)

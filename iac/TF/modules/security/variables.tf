@@ -41,6 +41,14 @@ variable "tags" {
   default     = {}
 }
 
+# Optional additional redirect URIs to register on the Azure AD application
+# Use this to include non-AppService hostnames (for example ACA hostnames)
+variable "additional_redirect_uris" {
+  description = "Additional redirect URIs to register on the Azure AD application"
+  type        = list(string)
+  default     = []
+}
+
 
 # Entra ID Groups variables
 variable "admin_group_owners" {

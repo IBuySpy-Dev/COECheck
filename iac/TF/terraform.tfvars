@@ -17,3 +17,29 @@ github_oidc_subjects = [
   "repo:ivegamsft/COECheck:ref:refs/heads/master",
   "repo:ivegamsft/COECheck:pull_request"
 ]
+
+# Cosmos DB firewall: include ACA outbound IP to allow container app access
+cosmos_allowed_ip_ranges = [
+  "0.0.0.0",           # Allow all (for development) - REMOVE FOR PRODUCTION
+  "REDACTED-IP-1",     # Azure Portal access
+  "REDACTED-IP-2",      # Azure Portal access  
+  "REDACTED-IP-3",       # Azure Portal access
+  "REDACTED-IP-4",      # Azure Portal access
+  "REDACTED-IP-5",     # Azure Portal access
+  "4.225.82.212"       # ACA outbound IP (Container Apps environment)
+]
+
+# Storage firewall: include ACA outbound IP to allow container app access  
+storage_allowed_ip_ranges = [
+  "REDACTED-IP-1",     # Azure Portal access
+  "REDACTED-IP-2",      # Azure Portal access
+  "REDACTED-IP-3",       # Azure Portal access
+  "REDACTED-IP-4",      # Azure Portal access
+  "REDACTED-IP-5",     # Azure Portal access
+  "4.225.82.212"       # ACA outbound IP (Container Apps environment)
+]
+
+# Additional redirect URIs for Azure AD app (include ACA hostname)
+additional_redirect_uris = [
+  "https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/.auth/login/aad/callback"
+]

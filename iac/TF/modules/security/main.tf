@@ -22,7 +22,9 @@ resource "azuread_application" "app_registration" {
   display_name = "app-${var.app_name}"
 
   web {
-    redirect_uris = ["https://${var.app_name}.azurewebsites.net/.auth/login/aad/callback"]
+    redirect_uris = concat([
+      "https://${var.app_name}.azurewebsites.net/.auth/login/aad/callback"
+    ], var.additional_redirect_uris)
     implicit_grant {
       access_token_issuance_enabled = true
       id_token_issuance_enabled     = true
