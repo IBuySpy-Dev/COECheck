@@ -8,6 +8,16 @@
             $httpProvider.interceptors.push('msalHttpInterceptor');
         }])
         .run(['$rootScope', '$location', 'msalAuthService', function ($rootScope, $location, msalAuthService) {
+            // Initialize MSAL service
+            msalAuthService.initialize().then(function() {
+                console.log('MSAL service initialized successfully');
+                setupUserInfo();
+            }).catch(function(error) {
+                console.error('Failed to initialize MSAL service:', error);
+                // Setup user info anyway for fallback
+                setupUserInfo();
+            });
+            
             // Initialize userInfo on rootScope so all controllers can access it
             function setupUserInfo() {
                 $rootScope.userInfo = {
