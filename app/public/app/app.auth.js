@@ -48,9 +48,10 @@
             // Listen for route changes to check authentication
             $rootScope.$on('$routeChangeStart', function (event, next) {
                 if (next.requiresAuth && !msalAuthService.isAuthenticated()) {
-                    // If the route requires auth and user is not authenticated, trigger login
+                    // If the route requires auth and user is not authenticated, redirect to login
                     event.preventDefault();
-                    msalAuthService.login();
+                    $rootScope.savedRoute = next.originalPath;
+                    $location.path('/login');
                 }
             });
 

@@ -11,6 +11,7 @@
             var msalInstance = null;
             var environmentConfig = null;
             var isInitialized = false;
+            var developmentAuthState = true; // Track auth state in development mode
             
             // Helper function to check if there's an active authenticated user
             function hasActiveUser() {
@@ -112,7 +113,9 @@
                 login: function() {
                     return ensureInitialized().then(function() {
                         if (isDevelopment || !msalInstance) {
-                            console.log('Mock login - development mode');
+                            console.log('Development mode login - setting auth state');
+                            // In development, set logged in state
+                            developmentAuthState = true;
                             return $q.resolve({
                                 name: 'Development User',
                                 username: 'dev.user@example.com',
@@ -140,11 +143,13 @@
                 logout: function() {
                     return ensureInitialized().then(function() {
                         if (isDevelopment || !msalInstance) {
-                            console.log('Mock logout - development mode');
-                            // In development, just clear session and reload
+                            console.log('Development mode logout - clearing auth state');
+                            // In development, set logged out state
+                            developmentAuthState = false;
                             $window.sessionStorage.clear();
                             $window.localStorage.clear();
-                            $window.location.reload();
+                            // Redirect to login page instead of reloading
+                            $window.location.href = '/#/login';
                             return $q.resolve();
                         }
                         
@@ -188,7 +193,7 @@
                     }
                     
                     if (isDevelopment || !msalInstance) {
-                        return true; // Always authenticated in development
+                        return developmentAuthState; // Use tracked auth state in development
                     }
                     
                     // Check if user is authenticated in MSAL
@@ -198,6 +203,10 @@
                 
                 getUserInfo: function() {
                     if (!isInitialized || isDevelopment || !msalInstance) {
+                        // In development mode, return user info only if authenticated
+                        if (!developmentAuthState) {
+                            return null;
+                        }
                         return { 
                             name: 'Development User',
                             username: 'dev.user@example.com',

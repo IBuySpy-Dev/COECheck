@@ -11,13 +11,13 @@
         <!-- Collapsible content -->
         <div class="collapse navbar-collapse" id="navbarNav">
             <!-- Left side of Nav -->
-            <ul class="navbar-nav me-auto" ng-if="userInfo.profile.name">
+            <ul class="navbar-nav me-auto" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
                 <li class="nav-item"><a class="nav-link" ng-href="#/"><i class="fa fa-home"></i> Home</a></li>
                 <li class="nav-item"><a class="nav-link" ng-href="#/assessments/new"><i class="fa fa-plus"></i> New Assessment</a></li>
             </ul>
 
             <!-- Right side of Nav -->
-            <ul class="navbar-nav ms-auto" ng-if="userInfo.profile.name">
+            <ul class="navbar-nav ms-auto" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
                 <li class="nav-item"><a class="nav-link" ng-href="#/help"><i class="fa fa-question-circle"></i> Help</a></li>
                 <li class="nav-item"><a class="nav-link" ng-href="#/admin"><i class="fa fa-cog"></i> Admin</a></li>
                 <li class="nav-item dropdown" uib-dropdown on-toggle="toggled(open)">
@@ -25,9 +25,14 @@
                         Hi, {{userInfo.profile.name}}
                     </a>
                     <ul class="dropdown-menu" aria-labelledby="navbarDropdown" uib-dropdown-menu>
-                        <li><a class="dropdown-item" ng-click="logout()">Logout</a></li>
+                        <li><a class="dropdown-item" ng-click="logout()">{{ui.buttons.logout || 'Logout'}}</a></li>
                     </ul>
                 </li>
+            </ul>
+            
+            <!-- Login option when not authenticated -->
+            <ul class="navbar-nav ms-auto" ng-if="!userInfo || !userInfo.profile || !userInfo.profile.name">
+                <li class="nav-item"><a class="nav-link" ng-href="#/login"><i class="fa fa-sign-in"></i> {{ui.buttons.login || 'Sign In'}}</a></li>
             </ul>
         </div>
     </div>
