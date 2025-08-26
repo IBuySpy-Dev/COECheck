@@ -100,9 +100,24 @@
 
         // Assessment type display function (handles both new and legacy data)
         $scope.getAssessmentTypeDisplay = function(assessment) {
-            // New format: assessment has assessmentType object
+            console.log('getAssessmentTypeDisplay called with:', assessment);
+            
+            // New format: assessment has assessmentType object with title
+            if (assessment.assessmentType && assessment.assessmentType.title) {
+                return assessment.assessmentType.title;
+            }
+            // Alternative new format: assessment has assessmentType object with name
             if (assessment.assessmentType && assessment.assessmentType.name) {
                 return assessment.assessmentType.name;
+            }
+            // Assessment title field
+            if (assessment.assessmentTitle) {
+                return assessment.assessmentTitle;
+            }
+            // Simple assessment format: assessment has type field
+            if (assessment.type) {
+                // Capitalize the type for better display
+                return assessment.type.charAt(0).toUpperCase() + assessment.type.slice(1);
             }
             // Legacy format: assessment has group field
             if (assessment.group) {

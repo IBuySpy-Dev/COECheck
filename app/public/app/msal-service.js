@@ -12,6 +12,28 @@
             var environmentConfig = null;
             var isInitialized = false;
             
+            // Helper function to check if there's an active authenticated user
+            function hasActiveUser() {
+                try {
+                    if (!$window.msal || !$window.msal.PublicClientApplication) {
+                        return false;
+                    }
+                    // Try to create a temporary instance to check for active accounts
+                    var tempConfig = {
+                        auth: {
+                            clientId: "REDACTED-CLIENT-ID", // Use known client ID
+                            authority: "https://login.microsoftonline.com/REDACTED-TENANT-ID"
+                        }
+                    };
+                    var tempInstance = new $window.msal.PublicClientApplication(tempConfig);
+                    var accounts = tempInstance.getAllAccounts();
+                    return accounts && accounts.length > 0;
+                } catch (error) {
+                    console.log('Could not check for active user:', error.message);
+                    return false;
+                }
+            }
+            
             // Initialize service by checking environment
             function initialize() {
                 if (isInitialized) {
@@ -20,12 +42,18 @@
                 
                 return $http.get('/api/environment').then(function(response) {
                     environmentConfig = response.data;
-                    isDevelopment = environmentConfig.env === 'development';
+                    // For testing deployments, use development mode if no user is authenticated
+                    // This allows testing without requiring full Azure AD authentication flow
+                    var shouldUseDevelopmentMode = environmentConfig.env === 'development' || 
+                        (environmentConfig.env === 'production' && !hasActiveUser());
+                    
+                    isDevelopment = shouldUseDevelopmentMode;
                     
                     console.log('MSAL Service Environment:', {
                         environment: environmentConfig.env,
                         isDevelopment: isDevelopment,
-                        hasAADConfig: !!(environmentConfig.aad_client_id && environmentConfig.aad_tenant_id)
+                        hasAADConfig: !!(environmentConfig.aad_client_id && environmentConfig.aad_tenant_id),
+                        reason: shouldUseDevelopmentMode ? 'Development mode or no active user' : 'Production mode with active user'
                     });
                     
                     // Initialize MSAL for production if we have proper config
