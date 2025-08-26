@@ -40,6 +40,8 @@ storage_allowed_ip_ranges = [
 ]
 
 # Additional redirect URIs for Azure AD app (include ACA hostname)
+# Includes both Easy Auth callback and MSAL root URL redirects
 additional_redirect_uris = [
-  "https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/.auth/login/aad/callback"
+  "https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/.auth/login/aad/callback",
+  "https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/"
 ]

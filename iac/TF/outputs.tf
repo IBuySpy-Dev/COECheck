@@ -216,6 +216,11 @@ output "aca_app_hostname" {
   value       = try(azurerm_container_app.coecheck_aca.latest_revision_fqdn, null)
 }
 
+output "aca_app_url" {
+  description = "Full HTTPS URL of the Azure Container App"
+  value       = try("https://${azurerm_container_app.coecheck_aca.latest_revision_fqdn}", null)
+}
+
 # Principal ID used by ACA (user-assigned MI) for role assignments
 output "aca_identity_principal_id" {
   description = "Principal ID of the user-assigned managed identity used by ACA"
