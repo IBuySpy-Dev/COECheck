@@ -49,8 +49,8 @@ test('Comprehensive deployment validation', async ({ page }) => {
     // 3. Test navigation functionality
     console.log('🧭 Testing navigation...');
     
-    // Click on "New Assessment" link
-    const newAssessmentLink = page.locator('a').filter({ hasText: 'New Assessment' });
+    // Click on the navigation "New Assessment" link specifically
+    const newAssessmentLink = page.locator('a.nav-link').filter({ hasText: 'New Assessment' });
     await newAssessmentLink.click();
     await page.waitForTimeout(2000);
 
