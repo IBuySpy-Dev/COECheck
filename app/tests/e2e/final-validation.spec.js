@@ -7,9 +7,9 @@ test.describe('Deployment Validation Summary', () => {
     // Navigate to the deployed application
     await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/');
     
-    // Wait for page to load
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+    // Wait for page to load with shorter timeout
+    await page.waitForLoadState('networkidle', { timeout: 15000 });
+    await page.waitForTimeout(1000);
     
     const results = {
       pageLoad: false,
