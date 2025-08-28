@@ -458,6 +458,12 @@
                 // calculate an average with the sum and number of values
                 var sectionScore = +(sectionSum / sectionAnswers.length).toFixed(2);
             
+                // Handle Azure SE Skills assessment (L0-L400 scale) - normalize to 0-4 range
+                if ($scope.newAssessment.assessmentTypeId === 'azureseskills') {
+                    // Convert from 0-400 scale to 0-4 scale for consistency
+                    sectionScore = +(sectionScore / 100).toFixed(2);
+                }
+            
                 //if (isNaN(sectionScore)) {}
                 $scope.newAssessment.score[section] = sectionScore;
 
@@ -490,6 +496,12 @@
             
                 // calculate an average with the sum and number of values
                 var scoreOverall = +(sum / overallAnswers.length).toFixed(2);
+                
+                // Handle Azure SE Skills assessment (L0-L400 scale) - normalize to 0-4 range
+                if ($scope.newAssessment.assessmentTypeId === 'azureseskills') {
+                    // Convert from 0-400 scale to 0-4 scale for consistency
+                    scoreOverall = +(scoreOverall / 100).toFixed(2);
+                }
             
                 // update the newAssessment object
                 $scope.newAssessment.score.overall = scoreOverall;
