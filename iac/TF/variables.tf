@@ -184,6 +184,12 @@ variable "acr_sku" {
   default     = "Standard"
 }
 
+variable "acr_admin_enabled" {
+  description = "Enable admin user for Azure Container Registry (needed for some deployment tools)"
+  type        = bool
+  default     = true
+}
+
 variable "assign_acr_pull_to_webapp" {
   description = "Assign AcrPull role to the App's managed identity (for future container usage)"
   type        = bool

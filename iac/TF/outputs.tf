@@ -174,6 +174,18 @@ output "acr_resource_id" {
   value       = azurerm_container_registry.acr.id
 }
 
+output "acr_admin_username" {
+  description = "The admin username for the ACR (when admin is enabled)"
+  value       = azurerm_container_registry.acr.admin_username
+  sensitive   = true
+}
+
+output "acr_admin_password" {
+  description = "The admin password for the ACR (when admin is enabled)"
+  value       = azurerm_container_registry.acr.admin_password
+  sensitive   = true
+}
+
 output "github_oidc_federated_credential_ids" {
   description = "IDs of the created GitHub OIDC federated identity credentials"
   value       = var.enable_github_oidc ? [for c in azuread_application_federated_identity_credential.github : c.id] : []

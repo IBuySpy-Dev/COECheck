@@ -156,7 +156,7 @@ resource "azurerm_container_registry" "acr" {
   resource_group_name = module.resource_group.resource_group_name
   location            = var.location
   sku                 = var.acr_sku
-  admin_enabled       = false
+  admin_enabled       = var.acr_admin_enabled
 
   tags = merge(local.common_tags, { Purpose = "Container-Registry" })
 }
