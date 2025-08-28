@@ -181,5 +181,47 @@
         "description": "Customer and internal stakeholder relationship management"
       }
     ]
+  },
+  {
+    "id": "azureseskills",
+    "title": "FY26 Azure SE Skills Assessment",
+    "description": "Microsoft FY26 Azure Solutions Engineering Skills Framework assessment covering strategic pillars including compute, infrastructure, specialized workloads, data/AI, application development, and security",
+    "schema": "azureseskills/schemas/schema.json",
+    "isDefault": false,
+    "isActive": true,
+    "created": "2025-08-28T12:00:00Z",
+    "creator": "admin@test.com",
+    "sections": [
+      {
+        "key": "general_purpose_compute",
+        "title": "General Purpose Compute",
+        "description": "Linux and Windows compute services, virtual machines, and containerization"
+      },
+      {
+        "key": "infrastructure_monitoring", 
+        "title": "Infrastructure & Monitoring",
+        "description": "Infrastructure services, monitoring, observability, and operational excellence"
+      },
+      {
+        "key": "specialized_workloads",
+        "title": "Specialized Workloads", 
+        "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads"
+      },
+      {
+        "key": "data_ai_services",
+        "title": "Data & AI Services",
+        "description": "Artificial intelligence, analytics platforms, and database services"
+      },
+      {
+        "key": "application_development",
+        "title": "Application Development & Modernization",
+        "description": "App development, developer platform, and application modernization"
+      },
+      {
+        "key": "security_compliance", 
+        "title": "Security & Compliance",
+        "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel"
+      }
+    ]
   }
 ]

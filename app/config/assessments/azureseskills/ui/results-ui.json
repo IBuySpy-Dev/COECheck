@@ -1,0 +1,73 @@
+{
+  "title": "Azure SE Skills Assessment Results",
+  "description": "Your personalized skill development roadmap and recommendations",
+  "subtitle": "Assessment Completed Successfully",
+  "summary": {
+    "title": "Assessment Summary",
+    "completedDate": "Assessment completed on {date}",
+    "overallScore": "Overall Proficiency: {score}%",
+    "recommendations": "Based on your assessment, here are your personalized development recommendations"
+  },
+  "sections": [
+    {
+      "key": "azure_fundamentals",
+      "title": "Azure Fundamentals",
+      "description": "Your proficiency with Azure cloud fundamentals"
+    },
+    {
+      "key": "compute_services", 
+      "title": "Azure Compute Services",
+      "description": "Your expertise with Azure compute platforms"
+    },
+    {
+      "key": "data_analytics",
+      "title": "Data & Analytics", 
+      "description": "Your skills with Azure data and analytics services"
+    },
+    {
+      "key": "ai_machine_learning",
+      "title": "AI & Machine Learning",
+      "description": "Your expertise with Azure AI and ML capabilities"
+    },
+    {
+      "key": "security_identity",
+      "title": "Security & Identity",
+      "description": "Your knowledge of Azure security and identity services"
+    },
+    {
+      "key": "devops_automation", 
+      "title": "DevOps & Automation",
+      "description": "Your DevOps and automation proficiency"
+    },
+    {
+      "key": "customer_engagement",
+      "title": "Customer Engagement & Solutions",
+      "description": "Your customer-facing and solution design skills"
+    }
+  ],
+  "recommendations": {
+    "title": "Development Recommendations",
+    "description": "Personalized suggestions based on your assessment results",
+    "priority": {
+      "high": "High Priority Areas",
+      "medium": "Medium Priority Areas", 
+      "low": "Maintenance Areas"
+    }
+  },
+  "actions": {
+    "title": "Next Steps",
+    "items": [
+      "Review detailed recommendations for each skill area",
+      "Access learning resources and training materials",
+      "Create a personal development plan",
+      "Schedule follow-up assessments to track progress"
+    ]
+  },
+  "buttons": {
+    "print": "Print Results",
+    "download": "Download Report",
+    "retake": "Retake Assessment",
+    "newAssessment": "Start New Assessment",
+    "dashboard": "View Dashboard"
+  }
+}

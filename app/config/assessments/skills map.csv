@@ -1,0 +1,152 @@
+Source	FY26 Azure SCG.pptx																														Potential source	MSXI 2.0 - Enterprise ACR Service Level Subscription Details SL4 - Americas																																																																																														Strategic pillars	General Purpose Compute 	General Purpose Compute 	Other Services 	Other Services 	Other Services 	Other Services 	Other Services 	SAP	AVD	AVD	AI	AI	AI	Analytics	Analytics	Analytics	Core DBs 	Core DBs 		Build Apps	Build Apps	Developer Platform 		Modernize Apps 	Modernize Apps 	Network Security 	Network Security 	Defender for Cloud 	Sentinel		Service Comp Grouping	Linux Compute 	Windows Compute	Monitoring	Rest of Infra	Rest of Infra	Rest of Infra	Rest of Infra	SAP	Azure Virtual Desktop	Service Influencers	3P GPU	3P GPU	Azure OpenAI and Rest of Azure AI	Databricks	Fabric	Rest of Analytics	MySQL and PostgreSQL PaaS	Azure SQL Core 	Moderns DB 	Integration Services	Serverless and Supporting App Services	Developer Services and Platform	GitHub Copilot	App Platform Services	Container Services	Network Security	Security Copilot	Defender for Cloud 	Sentinel		Service Level 2	"Virtual Machines (excluding specialty VMs such as M / N Series)
+Virtual Machine Licenses
+Cloud Services (excluding SL4 Cloud Services H and Cloud Services MS)
+Specialized Compute (excluding SL4 BareMetal Infrastructure)"	"Virtual Machines (excluding specialty VMs such as M / N Series)
+Virtual Machine Licenses
+Cloud Services (excluding SL4 Cloud Services H and Cloud Services MS)
+Specialized Compute (excluding SL4 BareMetal Infrastructure)"	"Application Insights
+Azure Monitor
+Insight and Analytics
+Log Analytics
+Sentinel"	"Advanced Container Networking Services
+Application Gateway
+Azure Access Point
+Azure Bastion
+Azure DDOS Protection
+Azure DNS
+Azure Encrypted Transport
+Azure Firewall
+Azure Firewall Manager
+Azure Front Door Service
+Azure Orbital"	"Azure Programmable Connectivity
+Azure Route Server
+Bandwidth
+Cloud Connection Service
+Content Delivery Network
+ExpressRoute
+Footprint
+Load Balancer
+Microsoft Azure Internet Analyzer
+Microsoft Azure Peering Service
+NAT Gateway"	"Network Watcher
+Private Mobile Network
+Traffic Manager
+Virtual Network
+Virtual WAN
+VNet Gateway
+VNet Gateway
+VPN Gateway"	"Azure NetApp Files
+Backup
+Data Box
+Storage
+StorSimple"	"Cloud Services MS Series
+MS Series Dedicated Host
+MSv2 Series Dedicated Host
+SAP Embrace*
+SAP HANA on Azure Large Instances
+BareMetal Infrastructure, 
+Virtual Machines MS Series
+Virtual Machines MS Series Windows
+Virtual Machines MSv2 Series
+Virtual Machines MSv2 Series Windows
+Virtual Machines MdSv2 Series
+Virtual Machines MdSv2 Series Windows
+Virtual Machines Mbdsv3 Medium Memory Series Linux
+Virtual Machines Mdsv3 High Memory Series Linux
+"	"Virtual Machines
+Virtual Machines Licenses
+Windows Virtual Desktop"	"CITRIX.CLOUD.WVD
+Native WVD
+VMware.Horizon Cloud.AVD"	Virtual Machines	"Machine Learning Service (VMs), Machine Learning - DSVM, Machine Learning - Non DSVM, Azure Red Hat Openshift, AKS, AKS-ENGINE"	"Applied AI Services, Azure Bot Service, Azure Cognitive Search, Cognitive Services*, Virtual Machines, Machine Learning Studio, Azure Machine Learning, Virtual Machines Licenses"	"Data Share
+Databricks (IP+Compute)
+Event Hubs
+Azure API for FHIR
+HDInsight
+SQLDW / Synapse
+Stream Analytics"	Fabric	"Analysis Services
+Azure Purview
+Data Catalog
+Data Explorer (IP+Compute)
+Data Factory
+Data Lake Analytics 
+Data Lake Storage"	"Azure Database for MariaDB
+Azure Database for MySQL
+Azure Database for PostgreSQL (excl. SL4s w/ Azure Cosmos DB …)"	"SQL Managed Instance, SQL DB with Service Level 2 categories:
+SQL Database
+Virtual Machines Licenses (SL4: Azure Hybrid Benefit - Power BI Report Server), Virtual Machine Licenses, SQL PAYG
+SQL DEV, 
+SQL EXPRESS
+SQLServerBI-AnalysisServices
+SQLServerBI-PowerBI
+SQLServerBI-ReportingService, SQL BYOL Old
+SQL EE BYOL Old
+SQL SE BYOL Old
+SQL EE BYOL FY20
+SQL SE BYOL FY20"	"Azure Cosmos DB
+Azure Database for PostgreSQL  (SL4: Azure Cosmos DB For PostgreSQL…) 
+Azure Managed Instance for Apache Cassandra
+SQL Database (SL4: SQL Database - shared resource management, all SL4s including the word “Hyperscale”)"	"API Management
+API Center
+Event Grid
+Logic Apps
+Service Bus"	"App Configuration
+Azure Container Apps
+Calling
+Email
+Functions Durable Task Scheduler
+Network Traversal
+Phone Numbers
+Redis Cache
+Routing SignalR
+SMS
+Teams
+Test Base
+Voice"	"App Center, Azure DevOps, Azure Lab Services, Azure Load Testing, Microsoft Dev Box, Trusted Signing, Microsoft Playwright Testing, GitHub AE, GitHub"	GitHub Copilot	"Azure App Service
+Azure Spring Cloud
+Azure Stack Hub"	"AKS on Azure Stack HCI
+Azure Kubernetes Service1
+Container Instances, Container Registry
+Virtual Machines
+Virtual Machines Licenses"	"Azure Active Directory B2C
+Azure Active Directory B2X
+Microsoft Azure Cloud HSM
+Azure confidential ledger
+Managed CCF
+Azure Dedicated HSM
+Key Vault
+Key Vault HSM Pool
+Microsoft Azure Payment HSM
+Microsoft Entra External ID
+Microsoft Entra Domain Services
+Microsoft Entra Verified ID Premium
+Application Gateway WAF v2
+WAF Application Gateway
+Azure Bastion
+Azure DDOS Protection
+Azure Firewall
+Azure Firewall Manager
+Azure Front Door
+Azure Front Door Service
+Network Watcher"	Microsoft Security Copilot	"Microsoft Defender for IoT - Agentless
+Microsoft Defender for IoT - Managed IoT
+Defender External Attack Surface Management
+Defender for APIs
+Microsoft Defender CSPM
+Microsoft Defender for AI Services
+Microsoft Defender for App Service
+Microsoft Defender for Azure Cosmos DB
+Microsoft Defender for Container Registries
+Microsoft Defender for Containers
+Microsoft Defender for DNS
+Microsoft Defender for Key Vault
+Microsoft Defender for Kubernetes
+Microsoft Defender for MariaDB
+Microsoft Defender for MySQL
+Microsoft Defender for PostgreSQL
+Microsoft Defender for Resource Manager
+Microsoft Defender for Servers
+Microsoft Defender for SQL
+Microsoft Defender for Storage
+Microsoft Purview Data Compliance
+Microsoft Purview Data Security
+Microsoft Purview On-Demand Classification"	Sentinel	Joe Smith		L100	L300	L300	L300	L400																									Jane Smith		L200	L200	L0	L400	L0																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																															

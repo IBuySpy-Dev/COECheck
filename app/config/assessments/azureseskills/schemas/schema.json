@@ -1,0 +1,1169 @@
+{
+  "version": 1,
+  "values": {
+    "general_purpose_compute_linux": {
+      "name": "General Purpose Compute - Linux",
+      "description": "Linux Virtual Machines, Cloud Services, and Specialized Compute (excluding specialty VMs such as M/N Series)",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Linux compute services",
+        "suggestedActions": [
+          "Learn basic Linux administration concepts",
+          "Complete Azure Virtual Machines fundamentals training",
+          "Practice creating and managing Linux VMs"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-machines/linux/",
+          "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic understanding of Linux VMs and cloud services",
+        "suggestedActions": [
+          "Practice VM sizing and performance optimization",
+          "Learn about VM backup and disaster recovery",
+          "Understand Azure Hybrid Benefit for Linux workloads"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes",
+          "https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-introduction"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Can deploy and manage Linux compute resources effectively",
+        "suggestedActions": [
+          "Implement infrastructure as code for Linux workloads",
+          "Configure advanced networking for Linux VMs",
+          "Optimize costs and performance monitoring"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/",
+          "https://learn.microsoft.com/en-us/azure/virtual-network/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Advanced expertise in Linux compute architecture and optimization",
+        "suggestedActions": [
+          "Design scalable Linux compute solutions",
+          "Implement advanced security and compliance",
+          "Lead complex migration projects"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/security/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Expert-level Linux compute architecture and thought leadership",
+        "suggestedActions": [
+          "Develop custom solutions and integrations",
+          "Mentor and train other engineers",
+          "Contribute to architectural standards and best practices"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "general_purpose_compute_windows": {
+      "name": "General Purpose Compute - Windows",
+      "description": "Windows Virtual Machines, Cloud Services, and Specialized Compute (excluding specialty VMs such as M/N Series)",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Windows compute services",
+        "suggestedActions": [
+          "Learn Windows Server administration basics",
+          "Complete Azure Virtual Machines fundamentals training",
+          "Practice creating and managing Windows VMs"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/",
+          "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic understanding of Windows VMs and cloud services",
+        "suggestedActions": [
+          "Learn Active Directory integration with Azure",
+          "Practice VM domain joining and management",
+          "Understand Windows licensing in Azure"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/active-directory-domain-services/",
+          "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/hybrid-use-benefit-licensing"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Can deploy and manage Windows compute resources effectively",
+        "suggestedActions": [
+          "Implement Group Policy in Azure environments",
+          "Configure Windows Update management",
+          "Optimize Windows workloads for cloud"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/automation/update-management/",
+          "https://learn.microsoft.com/en-us/azure/governance/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Advanced expertise in Windows compute architecture",
+        "suggestedActions": [
+          "Design hybrid Windows environments",
+          "Implement advanced security policies",
+          "Lead Windows migration strategies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/security/fundamentals/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Expert-level Windows compute architecture and leadership",
+        "suggestedActions": [
+          "Design enterprise Windows solutions",
+          "Develop automation and management tools",
+          "Lead organizational Windows cloud strategy"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "monitoring": {
+      "name": "Monitoring",
+      "description": "Application Insights, Azure Monitor, Insight and Analytics, Log Analytics, Sentinel",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Azure monitoring services",
+        "suggestedActions": [
+          "Learn Azure Monitor fundamentals",
+          "Practice creating basic alerts and dashboards",
+          "Understand log collection basics"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/",
+          "https://learn.microsoft.com/en-us/training/modules/intro-to-azure-monitor/"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic monitoring setup and alert configuration",
+        "suggestedActions": [
+          "Configure Application Insights for applications",
+          "Create custom dashboards and workbooks",
+          "Learn KQL (Kusto Query Language) basics"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview",
+          "https://learn.microsoft.com/en-us/azure/data-explorer/kusto/query/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Comprehensive monitoring solutions and analytics",
+        "suggestedActions": [
+          "Implement Log Analytics workspaces strategy",
+          "Configure advanced alerting and automation",
+          "Integrate monitoring with ITSM systems"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Advanced monitoring architecture and optimization",
+        "suggestedActions": [
+          "Design enterprise monitoring strategies",
+          "Implement custom metrics and telemetry",
+          "Optimize monitoring costs and performance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/best-practices",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/usage-estimated-costs"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Expert monitoring architecture and observability leadership",
+        "suggestedActions": [
+          "Lead observability transformation initiatives",
+          "Develop monitoring standards and practices",
+          "Architect complex multi-cloud monitoring solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/devops/monitoring",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "infrastructure_services": {
+      "name": "Infrastructure Services",
+      "description": "Networking (Firewall, Load Balancer, VPN), Storage (Azure NetApp Files, Backup, Data Box, Storage), and Infrastructure services",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Azure infrastructure services",
+        "suggestedActions": [
+          "Learn Azure networking fundamentals",
+          "Practice creating virtual networks and subnets",
+          "Understand Azure storage account basics"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-network/",
+          "https://learn.microsoft.com/en-us/azure/storage/"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic infrastructure services deployment and management",
+        "suggestedActions": [
+          "Configure network security groups and firewalls",
+          "Implement load balancing solutions",
+          "Set up VPN and ExpressRoute connections"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/firewall/",
+          "https://learn.microsoft.com/en-us/azure/load-balancer/",
+          "https://learn.microsoft.com/en-us/azure/expressroute/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Comprehensive infrastructure architecture and optimization",
+        "suggestedActions": [
+          "Design hub-and-spoke network topologies",
+          "Implement advanced storage solutions",
+          "Configure disaster recovery strategies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/hybrid-networking/hub-spoke",
+          "https://learn.microsoft.com/en-us/azure/site-recovery/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Advanced infrastructure design and enterprise architecture",
+        "suggestedActions": [
+          "Lead infrastructure modernization projects",
+          "Implement zero-trust network architectures",
+          "Design multi-region infrastructure solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/security/zero-trust/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Expert infrastructure architect and strategic advisor",
+        "suggestedActions": [
+          "Define organizational infrastructure standards",
+          "Lead cloud-first infrastructure strategies",
+          "Mentor infrastructure engineering teams"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "sap": {
+      "name": "SAP on Azure",
+      "description": "SAP HANA on Azure Large Instances, BareMetal Infrastructure, MS Series VMs, and SAP Embrace solutions",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with SAP on Azure",
+        "suggestedActions": [
+          "Learn SAP basics and architecture",
+          "Understand SAP deployment models on Azure",
+          "Study SAP certification requirements"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/sap/",
+          "https://learn.microsoft.com/en-us/azure/sap/workloads/get-started"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic SAP on Azure deployment capabilities",
+        "suggestedActions": [
+          "Practice SAP system deployments",
+          "Learn SAP HANA sizing and configuration",
+          "Understand SAP licensing on Azure"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/sap/workloads/hana-overview-architecture",
+          "https://learn.microsoft.com/en-us/azure/sap/workloads/planning-guide"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced SAP architecture and optimization",
+        "suggestedActions": [
+          "Implement SAP high availability solutions",
+          "Configure SAP disaster recovery",
+          "Optimize SAP performance on Azure"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/sap/workloads/sap-high-availability-guide",
+          "https://learn.microsoft.com/en-us/azure/sap/workloads/dbms_guide_general"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert SAP solution architecture",
+        "suggestedActions": [
+          "Design enterprise SAP landscapes",
+          "Lead SAP migration strategies",
+          "Implement SAP automation and DevOps"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/sap/workloads/",
+          "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/apps/sap-production"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "SAP on Azure thought leader and strategic advisor",
+        "suggestedActions": [
+          "Define SAP cloud strategy for organizations",
+          "Lead complex SAP transformation projects",
+          "Contribute to SAP on Azure community and standards"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/sap/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/sap/"
+        ]
+      }
+    },
+    "azure_virtual_desktop": {
+      "name": "Azure Virtual Desktop (AVD)",
+      "description": "Virtual Machines, Windows Virtual Desktop, CITRIX.CLOUD.WVD, Native WVD, VMware Horizon Cloud on AVD",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Azure Virtual Desktop",
+        "suggestedActions": [
+          "Learn VDI concepts and Azure Virtual Desktop basics",
+          "Practice creating host pools and session hosts",
+          "Understand AVD licensing and pricing"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/",
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/overview"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic AVD deployment and management",
+        "suggestedActions": [
+          "Configure user profiles and app publishing",
+          "Implement FSLogix profile management",
+          "Set up basic monitoring and troubleshooting"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/fslogix-overview",
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/publish-apps"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced AVD architecture and optimization",
+        "suggestedActions": [
+          "Implement multi-region AVD deployments",
+          "Configure advanced security and compliance",
+          "Optimize user experience and performance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/security-guide",
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/performance-diagnostics"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert AVD solution design and enterprise deployment",
+        "suggestedActions": [
+          "Design enterprise AVD architectures",
+          "Lead digital workspace transformation",
+          "Implement advanced automation and management"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/wvd/windows-virtual-desktop",
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/autoscale-scaling-plan"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "AVD thought leader and strategic digital workspace advisor",
+        "suggestedActions": [
+          "Define organizational digital workspace strategy",
+          "Lead complex AVD implementations",
+          "Contribute to AVD community and best practices"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/wvd/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "artificial_intelligence": {
+      "name": "Artificial Intelligence",
+      "description": "Azure OpenAI, Applied AI Services, Azure Bot Service, Cognitive Search, Cognitive Services, Machine Learning, Virtual Machines (GPU)",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Azure AI services",
+        "suggestedActions": [
+          "Learn AI and machine learning fundamentals",
+          "Explore Azure Cognitive Services",
+          "Practice with Azure OpenAI Service"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cognitive-services/",
+          "https://learn.microsoft.com/en-us/azure/cognitive-services/openai/"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic AI service implementation and integration",
+        "suggestedActions": [
+          "Build applications with Cognitive Services APIs",
+          "Configure Azure Machine Learning workspaces",
+          "Implement basic chatbot solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/machine-learning/",
+          "https://learn.microsoft.com/en-us/azure/bot-service/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced AI solution development and MLOps",
+        "suggestedActions": [
+          "Implement MLOps pipelines and model management",
+          "Configure responsible AI practices",
+          "Build custom AI solutions with Azure ML"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/machine-learning/concept-ml-pipelines",
+          "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert AI architecture and enterprise AI strategy",
+        "suggestedActions": [
+          "Design enterprise AI platforms",
+          "Lead AI transformation initiatives",
+          "Implement advanced AI governance frameworks"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/",
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/innovate/ai/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "AI thought leader and strategic AI advisor",
+        "suggestedActions": [
+          "Define organizational AI strategy",
+          "Lead cutting-edge AI research and implementation",
+          "Mentor AI engineering teams and communities"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "analytics": {
+      "name": "Analytics",
+      "description": "Databricks, Microsoft Fabric, SQLDW/Synapse, Data Factory, Data Lake Analytics, Analysis Services, Azure Purview, Data Explorer",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Azure analytics services",
+        "suggestedActions": [
+          "Learn data analytics fundamentals",
+          "Explore Azure Synapse Analytics",
+          "Practice with Azure Data Factory"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/synapse-analytics/",
+          "https://learn.microsoft.com/en-us/azure/data-factory/"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic analytics platform deployment and data pipelines",
+        "suggestedActions": [
+          "Build ETL/ELT pipelines with Data Factory",
+          "Configure Azure Databricks clusters",
+          "Implement basic reporting solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/databricks/",
+          "https://learn.microsoft.com/en-us/fabric/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced analytics architecture and data engineering",
+        "suggestedActions": [
+          "Design modern data warehouse solutions",
+          "Implement real-time analytics pipelines",
+          "Configure advanced security and governance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/data-guide/",
+          "https://learn.microsoft.com/en-us/azure/purview/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert analytics solution design and data strategy",
+        "suggestedActions": [
+          "Lead enterprise data platform modernization",
+          "Design lakehouse architectures",
+          "Implement advanced analytics and BI solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/modern-data-warehouse",
+          "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/data/data-warehouse"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Analytics thought leader and strategic data advisor",
+        "suggestedActions": [
+          "Define organizational data strategy",
+          "Lead complex data transformation projects",
+          "Contribute to analytics community and standards"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/data-management/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "core_databases": {
+      "name": "Core Databases",
+      "description": "Azure SQL Database, SQL Managed Instance, MySQL, PostgreSQL PaaS, and Modern Databases (Cosmos DB, Managed Instance for Apache Cassandra)",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Azure database services",
+        "suggestedActions": [
+          "Learn database fundamentals and SQL basics",
+          "Explore Azure SQL Database offerings",
+          "Practice database deployment and management"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-sql/",
+          "https://learn.microsoft.com/en-us/azure/mysql/",
+          "https://learn.microsoft.com/en-us/azure/postgresql/"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic database deployment and administration",
+        "suggestedActions": [
+          "Configure database backup and recovery",
+          "Implement basic security and compliance",
+          "Monitor database performance and optimization"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-sql/database/",
+          "https://learn.microsoft.com/en-us/azure/cosmos-db/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced database architecture and optimization",
+        "suggestedActions": [
+          "Design high availability database solutions",
+          "Implement database migration strategies",
+          "Configure advanced security and encryption"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-sql/migration-guides/",
+          "https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert database solution design and data architecture",
+        "suggestedActions": [
+          "Lead database modernization projects",
+          "Design multi-region database architectures",
+          "Implement advanced data governance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/data-guide/",
+          "https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/globally-distributed-mission-critical-applications-using-cosmos-db"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Database thought leader and strategic data platform advisor",
+        "suggestedActions": [
+          "Define organizational database strategy",
+          "Lead complex database transformation initiatives",
+          "Mentor database engineering teams"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "build_apps": {
+      "name": "Build Apps",
+      "description": "Integration Services (API Management, Event Grid, Logic Apps, Service Bus), Serverless and Supporting App Services (Functions, Redis Cache, SignalR)",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Azure application development services",
+        "suggestedActions": [
+          "Learn Azure App Service fundamentals",
+          "Explore Azure Functions serverless computing",
+          "Practice building and deploying web applications"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/app-service/",
+          "https://learn.microsoft.com/en-us/azure/azure-functions/"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic application development and deployment",
+        "suggestedActions": [
+          "Implement CI/CD pipelines for applications",
+          "Configure application monitoring and logging",
+          "Build integration solutions with Logic Apps"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/logic-apps/",
+          "https://learn.microsoft.com/en-us/azure/api-management/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced application architecture and microservices",
+        "suggestedActions": [
+          "Design microservices architectures",
+          "Implement event-driven solutions",
+          "Configure advanced security and authentication"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/microservices/",
+          "https://learn.microsoft.com/en-us/azure/event-grid/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert application platform design and cloud-native architecture",
+        "suggestedActions": [
+          "Lead application modernization initiatives",
+          "Design enterprise application platforms",
+          "Implement advanced DevOps and automation"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Application platform thought leader and strategic advisor",
+        "suggestedActions": [
+          "Define organizational application strategy",
+          "Lead digital transformation initiatives",
+          "Mentor development teams and communities"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "developer_platform": {
+      "name": "Developer Platform",
+      "description": "Developer Services (Azure DevOps, Azure Lab Services, Microsoft Dev Box, GitHub), GitHub Copilot",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with developer platform services",
+        "suggestedActions": [
+          "Learn Azure DevOps fundamentals",
+          "Explore GitHub and version control basics",
+          "Practice setting up development environments"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/devops/",
+          "https://docs.github.com/en/get-started"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic development platform setup and usage",
+        "suggestedActions": [
+          "Configure CI/CD pipelines in Azure DevOps",
+          "Set up GitHub repositories and workflows",
+          "Use GitHub Copilot for code assistance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/devops/pipelines/",
+          "https://docs.github.com/en/copilot"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced development workflows and automation",
+        "suggestedActions": [
+          "Implement advanced DevOps practices",
+          "Configure security and compliance pipelines",
+          "Optimize development team productivity"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/devops/learn/",
+          "https://learn.microsoft.com/en-us/azure/dev-box/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert development platform architecture and strategy",
+        "suggestedActions": [
+          "Design enterprise development platforms",
+          "Lead DevOps transformation initiatives",
+          "Implement advanced security and governance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/devops/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Development platform thought leader and strategic advisor",
+        "suggestedActions": [
+          "Define organizational development strategy",
+          "Lead complex platform transformations",
+          "Mentor development teams and communities"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "modernize_apps": {
+      "name": "Modernize Apps",
+      "description": "App Platform Services (Azure App Service, Azure Spring Cloud, Azure Stack Hub), Container Services (AKS, Container Instances, Container Registry)",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with containerization and app modernization",
+        "suggestedActions": [
+          "Learn containerization fundamentals with Docker",
+          "Explore Azure Kubernetes Service (AKS)",
+          "Practice container deployment and management"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/aks/",
+          "https://learn.microsoft.com/en-us/azure/container-instances/"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic containerization and Kubernetes deployment",
+        "suggestedActions": [
+          "Build and deploy containerized applications",
+          "Configure AKS clusters and node pools",
+          "Implement basic container security practices"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/container-registry/",
+          "https://learn.microsoft.com/en-us/azure/aks/security-concepts"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced container orchestration and cloud-native patterns",
+        "suggestedActions": [
+          "Implement service mesh and advanced networking",
+          "Configure GitOps and advanced CI/CD",
+          "Design scalable container architectures"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/aks/servicemesh-istio-about",
+          "https://learn.microsoft.com/en-us/azure/aks/deployment-center-launcher"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert container platform design and modernization strategy",
+        "suggestedActions": [
+          "Lead application modernization projects",
+          "Design enterprise container platforms",
+          "Implement advanced observability and governance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/devops/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Container platform thought leader and modernization advisor",
+        "suggestedActions": [
+          "Define organizational modernization strategy",
+          "Lead complex transformation initiatives",
+          "Contribute to container and cloud-native communities"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "network_security": {
+      "name": "Network Security",
+      "description": "Azure AD B2C/B2X, Azure Firewall, Bastion, DDoS Protection, Front Door, Key Vault, Application Gateway WAF, Network Security services",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Azure network security",
+        "suggestedActions": [
+          "Learn network security fundamentals",
+          "Explore Azure Firewall and NSG concepts",
+          "Practice basic network security configuration"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/firewall/",
+          "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic network security implementation and management",
+        "suggestedActions": [
+          "Configure Application Gateway with WAF",
+          "Implement DDoS protection strategies",
+          "Set up basic network monitoring and alerting"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/application-gateway/",
+          "https://learn.microsoft.com/en-us/azure/ddos-protection/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced network security architecture and threat protection",
+        "suggestedActions": [
+          "Design zero-trust network architectures",
+          "Implement advanced threat detection",
+          "Configure network segmentation strategies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/security/zero-trust/",
+          "https://learn.microsoft.com/en-us/azure/security/fundamentals/network-best-practices"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert network security design and enterprise protection",
+        "suggestedActions": [
+          "Lead network security transformation",
+          "Design enterprise security architectures",
+          "Implement advanced compliance frameworks"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/security/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Network security thought leader and strategic advisor",
+        "suggestedActions": [
+          "Define organizational security strategy",
+          "Lead complex security transformations",
+          "Mentor security engineering teams"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "security_copilot": {
+      "name": "Microsoft Security Copilot",
+      "description": "AI-powered security analysis and threat intelligence platform",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Microsoft Security Copilot",
+        "suggestedActions": [
+          "Learn AI-assisted security fundamentals",
+          "Explore Security Copilot capabilities",
+          "Practice basic security analysis workflows"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/security-copilot/",
+          "https://learn.microsoft.com/en-us/security-copilot/microsoft-security-copilot"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic Security Copilot usage and analysis",
+        "suggestedActions": [
+          "Configure Security Copilot workspaces",
+          "Implement basic threat analysis workflows",
+          "Integrate with security tools and platforms"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/security-copilot/get-started-security-copilot",
+          "https://learn.microsoft.com/en-us/security-copilot/prompting-security-copilot"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced AI-assisted security operations",
+        "suggestedActions": [
+          "Develop custom security analysis workflows",
+          "Implement automated threat response",
+          "Configure advanced threat intelligence integration"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/security-copilot/integrate-plugins",
+          "https://learn.microsoft.com/en-us/security-copilot/incidents-copilot"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert AI-powered security architecture",
+        "suggestedActions": [
+          "Design enterprise AI security strategies",
+          "Lead AI-assisted security transformations",
+          "Implement advanced security automation"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/security/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "AI security thought leader and strategic advisor",
+        "suggestedActions": [
+          "Define organizational AI security strategy",
+          "Lead complex security AI implementations",
+          "Contribute to AI security community and standards"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "defender_for_cloud": {
+      "name": "Microsoft Defender for Cloud",
+      "description": "Defender CSPM, Defender for Servers/Containers/Databases/Storage/App Service/Key Vault, Microsoft Purview Data Security",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Microsoft Defender for Cloud",
+        "suggestedActions": [
+          "Learn cloud security fundamentals",
+          "Explore Microsoft Defender for Cloud capabilities",
+          "Practice basic security assessment and monitoring"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/",
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic cloud security posture management and threat protection",
+        "suggestedActions": [
+          "Configure security policies and recommendations",
+          "Implement threat protection for workloads",
+          "Set up security alerts and notifications"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/security-policy-concept",
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-overview"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced cloud security management and compliance",
+        "suggestedActions": [
+          "Implement advanced threat hunting",
+          "Configure compliance dashboards",
+          "Integrate with SIEM and security workflows"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/regulatory-compliance-dashboard",
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/workflow-automation"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert cloud security architecture and advanced protection",
+        "suggestedActions": [
+          "Design enterprise cloud security strategies",
+          "Lead security transformation initiatives",
+          "Implement advanced security automation"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/security/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Cloud security thought leader and strategic advisor",
+        "suggestedActions": [
+          "Define organizational cloud security strategy",
+          "Lead complex security transformations",
+          "Contribute to cloud security community and standards"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    },
+    "sentinel": {
+      "name": "Microsoft Sentinel",
+      "description": "Cloud-native SIEM, Security Orchestration, Automated Response, and Threat Intelligence",
+      "level_0": {
+        "value": 0,
+        "description": "No experience with Microsoft Sentinel",
+        "suggestedActions": [
+          "Learn SIEM fundamentals and security operations",
+          "Explore Microsoft Sentinel capabilities",
+          "Practice basic log ingestion and analysis"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/sentinel/",
+          "https://learn.microsoft.com/en-us/azure/sentinel/overview"
+        ]
+      },
+      "level_100": {
+        "value": 100,
+        "description": "Basic SIEM deployment and security monitoring",
+        "suggestedActions": [
+          "Configure data connectors and log sources",
+          "Create basic analytics rules and alerts",
+          "Implement incident response workflows"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/sentinel/connect-data-sources",
+          "https://learn.microsoft.com/en-us/azure/sentinel/detect-threats-built-in"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Advanced threat detection and security operations",
+        "suggestedActions": [
+          "Develop custom analytics rules and hunting queries",
+          "Implement SOAR and automation playbooks",
+          "Configure advanced threat intelligence integration"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/sentinel/hunting",
+          "https://learn.microsoft.com/en-us/azure/sentinel/automate-responses-with-playbooks"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Expert security operations and SOC architecture",
+        "suggestedActions": [
+          "Design enterprise SOC architectures",
+          "Lead security operations transformation",
+          "Implement advanced threat hunting programs"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/sentinel/best-practices"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Security operations thought leader and strategic advisor",
+        "suggestedActions": [
+          "Define organizational security operations strategy",
+          "Lead complex SOC transformations",
+          "Contribute to security community and threat intelligence"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      }
+    }
+  },
+  "groups": [
+    {
+      "name": "Compute Services",
+      "description": "Virtual machines, containers, and compute platforms",
+      "values": [
+        "general_purpose_compute_linux",
+        "general_purpose_compute_windows"
+      ]
+    },
+    {
+      "name": "Infrastructure & Monitoring",
+      "description": "Core infrastructure, networking, storage, and monitoring services", 
+      "values": [
+        "monitoring",
+        "infrastructure_services"
+      ]
+    },
+    {
+      "name": "Specialized Workloads",
+      "description": "SAP and Azure Virtual Desktop specialized workloads",
+      "values": [
+        "sap",
+        "azure_virtual_desktop"
+      ]
+    },
+    {
+      "name": "Data & AI",
+      "description": "Artificial intelligence, analytics, and database services",
+      "values": [
+        "artificial_intelligence",
+        "analytics",
+        "core_databases"
+      ]
+    },
+    {
+      "name": "Application Development",
+      "description": "Building, modernizing, and deploying applications with Azure services",
+      "values": [
+        "build_apps",
+        "developer_platform", 
+        "modernize_apps"
+      ]
+    },
+    {
+      "name": "Security & Compliance",
+      "description": "Network security, cloud security, and threat protection",
+      "values": [
+        "network_security",
+        "security_copilot",
+        "defender_for_cloud",
+        "sentinel"
+      ]
+    }
+  ],
+  "instructions": {
+    "short": "Rate your experience with each Azure Solutions Engineering skill area using the scale: L0 (No experience), L100 (Basic), L200 (Intermediate), L300 (Advanced), L400 (Expert).",
+    "long": "This assessment evaluates your expertise across the key Azure Solutions Engineering competency areas based on Microsoft's FY26 Azure Skills framework. For each skill area, select the level that best represents your current knowledge and hands-on experience:\n\n• **L0**: No experience or knowledge in this area\n• **L100**: Basic understanding with limited hands-on experience\n• **L200**: Solid understanding with practical implementation experience\n• **L300**: Advanced expertise with complex solution design capabilities\n• **L400**: Expert-level knowledge with thought leadership and strategic advisory skills\n\nBe honest in your self-assessment - this will help identify development opportunities and create personalized learning paths to advance your Azure Solutions Engineering capabilities."
+  }
+}

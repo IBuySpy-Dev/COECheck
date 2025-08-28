@@ -1,0 +1,74 @@
+{
+  "title": "New Azure SE Skills Assessment",
+  "description": "Create a new assessment to evaluate Azure Solutions Engineering skills based on the FY26 skills framework",
+  "subtitle": "FY26 Azure Solutions Engineering Skills Assessment",
+  "instructions": "This assessment will evaluate your proficiency across key Azure Solutions Engineering competencies based on Microsoft's FY26 skills framework, including compute services, infrastructure, specialized workloads, data & AI, application development, and security.",
+  "form": {
+    "title": {
+      "label": "Assessment Title",
+      "placeholder": "Enter a descriptive title for this assessment",
+      "required": true,
+      "helpText": "Choose a title that identifies the purpose and scope of this assessment"
+    },
+    "description": {
+      "label": "Assessment Description",
+      "placeholder": "Describe the goals and context for this assessment",
+      "required": false,
+      "helpText": "Optional description to provide context about why you're taking this assessment"
+    },
+    "assessmentType": {
+      "label": "Assessment Type",
+      "value": "azureseskills",
+      "readonly": true
+    }
+  },
+  "buttons": {
+    "create": "Create Assessment",
+    "cancel": "Cancel",
+    "back": "Back to Assessments"
+  },
+  "validation": {
+    "title": {
+      "required": "Assessment title is required",
+      "minLength": "Title must be at least 3 characters long",
+      "maxLength": "Title cannot exceed 100 characters"
+    }
+  },
+  "sections": [
+    {
+      "key": "azure_fundamentals",
+      "title": "Azure Fundamentals",
+      "description": "Core knowledge of Azure cloud concepts, services, and architectural principles"
+    },
+    {
+      "key": "compute_services", 
+      "title": "Compute Services",
+      "description": "Expertise in Azure compute options including VMs, App Services, containers, and serverless"
+    },
+    {
+      "key": "data_analytics",
+      "title": "Data & Analytics", 
+      "description": "Skills in Azure data services, analytics platforms, and business intelligence"
+    },
+    {
+      "key": "ai_machine_learning",
+      "title": "AI & Machine Learning",
+      "description": "Expertise in Azure AI services, ML platforms, and cognitive computing"
+    },
+    {
+      "key": "security_identity",
+      "title": "Security & Identity",
+      "description": "Knowledge of Azure security services, identity management, and compliance"
+    },
+    {
+      "key": "devops_automation", 
+      "title": "DevOps & Automation",
+      "description": "Skills in Azure DevOps, CI/CD pipelines, and infrastructure automation"
+    },
+    {
+      "key": "customer_engagement",
+      "title": "Customer Engagement",
+      "description": "Skills in customer interaction, solution design, and technical sales"
+    }
+  ]
+}

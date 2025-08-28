@@ -1,0 +1,254 @@
+{
+    "skilling_plan": [
+        {
+            "category_name": "General Purpose Compute",
+            "actions": [
+                {
+                    "action": "Master Linux and Windows Virtual Machines, Cloud Services, and Specialized Compute services (excluding specialty VMs like M/N Series). Understand VM sizing, licensing, and optimization strategies.",
+                    "resources": [
+                        {
+                            "title": "Azure Virtual Machines Documentation",
+                            "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/"
+                        },
+                        {
+                            "title": "Azure Hybrid Benefit",
+                            "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/hybrid-use-benefit-licensing"
+                        }
+                    ],
+                    "customer_facing": "Design and implement VM solutions for customer workloads. Conduct sizing assessments and migration planning sessions. Help customers optimize compute costs through proper VM selection and Azure Hybrid Benefit utilization."
+                },
+                {
+                    "action": "Develop expertise in infrastructure as code (IaC) for compute deployments using ARM templates, Bicep, and automation tools.",
+                    "resources": [
+                        {
+                            "title": "Azure Resource Manager and Bicep",
+                            "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/"
+                        },
+                        {
+                            "title": "Azure Automation",
+                            "url": "https://learn.microsoft.com/en-us/azure/automation/"
+                        }
+                    ],
+                    "customer_facing": "Lead infrastructure automation workshops and help customers implement repeatable, scalable deployment processes. Create reusable templates and automation scripts for common compute scenarios."
+                }
+            ]
+        },
+        {
+            "category_name": "Infrastructure Services & Monitoring",
+            "actions": [
+                {
+                    "action": "Master Azure networking services including VNet, Load Balancer, Application Gateway, Firewall, VPN Gateway, ExpressRoute, and storage services like Azure NetApp Files, Backup, and Storage.",
+                    "resources": [
+                        {
+                            "title": "Azure Networking Documentation",
+                            "url": "https://learn.microsoft.com/en-us/azure/networking/"
+                        },
+                        {
+                            "title": "Azure Storage Documentation",
+                            "url": "https://learn.microsoft.com/en-us/azure/storage/"
+                        }
+                    ],
+                    "customer_facing": "Design network architectures and storage solutions for customer environments. Conduct network security assessments and help customers implement hybrid connectivity solutions."
+                },
+                {
+                    "action": "Develop expertise in Azure Monitor, Application Insights, Log Analytics, and monitoring strategies for comprehensive observability.",
+                    "resources": [
+                        {
+                            "title": "Azure Monitor Documentation",
+                            "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/"
+                        },
+                        {
+                            "title": "KQL (Kusto Query Language)",
+                            "url": "https://learn.microsoft.com/en-us/azure/data-explorer/kusto/query/"
+                        }
+                    ],
+                    "customer_facing": "Implement monitoring and alerting strategies for customer workloads. Create custom dashboards and teach customers KQL for log analysis and troubleshooting."
+                }
+            ]
+        },
+        {
+            "category_name": "Specialized Workloads",
+            "actions": [
+                {
+                    "action": "Master SAP on Azure including HANA Large Instances, BareMetal Infrastructure, MS Series VMs, and SAP Embrace solutions for enterprise SAP deployments.",
+                    "resources": [
+                        {
+                            "title": "SAP on Azure Documentation",
+                            "url": "https://learn.microsoft.com/en-us/azure/sap/"
+                        },
+                        {
+                            "title": "SAP HANA Large Instances",
+                            "url": "https://learn.microsoft.com/en-us/azure/sap/large-instances/"
+                        }
+                    ],
+                    "customer_facing": "Lead SAP migration and modernization projects. Conduct SAP on Azure architectural reviews and help customers plan their SAP cloud journey with proper sizing and high availability configurations."
+                },
+                {
+                    "action": "Develop expertise in Azure Virtual Desktop (AVD) including native WVD, CITRIX.CLOUD.WVD, and VMware Horizon Cloud on AVD for virtual desktop solutions.",
+                    "resources": [
+                        {
+                            "title": "Azure Virtual Desktop Documentation",
+                            "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/"
+                        },
+                        {
+                            "title": "FSLogix Profile Management",
+                            "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/fslogix-overview"
+                        }
+                    ],
+                    "customer_facing": "Design and implement virtual desktop infrastructure solutions for customers. Lead digital workspace transformation initiatives and help customers optimize user experience and costs."
+                }
+            ]
+        },
+        {
+            "category_name": "Data & AI Services",
+            "actions": [
+                {
+                    "action": "Master Azure AI services including Azure OpenAI, Applied AI Services, Cognitive Services, Machine Learning, and GPU-enabled VMs for AI workloads.",
+                    "resources": [
+                        {
+                            "title": "Azure OpenAI Service",
+                            "url": "https://learn.microsoft.com/en-us/azure/cognitive-services/openai/"
+                        },
+                        {
+                            "title": "Azure Machine Learning",
+                            "url": "https://learn.microsoft.com/en-us/azure/machine-learning/"
+                        }
+                    ],
+                    "customer_facing": "Help customers implement AI solutions and develop responsible AI practices. Conduct AI readiness assessments and design machine learning platforms for enterprise AI initiatives."
+                },
+                {
+                    "action": "Develop expertise in analytics platforms including Databricks, Microsoft Fabric, Synapse Analytics, Data Factory, Data Explorer, and Purview for modern data architectures.",
+                    "resources": [
+                        {
+                            "title": "Azure Synapse Analytics",
+                            "url": "https://learn.microsoft.com/en-us/azure/synapse-analytics/"
+                        },
+                        {
+                            "title": "Microsoft Fabric",
+                            "url": "https://learn.microsoft.com/en-us/fabric/"
+                        }
+                    ],
+                    "customer_facing": "Lead data platform modernization projects and help customers implement modern data architectures. Design lakehouse solutions and implement data governance frameworks."
+                },
+                {
+                    "action": "Master database services including Azure SQL, MySQL, PostgreSQL, Cosmos DB, and Managed Instance for Apache Cassandra for diverse data needs.",
+                    "resources": [
+                        {
+                            "title": "Azure SQL Documentation",
+                            "url": "https://learn.microsoft.com/en-us/azure/azure-sql/"
+                        },
+                        {
+                            "title": "Azure Cosmos DB",
+                            "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/"
+                        }
+                    ],
+                    "customer_facing": "Design database solutions for customer applications and help with database migration strategies. Implement high availability and disaster recovery solutions for mission-critical databases."
+                }
+            ]
+        },
+        {
+            "category_name": "Application Development & Modernization",
+            "actions": [
+                {
+                    "action": "Master integration services (API Management, Event Grid, Logic Apps, Service Bus) and serverless/supporting app services (Functions, Redis Cache, SignalR) for building modern applications.",
+                    "resources": [
+                        {
+                            "title": "Azure Integration Services",
+                            "url": "https://learn.microsoft.com/en-us/azure/logic-apps/"
+                        },
+                        {
+                            "title": "Azure Functions",
+                            "url": "https://learn.microsoft.com/en-us/azure/azure-functions/"
+                        }
+                    ],
+                    "customer_facing": "Help customers modernize applications with microservices architectures and event-driven patterns. Design integration solutions and implement serverless computing strategies."
+                },
+                {
+                    "action": "Develop expertise in developer services (Azure DevOps, GitHub, Dev Box, Load Testing) and GitHub Copilot for enhancing developer productivity.",
+                    "resources": [
+                        {
+                            "title": "Azure DevOps Documentation",
+                            "url": "https://learn.microsoft.com/en-us/azure/devops/"
+                        },
+                        {
+                            "title": "GitHub Copilot",
+                            "url": "https://docs.github.com/en/copilot"
+                        }
+                    ],
+                    "customer_facing": "Lead DevOps transformation initiatives and help customers implement CI/CD pipelines. Conduct developer productivity assessments and implement modern development practices."
+                },
+                {
+                    "action": "Master container services (AKS, Container Instances, Container Registry) and app platform services (App Service, Azure Spring Cloud, Azure Stack Hub) for application modernization.",
+                    "resources": [
+                        {
+                            "title": "Azure Kubernetes Service",
+                            "url": "https://learn.microsoft.com/en-us/azure/aks/"
+                        },
+                        {
+                            "title": "Azure App Service",
+                            "url": "https://learn.microsoft.com/en-us/azure/app-service/"
+                        }
+                    ],
+                    "customer_facing": "Lead application containerization and modernization projects. Help customers adopt cloud-native architectures and implement scalable container orchestration solutions."
+                }
+            ]
+        },
+        {
+            "category_name": "Security & Compliance",
+            "actions": [
+                {
+                    "action": "Master network security services including Azure AD B2C/B2X, Firewall, Bastion, DDoS Protection, Front Door, Key Vault, and Application Gateway WAF for comprehensive security.",
+                    "resources": [
+                        {
+                            "title": "Azure Security Documentation",
+                            "url": "https://learn.microsoft.com/en-us/azure/security/"
+                        },
+                        {
+                            "title": "Azure Firewall",
+                            "url": "https://learn.microsoft.com/en-us/azure/firewall/"
+                        }
+                    ],
+                    "customer_facing": "Conduct security assessments and help customers implement zero-trust network architectures. Design secure network topologies and implement advanced threat protection."
+                },
+                {
+                    "action": "Develop expertise in Microsoft Security Copilot for AI-powered security analysis and threat intelligence.",
+                    "resources": [
+                        {
+                            "title": "Microsoft Security Copilot",
+                            "url": "https://learn.microsoft.com/en-us/security-copilot/"
+                        }
+                    ],
+                    "customer_facing": "Help customers implement AI-assisted security operations and enhance their threat detection capabilities with Security Copilot workflows."
+                },
+                {
+                    "action": "Master Microsoft Defender for Cloud (CSPM, Defender for Servers/Containers/Databases) and Microsoft Purview Data Security for cloud security posture management.",
+                    "resources": [
+                        {
+                            "title": "Microsoft Defender for Cloud",
+                            "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/"
+                        },
+                        {
+                            "title": "Microsoft Purview",
+                            "url": "https://learn.microsoft.com/en-us/azure/purview/"
+                        }
+                    ],
+                    "customer_facing": "Implement cloud security posture management strategies and help customers achieve compliance requirements. Design data governance and protection frameworks."
+                },
+                {
+                    "action": "Develop expertise in Microsoft Sentinel for cloud-native SIEM, security orchestration, and automated response capabilities.",
+                    "resources": [
+                        {
+                            "title": "Microsoft Sentinel",
+                            "url": "https://learn.microsoft.com/en-us/azure/sentinel/"
+                        },
+                        {
+                            "title": "Sentinel Analytics Rules",
+                            "url": "https://learn.microsoft.com/en-us/azure/sentinel/detect-threats-built-in"
+                        }
+                    ],
+                    "customer_facing": "Lead security operations center (SOC) modernization projects and help customers implement advanced threat hunting and automated response capabilities."
+                }
+            ]
+        }
+    ]
+}
