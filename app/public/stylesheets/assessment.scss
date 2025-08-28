@@ -81,4 +81,85 @@
     margin-bottom: 8px;
     line-height: 1.5;
 }
+
+/* Assessment Type Card Styling */
+.assessment-type-grid {
+    margin-bottom: 2rem;
+}
+
+.assessment-type-card {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.assessment-type-card:hover {
+    border-color: #0078d7;
+    box-shadow: 0 4px 16px rgba(0, 120, 215, 0.15);
+    transform: translateY(-2px);
+}
+
+.assessment-type-card.selected {
+    border-color: #0078d7;
+    background-color: #f8fafe;
+    box-shadow: 0 4px 16px rgba(0, 120, 215, 0.2);
+}
+
+.assessment-type-icon {
+    margin-right: 1rem;
+    font-size: 1.75rem;
+    color: #0078d7;
+    min-width: 2rem;
+    text-align: center;
+    padding: 0.5rem;
+    background-color: #f8fafe;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.assessment-type-card.selected .assessment-type-icon {
+    background-color: #0078d7;
+    color: white;
+}
+
+.assessment-type-metadata {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e9ecef;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Responsive adjustments for 4-column grid */
+@media (max-width: 1200px) {
+    .assessment-type-card .card-body {
+        padding: 1rem;
+    }
+    
+    .assessment-type-icon {
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+        min-width: 1.75rem;
+        padding: 0.375rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .assessment-type-icon {
+        font-size: 1.25rem;
+        margin-right: 0.5rem;
+        min-width: 1.5rem;
+        padding: 0.25rem;
+    }
+    
+    .assessment-type-card .card-title {
+        font-size: 1rem;
+    }
+}
 /*#endregion*/
