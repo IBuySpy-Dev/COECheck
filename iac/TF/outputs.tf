@@ -231,3 +231,18 @@ output "aca_identity_client_id" {
   description = "Client ID of the user-assigned managed identity used by ACA"
   value       = try(module.security.user_assigned_identity_client_id, null)
 }
+
+output "log_analytics_workspace_id" {
+  description = "ID of the Log Analytics workspace for Container Apps"
+  value       = try(azurerm_log_analytics_workspace.aca_logs.id, null)
+}
+
+output "log_analytics_workspace_name" {
+  description = "Name of the Log Analytics workspace for Container Apps"
+  value       = try(azurerm_log_analytics_workspace.aca_logs.name, null)
+}
+
+output "container_app_environment_id" {
+  description = "ID of the Container App Environment"
+  value       = try(azurerm_container_app_environment.coecheck_acae.id, null)
+}

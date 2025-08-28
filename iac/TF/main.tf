@@ -319,10 +319,23 @@ module "apim" {
 # Azure Container Apps (ACA)
 # -------------------------
 
+# Create Log Analytics workspace for Container App Environment monitoring
+resource "azurerm_log_analytics_workspace" "aca_logs" {
+  name                = "log-${var.application_name}-${var.environment}"
+  location            = var.location
+  resource_group_name = module.resource_group.resource_group_name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+
+  tags = merge(local.common_tags, { Purpose = "Container-Apps-Logs" })
+}
+
 resource "azurerm_container_app_environment" "coecheck_acae" {
   name                = var.aca_environment_name
   location            = var.location
   resource_group_name = module.resource_group.resource_group_name
+
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.aca_logs.id
 
   tags = merge(local.common_tags, { Purpose = "Container-Apps-Env" })
 }
