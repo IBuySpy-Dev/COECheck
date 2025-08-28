@@ -1,5 +1,20 @@
 {
   "version": 1,
+  "scoring": {
+    "type": "L100-L400",
+    "scale": {
+      "min": 100,
+      "max": 400,
+      "normalizeTo": 4,
+      "divideBy": 100
+    },
+    "labels": {
+      "100": "Basic (L100)",
+      "200": "Intermediate (L200)",
+      "300": "Advanced (L300)",
+      "400": "Expert (L400)"
+    }
+  },
   "values": {
     "unified_data_platform_analytics": {
       "name": "Unified Data Platform & Analytics",
