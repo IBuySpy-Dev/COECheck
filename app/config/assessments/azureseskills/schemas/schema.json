@@ -19,7 +19,7 @@
   "values": {
     "general_purpose_compute_linux": {
       "name": "General Purpose Compute - Linux",
-      "description": "Linux Virtual Machines, Cloud Services, and Specialized Compute (excluding specialty VMs such as M/N Series)",
+      "description": "Linux Virtual Machines, Cloud Services, and Specialized Compute (excluding specialty VMs such as M/N Series) - Virtual Machine Licenses, Cloud Services (excluding SL4 Cloud Services H and Cloud Services MS), Specialized Compute (excluding SL4 BareMetal Infrastructure)",
       "level_0": {
         "value": 0,
         "description": "No experience with Linux compute services",
@@ -88,7 +88,7 @@
     },
     "general_purpose_compute_windows": {
       "name": "General Purpose Compute - Windows",
-      "description": "Windows Virtual Machines, Cloud Services, and Specialized Compute (excluding specialty VMs such as M/N Series)",
+      "description": "Windows Virtual Machines, Cloud Services, and Specialized Compute (excluding specialty VMs such as M/N Series) - Virtual Machine Licenses, Cloud Services (excluding SL4 Cloud Services H and Cloud Services MS), Specialized Compute (excluding SL4 BareMetal Infrastructure)",
       "level_0": {
         "value": 0,
         "description": "No experience with Windows compute services",
@@ -157,7 +157,7 @@
     },
     "monitoring": {
       "name": "Monitoring",
-      "description": "Application Insights, Azure Monitor, Insight and Analytics, Log Analytics, Sentinel",
+      "description": "Application Insights, Azure Monitor, Insight and Analytics, Log Analytics, and Sentinel monitoring capabilities for comprehensive observability",
       "level_0": {
         "value": 0,
         "description": "No experience with Azure monitoring services",
@@ -226,7 +226,7 @@
     },
     "infrastructure_services": {
       "name": "Infrastructure Services",
-      "description": "Networking (Firewall, Load Balancer, VPN), Storage (Azure NetApp Files, Backup, Data Box, Storage), and Infrastructure services",
+      "description": "Networking (Advanced Container Networking, Application Gateway, Azure Bastion, Azure DDOS Protection, Azure DNS, Azure Firewall, ExpressRoute, Load Balancer, Virtual Network, VPN Gateway), Storage (Azure NetApp Files, Backup, Data Box, Storage, StorSimple), and Infrastructure services",
       "level_0": {
         "value": 0,
         "description": "No experience with Azure infrastructure services",
@@ -296,7 +296,7 @@
     },
     "sap": {
       "name": "SAP on Azure",
-      "description": "SAP HANA on Azure Large Instances, BareMetal Infrastructure, MS Series VMs, and SAP Embrace solutions",
+      "description": "Cloud Services MS Series, MS Series Dedicated Host, MSv2 Series Dedicated Host, SAP Embrace, SAP HANA on Azure Large Instances, BareMetal Infrastructure, Virtual Machines MS/MSv2/MdSv2/Mbdsv3/Mdsv3 Series (Linux and Windows)",
       "level_0": {
         "value": 0,
         "description": "No experience with SAP on Azure",
@@ -365,7 +365,7 @@
     },
     "azure_virtual_desktop": {
       "name": "Azure Virtual Desktop (AVD)",
-      "description": "Virtual Machines, Windows Virtual Desktop, CITRIX.CLOUD.WVD, Native WVD, VMware Horizon Cloud on AVD",
+      "description": "Virtual Machines, Virtual Machine Licenses, Windows Virtual Desktop, and Service Influencers (CITRIX.CLOUD.WVD, Native WVD, VMware.Horizon Cloud.AVD)",
       "level_0": {
         "value": 0,
         "description": "No experience with Azure Virtual Desktop",
@@ -434,7 +434,7 @@
     },
     "artificial_intelligence": {
       "name": "Artificial Intelligence",
-      "description": "Azure OpenAI, Applied AI Services, Azure Bot Service, Cognitive Search, Cognitive Services, Machine Learning, Virtual Machines (GPU)",
+      "description": "3P GPU (Machine Learning Service VMs, Machine Learning DSVM/Non-DSVM, Azure Red Hat OpenShift, AKS, AKS-ENGINE), Azure OpenAI and AI Services (Applied AI Services, Azure Bot Service, Azure Cognitive Search, Cognitive Services, Virtual Machines, Machine Learning Studio, Azure Machine Learning, Virtual Machines Licenses)",
       "level_0": {
         "value": 0,
         "description": "No experience with Azure AI services",
@@ -503,7 +503,7 @@
     },
     "analytics": {
       "name": "Analytics",
-      "description": "Databricks, Microsoft Fabric, SQLDW/Synapse, Data Factory, Data Lake Analytics, Analysis Services, Azure Purview, Data Explorer",
+      "description": "Databricks (Data Share, Databricks IP+Compute, Event Hubs, Azure API for FHIR, HDInsight, SQLDW/Synapse, Stream Analytics), Microsoft Fabric, Rest of Analytics (Analysis Services, Azure Purview, Data Catalog, Data Explorer IP+Compute, Data Factory, Data Lake Analytics, Data Lake Storage)",
       "level_0": {
         "value": 0,
         "description": "No experience with Azure analytics services",
@@ -572,7 +572,7 @@
     },
     "core_databases": {
       "name": "Core Databases",
-      "description": "Azure SQL Database, SQL Managed Instance, MySQL, PostgreSQL PaaS, and Modern Databases (Cosmos DB, Managed Instance for Apache Cassandra)",
+      "description": "MySQL and PostgreSQL PaaS (Azure Database for MariaDB, MySQL, PostgreSQL), Azure SQL Core (SQL Managed Instance, SQL Database, Virtual Machines Licenses, SQL PAYG/DEV/EXPRESS, SQLServerBI services, SQL BYOL), Modern Databases (Azure Cosmos DB, Azure Database for PostgreSQL, Azure Managed Instance for Apache Cassandra, SQL Database Hyperscale)",
       "level_0": {
         "value": 0,
         "description": "No experience with Azure database services",
@@ -642,7 +642,7 @@
     },
     "build_apps": {
       "name": "Build Apps",
-      "description": "Integration Services (API Management, Event Grid, Logic Apps, Service Bus), Serverless and Supporting App Services (Functions, Redis Cache, SignalR)",
+      "description": "Integration Services (API Management, API Center, Event Grid, Logic Apps, Service Bus), Serverless and Supporting App Services (App Configuration, Azure Container Apps, Calling, Email, Functions Durable Task Scheduler, Network Traversal, Phone Numbers, Redis Cache, Routing SignalR, SMS, Teams, Test Base, Voice)",
       "level_0": {
         "value": 0,
         "description": "No experience with Azure application development services",
@@ -711,7 +711,7 @@
     },
     "developer_platform": {
       "name": "Developer Platform",
-      "description": "Developer Services (Azure DevOps, Azure Lab Services, Microsoft Dev Box, GitHub), GitHub Copilot",
+      "description": "Developer Services and Platform (App Center, Azure DevOps, Azure Lab Services, Azure Load Testing, Microsoft Dev Box, Trusted Signing, Microsoft Playwright Testing, GitHub AE, GitHub), GitHub Copilot",
       "level_0": {
         "value": 0,
         "description": "No experience with developer platform services",
@@ -780,7 +780,7 @@
     },
     "modernize_apps": {
       "name": "Modernize Apps",
-      "description": "App Platform Services (Azure App Service, Azure Spring Cloud, Azure Stack Hub), Container Services (AKS, Container Instances, Container Registry)",
+      "description": "App Platform Services (Azure App Service, Azure Spring Cloud, Azure Stack Hub), Container Services (AKS on Azure Stack HCI, Azure Kubernetes Service, Container Instances, Container Registry, Virtual Machines, Virtual Machines Licenses)",
       "level_0": {
         "value": 0,
         "description": "No experience with containerization and app modernization",
@@ -849,7 +849,7 @@
     },
     "network_security": {
       "name": "Network Security",
-      "description": "Azure AD B2C/B2X, Azure Firewall, Bastion, DDoS Protection, Front Door, Key Vault, Application Gateway WAF, Network Security services",
+      "description": "Identity and Security (Azure Active Directory B2C/B2X, Microsoft Azure Cloud HSM, Azure confidential ledger, Managed CCF, Azure Dedicated HSM, Key Vault, Key Vault HSM Pool, Microsoft Azure Payment HSM, Microsoft Entra External ID/Domain Services/Verified ID Premium), Network Security (Application Gateway WAF v2, WAF Application Gateway, Azure Bastion, Azure DDOS Protection, Azure Firewall, Azure Firewall Manager, Azure Front Door, Azure Front Door Service, Network Watcher)",
       "level_0": {
         "value": 0,
         "description": "No experience with Azure network security",
@@ -987,7 +987,7 @@
     },
     "defender_for_cloud": {
       "name": "Microsoft Defender for Cloud",
-      "description": "Defender CSPM, Defender for Servers/Containers/Databases/Storage/App Service/Key Vault, Microsoft Purview Data Security",
+      "description": "Microsoft Defender for IoT (Agentless, Managed IoT), Defender External Attack Surface Management, Defender for APIs, Microsoft Defender CSPM, Microsoft Defender for AI Services/App Service/Azure Cosmos DB/Container Registries/Containers/DNS/Key Vault/Kubernetes/MariaDB/MySQL/PostgreSQL/Resource Manager/Servers/SQL/Storage, Microsoft Purview Data Compliance/Data Security/On-Demand Classification",
       "level_0": {
         "value": 0,
         "description": "No experience with Microsoft Defender for Cloud",
@@ -1056,7 +1056,7 @@
     },
     "sentinel": {
       "name": "Microsoft Sentinel",
-      "description": "Cloud-native SIEM, Security Orchestration, Automated Response, and Threat Intelligence",
+      "description": "Microsoft Sentinel SIEM and Security Operations - Cloud-native SIEM, Security Orchestration, Automated Response, and Threat Intelligence platform",
       "level_0": {
         "value": 0,
         "description": "No experience with Microsoft Sentinel",
@@ -1126,54 +1126,96 @@
   },
   "groups": [
     {
-      "name": "Compute Services",
-      "description": "Virtual machines, containers, and compute platforms",
+      "name": "General Purpose Compute",
+      "description": "Linux and Windows Virtual Machines, Cloud Services, and Specialized Compute",
       "values": [
         "general_purpose_compute_linux",
         "general_purpose_compute_windows"
       ]
     },
     {
-      "name": "Infrastructure & Monitoring",
-      "description": "Core infrastructure, networking, storage, and monitoring services", 
+      "name": "Other Services",
+      "description": "Monitoring, Infrastructure Services, Storage, and Supporting Services",
       "values": [
         "monitoring",
         "infrastructure_services"
       ]
     },
     {
-      "name": "Specialized Workloads",
-      "description": "SAP and Azure Virtual Desktop specialized workloads",
+      "name": "SAP",
+      "description": "SAP workloads on Azure including HANA Large Instances and BareMetal",
       "values": [
-        "sap",
+        "sap"
+      ]
+    },
+    {
+      "name": "Azure Virtual Desktop (AVD)",
+      "description": "Virtual Desktop Infrastructure and Service Influencers",
+      "values": [
         "azure_virtual_desktop"
       ]
     },
     {
-      "name": "Data & AI",
-      "description": "Artificial intelligence, analytics, and database services",
+      "name": "AI Services",
+      "description": "3P GPU, Machine Learning, Azure OpenAI and AI Services",
       "values": [
-        "artificial_intelligence",
-        "analytics",
+        "artificial_intelligence"
+      ]
+    },
+    {
+      "name": "Analytics",
+      "description": "Databricks, Microsoft Fabric, and Analytics Services",
+      "values": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "Core Databases",
+      "description": "MySQL/PostgreSQL PaaS, Azure SQL Core, and Modern Databases",
+      "values": [
         "core_databases"
       ]
     },
     {
-      "name": "Application Development",
-      "description": "Building, modernizing, and deploying applications with Azure services",
+      "name": "Build Apps",
+      "description": "Integration Services and Serverless/Supporting App Services",
       "values": [
-        "build_apps",
-        "developer_platform", 
+        "build_apps"
+      ]
+    },
+    {
+      "name": "Developer Platform",
+      "description": "Developer Services, Platform, and GitHub Copilot",
+      "values": [
+        "developer_platform"
+      ]
+    },
+    {
+      "name": "Modernize Apps",
+      "description": "App Platform Services and Container Services",
+      "values": [
         "modernize_apps"
       ]
     },
     {
-      "name": "Security & Compliance",
-      "description": "Network security, cloud security, and threat protection",
+      "name": "Network Security",
+      "description": "Network Security Services, Identity Management, and Security Copilot",
       "values": [
         "network_security",
-        "security_copilot",
-        "defender_for_cloud",
+        "security_copilot"
+      ]
+    },
+    {
+      "name": "Defender for Cloud",
+      "description": "Microsoft Defender for Cloud Services and Protection",
+      "values": [
+        "defender_for_cloud"
+      ]
+    },
+    {
+      "name": "Sentinel",
+      "description": "Microsoft Sentinel SIEM and Security Operations",
+      "values": [
         "sentinel"
       ]
     }
