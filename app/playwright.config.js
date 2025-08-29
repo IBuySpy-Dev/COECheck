@@ -74,8 +74,8 @@ module.exports = defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'npm start',
-    url: 'http://localhost:3004',
+  command: 'node server.js',
+  url: 'http://localhost:1337',
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000, // 2 minutes to start server
   },
