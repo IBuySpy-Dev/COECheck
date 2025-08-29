@@ -20,10 +20,10 @@
             // Handle Azure SE Skills assessment L0-L400 scale (0, 100, 200, 300, 400)
             if (score >= 0 && score <= 400 && (score % 100 === 0 || score === 0)) {
                 if (score === 0) return 'No Experience (L0)';
-                if (score === 100) return 'Basic (L100)';
-                if (score === 200) return 'Intermediate (L200)';
-                if (score === 300) return 'Advanced (L300)';
-                if (score === 400) return 'Expert (L400)';
+                if (score === 100) return 'I understand and can explain the high-level concept to a customer (L100)';
+                if (score === 200) return 'Intermediate proficiency—can deliver solutions with guidance (L200)';
+                if (score === 300) return 'Advanced proficiency—can deliver solutions independently (L300)';
+                if (score === 400) return 'Expert—can train others and lead in this area (L400)';
             }
 
             // Handle normalized Azure SE Skills scores (0-4 range converted from 0-400)

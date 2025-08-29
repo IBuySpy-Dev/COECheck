@@ -116,7 +116,7 @@
 
     <section ng-repeat="(sectionName, sectionValues) in assessment.assessment">
 
-        <h2 class="section-heading">{{sectionName}}</h2>
+    <h2 class="section-heading">{{ sectionName | capitalize }}</h2>
 
         <table class="table table-striped">
             <thead>
@@ -130,21 +130,23 @@
             </thead>
             <tbody>
                 <tr ng-repeat="(activityName, activityValue) in sectionValues">
-                    <th style="text-transform:capitalize;">{{activityName.replace('_', ' ')}}</th>
+                    <th style="text-transform:capitalize;">{{ activityName | capitalize }}</th>
                     <td>{{ activityValue.title || activityValue.description || activityValue.name || ('Level ' + (activityValue.value || '')) }}</td>
                     <td>{{ activityValue.value | transformScore }}</td>
                     <td>
                         <ul>
-                            <li ng-repeat="suggested in (activityValue.suggested || activityValue.suggestedActions)">
+                            <li ng-repeat="suggested in (activityValue.suggested || activityValue.suggestedActions) track by $index">
                                 {{ (suggested.title || suggested) }}
                             </li>
+                            <li ng-if="!(activityValue.suggested || activityValue.suggestedActions)">—</li>
                         </ul>
                     </td>
                     <td>
                         <ul>
-                            <li ng-repeat="resource in activityValue.resources">
+                            <li ng-repeat="resource in (activityValue.resources || []) track by $index">
                                 <a ng-href="{{ (resource.url || resource) }}" target="_blank">{{ (resource.title || resource) }}</a>
                             </li>
+                            <li ng-if="!(activityValue.resources && activityValue.resources.length)">—</li>
                         </ul>
                     </td>
                 </tr>
