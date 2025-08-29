@@ -14,6 +14,8 @@ tenant_id             = "REDACTED-TENANT-ID" # Active tenant from az account sho
 # Allows GitHub Actions runs in the specified environment to obtain tokens
 github_oidc_subjects = [
   "repo:ivegamsft/COECheck:environment:Production",
+  "repo:ivegamsft/COECheck:environment:prod",
+  "repo:ivegamsft/COECheck:environment:dev",
   "repo:ivegamsft/COECheck:ref:refs/heads/master",
   "repo:ivegamsft/COECheck:pull_request"
 ]
