@@ -1,6 +1,8 @@
 var express = require('express');
 var router = express.Router();
 var authenticate = require('../middleware/authenticate');
+var path = require('path');
+var fs = require('fs');
 
 // setup DocDB
 var client = require('../config/data').docDbClient();
@@ -40,3 +42,37 @@ router.get('/', authenticate, function (req, res) {
 });
 
 module.exports = router;
+
+/**
+ * Additional route: GET /api/schema/:assessmentType
+ * This supports per-assessment-type schema retrieval in production.
+ * Falls back to local filesystem when Cosmos DB doesn't have the document.
+ */
+
+// Helper: serve local schema file with coecheck fallback
+function serveLocalSchema(res, assessmentType) {
+    try {
+        var schemaPath = path.join(__dirname, `../config/assessments/${assessmentType}/schemas/schema.json`);
+        if (fs.existsSync(schemaPath)) {
+            var schemaData = fs.readFileSync(schemaPath, 'utf8');
+            return res.json(JSON.parse(schemaData));
+        }
+        // Fallback to coecheck schema
+        var fallbackPath = path.join(__dirname, '../config/assessments/coecheck/schemas/schema.json');
+        if (fs.existsSync(fallbackPath)) {
+            var fallbackData = fs.readFileSync(fallbackPath, 'utf8');
+            return res.json(JSON.parse(fallbackData));
+        }
+        return res.status(404).json({ error: 'Schema not found for assessment type: ' + assessmentType });
+    } catch (err) {
+        console.error('Error serving local schema for', assessmentType, err);
+        return res.status(500).json({ error: 'Error reading schema: ' + err.message });
+    }
+}
+
+// Per-type schema endpoint (no auth in dev; in prod, authenticate is applied at router mount level if needed)
+router.get('/:assessmentType', authenticate, function(req, res) {
+    var assessmentType = req.params.assessmentType;
+    // For now, prefer local filesystem for per-type schemas
+    return serveLocalSchema(res, assessmentType);
+});

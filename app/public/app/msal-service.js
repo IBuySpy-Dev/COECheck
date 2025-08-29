@@ -193,7 +193,7 @@
                     }
                     
                     if (isDevelopment || !msalInstance) {
-                        return developmentAuthState; // Use tracked auth state in development
+                        return true; // Always authenticated in development mode for UI testing
                     }
                     
                     // Check if user is authenticated in MSAL
@@ -203,10 +203,7 @@
                 
                 getUserInfo: function() {
                     if (!isInitialized || isDevelopment || !msalInstance) {
-                        // In development mode, return user info only if authenticated
-                        if (!developmentAuthState) {
-                            return null;
-                        }
+                        // In development mode, always return user info for UI testing
                         return { 
                             name: 'Development User',
                             username: 'dev.user@example.com',

@@ -19,7 +19,7 @@
     <!-- Interaction Buttons-->
     <div class="btn-group btn-group-lg float-end d-print-none" role="group" aria-label="...">
 
-        <a class="btn btn-default" ng-click="sendEmail(assessment.group, shareUrl)">
+        <a class="btn btn-default" ng-click="sendEmail(getAssessmentTypeDisplay(assessment), shareUrl)">
             <i class="glyphicon glyphicon-envelope"></i> {{ (ui.actions && ui.actions.email && ui.actions.email.text) || 'Email' }}
         </a>
 
@@ -42,10 +42,6 @@
             <table class="table table-striped">
                 <tbody>
                     <tr>
-                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.groupLabel) || 'Group' }}</th>
-                        <td><strong>{{assessment.group}}</strong></td>
-                    </tr>
-                    <tr>
                         <th>{{ (ui.sections && ui.sections.details && ui.sections.details.createdLabel) || 'Created' }}</th>
                         <td>{{formatDate(assessment.created)}}</td>
                     </tr>
@@ -54,8 +50,12 @@
                         <td><a ng-href="mailto:{{assessment.author.userName}}">{{assessment.author.name}}</a></td>
                     </tr>
                     <tr>
+                        <th>Assessment Type</th>
+                        <td>{{ getAssessmentTypeDisplay(assessment) }}</td>
+                    </tr>
+                    <tr>
                         <th>{{ (ui.sections && ui.sections.details && ui.sections.details.scoreLabel) || 'Overall Score' }}</th>
-                        <td>{{assessment.score.overall | transformScore }}</td>
+                        <td>{{ getOverallScoreLabel() }}</td>
                     </tr>
                     <tr ng-if="assessment.comment">
                         <th>{{ (ui.sections && ui.sections.details && ui.sections.details.commentLabel) || 'Comment' }}</th>
@@ -96,11 +96,11 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td ng-repeat="(sectionName, sectionValues) in assessment.assessment" ng-class="{ danger: (assessment.score[sectionName] | transformScore) == 'Basic', 
-                                            warning: (assessment.score[sectionName] | transformScore) == 'Standardized', 
-                                            info: (assessment.score[sectionName] | transformScore) == 'Advanced', 
-                                            success: (assessment.score[sectionName] | transformScore) == 'Dynamic' }">
-                                {{assessment.score[sectionName] | transformScore}}
+                            <td ng-repeat="(sectionName, sectionValues) in assessment.assessment" ng-class="{ danger: getSectionScoreLabel(sectionName) == 'Basic', 
+                                            warning: getSectionScoreLabel(sectionName) == 'Standardized', 
+                                            info: getSectionScoreLabel(sectionName) == 'Advanced', 
+                                            success: getSectionScoreLabel(sectionName) == 'Dynamic' }">
+                                {{ getSectionScoreLabel(sectionName) }}
                             </td>
                         </tr>
                     </tbody>
@@ -129,23 +129,21 @@
                 </tr>
             </thead>
             <tbody>
-                <tr ng-repeat="(activityName, activityValue) in sectionValues" ng-switch="activityValue.value">
+                <tr ng-repeat="(activityName, activityValue) in sectionValues">
                     <th style="text-transform:capitalize;">{{activityName.replace('_', ' ')}}</th>
-                    <td>{{activityValue.title}}</td>
-                    <td class="danger" ng-switch-when="1">Basic</td>
-                    <td class="warning" ng-switch-when="2">Standardized</td>
-                    <td class="info" ng-switch-when="3">Advanced</td>
-                    <td class="success" ng-switch-when="4">Dynamic</td>
-                    <td ng-switch-default>&nbsp;</td>
+                    <td>{{ activityValue.title || activityValue.description || activityValue.name || ('Level ' + (activityValue.value || '')) }}</td>
+                    <td>{{ activityValue.value | transformScore }}</td>
                     <td>
                         <ul>
-                            <li ng-repeat="suggested in activityValue.suggested">{{suggested.title}}</li>
+                            <li ng-repeat="suggested in (activityValue.suggested || activityValue.suggestedActions)">
+                                {{ (suggested.title || suggested) }}
+                            </li>
                         </ul>
                     </td>
                     <td>
                         <ul>
                             <li ng-repeat="resource in activityValue.resources">
-                                <a ng-href="{{resource.url}}" target="_blank">{{resource.title}}</a>
+                                <a ng-href="{{ (resource.url || resource) }}" target="_blank">{{ (resource.title || resource) }}</a>
                             </li>
                         </ul>
                     </td>

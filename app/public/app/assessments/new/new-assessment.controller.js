@@ -107,6 +107,9 @@
 
                 }
 
+                // Recalculate after change
+                safeCalculateAverage();
+
             };
 
             // Simple answer function for GitHub Skills schema structure
@@ -131,6 +134,8 @@
                 }
                 
                 console.log('Updated assessment:', $scope.newAssessment.assessment);
+                // Recalculate after change
+                safeCalculateAverage();
             };
 
             // Helper function to clean up empty assessment data structures
@@ -185,7 +190,7 @@
             $scope.calculateAverage = function () {
             
                 // define a spot in the model to hold scores
-                $scope.newAssessment.score = {};
+                $scope.newAssessment.score = $scope.newAssessment.score || {};
             
                 // calculate the overall average
                 calculateAverageOverall();
@@ -198,6 +203,11 @@
                 });
 
             };
+
+            // Safer wrapper to avoid throwing during digest
+            function safeCalculateAverage(){
+                try { $scope.calculateAverage(); } catch(e){ console.warn('calculateAverage error suppressed', e); }
+            }
 
             $scope.selectAssessmentType = function (assessmentType) {
                 console.log('selectAssessmentType called with:', assessmentType);
@@ -367,6 +377,8 @@
                         }
 
                         setupNewAssessmentObject();
+                        // Initialize scores after scaffolding
+                        safeCalculateAverage();
                     }).catch(function(error) {
                         console.error('Error loading schema for', assessmentType.id, ':', error);
                         // Fallback to default schema
@@ -451,6 +463,13 @@
                 });
 
                 // Use configurable scoring service to calculate normalized average
+                if (!sectionAnswers || sectionAnswers.length === 0) {
+                    // No answers yet; treat as 0 and skip async work
+                    $scope.newAssessment.score = $scope.newAssessment.score || {};
+                    $scope.newAssessment.score[section] = 0;
+                    return;
+                }
+
                 ScoringService.getScoringConfig($scope.newAssessment.assessmentTypeId)
                     .then(function(scoringConfig) {
                         var sectionScore = ScoringService.calculateNormalizedAverage(sectionAnswers, scoringConfig);
@@ -459,17 +478,22 @@
                         $scope.newAssessment.score[section] = sectionScore;
                         
                         // Apply changes to scope
-                        $scope.$apply();
+                        if (!$scope.$$phase) {
+                            $scope.$applyAsync();
+                        }
                     })
                     .catch(function(error) {
                         console.error('Error calculating section score for', section, ':', error);
                         
                         // Fallback to legacy calculation
-                        for (var i = 0; i < sectionAnswers.length; i++) {
-                            sectionSum += parseInt(sectionAnswers[i]);
+                        if (sectionAnswers && sectionAnswers.length) {
+                            for (var i = 0; i < sectionAnswers.length; i++) {
+                                sectionSum += parseInt(sectionAnswers[i]);
+                            }
+                            var sectionScore = +(sectionSum / sectionAnswers.length).toFixed(2);
+                        } else {
+                            var sectionScore = 0;
                         }
-                        
-                        var sectionScore = +(sectionSum / sectionAnswers.length).toFixed(2);
                         
                         // Handle Azure SE Skills assessment (L0-L400 scale) - normalize to 0-4 range
                         if ($scope.newAssessment.assessmentTypeId === 'azureseskills') {
@@ -500,6 +524,12 @@
                 });
             
                 // Use configurable scoring service to calculate normalized average
+                if (!overallAnswers || overallAnswers.length === 0) {
+                    $scope.newAssessment.score = $scope.newAssessment.score || {};
+                    $scope.newAssessment.score.overall = 0;
+                    return;
+                }
+
                 ScoringService.getScoringConfig($scope.newAssessment.assessmentTypeId)
                     .then(function(scoringConfig) {
                         var scoreOverall = ScoringService.calculateNormalizedAverage(overallAnswers, scoringConfig);
@@ -508,17 +538,22 @@
                         $scope.newAssessment.score.overall = scoreOverall;
                         
                         // Apply changes to scope
-                        $scope.$apply();
+                        if (!$scope.$$phase) {
+                            $scope.$applyAsync();
+                        }
                     })
                     .catch(function(error) {
                         console.error('Error calculating overall score:', error);
                         
                         // Fallback to legacy calculation
-                        for (var i = 0; i < overallAnswers.length; i++) {
-                            sum += parseInt(overallAnswers[i]);
+                        if (overallAnswers && overallAnswers.length) {
+                            for (var i = 0; i < overallAnswers.length; i++) {
+                                sum += parseInt(overallAnswers[i]);
+                            }
+                            var scoreOverall = +(sum / overallAnswers.length).toFixed(2);
+                        } else {
+                            var scoreOverall = 0;
                         }
-                        
-                        var scoreOverall = +(sum / overallAnswers.length).toFixed(2);
                         
                         // Handle Azure SE Skills assessment (L0-L400 scale) - normalize to 0-4 range
                         if ($scope.newAssessment.assessmentTypeId === 'azureseskills') {
