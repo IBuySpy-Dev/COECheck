@@ -123,8 +123,86 @@
             if (assessment.group) {
                 return assessment.group;
             }
-            // Fallback
-            return 'Unknown';
+            // Default fallback
+            return 'Unknown Assessment Type';
+        };
+
+        // Get unique assessment types for overview cards
+        $scope.getUniqueAssessmentTypes = function() {
+            if (!$scope.assessments || $scope.assessments.length === 0) {
+                return [];
+            }
+            
+            const types = new Set();
+            $scope.assessments.forEach(function(assessment) {
+                const typeDisplay = $scope.getAssessmentTypeDisplay(assessment);
+                if (typeDisplay && typeDisplay !== 'Unknown Assessment Type') {
+                    types.add(typeDisplay);
+                }
+            });
+            
+            return Array.from(types);
+        };
+
+        // Get count of assessments by type
+        $scope.getAssessmentCountByType = function(type) {
+            if (!$scope.assessments || $scope.assessments.length === 0) {
+                return 0;
+            }
+            
+            return $scope.assessments.filter(function(assessment) {
+                return $scope.getAssessmentTypeDisplay(assessment) === type;
+            }).length;
+        };
+
+        // Get icon for assessment type
+        $scope.getAssessmentTypeIcon = function(type) {
+            const iconMap = {
+                'GitHub Skills Assessment': 'fa-github',
+                'COE Readiness Assessment': 'fa-chart-line',
+                'Azure SE Skills Assessment': 'fa-cloud',
+                'Data SE Skills Assessment': 'fa-database',
+                'Infrastructure SE Skills Assessment': 'fa-server',
+                'Apps SE Skills Assessment': 'fa-mobile',
+                'SE Manager Skills Assessment': 'fa-users'
+            };
+            
+            return iconMap[type] || 'fa-clipboard-list';
+        };
+
+        // Get description for assessment type
+        $scope.getAssessmentTypeDescription = function(type) {
+            const descriptionMap = {
+                'GitHub Skills Assessment': 'Evaluate GitHub and DevOps capabilities',
+                'COE Readiness Assessment': 'Assess Center of Excellence maturity',
+                'Azure SE Skills Assessment': 'Azure Solutions Engineering skills evaluation',
+                'Data SE Skills Assessment': 'Data platform expertise assessment',
+                'Infrastructure SE Skills Assessment': 'Infrastructure and cloud skills',
+                'Apps SE Skills Assessment': 'Application development capabilities',
+                'SE Manager Skills Assessment': 'Management and leadership skills'
+            };
+            
+            return descriptionMap[type] || 'Comprehensive skills assessment';
+        };
+
+        // Get most recent assessment date
+        $scope.getMostRecentDate = function() {
+            if (!$scope.assessments || $scope.assessments.length === 0) {
+                return 'Never';
+            }
+            
+            const mostRecent = $scope.assessments.reduce(function(latest, assessment) {
+                return new Date(assessment.created) > new Date(latest.created) ? assessment : latest;
+            });
+            
+            return $scope.formatDate(mostRecent.created);
+        };
+
+        // Duplicate assessment function
+        $scope.duplicateAssessment = function(assessment) {
+            console.log('Duplicating assessment:', assessment);
+            // Add duplication logic here when needed
+            alert('Assessment duplication feature coming soon!');
         };
 
         // Expose functions to scope if needed

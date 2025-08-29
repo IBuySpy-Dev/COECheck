@@ -1,39 +1,360 @@
-<nav class="navbar navbar-expand-lg navbar-light ms-bgColor-blue" ng-controller="TopNavController">
+<!-- Modern Navigation Bar -->
+<nav class="navbar navbar-expand-lg modern-navbar" ng-controller="TopNavController">
     <div class="container-fluid">
-        <!-- Brand -->
-        <a class="navbar-brand" ng-href="#/">Assessment Center</a>
+        <!-- Enhanced Brand Section -->
+        <a class="navbar-brand modern-brand" ng-href="#/">
+            <i class="fa {{ui.brand.logo || 'fa-chart-bar'}} brand-icon"></i>
+            <span class="brand-text">
+                <span class="brand-title">{{ui.brand.title || 'Assessment Center'}}</span>
+                <span class="brand-subtitle">{{ui.brand.subtitle || 'Professional Assessment Platform'}}</span>
+            </span>
+        </a>
         
-        <!-- Toggle button for mobile -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
+        <!-- Mobile Toggle Button -->
+        <button class="navbar-toggler modern-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="toggler-line"></span>
+            <span class="toggler-line"></span>
+            <span class="toggler-line"></span>
         </button>
 
-        <!-- Collapsible content -->
+        <!-- Navigation Content -->
         <div class="collapse navbar-collapse" id="navbarNav">
-            <!-- Left side of Nav -->
-            <ul class="navbar-nav me-auto" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
-                <li class="nav-item"><a class="nav-link" ng-href="#/"><i class="fa fa-home"></i> Home</a></li>
-                <li class="nav-item"><a class="nav-link" ng-href="#/assessments/new"><i class="fa fa-plus"></i> New Assessment</a></li>
+            <!-- Main Navigation -->
+            <ul class="navbar-nav me-auto main-nav" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
+                <li class="nav-item">
+                    <a class="nav-link modern-nav-link" ng-href="#/" title="{{ui.navigation.home.tooltip || 'Go to main dashboard'}}">
+                        <i class="fa {{ui.navigation.home.icon || 'fa-home'}}"></i>
+                        <span class="nav-text">{{ui.navigation.home.label || 'Dashboard'}}</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link modern-nav-link" ng-href="#/assessments/new" title="{{ui.navigation.assessments.tooltip || 'Create a new assessment'}}">
+                        <i class="fa {{ui.navigation.assessments.icon || 'fa-plus-circle'}}"></i>
+                        <span class="nav-text">{{ui.navigation.assessments.label || 'New Assessment'}}</span>
+                    </a>
+                </li>
             </ul>
 
-            <!-- Right side of Nav -->
-            <ul class="navbar-nav ms-auto" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
-                <li class="nav-item"><a class="nav-link" ng-href="#/help"><i class="fa fa-question-circle"></i> Help</a></li>
-                <li class="nav-item"><a class="nav-link" ng-href="#/admin"><i class="fa fa-cog"></i> Admin</a></li>
-                <li class="nav-item dropdown" uib-dropdown on-toggle="toggled(open)">
-                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" uib-dropdown-toggle>
-                        Hi, {{userInfo.profile.name}}
+            <!-- User Actions -->
+            <ul class="navbar-nav ms-auto user-nav" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
+                <li class="nav-item">
+                    <a class="nav-link modern-nav-link" ng-href="#/help" title="{{ui.navigation.help.tooltip || 'Help and documentation'}}">
+                        <i class="fa {{ui.navigation.help.icon || 'fa-question-circle'}}"></i>
+                        <span class="nav-text d-none d-lg-inline">{{ui.navigation.help.label || 'Help'}}</span>
                     </a>
-                    <ul class="dropdown-menu" aria-labelledby="navbarDropdown" uib-dropdown-menu>
-                        <li><a class="dropdown-item" ng-click="logout()">{{ui.buttons.logout || 'Logout'}}</a></li>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link modern-nav-link" ng-href="#/admin" title="{{ui.navigation.admin.tooltip || 'Administration panel'}}">
+                        <i class="fa {{ui.navigation.admin.icon || 'fa-cog'}}"></i>
+                        <span class="nav-text d-none d-lg-inline">{{ui.navigation.admin.label || 'Admin'}}</span>
+                    </a>
+                </li>
+                
+                <!-- User Profile Dropdown -->
+                <li class="nav-item dropdown user-dropdown" uib-dropdown on-toggle="toggled(open)">
+                    <a class="nav-link dropdown-toggle user-profile-link" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" uib-dropdown-toggle>
+                        <div class="user-avatar">
+                            <i class="fa fa-user-circle"></i>
+                        </div>
+                        <span class="user-greeting d-none d-md-inline">
+                            <span class="greeting-text">{{ui.userMenu.greeting || 'Welcome'}},</span>
+                            <span class="user-name">{{userInfo.profile.name}}</span>
+                        </span>
+                        <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    </a>
+                    <ul class="dropdown-menu modern-dropdown" aria-labelledby="userDropdown" uib-dropdown-menu>
+                        <li class="dropdown-header">
+                            <div class="user-info">
+                                <div class="user-name-header">{{userInfo.profile.name}}</div>
+                                <div class="user-email">{{userInfo.profile.upn}}</div>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item modern-dropdown-item" ng-click="logout()">
+                                <i class="fa {{ui.userMenu.logout.icon || 'fa-sign-out-alt'}} dropdown-icon"></i>
+                                {{ui.userMenu.logout.label || 'Sign Out'}}
+                            </a>
+                        </li>
                     </ul>
                 </li>
             </ul>
             
-            <!-- Login option when not authenticated -->
-            <ul class="navbar-nav ms-auto" ng-if="!userInfo || !userInfo.profile || !userInfo.profile.name">
-                <li class="nav-item"><a class="nav-link" ng-href="#/login"><i class="fa fa-sign-in"></i> {{ui.buttons.login || 'Sign In'}}</a></li>
+            <!-- Login Section -->
+            <ul class="navbar-nav ms-auto login-nav" ng-if="!userInfo || !userInfo.profile || !userInfo.profile.name">
+                <li class="nav-item">
+                    <a class="nav-link login-link" ng-href="#/login">
+                        <i class="fa fa-sign-in-alt"></i>
+                        <span class="nav-text">{{ui.buttons.login || 'Sign In'}}</span>
+                    </a>
+                </li>
             </ul>
         </div>
     </div>
 </nav>
+
+<!-- Navigation Styles -->
+<style>
+/* Modern Navigation Styling */
+.modern-navbar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    padding: 0.75rem 0;
+    border: none;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+/* Enhanced Brand */
+.modern-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: white !important;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.modern-brand:hover {
+    color: #f8f9fa !important;
+    transform: translateY(-1px);
+}
+
+.brand-icon {
+    font-size: 2rem;
+    margin-right: 0.75rem;
+    color: #ffd700;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.brand-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.brand-subtitle {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    font-weight: 400;
+}
+
+/* Modern Toggle Button */
+.modern-toggler {
+    border: none;
+    padding: 0.25rem 0.5rem;
+    background: transparent;
+}
+
+.modern-toggler:focus {
+    box-shadow: none;
+}
+
+.toggler-line {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background-color: white;
+    margin: 3px 0;
+    transition: 0.3s;
+    border-radius: 1px;
+}
+
+/* Navigation Links */
+.main-nav, .user-nav {
+    align-items: center;
+}
+
+.modern-nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    padding: 0.75rem 1rem !important;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    margin: 0 0.25rem;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.modern-nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white !important;
+    transform: translateY(-1px);
+}
+
+.modern-nav-link i {
+    margin-right: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.nav-text {
+    font-weight: 500;
+}
+
+/* User Profile Section */
+.user-dropdown {
+    margin-left: 1rem;
+}
+
+.user-profile-link {
+    color: white !important;
+    padding: 0.5rem 1rem !important;
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex !important;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.user-profile-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white !important;
+    transform: translateY(-1px);
+}
+
+.user-avatar {
+    margin-right: 0.5rem;
+}
+
+.user-avatar i {
+    font-size: 1.5rem;
+    color: #ffd700;
+}
+
+.user-greeting {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    margin-right: 0.5rem;
+}
+
+.greeting-text {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+.user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.dropdown-arrow {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    transition: transform 0.3s ease;
+}
+
+.show .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+/* Modern Dropdown */
+.modern-dropdown {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    padding: 0.5rem 0;
+    min-width: 250px;
+    margin-top: 0.5rem;
+}
+
+.dropdown-header {
+    padding: 1rem 1.25rem 0.5rem;
+    border-bottom: none;
+}
+
+.user-info {
+    text-align: center;
+}
+
+.user-name-header {
+    font-weight: 600;
+    color: #333;
+    font-size: 1rem;
+}
+
+.user-email {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 0.25rem;
+}
+
+.modern-dropdown-item {
+    padding: 0.75rem 1.25rem;
+    color: #333;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.modern-dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #667eea;
+}
+
+.dropdown-icon {
+    margin-right: 0.75rem;
+    width: 1rem;
+    text-align: center;
+}
+
+/* Login Link */
+.login-link {
+    color: white !important;
+    padding: 0.5rem 1.5rem !important;
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white !important;
+    transform: translateY(-1px);
+}
+
+.login-link i {
+    margin-right: 0.5rem;
+}
+
+/* Responsive Design */
+@media (max-width: 991.98px) {
+    .brand-subtitle {
+        display: none;
+    }
+    
+    .user-greeting {
+        display: none;
+    }
+    
+    .modern-nav-link {
+        margin: 0.25rem 0;
+    }
+    
+    .user-dropdown {
+        margin-left: 0;
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .brand-title {
+        font-size: 1.2rem;
+    }
+    
+    .brand-icon {
+        font-size: 1.5rem;
+        margin-right: 0.5rem;
+    }
+}
+</style>

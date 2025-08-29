@@ -1,16 +1,16 @@
 {
   "pageKey": "home",
-  "title": "Welcome to the COECheck Tool",
-  "description": "This tool provides you the ability to identify how to grow your Azure Center of Excellence (practice, community, or similar) with the intent to provide resources and suggestions. This tool is not designed to be an analysis of the COE but rather should be used to provide guidance on how to evolve the practice to meet various business objectives. The tool will provide an assessment of three main areas: Readiness, Delivery, & Business Development.",
+  "title": "Assessment Center",
+  "description": "This tool provides a comprehensive platform for conducting various types of organizational and technical assessments. Choose from multiple assessment types including Center of Excellence maturity, GitHub skills evaluation, and DevOps capabilities assessment. Each assessment type offers tailored questions and scoring to help you understand your organization's strengths and areas for improvement.",
   "instructions": "Below you will find a list of your completed assessments to date. Please click a row for more details, or create a new assessment.",
   "table": {
     "title": "Your Assessments",
     "columns": [
-      { "key": "group", "label": "Group" },
+      { "key": "assessmentType", "label": "Assessment Type" },
       { "key": "created", "label": "Assessment Date" },
       { "key": "author", "label": "Performed By" }
     ],
-    "emptyText": "It does not appear that you have completed any assessments"
+    "emptyText": "No assessments found. Create your first assessment!"
   },
   "actions": {
     "newAssessmentLink": {
@@ -19,6 +19,6 @@
     }
   },
   "loading": {
-    "text": "Loading assessment data"
+    "text": "Loading assessment data..."
   }
 }
