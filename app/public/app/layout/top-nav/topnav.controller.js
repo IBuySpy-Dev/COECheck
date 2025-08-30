@@ -23,18 +23,17 @@
             //setup the navigation
             initNav();
             
-            // Get user info - always set for testing/development
-            $scope.userInfo = {
-                profile: {
-                    name: 'Development User' // Default for testing
-                }
-            };
+            // Initialize user info based on authentication state
+            $scope.userInfo = null;
             
             if (msalAuthService.isAuthenticated()) {
                 var account = msalAuthService.getUserInfo();
                 if (account) {
-                    $scope.userInfo.profile = {
-                        name: account.name || account.username || 'User'
+                    $scope.userInfo = {
+                        profile: {
+                            name: account.name || account.username || 'User',
+                            upn: account.upn || account.username || 'user@example.com'
+                        }
                     };
                 }
             }
@@ -42,11 +41,20 @@
             // Listen for login success
             $scope.$on('msal:loginSuccess', function(event, account) {
                 if (account) {
-                    $scope.userInfo.profile = {
-                        name: account.name || account.username || 'User'
+                    $scope.userInfo = {
+                        profile: {
+                            name: account.name || account.username || 'User',
+                            upn: account.upn || account.username || 'user@example.com'
+                        }
                     };
                     $scope.$apply();
                 }
+            });
+            
+            // Listen for logout
+            $scope.$on('msal:logout', function() {
+                $scope.userInfo = null;
+                $scope.$apply();
             });
         }
 
@@ -96,7 +104,14 @@
         function initNav() {
             // logout of the current user with the msal service
             $scope.logout = function () {
-                msalAuthService.logout();
+                msalAuthService.logout().then(function() {
+                    // Emit logout event to update UI
+                    $scope.$emit('msal:logout');
+                }).catch(function(error) {
+                    console.error('Logout failed:', error);
+                    // Still emit logout event to clear UI
+                    $scope.$emit('msal:logout');
+                });
             };
 
             // implement the Bootstrap UI Dropdown control

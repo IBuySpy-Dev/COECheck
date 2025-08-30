@@ -174,6 +174,18 @@ output "acr_resource_id" {
   value       = azurerm_container_registry.acr.id
 }
 
+output "acr_admin_username" {
+  description = "The admin username for the ACR (when admin is enabled)"
+  value       = azurerm_container_registry.acr.admin_username
+  sensitive   = true
+}
+
+output "acr_admin_password" {
+  description = "The admin password for the ACR (when admin is enabled)"
+  value       = azurerm_container_registry.acr.admin_password
+  sensitive   = true
+}
+
 output "github_oidc_federated_credential_ids" {
   description = "IDs of the created GitHub OIDC federated identity credentials"
   value       = var.enable_github_oidc ? [for c in azuread_application_federated_identity_credential.github : c.id] : []
@@ -216,6 +228,11 @@ output "aca_app_hostname" {
   value       = try(azurerm_container_app.coecheck_aca.latest_revision_fqdn, null)
 }
 
+output "aca_app_url" {
+  description = "Full HTTPS URL of the Azure Container App"
+  value       = try("https://${azurerm_container_app.coecheck_aca.latest_revision_fqdn}", null)
+}
+
 # Principal ID used by ACA (user-assigned MI) for role assignments
 output "aca_identity_principal_id" {
   description = "Principal ID of the user-assigned managed identity used by ACA"
@@ -225,4 +242,19 @@ output "aca_identity_principal_id" {
 output "aca_identity_client_id" {
   description = "Client ID of the user-assigned managed identity used by ACA"
   value       = try(module.security.user_assigned_identity_client_id, null)
+}
+
+output "log_analytics_workspace_id" {
+  description = "ID of the Log Analytics workspace for Container Apps"
+  value       = try(azurerm_log_analytics_workspace.aca_logs.id, null)
+}
+
+output "log_analytics_workspace_name" {
+  description = "Name of the Log Analytics workspace for Container Apps"
+  value       = try(azurerm_log_analytics_workspace.aca_logs.name, null)
+}
+
+output "container_app_environment_id" {
+  description = "ID of the Container App Environment"
+  value       = try(azurerm_container_app_environment.coecheck_acae.id, null)
 }

@@ -1,0 +1,27 @@
+{
+  "pageKey": "assessment-review",
+  "title": "Review {ASSESSMENT_NAME}",
+  "subtitle": "Review and Retake Assessment",
+  "description": "Review your previous assessment results and optionally retake the assessment.",
+  "currentResults": {
+    "title": "Current Results",
+    "lastTaken": "Last taken: {date}",
+    "overallScore": "Overall Score: {score}%"
+  },
+  "actions": {
+    "retakeAssessment": "Retake Full Assessment",
+    "retakeSelected": "Retake Selected Areas",
+    "viewResults": "View Detailed Results",
+    "compareResults": "Compare with Previous"
+  },
+  "retakeOptions": {
+    "title": "Retake Options",
+    "fullAssessment": "Complete full assessment again",
+    "selectedAreas": "Choose specific skill areas to reassess",
+    "improvementFocus": "Focus on areas needing improvement"
+  },
+  "navigation": {
+    "backToResults": "← Back to Results",
+    "backToAssessments": "← Back to Assessments"
+  }
+}

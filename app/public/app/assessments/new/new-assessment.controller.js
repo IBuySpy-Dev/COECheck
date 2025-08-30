@@ -5,8 +5,8 @@
         .module('app')
         .controller('NewAssessmentController', NewAssessmentController);
 
-    NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$log', 'SchemaFactory', 'AssessmentFactory', 'AssessmentTypeFactory', 'BootstrapModal'];
-    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {
+        NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$log', 'SchemaFactory', 'AssessmentFactory', 'AssessmentTypeFactory', 'BootstrapModal', 'ScoringService'];
+    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal, ScoringService) {
             console.log('NewAssessmentController activated');
             
             $scope.ui = {};
@@ -450,20 +450,36 @@
 
                 });
 
-                // calculate a sum of all values
-                for (var i = 0; i < sectionAnswers.length; i++) {
-                    sectionSum += parseInt(sectionAnswers[i]);
-                }
-            
-                // calculate an average with the sum and number of values
-                var sectionScore = +(sectionSum / sectionAnswers.length).toFixed(2);
-            
-                //if (isNaN(sectionScore)) {}
-                $scope.newAssessment.score[section] = sectionScore;
+                // Use configurable scoring service to calculate normalized average
+                ScoringService.getScoringConfig($scope.newAssessment.assessmentTypeId)
+                    .then(function(scoringConfig) {
+                        var sectionScore = ScoringService.calculateNormalizedAverage(sectionAnswers, scoringConfig);
+                        
+                        // update the newAssessment object for this section
+                        $scope.newAssessment.score[section] = sectionScore;
+                        
+                        // Apply changes to scope
+                        $scope.$apply();
+                    })
+                    .catch(function(error) {
+                        console.error('Error calculating section score for', section, ':', error);
+                        
+                        // Fallback to legacy calculation
+                        for (var i = 0; i < sectionAnswers.length; i++) {
+                            sectionSum += parseInt(sectionAnswers[i]);
+                        }
+                        
+                        var sectionScore = +(sectionSum / sectionAnswers.length).toFixed(2);
+                        
+                        // Handle Azure SE Skills assessment (L0-L400 scale) - normalize to 0-4 range
+                        if ($scope.newAssessment.assessmentTypeId === 'azureseskills') {
+                            sectionScore = +(sectionScore / 100).toFixed(2);
+                        }
+                        
+                        $scope.newAssessment.score[section] = sectionScore;
+                    });
 
-            }
-
-            function calculateAverageOverall() {
+            }            function calculateAverageOverall() {
             
                 // calculates the overall average for the entire assessment
             
@@ -483,16 +499,34 @@
 
                 });
             
-                // calculate a sum of all values
-                for (var i = 0; i < overallAnswers.length; i++) {
-                    sum += parseInt(overallAnswers[i]);
-                }
-            
-                // calculate an average with the sum and number of values
-                var scoreOverall = +(sum / overallAnswers.length).toFixed(2);
-            
-                // update the newAssessment object
-                $scope.newAssessment.score.overall = scoreOverall;
+                // Use configurable scoring service to calculate normalized average
+                ScoringService.getScoringConfig($scope.newAssessment.assessmentTypeId)
+                    .then(function(scoringConfig) {
+                        var scoreOverall = ScoringService.calculateNormalizedAverage(overallAnswers, scoringConfig);
+                        
+                        // update the newAssessment object
+                        $scope.newAssessment.score.overall = scoreOverall;
+                        
+                        // Apply changes to scope
+                        $scope.$apply();
+                    })
+                    .catch(function(error) {
+                        console.error('Error calculating overall score:', error);
+                        
+                        // Fallback to legacy calculation
+                        for (var i = 0; i < overallAnswers.length; i++) {
+                            sum += parseInt(overallAnswers[i]);
+                        }
+                        
+                        var scoreOverall = +(sum / overallAnswers.length).toFixed(2);
+                        
+                        // Handle Azure SE Skills assessment (L0-L400 scale) - normalize to 0-4 range
+                        if ($scope.newAssessment.assessmentTypeId === 'azureseskills') {
+                            scoreOverall = +(scoreOverall / 100).toFixed(2);
+                        }
+                        
+                        $scope.newAssessment.score.overall = scoreOverall;
+                    });
 
             }
 

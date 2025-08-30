@@ -1,0 +1,82 @@
+{
+  "title": "Azure SE Skills Assessment Report",
+  "description": "Comprehensive report of Azure Solutions Engineering skills assessment",
+  "subtitle": "Professional Development Assessment Report",
+  "header": {
+    "title": "Azure Solutions Engineering Skills Assessment",
+    "subtitle": "Professional Development Report",
+    "date": "Assessment Date: {date}",
+    "participant": "Participant: {name}",
+    "assessmentType": "Assessment Type: Azure SE Skills"
+  },
+  "sections": [
+    {
+      "key": "executive_summary",
+      "title": "Executive Summary",
+      "description": "High-level overview of assessment results and key recommendations"
+    },
+    {
+      "key": "skill_breakdown",
+      "title": "Skill Area Breakdown",
+      "description": "Detailed analysis of proficiency in each skill area"
+    },
+    {
+      "key": "development_plan", 
+      "title": "Development Plan",
+      "description": "Prioritized recommendations for skill development"
+    },
+    {
+      "key": "resources",
+      "title": "Learning Resources",
+      "description": "Curated resources and training recommendations"
+    }
+  ],
+  "skillAreas": [
+    {
+      "key": "azure_fundamentals",
+      "title": "Azure Fundamentals",
+      "printTitle": "Azure Cloud Fundamentals"
+    },
+    {
+      "key": "compute_services", 
+      "title": "Compute Services",
+      "printTitle": "Azure Compute Services"
+    },
+    {
+      "key": "data_analytics",
+      "title": "Data & Analytics",
+      "printTitle": "Data & Analytics Services"
+    },
+    {
+      "key": "ai_machine_learning",
+      "title": "AI & Machine Learning",
+      "printTitle": "AI & Machine Learning Services"
+    },
+    {
+      "key": "security_identity",
+      "title": "Security & Identity",
+      "printTitle": "Security & Identity Management"
+    },
+    {
+      "key": "devops_automation", 
+      "title": "DevOps & Automation",
+      "printTitle": "DevOps & Infrastructure Automation"
+    },
+    {
+      "key": "customer_engagement",
+      "title": "Customer Engagement",
+      "printTitle": "Customer Engagement & Solutions"
+    }
+  ],
+  "footer": {
+    "disclaimer": "This assessment is for professional development purposes and represents self-reported skill levels.",
+    "contact": "For questions about this assessment, contact your manager or HR representative.",
+    "confidentiality": "This report contains confidential professional development information."
+  },
+  "styling": {
+    "pageBreak": true,
+    "includeCharts": true,
+    "colorScheme": "professional",
+    "fontFamily": "Arial, sans-serif"
+  }
+}

@@ -1,5 +1,20 @@
 {
   "version": 1,
+  "scoring": {
+    "type": "traditional",
+    "scale": {
+      "min": 1,
+      "max": 4,
+      "normalizeTo": 4,
+      "divideBy": 1
+    },
+    "labels": {
+      "1": "Beginning",
+      "2": "Developing", 
+      "3": "Defined",
+      "4": "Optimized"
+    }
+  },
   "values": {
       "readiness": {
         "organizational_support": [

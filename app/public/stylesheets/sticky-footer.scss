@@ -9,20 +9,24 @@ html, body {
 
 .wrapper {
     min-height: 100%;
-    margin: 0 auto -35px; /* the bottom margin is the negative value of the footer's height */
+    margin: 0 auto -85px; /* Updated to match footer height requirements */
 }
 
 .push {
-    height: 140px;
+    height: 85px; /* Updated to match wrapper margin */
 }
 
 footer {
-    height: 35px;
+    min-height: 65px; /* Changed from fixed height to min-height for flexibility */
     background-color: #DCDCDC;
     padding: 10px;
 }
 
     footer .row {
         margin: 0;
+    }
+    
+    footer .container-fluid {
+        padding: 5px 15px; /* Reduced internal Bootstrap padding */
     }
 /*#endregion*/

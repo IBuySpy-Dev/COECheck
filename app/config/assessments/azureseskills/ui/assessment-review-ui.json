@@ -1,0 +1,59 @@
+{
+  "title": "Review Azure SE Skills Assessment",
+  "description": "Review and update your Azure Solutions Engineering skills assessment",
+  "subtitle": "Assessment Review and Retake Options",
+  "instructions": "Review your previous responses and update them if your skills have changed since your last assessment.",
+  "sections": [
+    {
+      "key": "azure_fundamentals",
+      "title": "Azure Fundamentals",
+      "description": "Review your Azure cloud fundamentals assessment"
+    },
+    {
+      "key": "compute_services", 
+      "title": "Azure Compute Services",
+      "description": "Review your compute services proficiency"
+    },
+    {
+      "key": "data_analytics",
+      "title": "Data & Analytics", 
+      "description": "Review your data and analytics skills"
+    },
+    {
+      "key": "ai_machine_learning",
+      "title": "AI & Machine Learning",
+      "description": "Review your AI and ML expertise"
+    },
+    {
+      "key": "security_identity",
+      "title": "Security & Identity",
+      "description": "Review your security and identity knowledge"
+    },
+    {
+      "key": "devops_automation", 
+      "title": "DevOps & Automation",
+      "description": "Review your DevOps and automation skills"
+    },
+    {
+      "key": "customer_engagement",
+      "title": "Customer Engagement & Solutions",
+      "description": "Review your customer engagement capabilities"
+    }
+  ],
+  "comparison": {
+    "title": "Progress Comparison",
+    "description": "Compare your current assessment with previous results",
+    "showProgress": true,
+    "progressTypes": ["improvement", "maintained", "needs_attention"]
+  },
+  "buttons": {
+    "update": "Update Assessment",
+    "retake": "Retake Complete Assessment",
+    "viewResults": "View Current Results",
+    "cancel": "Cancel Review"
+  },
+  "validation": {
+    "hasChanges": "You have unsaved changes. Do you want to save them?",
+    "confirmRetake": "Are you sure you want to retake the entire assessment? This will replace your current results."
+  }
+}

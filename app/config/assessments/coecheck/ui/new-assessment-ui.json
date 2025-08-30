@@ -2,7 +2,7 @@
   "pageKey": "new-assessment",
   "title": "Create a New Assessment",
   "titleWithGroup": "Creating a New Assessment for {group}",
-  "description": "Complete this assessment to evaluate your organization's Power Platform readiness and maturity",
+  "description": "Complete this assessment to evaluate your organization's Azure Center of Excellence readiness and maturity",
   "assessmentType": {
     "selectLabel": "Choose Assessment Type",
     "selectPlaceholder": "Select an assessment type...",

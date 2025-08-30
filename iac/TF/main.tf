@@ -82,6 +82,12 @@ resource "azurerm_storage_account" "managed_storage" {
   shared_access_key_enabled       = false
   allow_nested_items_to_be_public = true
 
+  network_rules {
+    default_action             = "Deny"
+    ip_rules                  = var.storage_allowed_ip_ranges
+    bypass                    = ["AzureServices"]
+  }
+
   tags = local.storage_tags
 }
 
@@ -140,6 +146,8 @@ module "security" {
   storage_account_id  = azurerm_storage_account.managed_storage.id
   search_service_id   = module.azure_search.id
   tags                = local.common_tags
+  additional_redirect_uris = var.additional_redirect_uris
+  spa_redirect_uris   = var.spa_redirect_uris
 }
 
 # Azure Container Registry (for containerized deployment pipelines)
@@ -148,7 +156,7 @@ resource "azurerm_container_registry" "acr" {
   resource_group_name = module.resource_group.resource_group_name
   location            = var.location
   sku                 = var.acr_sku
-  admin_enabled       = false
+  admin_enabled       = var.acr_admin_enabled
 
   tags = merge(local.common_tags, { Purpose = "Container-Registry" })
 }
@@ -311,10 +319,23 @@ module "apim" {
 # Azure Container Apps (ACA)
 # -------------------------
 
+# Create Log Analytics workspace for Container App Environment monitoring
+resource "azurerm_log_analytics_workspace" "aca_logs" {
+  name                = "log-${var.application_name}-${var.environment}"
+  location            = var.location
+  resource_group_name = module.resource_group.resource_group_name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+
+  tags = merge(local.common_tags, { Purpose = "Container-Apps-Logs" })
+}
+
 resource "azurerm_container_app_environment" "coecheck_acae" {
   name                = var.aca_environment_name
   location            = var.location
   resource_group_name = module.resource_group.resource_group_name
+
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.aca_logs.id
 
   tags = merge(local.common_tags, { Purpose = "Container-Apps-Env" })
 }

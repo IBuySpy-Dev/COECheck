@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="en"><head><style type="text/css">[uib-typeahead-popup].dropdown-menu{display:block;}</style><style type="text/css">.uib-time input{width:50px;}</style><style type="text/css">[uib-tooltip-popup].tooltip.top-left > .tooltip-arrow,[uib-tooltip-popup].tooltip.top-right > .tooltip-arrow,[uib-tooltip-popup].tooltip.bottom-left > .tooltip-arrow,[uib-tooltip-popup].tooltip.bottom-right > .tooltip-arrow,[uib-tooltip-popup].tooltip.left-top > .tooltip-arrow,[uib-tooltip-popup].tooltip.left-bottom > .tooltip-arrow,[uib-tooltip-popup].tooltip.right-top > .tooltip-arrow,[uib-tooltip-popup].tooltip.right-bottom > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.top-left > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.top-right > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.bottom-left > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.bottom-right > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.left-top > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.left-bottom > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.right-top > .tooltip-arrow,[uib-tooltip-html-popup].tooltip.right-bottom > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.top-left > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.top-right > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.bottom-left > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.bottom-right > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.left-top > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.left-bottom > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.right-top > .tooltip-arrow,[uib-tooltip-template-popup].tooltip.right-bottom > .tooltip-arrow,[uib-popover-popup].popover.top-left > .arrow,[uib-popover-popup].popover.top-right > .arrow,[uib-popover-popup].popover.bottom-left > .arrow,[uib-popover-popup].popover.bottom-right > .arrow,[uib-popover-popup].popover.left-top > .arrow,[uib-popover-popup].popover.left-bottom > .arrow,[uib-popover-popup].popover.right-top > .arrow,[uib-popover-popup].popover.right-bottom > .arrow,[uib-popover-html-popup].popover.top-left > .arrow,[uib-popover-html-popup].popover.top-right > .arrow,[uib-popover-html-popup].popover.bottom-left > .arrow,[uib-popover-html-popup].popover.bottom-right > .arrow,[uib-popover-html-popup].popover.left-top > .arrow,[uib-popover-html-popup].popover.left-bottom > .arrow,[uib-popover-html-popup].popover.right-top > .arrow,[uib-popover-html-popup].popover.right-bottom > .arrow,[uib-popover-template-popup].popover.top-left > .arrow,[uib-popover-template-popup].popover.top-right > .arrow,[uib-popover-template-popup].popover.bottom-left > .arrow,[uib-popover-template-popup].popover.bottom-right > .arrow,[uib-popover-template-popup].popover.left-top > .arrow,[uib-popover-template-popup].popover.left-bottom > .arrow,[uib-popover-template-popup].popover.right-top > .arrow,[uib-popover-template-popup].popover.right-bottom > .arrow{top:auto;bottom:auto;left:auto;right:auto;margin:0;}[uib-popover-popup].popover,[uib-popover-html-popup].popover,[uib-popover-template-popup].popover{display:block !important;}</style><style type="text/css">.uib-datepicker-popup.dropdown-menu{display:block;float:none;margin:0;}.uib-button-bar{padding:10px 9px 2px;}</style><style type="text/css">.uib-position-measure{display:block !important;visibility:hidden !important;position:absolute !important;top:-9999px !important;left:-9999px !important;}.uib-position-scrollbar-measure{position:absolute !important;top:-9999px !important;width:50px !important;height:50px !important;overflow:scroll !important;}.uib-position-body-scrollbar-measure{overflow:scroll !important;}</style><style type="text/css">.uib-datepicker .uib-title{width:100%;}.uib-day button,.uib-month button,.uib-year button{min-width:100%;}.uib-left,.uib-right{width:100%}</style><style type="text/css">.ng-animate.item:not(.left):not(.right){-webkit-transition:0s ease-in-out left;transition:0s ease-in-out left}</style><style>@charset "UTF-8";[ng\:cloak],[ng-cloak],[data-ng-cloak],[x-ng-cloak],.ng-cloak,.x-ng-cloak,.ng-hide:not(.ng-hide-animate){display:none !important;}ng\:form{display:block;}.ng-animate-shim{visibility:hidden;}.ng-anchor{position:absolute;}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=()">
+
+    <title>Assessment Center</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
+    <!-- Google Fonts temporarily disabled due to loading issues -->
+    <!--
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&display=swap"
+    />
+    -->
+    <link rel="stylesheet" href="lib/css/main.css">
+  </head>
+
+  <body>
+    <div class="page-wrapper">
+      <div class="wrapper">
+        <!-- Top Nav -->
+        <!-- ngInclude: 'app/layout/top-nav/top-nav.html' --><div ng-include="'app/layout/top-nav/top-nav.html'" class="ng-scope" style=""><nav class="navbar navbar-expand-lg navbar-light ms-bgColor-blue ng-scope" ng-controller="TopNavController">
+    <div class="container-fluid">
+        <!-- Brand -->
+        <a class="navbar-brand" ng-href="#/" href="#/">Assessment Center</a>
+        
+        <!-- Toggle button for mobile -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Collapsible content -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- Left side of Nav -->
+            <!-- ngIf: userInfo.profile.name --><ul class="navbar-nav me-auto ng-scope" ng-if="userInfo.profile.name">
+                <li class="nav-item"><a class="nav-link" ng-href="#/" href="#/"><i class="fa fa-home"></i> Home</a></li>
+                <li class="nav-item"><a class="nav-link" ng-href="#/assessments/new" href="#/assessments/new"><i class="fa fa-plus"></i> New Assessment</a></li>
+            </ul><!-- end ngIf: userInfo.profile.name -->
+
+            <!-- Right side of Nav -->
+            <!-- ngIf: userInfo.profile.name --><ul class="navbar-nav ms-auto ng-scope" ng-if="userInfo.profile.name">
+                <li class="nav-item"><a class="nav-link" ng-href="#/help" href="#/help"><i class="fa fa-question-circle"></i> Help</a></li>
+                <li class="nav-item"><a class="nav-link" ng-href="#/admin" href="#/admin"><i class="fa fa-cog"></i> Admin</a></li>
+                <li class="nav-item dropdown" uib-dropdown="" on-toggle="toggled(open)">
+                    <a class="nav-link dropdown-toggle ng-binding" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" uib-dropdown-toggle="" aria-haspopup="true">
+                        Hi, Development User
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarDropdown" uib-dropdown-menu="">
+                        <li><a class="dropdown-item" ng-click="logout()">Logout</a></li>
+                    </ul>
+                </li>
+            </ul><!-- end ngIf: userInfo.profile.name -->
+        </div>
+    </div>
+</nav></div>
+
+        <!-- Route Insertion -->
+        <div class="ng-view-container">
+          <!-- ngView: --><div class="ng-view ng-scope" style=""><!-- ngIf: debug -->
+
+<div class="container-fluid ng-scope">
+  <div class="row">
+    <div class="col-8 offset-2 text-center mx-auto">
+      <h1 class="ng-binding">Welcome to the Assessment Center</h1>
+      <h3 class="ng-binding">This tool provides a comprehensive platform for conducting various types of organizational and technical assessments. Choose from multiple assessment types including Center of Excellence maturity, GitHub skills evaluation, and DevOps capabilities assessment. Each assessment type offers tailored questions and scoring to help you understand your organization's strengths and areas for improvement.</h3>
+      <h3 class="ng-binding">
+        Below you will find a list of your completed assessments to date. Please click a row for more details, or create a new assessment.
+        <a class="ng-binding" ng-href="#/assessments/new" href="#/assessments/new">Create a new assessment</a>.
+      </h3>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-8 offset-2 mx-auto">
+      <h2 class="text-center ng-binding">Your Assessments</h2>
+
+      <div class="table-responsive">
+        <table class="table table-striped table-hover table-clickable">
+          <thead>
+            <tr>
+              <!-- ngRepeat: col in ui.table.columns --><th ng-repeat="col in ui.table.columns" class="ng-binding ng-scope" style="">Assessment Type</th><!-- end ngRepeat: col in ui.table.columns --><th ng-repeat="col in ui.table.columns" class="ng-binding ng-scope">Assessment Date</th><!-- end ngRepeat: col in ui.table.columns --><th ng-repeat="col in ui.table.columns" class="ng-binding ng-scope">Performed By</th><!-- end ngRepeat: col in ui.table.columns -->
+            </tr>
+          </thead>
+          <tbody>
+            <!-- ngRepeat: assessment in assessments | orderBy: '-created' -->
+            <!-- ngIf: assessments.length === 0 --><tr ng-click="navigate('new')" ng-if="assessments.length === 0" class="ng-scope">
+              <td colspan="3" class="text-center ng-binding">
+                It does not appear that you have completed any assessments
+              </td>
+            </tr><!-- end ngIf: assessments.length === 0 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ngIf: loading -->
+    </div>
+  </div>
+</div>
+</div>
+        </div>
+
+        <div class="push"></div>
+      </div>
+
+      <!-- Footer -->
+      <!-- ngInclude: 'app/layout/footer/footer.html' --><div ng-include="'app/layout/footer/footer.html'" class="ng-scope" style=""><footer class="hidden-print ng-scope">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12 text-end">
+                <a href="http://microsoft.com" target="_blank">
+                    <img class="img-fluid" src="../../../images/logo-msft.png" alt="Microsoft Logo" style="max-height: 30px;">
+                </a>
+            </div>
+        </div>
+    </div>
+</footer></div>
+    </div>
+
+    <!-- 3rd Party JS - UPDATED SECURE VERSIONS -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js" integrity="sha256-nP25Pzivzy0Har7NZtMr/TODzfGWdlTrwmomYF2vQXM=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/advancedFormat.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/utc.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js" integrity="sha256-qXBd/EfAdjOA2FGrGAG+b3YBn2tn5A6bhz+LSgYD96k=" crossorigin="anonymous"></script>
+
+    <!-- Angular JS - UPDATED TO LATEST LTS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js" integrity="sha256-OW3BoD1swC6cUagCRuDbU8XI35vQcofjtRvOSinas1U=" crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js" integrity="sha256-+d3utwxWPJ8MKCiZyCaKlD914EGzTm3ZYuZGKVJHqrs=" crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-animate.min.js" integrity="sha256-jmICsTMKRpphzN7rvRyzog0OzfyNEG9o2luF6bZ6HNU=" crossorigin="anonymous"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-sanitize.min.js" integrity="sha256-zICjCtBDnC6cIJs9f8/7HRDmAH/R0AycwUTzk2ZKcEU=" crossorigin="anonymous"></script>
+
+    <!-- Angular UI Bootstrap - Required for typeahead -->
+    <script src="https://cdn.jsdelivr.net/npm/angular-ui-bootstrap@2.5.6/dist/ui-bootstrap-tpls.min.js" integrity="sha256-dXSauIB6apyNPN36GiFlwxL+k7Wi/+eyHn2vf5DMbEE=" crossorigin="anonymous"></script>
+
+    <!-- Microsoft Authentication Library (MSAL) for Azure AD -->
+    <script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js" integrity="sha384-LUJgVG3u/YnzSdubKAQMwPWZBQyYqAHPjbC4fEgFKL85CXPHjOJMVQRPOeHFBM3B" crossorigin="anonymous"></script>
+
+    <!-- Moment.js to Day.js Compatibility Shim -->
+    <script src="lib/js/moment-compat.js"></script>
+
+    <!-- Angular App Configuration Files -->
+    <script src="app/app.js"></script>
+    <script src="app/app.routes.js"></script>
+    <script src="app/app.auth.js"></script>
+    <script src="app/app.settings.js"></script>
+    
+    <!-- Services and Factories -->
+    <script src="app/services/modal.service.js"></script>
+    <script src="app/data/assessment.factory.js"></script>
+    <script src="app/data/assessment-type.factory.js"></script>
+    <script src="app/data/documentation.factory.js"></script>
+    <script src="app/data/schema.factory.js"></script>
+    
+    <!-- Filters -->
+    <script src="app/filters/capitalize.filter.js"></script>
+    <script src="app/filters/transform-score.filter.js"></script>
+    
+    <!-- Controllers -->
+    <script src="app/home/home.controller.js"></script>
+    <script src="app/login/login.controller.js"></script>
+    <script src="app/admin/admin.controller.js"></script>
+    <script src="app/admin/assessment-types/assessment-types.controller.js"></script>
+    <script src="app/dashboard/assessment-dashboard.controller.js"></script>
+    <script src="app/help/help.controller.js"></script>
+    <script src="app/assessments/new/new-assessment.controller.js"></script>
+    <script src="app/assessments/review/assessment-review.controller.js"></script>
+    <script src="app/assessments/print/assessment-print.controller.js"></script>
+    <script src="app/layout/top-nav/topnav.controller.js"></script>
+    
+    <!-- MSAL Services -->
+    <script src="app/msal-service.js"></script>
+    <script src="app/msal-http-interceptor.js"></script>
+  
+
+</body></html>

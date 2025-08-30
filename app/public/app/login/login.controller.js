@@ -5,9 +5,9 @@
         .module('app')
         .controller('LoginController', LoginController);
 
-    LoginController.$inject = ['$scope', '$http', 'msalAuthService']; 
+    LoginController.$inject = ['$scope', '$http', '$window', 'msalAuthService']; 
 
-    function LoginController($scope, $http, msalAuthService) {
+    function LoginController($scope, $http, $window, msalAuthService) {
         /* jshint validthis:true */
         var vm = this;
         vm.title = 'login';
@@ -64,7 +64,19 @@
         }
         
         $scope.login = function () {
-            msalAuthService.login();
+            $scope.loading = true;
+            msalAuthService.login().then(function(account) {
+                console.log('Login successful:', account);
+                // Emit login success event
+                $scope.$emit('msal:loginSuccess', account);
+                // Navigate to home page after successful login
+                $window.location.href = '/#/';
+            }).catch(function(error) {
+                console.error('Login failed:', error);
+                $scope.error = 'Login failed. Please try again.';
+            }).finally(function() {
+                $scope.loading = false;
+            });
         };
 
         // Refresh function for dynamic content updates

@@ -12,7 +12,7 @@ const path = require('path');
 
 const paths = {
     scripts: [
-        './public/node_modules/angular-applicationinsights/build/angular-applicationinsights.min.js',
+        './node_modules/angular-applicationinsights/build/angular-applicationinsights.min.js',
         './public/app/app.js',
         './public/app/app.routes.js',
         './public/app/app.auth.js',
@@ -40,7 +40,8 @@ function lint() {
 
 // Build JS (minify using terser which supports ES6+)
 function buildJS() {
-    return gulp.src(paths.scripts)
+    // allowEmpty: true makes missing optional vendor files safe in CI
+    return gulp.src(paths.scripts, { allowEmpty: true })
         .pipe(sourcemaps.init())
         .pipe(terser())
         .pipe(concat('app.js'))

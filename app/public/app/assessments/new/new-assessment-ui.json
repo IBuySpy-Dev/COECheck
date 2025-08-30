@@ -2,7 +2,7 @@
   "pageKey": "new-assessment",
   "title": "Create a New Assessment",
   "titleWithGroup": "Creating a New Assessment for {group}",
-  "description": "Complete this assessment to evaluate your organization's Power Platform readiness and maturity",
+  "description": "Complete this assessment to evaluate your organization's readiness and maturity",
   "groupSelection": {
     "title": "Please select a group",
     "placeholder": "Type to search for groups...",

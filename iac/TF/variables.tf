@@ -105,6 +105,19 @@ variable "cosmos_allowed_ip_ranges" {
   ]
 }
 
+variable "storage_allowed_ip_ranges" {
+  description = "List of IP address ranges allowed to access Storage account (firewall)"
+  type        = list(string)
+  default = [
+    "0.0.0.0",       # Allow all (for development)
+    "REDACTED-IP-1", # Azure Portal access
+    "REDACTED-IP-2",  # Azure Portal access
+    "REDACTED-IP-3",   # Azure Portal access
+    "REDACTED-IP-4",  # Azure Portal access
+    "REDACTED-IP-5"  # Azure Portal access
+  ]
+}
+
 variable "managed_storage_account_name" {
   description = "Name of the managed storage account"
   type        = string
@@ -169,6 +182,12 @@ variable "acr_sku" {
   description = "SKU for the Azure Container Registry"
   type        = string
   default     = "Standard"
+}
+
+variable "acr_admin_enabled" {
+  description = "Enable admin user for Azure Container Registry (needed for some deployment tools)"
+  type        = bool
+  default     = true
 }
 
 variable "assign_acr_pull_to_webapp" {
@@ -244,4 +263,18 @@ variable "aca_memory" {
   description = "Memory for ACA container (Gi)"
   type        = string
   default     = "1.0Gi"
+}
+
+# Optional list of additional redirect URIs to register on the Azure AD app (e.g., ACA hostnames)
+variable "additional_redirect_uris" {
+  description = "Additional redirect URIs for the Azure AD application"
+  type        = list(string)
+  default     = []
+}
+
+# SPA redirect URIs for MSAL.js Single-Page Application configuration
+variable "spa_redirect_uris" {
+  description = "Single-Page Application redirect URIs for MSAL.js cross-origin token redemption"
+  type        = list(string)
+  default     = []
 }

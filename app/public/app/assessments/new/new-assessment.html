@@ -54,7 +54,7 @@
                     <p class="text-muted">{{ui.assessmentType.gridInstructions}}</p>
                     
                     <div class="row">
-                        <div class="col-md-4 col-sm-6 mb-4" ng-repeat="type in assessmentTypes">
+                        <div class="col-md-3 col-sm-6 mb-4" ng-repeat="type in assessmentTypes">
                             <div class="card assessment-type-card h-100" 
                                  ng-class="{'selected': newAssessment.assessmentType && newAssessment.assessmentType.id === type.id}"
                                  ng-click="selectAssessmentType(type)">

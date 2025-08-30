@@ -8,6 +8,16 @@
             $httpProvider.interceptors.push('msalHttpInterceptor');
         }])
         .run(['$rootScope', '$location', 'msalAuthService', function ($rootScope, $location, msalAuthService) {
+            // Initialize MSAL service
+            msalAuthService.initialize().then(function() {
+                console.log('MSAL service initialized successfully');
+                setupUserInfo();
+            }).catch(function(error) {
+                console.error('Failed to initialize MSAL service:', error);
+                // Setup user info anyway for fallback
+                setupUserInfo();
+            });
+            
             // Initialize userInfo on rootScope so all controllers can access it
             function setupUserInfo() {
                 $rootScope.userInfo = {
@@ -38,9 +48,10 @@
             // Listen for route changes to check authentication
             $rootScope.$on('$routeChangeStart', function (event, next) {
                 if (next.requiresAuth && !msalAuthService.isAuthenticated()) {
-                    // If the route requires auth and user is not authenticated, trigger login
+                    // If the route requires auth and user is not authenticated, redirect to login
                     event.preventDefault();
-                    msalAuthService.login();
+                    $rootScope.savedRoute = next.originalPath;
+                    $location.path('/login');
                 }
             });
 
