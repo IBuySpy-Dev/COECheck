@@ -198,11 +198,20 @@
             return $scope.formatDate(mostRecent.created);
         };
 
-        // Duplicate assessment function
-        $scope.duplicateAssessment = function(assessment) {
-            console.log('Duplicating assessment:', assessment);
-            // Add duplication logic here when needed
-            alert('Assessment duplication feature coming soon!');
+        // Delete assessment function (replace duplicate)
+        $scope.deleteAssessment = function(assessment) {
+            if (!assessment || !assessment.id) return;
+            if (confirm('Delete this assessment? This cannot be undone.')) {
+                AssessmentFactory.deleteAssessment(assessment.id)
+                    .then(function(){
+                        // remove locally
+                        $scope.assessments = $scope.assessments.filter(function(a){ return a.id !== assessment.id; });
+                    })
+                    .catch(function(err){
+                        console.error('Failed to delete assessment', err);
+                        alert('Failed to delete assessment.');
+                    });
+            }
         };
 
         // Expose functions to scope if needed

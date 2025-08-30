@@ -5,8 +5,8 @@
         .module('app')
         .controller('AssessmentReviewController', AssessmentReviewController);
 
-    AssessmentReviewController.$inject = ['$scope', '$http', '$log', '$routeParams', '$window', '$location', 'SchemaFactory', 'AssessmentFactory'];
-    function AssessmentReviewController($scope, $http, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+    AssessmentReviewController.$inject = ['$scope', '$http', '$log', '$routeParams', '$window', '$location', '$filter', 'SchemaFactory', 'AssessmentFactory'];
+    function AssessmentReviewController($scope, $http, $log, $routeParams, $window, $location, $filter, SchemaFactory, AssessmentFactory) {
         console.log('AssessmentReviewController activated');
         
         $scope.ui = {};
@@ -76,8 +76,43 @@
                 });
         }
 
-        $scope.sendEmail = function(groupName, url) {
-            var link = "mailto:?subject=COE Assessment for " + escape(groupName) + "&body=Assessment is available at " + escape(url);
+        $scope.getAssessmentTypeDisplay = function(assessment) {
+            if (!assessment) return 'Assessment';
+            if (assessment.assessmentType && (assessment.assessmentType.title || assessment.assessmentType.name)) {
+                return assessment.assessmentType.title || assessment.assessmentType.name;
+            }
+            if (assessment.assessmentTitle) return assessment.assessmentTitle;
+            if (assessment.type) return assessment.type.charAt(0).toUpperCase() + assessment.type.slice(1);
+            return 'Assessment';
+        };
+
+        $scope.getOverallScoreLabel = function() {
+            if (!$scope.assessment) return 'No Score';
+            var overall = null;
+            // Support both current (score) and legacy (scores) shapes
+            if ($scope.assessment.score && $scope.assessment.score.overall !== undefined) {
+                overall = $scope.assessment.score.overall;
+            } else if ($scope.assessment.scores && $scope.assessment.scores.overall !== undefined) {
+                overall = $scope.assessment.scores.overall;
+            }
+            try {
+                return $filter('transformScore')(overall);
+            } catch (e) {
+                return 'No Score';
+            }
+        };
+
+        $scope.getSectionScoreLabel = function(sectionName) {
+            if (!$scope.assessment) return 'No Score';
+            var scores = $scope.assessment.score || $scope.assessment.scores;
+            if (!scores) return 'No Score';
+            var v = scores[sectionName];
+            try { return $filter('transformScore')(v); } catch (e) { return 'No Score'; }
+        };
+
+        $scope.sendEmail = function(nameOrType, url) {
+            var subject = 'Assessment for ' + (nameOrType || 'Group');
+            var link = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent('Assessment is available at ' + url);
             $window.location.href = link;
         };
 
@@ -137,16 +172,15 @@
         }
 
         function toggleScores() {
-
-            // check if the scores object is larger than only 1
-            // old assessments only supported overall
-            // new assessments support section level scoring
-            if (_.size($scope.assessment.score) > 1) {
-                $scope.sectionScores = true;
-            } else {
-                $scope.sectionScores = undefined;
+            // Check if there are section-level scores. Support both score and scores shapes.
+            var hasSectionScores = false;
+            if ($scope.assessment) {
+                var scores = $scope.assessment.score || $scope.assessment.scores;
+                if (scores && _.size(scores) > 1) {
+                    hasSectionScores = true;
+                }
             }
-
+            $scope.sectionScores = hasSectionScores ? true : undefined;
         }
 
         function setupDebugMode() {

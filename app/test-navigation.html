@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Navigation Test</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js"></script>
+</head>
+<body ng-app="testApp" ng-controller="TestController">
+    <h1>Navigation Test</h1>
+    <div>
+        <h3>Authentication Status:</h3>
+        <p>Is Authenticated: {{ isAuthenticated }}</p>
+        <p>User Info: {{ userInfo | json }}</p>
+    </div>
+    
+    <div>
+        <h3>Test Navigation Links:</h3>
+        <ul>
+            <li><a href="#!/home">Home</a></li>
+            <li><a href="#!/assessments">Assessments</a></li>
+            <li><a href="#!/assessment-instances">Assessment Instances</a></li>
+            <li><a href="#!/groups">Groups</a></li>
+            <li><a href="#!/admin">Admin</a></li>
+            <li><a href="#!/help">Help</a></li>
+        </ul>
+    </div>
+    
+    <div ng-view></div>
+
+    <script>
+        angular.module('testApp', ['ngRoute'])
+        .controller('TestController', ['$scope', '$http', function($scope, $http) {
+            // Test authentication endpoint
+            $http.get('/api/auth/userinfo')
+                .then(function(response) {
+                    $scope.userInfo = response.data;
+                    $scope.isAuthenticated = true;
+                })
+                .catch(function(error) {
+                    $scope.userInfo = null;
+                    $scope.isAuthenticated = false;
+                    console.error('Auth error:', error);
+                });
+        }])
+        .config(['$routeProvider', function($routeProvider) {
+            $routeProvider
+                .when('/home', { template: '<h2>Home Page - Navigation Working!</h2>' })
+                .when('/assessments', { template: '<h2>Assessments Page - Navigation Working!</h2>' })
+                .when('/assessment-instances', { template: '<h2>Assessment Instances Page - Navigation Working!</h2>' })
+                .when('/groups', { template: '<h2>Groups Page - Navigation Working!</h2>' })
+                .when('/admin', { template: '<h2>Admin Page - Navigation Working!</h2>' })
+                .when('/help', { template: '<h2>Help Page - Navigation Working!</h2>' })
+                .otherwise({ redirectTo: '/home' });
+        }]);
+    </script>
+</body>
+</html>

@@ -10,10 +10,10 @@
     },
     "labels": {
       "0": "No Experience (L0)",
-      "100": "Basic (L100)",
-      "200": "Intermediate (L200)",
-      "300": "Advanced (L300)",
-      "400": "Expert (L400)"
+      "100": "I understand and can explain the high-level concept to a customer (L100)",
+      "200": "Intermediate proficiency—can deliver solutions with guidance (L200)",
+      "300": "Advanced proficiency—can deliver solutions independently (L300)",
+      "400": "Expert—can train others and lead in this area (L400)"
     }
   },
   "values": {
@@ -35,7 +35,7 @@
       },
       "level_100": {
         "value": 100,
-        "description": "Basic understanding of Linux VMs and cloud services",
+        "description": "I understand and can explain Linux VMs and cloud services concepts to a customer",
         "suggestedActions": [
           "Practice VM sizing and performance optimization",
           "Learn about VM backup and disaster recovery",
@@ -48,7 +48,7 @@
       },
       "level_200": {
         "value": 200,
-        "description": "Can deploy and manage Linux compute resources effectively",
+        "description": "Intermediate proficiency—can deploy and manage Linux compute resources with guidance",
         "suggestedActions": [
           "Implement infrastructure as code for Linux workloads",
           "Configure advanced networking for Linux VMs",
@@ -61,7 +61,7 @@
       },
       "level_300": {
         "value": 300,
-        "description": "Advanced expertise in Linux compute architecture and optimization",
+        "description": "Advanced proficiency—can deliver Linux compute solutions independently",
         "suggestedActions": [
           "Design scalable Linux compute solutions",
           "Implement advanced security and compliance",
@@ -74,7 +74,7 @@
       },
       "level_400": {
         "value": 400,
-        "description": "Expert-level Linux compute architecture and thought leadership",
+        "description": "Expert—can train others and lead in Linux compute architecture",
         "suggestedActions": [
           "Develop custom solutions and integrations",
           "Mentor and train other engineers",
@@ -104,7 +104,7 @@
       },
       "level_100": {
         "value": 100,
-        "description": "Basic understanding of Windows VMs and cloud services",
+        "description": "I understand and can explain Windows VMs and cloud services concepts to a customer",
         "suggestedActions": [
           "Learn Active Directory integration with Azure",
           "Practice VM domain joining and management",
@@ -117,7 +117,7 @@
       },
       "level_200": {
         "value": 200,
-        "description": "Can deploy and manage Windows compute resources effectively",
+        "description": "Intermediate proficiency—can deploy and manage Windows compute resources with guidance",
         "suggestedActions": [
           "Implement Group Policy in Azure environments",
           "Configure Windows Update management",
@@ -130,7 +130,7 @@
       },
       "level_300": {
         "value": 300,
-        "description": "Advanced expertise in Windows compute architecture",
+        "description": "Advanced proficiency—can deliver Windows compute solutions independently",
         "suggestedActions": [
           "Design hybrid Windows environments",
           "Implement advanced security policies",
@@ -143,7 +143,7 @@
       },
       "level_400": {
         "value": 400,
-        "description": "Expert-level Windows compute architecture and leadership",
+        "description": "Expert—can train others and lead in Windows compute architecture",
         "suggestedActions": [
           "Design enterprise Windows solutions",
           "Develop automation and management tools",
@@ -173,7 +173,7 @@
       },
       "level_100": {
         "value": 100,
-        "description": "Basic monitoring setup and alert configuration",
+        "description": "I understand and can explain Azure monitoring concepts to a customer",
         "suggestedActions": [
           "Configure Application Insights for applications",
           "Create custom dashboards and workbooks",
@@ -186,7 +186,7 @@
       },
       "level_200": {
         "value": 200,
-        "description": "Comprehensive monitoring solutions and analytics",
+        "description": "Intermediate proficiency—can implement monitoring solutions with guidance",
         "suggestedActions": [
           "Implement Log Analytics workspaces strategy",
           "Configure advanced alerting and automation",
@@ -1126,19 +1126,60 @@
   },
   "groups": [
     {
-      "name": "General Purpose Compute",
-      "description": "Linux and Windows Virtual Machines, Cloud Services, and Specialized Compute",
+      "name": "Infrastructure",
+      "description": "Service Level 2 items aligned with Infrastructure Strategic Pillar for FY26",
       "values": [
         "general_purpose_compute_linux",
-        "general_purpose_compute_windows"
+        "general_purpose_compute_windows",
+        "monitoring",
+        "infrastructure_services"
       ]
     },
     {
-      "name": "Other Services",
-      "description": "Monitoring, Infrastructure Services, Storage, and Supporting Services",
+      "name": "Data",
+      "description": "Service Level 2 items aligned with Data Strategic Pillar for FY26",
       "values": [
-        "monitoring",
-        "infrastructure_services"
+        "core_databases"
+      ]
+    },
+    {
+      "name": "AI",
+      "description": "Service Level 2 items aligned with AI Strategic Pillar for FY26",
+      "values": [
+        "artificial_intelligence"
+      ]
+    },
+    {
+      "name": "Analytics",
+      "description": "Service Level 2 items aligned with Analytics Strategic Pillar for FY26",
+      "values": [
+        "analytics"
+      ]
+    },
+    {
+      "name": "Security",
+      "description": "Service Level 2 items aligned with Security Strategic Pillar for FY26",
+      "values": [
+        "network_security",
+        "security_copilot",
+        "defender_for_cloud",
+        "sentinel"
+      ]
+    },
+    {
+      "name": "AVD",
+      "description": "Service Level 2 items aligned with AVD Strategic Pillar for FY26",
+      "values": [
+        "azure_virtual_desktop"
+      ]
+    },
+    {
+      "name": "Digital & App Innovation",
+      "description": "Service Level 2 items aligned with Digital & App Innovation Strategic Pillar for FY26",
+      "values": [
+        "build_apps",
+        "developer_platform",
+        "modernize_apps"
       ]
     },
     {
@@ -1147,81 +1188,10 @@
       "values": [
         "sap"
       ]
-    },
-    {
-      "name": "Azure Virtual Desktop (AVD)",
-      "description": "Virtual Desktop Infrastructure and Service Influencers",
-      "values": [
-        "azure_virtual_desktop"
-      ]
-    },
-    {
-      "name": "AI Services",
-      "description": "3P GPU, Machine Learning, Azure OpenAI and AI Services",
-      "values": [
-        "artificial_intelligence"
-      ]
-    },
-    {
-      "name": "Analytics",
-      "description": "Databricks, Microsoft Fabric, and Analytics Services",
-      "values": [
-        "analytics"
-      ]
-    },
-    {
-      "name": "Core Databases",
-      "description": "MySQL/PostgreSQL PaaS, Azure SQL Core, and Modern Databases",
-      "values": [
-        "core_databases"
-      ]
-    },
-    {
-      "name": "Build Apps",
-      "description": "Integration Services and Serverless/Supporting App Services",
-      "values": [
-        "build_apps"
-      ]
-    },
-    {
-      "name": "Developer Platform",
-      "description": "Developer Services, Platform, and GitHub Copilot",
-      "values": [
-        "developer_platform"
-      ]
-    },
-    {
-      "name": "Modernize Apps",
-      "description": "App Platform Services and Container Services",
-      "values": [
-        "modernize_apps"
-      ]
-    },
-    {
-      "name": "Network Security",
-      "description": "Network Security Services, Identity Management, and Security Copilot",
-      "values": [
-        "network_security",
-        "security_copilot"
-      ]
-    },
-    {
-      "name": "Defender for Cloud",
-      "description": "Microsoft Defender for Cloud Services and Protection",
-      "values": [
-        "defender_for_cloud"
-      ]
-    },
-    {
-      "name": "Sentinel",
-      "description": "Microsoft Sentinel SIEM and Security Operations",
-      "values": [
-        "sentinel"
-      ]
     }
   ],
   "instructions": {
-    "short": "Rate your experience with each Azure Solutions Engineering skill area using the scale: L0 (No experience), L100 (Basic), L200 (Intermediate), L300 (Advanced), L400 (Expert).",
-    "long": "This assessment evaluates your expertise across the key Azure Solutions Engineering competency areas based on Microsoft's FY26 Azure Skills framework. For each skill area, select the level that best represents your current knowledge and hands-on experience:\n\n• **L0**: No experience or knowledge in this area\n• **L100**: Basic understanding with limited hands-on experience\n• **L200**: Solid understanding with practical implementation experience\n• **L300**: Advanced expertise with complex solution design capabilities\n• **L400**: Expert-level knowledge with thought leadership and strategic advisory skills\n\nBe honest in your self-assessment - this will help identify development opportunities and create personalized learning paths to advance your Azure Solutions Engineering capabilities."
+    "short": "Rate your experience with each Azure Solutions Engineering skill area using the scale: L0 (No experience), L100 (I understand and can explain the high-level concept to a customer), L200 (Intermediate proficiency—can deliver solutions with guidance), L300 (Advanced proficiency—can deliver solutions independently), L400 (Expert—can train others and lead in this area).",
+    "long": "Welcome to the FY26 SE Skilling Map!\n\nThis tool is designed to help each Service Engineer (SE) self-assess their expertise across the Service Level 2 items that align with our Strategic Pillars for FY26—Infrastructure, Data, AI, Analytics, Security, AVD, and Digital & App Innovation. These Service Level 2 items reflect our FY26 Service Compensation groupings.\n\nHow to Complete Your Skilling Map:\n\n1. **Find Your Name** - Locate your name in the leftmost column of the spreadsheet.\n\n2. **Review the Columns** - Each column represents a Service Level 2 item, grouped under our FY26 Strategic Pillars (e.g., General Purpose Compute, Monitoring, SAP, etc.).\n\n3. **Self-Assess Your Expertise** - For each Service Level 2 item, select your current level of expertise using the drop-down list:\n   • **L0**: No experience\n   • **L100**: I understand and can explain the high-level concept to a customer\n   • **L200**: Intermediate proficiency—can deliver solutions with guidance\n   • **L300**: Advanced proficiency—can deliver solutions independently\n   • **L400**: Expert—can train others and lead in this area\n\n4. **Enter Your Skill Level** - For every Service Level 2 item, enter your self-assessed skill level (L0-L400) in the corresponding cell.\n\nBe honest in your self-assessment - this will help identify development opportunities and create personalized learning paths to advance your Azure Solutions Engineering capabilities."
   }
 }
