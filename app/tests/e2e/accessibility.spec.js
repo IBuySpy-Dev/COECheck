@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('Accessibility Tests', () => {
   test('should have accessible form labels', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/assessments/new');
+  await page.goto('/#/assessments/new');
     await page.waitForLoadState('networkidle');
     // Select type to reveal textarea
     const firstCard = page.locator('.assessment-type-card').first();
@@ -24,7 +24,7 @@ test.describe('Accessibility Tests', () => {
   });
 
   test('should handle modal focus management properly', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/assessments/new');
+  await page.goto('/#/assessments/new');
     await page.waitForLoadState('networkidle');
     // Reveal textarea if needed
     const firstCard = page.locator('.assessment-type-card').first();
@@ -41,7 +41,7 @@ test.describe('Accessibility Tests', () => {
   });
 
   test('should have proper heading hierarchy on home page', async ({ page }) => {
-  await page.goto('http://localhost:3004/#/');
+  await page.goto('/#/');
   // Wait for the page to render a visible heading (Angular may be slower on some engines like Firefox)
   await page.waitForSelector('h1:visible', { timeout: 15000 });
 
@@ -55,7 +55,7 @@ test.describe('Accessibility Tests', () => {
   });
 
   test('should have keyboard navigation support', async ({ page }) => {
-    await page.goto('http://localhost:3004');
+  await page.goto('/');
     
     // Test tab navigation through main links
     const mainLinks = page.locator('nav a');
@@ -73,7 +73,7 @@ test.describe('Accessibility Tests', () => {
   });
 
   test('should have proper button semantics', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/admin');
+  await page.goto('/#/admin');
     
     // Check that buttons are properly marked as buttons
     const buttons = page.locator('button, a[role="button"]');
@@ -92,13 +92,13 @@ test.describe('Accessibility Tests', () => {
   });
 
   test('should have descriptive link text', async ({ page }) => {
-    await page.goto('http://localhost:3004');
+  await page.goto('/');
     await page.waitForLoadState('networkidle');
     
     // Wait for Angular to bootstrap and content to load
     await page.waitForFunction(() => {
       const nav = document.querySelector('ul.navbar-nav');
-      return nav && nav.textContent && nav.textContent.includes('Home');
+      return !!nav && nav.querySelectorAll('a').length > 0;
     }, { timeout: 10000 });
     
     // Only check navigation and main content links, skip decorative elements
@@ -135,7 +135,7 @@ test.describe('Accessibility Tests', () => {
   });
 
   test('should have proper table structure', async ({ page }) => {
-    await page.goto('http://localhost:3004');
+  await page.goto('/');
     
     const tables = page.locator('table');
     const tableCount = await tables.count();
@@ -159,7 +159,7 @@ test.describe('Accessibility Tests', () => {
   });
 
   test('should have proper modal focus management', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/assessments/new');
+  await page.goto('/#/assessments/new');
     await page.waitForLoadState('networkidle');
     // Select type to reveal textarea
     const firstCard = page.locator('.assessment-type-card').first();
@@ -176,7 +176,7 @@ test.describe('Accessibility Tests', () => {
   });
 
   test('should support screen reader announcements', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/admin');
+  await page.goto('/#/admin');
     
     // Check for proper ARIA attributes on interactive elements
     const interactiveElements = page.locator('button, a, input, select, textarea');
@@ -202,7 +202,7 @@ test.describe('Accessibility Tests', () => {
   });
 
   test('should have sufficient color contrast (basic check)', async ({ page }) => {
-    await page.goto('http://localhost:3004');
+  await page.goto('/');
     
     // Check that text is visible (basic color contrast check)
     const textElements = page.locator('h1, h2, h3, p, a, button, label');

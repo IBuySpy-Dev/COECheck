@@ -1,11 +1,14 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('Logout Functionality Validation', () => {
   test('should test logout functionality in deployed app', async ({ page }) => {
     console.log('🚀 Starting logout functionality test...');
     
-    // Navigate to the deployed application
-    await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/');
+  // Navigate to the deployed application
+  await page.goto(DEPLOYMENT_URL + '/');
     
     // Wait for page to load
     await page.waitForLoadState('networkidle');
@@ -33,15 +36,22 @@ test.describe('Logout Functionality Validation', () => {
     const navLinks = await page.locator('nav a').allTextContents();
     console.log('🧭 Navigation links:', navLinks);
     
-    const hasLogoutLink = navLinks.some(link => link.includes('Logout'));
+  const hasLogoutLink = navLinks.some(link => link.includes('Sign Out'));
     console.log('🚪 Has logout link:', hasLogoutLink);
     
     if (hasLogoutLink) {
       // Test clicking logout
       console.log('🔍 Testing logout functionality...');
       
-      // First click on the user dropdown to reveal logout option
-      const userDropdown = page.locator('a').filter({ hasText: 'Hi, Development User' });
+      // Ensure navbar visible on mobile
+      const toggler = page.locator('button.navbar-toggler');
+      if (await toggler.isVisible()) {
+        await toggler.click();
+      }
+
+      // Click on the user dropdown to reveal logout option
+      const userDropdown = page.locator('#userDropdown, a.user-dropdown, a.user-profile-link').first();
+      await expect(userDropdown).toBeVisible({ timeout: 5000 });
       await userDropdown.click();
       
       // Wait for dropdown to open
@@ -51,7 +61,8 @@ test.describe('Logout Functionality Validation', () => {
       await page.screenshot({ path: 'logout-test-dropdown-open.png' });
       
       // Now click the logout link
-      const logoutLink = page.locator('a.dropdown-item').filter({ hasText: 'Logout' });
+  const logoutLink = page.locator('a.dropdown-item:has-text("Sign Out"), a:has-text("Sign Out")').first();
+      await expect(logoutLink).toBeVisible({ timeout: 5000 });
       await logoutLink.click();
       
       // Wait for logout action
