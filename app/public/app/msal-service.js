@@ -43,10 +43,9 @@
                 
                 return $http.get('/api/environment').then(function(response) {
                     environmentConfig = response.data;
-                    // For testing deployments, use development mode if no user is authenticated
-                    // This allows testing without requiring full Azure AD authentication flow
-                    var shouldUseDevelopmentMode = environmentConfig.env === 'development' || 
-                        (environmentConfig.env === 'production' && !hasActiveUser());
+                    // Only use development mode when explicitly set to development
+                    // In production, always use production mode to ensure proper MSAL initialization
+                    var shouldUseDevelopmentMode = environmentConfig.env === 'development';
                     
                     isDevelopment = shouldUseDevelopmentMode;
                     
@@ -54,7 +53,7 @@
                         environment: environmentConfig.env,
                         isDevelopment: isDevelopment,
                         hasAADConfig: !!(environmentConfig.aad_client_id && environmentConfig.aad_tenant_id),
-                        reason: shouldUseDevelopmentMode ? 'Development mode or no active user' : 'Production mode with active user'
+                        reason: shouldUseDevelopmentMode ? 'Development environment' : 'Production environment'
                     });
                     
                     // Initialize MSAL for production if we have proper config
