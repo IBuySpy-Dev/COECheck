@@ -147,7 +147,8 @@ module "security" {
   search_service_id   = module.azure_search.id
   tags                = local.common_tags
   additional_redirect_uris = var.additional_redirect_uris
-  spa_redirect_uris   = var.spa_redirect_uris
+  # Start with minimal SPA redirect URIs, will be updated after Container App deployment
+  spa_redirect_uris   = ["http://localhost:3004/"]
 }
 
 # Azure Container Registry (for containerized deployment pipelines)
@@ -426,3 +427,5 @@ resource "azurerm_container_app" "coecheck_aca" {
 }
 
 # Note: AcrPull for the user-assigned identity is handled by azurerm_role_assignment.acr_pull_mi (conditional)
+# Note: SPA redirect URIs for the Azure AD app registration are updated manually after deployment
+# due to the dynamic nature of Container App revision URLs

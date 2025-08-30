@@ -258,3 +258,12 @@ output "container_app_environment_id" {
   description = "ID of the Container App Environment"
   value       = try(azurerm_container_app_environment.coecheck_acae.id, null)
 }
+
+# SPA Redirect URIs for reference (actual values used by Azure AD app)
+output "spa_redirect_uris" {
+  description = "SPA redirect URIs configured for MSAL.js authentication"
+  value = [
+    "http://localhost:3004/",
+    try("https://${azurerm_container_app.coecheck_aca.latest_revision_fqdn}/", "")
+  ]
+}
