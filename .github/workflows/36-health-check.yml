@@ -1,0 +1,167 @@
+name: 36 - Post-Deployment Health Check
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to check (dev, staging, prod)'
+        required: true
+        default: 'prod'
+      deployment_url:
+        description: 'Deployment URL to check'
+        required: false
+      timeout_minutes:
+        description: 'Timeout in minutes'
+        required: false
+        default: '5'
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    timeout-minutes: ${{ fromJson(github.event.inputs.timeout_minutes) }}
+    steps:
+      - name: Set deployment URL
+        id: url
+        run: |
+          URL="${{ github.event.inputs.deployment_url }}"
+          if [ -z "$URL" ]; then
+            # Default URLs for each environment
+            case "${{ github.event.inputs.environment }}" in
+              "prod")
+                URL="https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io"
+                ;;
+              "staging")
+                URL="https://aca-coecheck-staging.azurecontainerapps.io" 
+                ;;
+              "dev")
+                URL="https://aca-coecheck-dev.azurecontainerapps.io"
+                ;;
+              *)
+                echo "Unknown environment: ${{ github.event.inputs.environment }}"
+                exit 1
+                ;;
+            esac
+          fi
+          echo "url=$URL" >> $GITHUB_OUTPUT
+          echo "🌐 Checking health of: $URL"
+
+      - name: Wait for deployment to be ready
+        run: |
+          URL="${{ steps.url.outputs.url }}"
+          MAX_ATTEMPTS=30
+          ATTEMPT=1
+          
+          echo "⏳ Waiting for deployment to be healthy..."
+          
+          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+            echo "Attempt $ATTEMPT/$MAX_ATTEMPTS: Checking $URL"
+            
+            if curl -f -s -L "$URL" > /dev/null; then
+              echo "✅ Deployment is responding!"
+              break
+            fi
+            
+            if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
+              echo "❌ Deployment failed to respond after $MAX_ATTEMPTS attempts"
+              exit 1
+            fi
+            
+            echo "⏳ Waiting 10 seconds before retry..."
+            sleep 10
+            ATTEMPT=$((ATTEMPT + 1))
+          done
+
+      - name: Check critical endpoints
+        run: |
+          URL="${{ steps.url.outputs.url }}"
+          
+          echo "🔍 Testing critical application endpoints..."
+          
+          # Test main page
+          if curl -f -s -L "$URL" | grep -q "COECheck\|Assessment"; then
+            echo "✅ Main page: OK"
+          else
+            echo "❌ Main page: Failed to load properly"
+            exit 1
+          fi
+          
+          # Test environment API
+          if curl -f -s -L "$URL/api/environment" | grep -q "env\|aad"; then
+            echo "✅ Environment API: OK"
+          else
+            echo "❌ Environment API: Failed"
+            exit 1
+          fi
+          
+          # Test assessment types API
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL/api/assessment-types/available")
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "✅ Assessment Types API: OK"
+          else
+            echo "❌ Assessment Types API: HTTP $HTTP_CODE"
+            exit 1
+          fi
+
+      - name: Test authentication flow
+        run: |
+          URL="${{ steps.url.outputs.url }}"
+          
+          echo "🔐 Testing authentication endpoints..."
+          
+          # Check if MSAL configuration is loaded
+          if curl -f -s -L "$URL" | grep -q "msal\|login\|authentication"; then
+            echo "✅ Authentication: MSAL configuration appears to be loaded"
+          else
+            echo "⚠️ Authentication: MSAL configuration may not be properly loaded"
+          fi
+          
+          # Test that we don't get stuck in infinite loops
+          RESPONSE=$(curl -s -L -w "HTTPSTATUS:%{http_code}" "$URL")
+          HTTP_CODE=$(echo "$RESPONSE" | grep -o "HTTPSTATUS:[0-9]*" | cut -d: -f2)
+          
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "✅ No infinite redirect loops detected"
+          else
+            echo "❌ Potential authentication loop detected (HTTP $HTTP_CODE)"
+            exit 1
+          fi
+
+      - name: Performance check
+        run: |
+          URL="${{ steps.url.outputs.url }}"
+          
+          echo "⚡ Testing response performance..."
+          
+          # Measure response time
+          RESPONSE_TIME=$(curl -s -L -w "%{time_total}" -o /dev/null "$URL")
+          
+          # Convert to milliseconds for easier reading
+          RESPONSE_MS=$(echo "$RESPONSE_TIME * 1000" | bc)
+          echo "📊 Response time: ${RESPONSE_MS}ms"
+          
+          # Check if response time is reasonable (under 10 seconds)
+          if (( $(echo "$RESPONSE_TIME < 10.0" | bc -l) )); then
+            echo "✅ Performance: Response time is acceptable"
+          else
+            echo "⚠️ Performance: Response time is slow (>${RESPONSE_TIME}s)"
+          fi
+
+      - name: Generate health report
+        if: always()
+        run: |
+          echo "## 🏥 Deployment Health Check" >> $GITHUB_STEP_SUMMARY
+          echo "- **Environment**: ${{ github.event.inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **URL**: ${{ steps.url.outputs.url }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Timestamp**: $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status**: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "✅ All health checks passed! Deployment is healthy." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Some health checks failed. Please investigate." >> $GITHUB_STEP_SUMMARY
+          fi
