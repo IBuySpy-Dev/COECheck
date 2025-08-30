@@ -1,11 +1,14 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('Deployment Validation Summary', () => {
   test('should validate all core deployment functionality', async ({ page }) => {
     console.log('🚀 Starting final deployment validation...');
     
-    // Navigate to the deployed application
-    await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/');
+  // Navigate to the deployed application
+  await page.goto(DEPLOYMENT_URL + '/');
     
     // Wait for page to load with shorter timeout
     await page.waitForLoadState('networkidle', { timeout: 15000 });
@@ -38,29 +41,33 @@ test.describe('Deployment Validation Summary', () => {
       console.log('✅ MSAL Library:', results.msalLibrary ? 'PASS' : 'FAIL', msalStatus);
       
       // 3. Navigation Test
-      const navLinks = await page.locator('nav a').allTextContents();
-      const expectedLinks = ['Home', 'New Assessment', 'Help', 'Admin', 'Logout'];
-      const hasAllLinks = expectedLinks.every(link => 
-        navLinks.some(navLink => navLink.includes(link))
-      );
-      results.navigation = hasAllLinks;
-      console.log('✅ Navigation:', results.navigation ? 'PASS' : 'FAIL', 'Links:', navLinks.length);
+      // Check by selectors rather than brittle link text (home label is 'Dashboard')
+      const navSelectors = [
+        'a.nav-link[ng-href="#/"], a.nav-link[href="#/"]',
+        'a.nav-link[ng-href="#/assessments/new"], a.nav-link[href="#/assessments/new"]',
+        'a.nav-link[ng-href="#/help"], a.nav-link[href="#/help"]',
+        'a.nav-link[ng-href="#/admin"], a.nav-link[href="#/admin"]'
+      ];
+      const navPresence = await Promise.all(navSelectors.map(sel => page.locator(sel).first().count()));
+      results.navigation = navPresence.every(c => c > 0);
+      console.log('✅ Navigation:', results.navigation ? 'PASS' : 'FAIL', 'Selectors present:', navPresence);
       
-      // 4. Authentication Test (Development Mode)
-      const hasUserGreeting = navLinks.some(link => link.includes('Hi, Development User'));
-      results.authentication = hasUserGreeting;
-      console.log('✅ Authentication:', results.authentication ? 'PASS' : 'FAIL', 'Dev User:', hasUserGreeting);
+  // 4. Authentication Test (Development Mode)
+  // Check presence of the user dropdown rather than specific greeting text
+  const userDropdownCount = await page.locator('#userDropdown, .user-profile-link, .user-dropdown .dropdown-toggle').count();
+  results.authentication = userDropdownCount > 0;
+  console.log('✅ Authentication:', results.authentication ? 'PASS' : 'FAIL', 'User dropdown count:', userDropdownCount);
       
       // 5. Logout Functionality Test
       try {
-        // Click user dropdown
-        const userDropdown = page.locator('a').filter({ hasText: 'Hi, Development User' });
-        await userDropdown.click();
-        await page.waitForTimeout(1000);
-        
-        // Click logout
-        const logoutLink = page.locator('a.dropdown-item').filter({ hasText: 'Logout' });
-        await logoutLink.click();
+  // Click user dropdown
+  const userDropdown = page.locator('#userDropdown, .user-profile-link, .user-dropdown .dropdown-toggle').first();
+  await userDropdown.click();
+  await page.waitForSelector('.dropdown-menu', { state: 'visible', timeout: 2000 });
+
+  // Click sign out
+  const logoutLink = page.locator('a.dropdown-item').filter({ hasText: 'Sign Out' });
+  await logoutLink.first().click();
         await page.waitForTimeout(2000);
         
         results.logout = true;

@@ -1,11 +1,15 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('Complete Authentication Flow Test', () => {
     test('should load app, authenticate in development mode, and access API successfully', async ({ page }) => {
         console.log('Testing complete authentication flow...');
 
         // Navigate to the application
-        await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io');
+    // Navigate to the deployed application
+    await page.goto(DEPLOYMENT_URL + '/#/');
 
         // Wait for initial page load
         await page.waitForLoadState('networkidle');
@@ -98,7 +102,7 @@ test.describe('Complete Authentication Flow Test', () => {
     test('should show assessment data loaded from API', async ({ page }) => {
         console.log('Testing assessment data loading...');
 
-        await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io#!/assessments');
+    await page.goto(DEPLOYMENT_URL + '#!/assessments');
         await page.waitForLoadState('networkidle');
 
         // Wait for assessments to load

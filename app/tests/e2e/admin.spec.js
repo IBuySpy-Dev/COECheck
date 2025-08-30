@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('Admin Page', () => {
   test.beforeEach(async ({ page }) => {
-  await page.goto('http://localhost:3004/#/admin');
+  await page.goto('/#/admin');
   await page.waitForLoadState('networkidle');
   });
 
@@ -41,9 +41,10 @@ test.describe('Admin Page', () => {
       if (await toggler.isVisible()) {
         await toggler.click();
       }
-      const navLink = page.locator('a.nav-link[ng-href="#/assessments/new"]');
-      await expect(navLink.first()).toBeVisible();
-      await navLink.first().click();
+    // Support both ng-href and href variants in current UI
+    const navLink = page.locator('a.nav-link[ng-href="#/assessments/new"], a.nav-link[href="#/assessments/new"]').first();
+    await expect(navLink).toBeVisible();
+    await navLink.click();
     }
     
     // Wait for page to load

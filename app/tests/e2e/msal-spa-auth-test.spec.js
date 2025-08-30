@@ -1,11 +1,14 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('MSAL SPA Authentication Test', () => {
   test('should handle MSAL authentication without cross-origin errors', async ({ page }) => {
     console.log('🔍 Testing MSAL SPA authentication configuration...');
     
     // Navigate to the deployed application
-    await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/');
+  await page.goto(DEPLOYMENT_URL + '/');
     
     // Wait for page to load
     await page.waitForLoadState('networkidle', { timeout: 15000 });

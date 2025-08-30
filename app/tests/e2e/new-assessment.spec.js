@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('New Assessment Page', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:3004/#/assessments/new');
+  await page.goto('/#/assessments/new');
   });
 
   test('should display new assessment page elements', async ({ page }) => {

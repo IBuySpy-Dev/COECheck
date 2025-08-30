@@ -1601,5 +1601,470 @@
       "partner_collaboration": 0
     },
     "id": "20b29824-c7ff-4cae-8af8-ca498982171c"
+  },
+  {
+    "assessment": {
+      "general_purpose_compute_linux": {
+        "value": 100,
+        "description": "Basic understanding of Linux VMs and cloud services",
+        "suggestedActions": [
+          "Practice VM sizing and performance optimization",
+          "Learn about VM backup and disaster recovery",
+          "Understand Azure Hybrid Benefit for Linux workloads"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes",
+          "https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-introduction"
+        ]
+      },
+      "general_purpose_compute_windows": {
+        "value": 200,
+        "description": "Can deploy and manage Windows compute resources effectively",
+        "suggestedActions": [
+          "Implement Group Policy in Azure environments",
+          "Configure Windows Update management",
+          "Optimize Windows workloads for cloud"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/automation/update-management/",
+          "https://learn.microsoft.com/en-us/azure/governance/"
+        ]
+      },
+      "monitoring": {
+        "value": 300,
+        "description": "Advanced monitoring architecture and optimization",
+        "suggestedActions": [
+          "Design enterprise monitoring strategies",
+          "Implement custom metrics and telemetry",
+          "Optimize monitoring costs and performance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/best-practices",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/usage-estimated-costs"
+        ]
+      },
+      "infrastructure_services": {
+        "value": 300,
+        "description": "Advanced infrastructure design and enterprise architecture",
+        "suggestedActions": [
+          "Lead infrastructure modernization projects",
+          "Implement zero-trust network architectures",
+          "Design multi-region infrastructure solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/security/zero-trust/"
+        ]
+      },
+      "sap": {
+        "value": 400,
+        "description": "SAP on Azure thought leader and strategic advisor",
+        "suggestedActions": [
+          "Define SAP cloud strategy for organizations",
+          "Lead complex SAP transformation projects",
+          "Contribute to SAP on Azure community and standards"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/sap/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/sap/"
+        ]
+      },
+      "azure_virtual_desktop": {
+        "value": 200,
+        "description": "Advanced AVD architecture and optimization",
+        "suggestedActions": [
+          "Implement multi-region AVD deployments",
+          "Configure advanced security and compliance",
+          "Optimize user experience and performance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/security-guide",
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/performance-diagnostics"
+        ]
+      },
+      "artificial_intelligence": {
+        "value": 200,
+        "description": "Advanced AI solution development and MLOps",
+        "suggestedActions": [
+          "Implement MLOps pipelines and model management",
+          "Configure responsible AI practices",
+          "Build custom AI solutions with Azure ML"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/machine-learning/concept-ml-pipelines",
+          "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai"
+        ]
+      },
+      "analytics": {
+        "value": 300,
+        "description": "Expert analytics solution design and data strategy",
+        "suggestedActions": [
+          "Lead enterprise data platform modernization",
+          "Design lakehouse architectures",
+          "Implement advanced analytics and BI solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/modern-data-warehouse",
+          "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/data/data-warehouse"
+        ]
+      },
+      "core_databases": {
+        "value": 300,
+        "description": "Expert database solution design and data architecture",
+        "suggestedActions": [
+          "Lead database modernization projects",
+          "Design multi-region database architectures",
+          "Implement advanced data governance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/data-guide/",
+          "https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/globally-distributed-mission-critical-applications-using-cosmos-db"
+        ]
+      },
+      "build_apps": {
+        "value": 200,
+        "description": "Advanced application architecture and microservices",
+        "suggestedActions": [
+          "Design microservices architectures",
+          "Implement event-driven solutions",
+          "Configure advanced security and authentication"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/microservices/",
+          "https://learn.microsoft.com/en-us/azure/event-grid/"
+        ]
+      },
+      "developer_platform": {
+        "value": 100,
+        "description": "Basic development platform setup and usage",
+        "suggestedActions": [
+          "Configure CI/CD pipelines in Azure DevOps",
+          "Set up GitHub repositories and workflows",
+          "Use GitHub Copilot for code assistance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/devops/pipelines/",
+          "https://docs.github.com/en/copilot"
+        ]
+      },
+      "modernize_apps": {
+        "value": 100,
+        "description": "Basic containerization and Kubernetes deployment",
+        "suggestedActions": [
+          "Build and deploy containerized applications",
+          "Configure AKS clusters and node pools",
+          "Implement basic container security practices"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/container-registry/",
+          "https://learn.microsoft.com/en-us/azure/aks/security-concepts"
+        ]
+      },
+      "network_security": {
+        "value": 100,
+        "description": "Basic network security implementation and management",
+        "suggestedActions": [
+          "Configure Application Gateway with WAF",
+          "Implement DDoS protection strategies",
+          "Set up basic network monitoring and alerting"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/application-gateway/",
+          "https://learn.microsoft.com/en-us/azure/ddos-protection/"
+        ]
+      },
+      "security_copilot": {
+        "value": 200,
+        "description": "Advanced AI-assisted security operations",
+        "suggestedActions": [
+          "Develop custom security analysis workflows",
+          "Implement automated threat response",
+          "Configure advanced threat intelligence integration"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/security-copilot/integrate-plugins",
+          "https://learn.microsoft.com/en-us/security-copilot/incidents-copilot"
+        ]
+      },
+      "defender_for_cloud": {
+        "value": 100,
+        "description": "Basic cloud security posture management and threat protection",
+        "suggestedActions": [
+          "Configure security policies and recommendations",
+          "Implement threat protection for workloads",
+          "Set up security alerts and notifications"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/security-policy-concept",
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-overview"
+        ]
+      },
+      "sentinel": {
+        "value": 300,
+        "description": "Expert security operations and SOC architecture",
+        "suggestedActions": [
+          "Design enterprise SOC architectures",
+          "Lead security operations transformation",
+          "Implement advanced threat hunting programs"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/sentinel/best-practices"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "azureseskills",
+      "title": "FY26 Azure SE Skills Assessment",
+      "description": "Microsoft FY26 Azure Solutions Engineering Skills Framework assessment covering strategic pillars including compute, infrastructure, specialized workloads, data/AI, application development, and security",
+      "schema": "azureseskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-28T12:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "general_purpose_compute",
+          "title": "General Purpose Compute",
+          "description": "Linux and Windows compute services, virtual machines, and containerization"
+        },
+        {
+          "key": "infrastructure_monitoring",
+          "title": "Infrastructure & Monitoring",
+          "description": "Infrastructure services, monitoring, observability, and operational excellence"
+        },
+        {
+          "key": "specialized_workloads",
+          "title": "Specialized Workloads",
+          "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads"
+        },
+        {
+          "key": "data_ai_services",
+          "title": "Data & AI Services",
+          "description": "Artificial intelligence, analytics platforms, and database services"
+        },
+        {
+          "key": "application_development",
+          "title": "Application Development & Modernization",
+          "description": "App development, developer platform, and application modernization"
+        },
+        {
+          "key": "security_compliance",
+          "title": "Security & Compliance",
+          "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel"
+        }
+      ]
+    },
+    "assessmentTypeId": "azureseskills",
+    "assessmentTitle": "FY26 Azure SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-08-29T22:11:54.699Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "general_purpose_compute_linux": 0,
+      "general_purpose_compute_windows": 0,
+      "monitoring": 0,
+      "infrastructure_services": 0,
+      "sap": 0,
+      "azure_virtual_desktop": 0,
+      "artificial_intelligence": 0,
+      "analytics": 0,
+      "core_databases": 0,
+      "build_apps": 0,
+      "developer_platform": 0,
+      "modernize_apps": 0,
+      "network_security": 0,
+      "security_copilot": 0,
+      "defender_for_cloud": 0,
+      "sentinel": 0
+    },
+    "id": "17773bed-5705-4f63-8636-7e7958e06e46"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 100,
+        "description": "I have never used Git or GitHub",
+        "suggestedActions": [
+          "Complete GitHub Skills Git Handbook",
+          "Take Introduction to GitHub course",
+          "Practice basic Git commands locally"
+        ],
+        "resources": [
+          "https://skills.github.com/",
+          "https://docs.github.com/en/get-started",
+          "https://git-scm.com/book"
+        ]
+      },
+      "cicd_pipelines": {
+        "value": 300,
+        "description": "I have built and deployed applications with comprehensive CI/CD pipelines including automated testing, security scanning, and multi-environment deployments",
+        "suggestedActions": [
+          "Implement advanced deployment strategies (blue-green, canary)",
+          "Add comprehensive security and compliance scanning",
+          "Optimize pipeline performance and reliability"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/deployment/security-hardening-your-deployments",
+          "https://docs.github.com/en/code-security",
+          "https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows"
+        ]
+      },
+      "azure_developer_platform": {
+        "value": 300,
+        "description": "I have built and deployed cloud-native applications on Azure with containerization, monitoring, and integration with GitHub workflows",
+        "suggestedActions": [
+          "Implement Azure Kubernetes Service (AKS) deployments",
+          "Design resilient cloud architectures with Azure services",
+          "Implement comprehensive observability and monitoring"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/aks/",
+          "https://docs.microsoft.com/en-us/azure/architecture/",
+          "https://docs.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"
+        ]
+      },
+      "devops_practices": {
+        "value": 300,
+        "description": "I have built and deployed systems with comprehensive DevOps practices including IaC, monitoring, automated testing, and incident management",
+        "suggestedActions": [
+          "Implement advanced infrastructure patterns and governance",
+          "Design comprehensive observability strategies",
+          "Lead DevOps adoption in development teams"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/governance/policy/",
+          "https://docs.microsoft.com/en-us/azure/azure-monitor/platform/",
+          "https://site.reliability.engineering/"
+        ]
+      },
+      "ai_integration": {
+        "value": 200,
+        "description": "I have completed training on AI development tools and can use GitHub Copilot effectively for code generation and basic AI service integration",
+        "suggestedActions": [
+          "Build applications with Azure OpenAI integration",
+          "Implement AI-powered features in existing projects",
+          "Learn about responsible AI practices and governance"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/cognitive-services/openai/how-to/",
+          "https://docs.microsoft.com/en-us/azure/machine-learning/",
+          "https://www.microsoft.com/en-us/ai/responsible-ai"
+        ]
+      },
+      "security_compliance": {
+        "value": 300,
+        "description": "I have built and deployed secure applications with comprehensive security controls, vulnerability management, and compliance monitoring",
+        "suggestedActions": [
+          "Implement advanced threat detection and response",
+          "Design security architecture and governance frameworks",
+          "Lead security best practices adoption in teams"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/security-center/",
+          "https://docs.microsoft.com/en-us/azure/sentinel/",
+          "https://docs.microsoft.com/en-us/security/"
+        ]
+      },
+      "marketplace_ecosystem": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "customer_engagement": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "solution_selling": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "business_development": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "partner_collaboration": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      }
+    },
+    "assessmentType": {
+      "id": "ghskills",
+      "title": "GitHub Skills Assessment",
+      "description": "Assessment of GitHub skills and development practices",
+      "schema": "ghskills/schemas/schema.json",
+      "isDefault": true,
+      "isActive": true,
+      "created": "2024-01-16T14:30:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "git_fundamentals",
+          "title": "Git Fundamentals",
+          "description": "Basic Git operations and version control concepts"
+        },
+        {
+          "key": "github_features",
+          "title": "GitHub Features",
+          "description": "GitHub-specific features and collaboration tools"
+        },
+        {
+          "key": "advanced_workflows",
+          "title": "Advanced Workflows",
+          "description": "Complex Git workflows and enterprise practices"
+        }
+      ],
+      "updated": "2025-08-08T04:29:31.255Z"
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "GitHub Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-08-29T22:59:40.330Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "github_version_control": 0,
+      "cicd_pipelines": 0,
+      "azure_developer_platform": 0,
+      "devops_practices": 0,
+      "ai_integration": 0,
+      "security_compliance": 0,
+      "marketplace_ecosystem": 0,
+      "customer_engagement": 0,
+      "solution_selling": 0,
+      "business_development": 0,
+      "partner_collaboration": 0
+    },
+    "id": "49ce7e04-867e-4519-a9c4-98a456e05bbf"
   }
 ]

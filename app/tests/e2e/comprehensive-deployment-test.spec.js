@@ -1,11 +1,14 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test('Comprehensive deployment validation', async ({ page }) => {
   try {
     console.log('🚀 Starting comprehensive deployment validation...');
 
-    // Navigate to the deployed application
-    await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io', {
+  // Navigate to the deployed application
+  await page.goto(DEPLOYMENT_URL, {
       waitUntil: 'networkidle',
       timeout: 60000
     });
@@ -101,7 +104,7 @@ test('Comprehensive deployment validation', async ({ page }) => {
     await page.waitForTimeout(1000);
 
     // Find and click logout
-    const logoutLink = page.locator('a').filter({ hasText: 'Logout' });
+  const logoutLink = page.locator('a').filter({ hasText: 'Sign Out' });
     await logoutLink.click();
     await page.waitForTimeout(3000);
 

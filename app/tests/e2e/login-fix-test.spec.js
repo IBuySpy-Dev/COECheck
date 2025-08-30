@@ -1,9 +1,12 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test('Test login functionality after redirect URI fix', async ({ page }) => {
   try {
     // Navigate to the deployed application
-    await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io', {
+  await page.goto(DEPLOYMENT_URL, {
       waitUntil: 'networkidle',
       timeout: 60000
     });
@@ -14,8 +17,7 @@ test('Test login functionality after redirect URI fix', async ({ page }) => {
     await page.waitForTimeout(3000);
 
     // Take initial screenshot
-    await page.screenshot({ path: 'login-fix-test-initial.png' });
-
+  await page.screenshot({ path: 'login-fix-test-initial.png' });
     // Check if we see any authentication content
     const pageContent = await page.content();
     console.log('Page title:', await page.title());

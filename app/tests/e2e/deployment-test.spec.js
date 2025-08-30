@@ -1,7 +1,9 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
 
-// Test against the deployed ACA application
-const DEPLOYMENT_URL = 'https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io';
+// Use DEPLOYMENT_URL env var; skip tests in this file if not present
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('Deployment Tests', () => {
     test.beforeEach(async ({ page }) => {
@@ -71,7 +73,7 @@ test.describe('Deployment Tests', () => {
             // Look for logout button/link
             const logoutSelectors = [
                 'a[href*="logout"]',
-                'button:has-text("Logout")',
+                    'button:has-text("Sign Out")',
                 'button:has-text("Sign Out")',
                 '.logout',
                 '#logout'

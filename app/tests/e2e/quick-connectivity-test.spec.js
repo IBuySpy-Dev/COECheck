@@ -1,10 +1,13 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test('Quick connectivity test', async ({ page }) => {
   console.log('🔍 Testing basic connectivity...');
   
   try {
-    await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/', { timeout: 15000 });
+  await page.goto(DEPLOYMENT_URL + '/', { timeout: 15000 });
     
     // Wait for basic page load
     await page.waitForTimeout(5000);

@@ -1,7 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
 // Test against the deployed ACA application
-const DEPLOYMENT_URL = 'https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io';
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('Authentication and Logout Tests', () => {
     test.beforeEach(async ({ page }) => {
@@ -51,15 +53,28 @@ test.describe('Authentication and Logout Tests', () => {
                 console.log('Found user info:', userInfo);
             }
             
-            // Look for logout elements even if not immediately visible
+            try {
+                // Ensure mobile navbar is expanded before opening dropdown
+                const toggler = page.locator('.navbar-toggler');
+                if (await toggler.isVisible()) {
+                    await toggler.click();
+                    await page.waitForSelector('#navbarNav.collapse.show, #navbarNav[aria-expanded="true"]', { timeout: 2000 }).catch(() => {});
+                }
+
+                // Open the user dropdown
+                const dropdown = page.locator('#userDropdown, .user-profile-link, .user-dropdown .dropdown-toggle').first();
+                if (await dropdown.count() > 0) {
+                    await dropdown.click();
+                    await page.waitForSelector('.dropdown-menu', { state: 'visible', timeout: 2000 }).catch(() => {});
+                }
+            } catch (e) {
+                console.log('Navbar/dropdown interaction skipped due to page state:', e.message || e);
+            }
+
+            // Look for sign out element
             const logoutSelectors = [
-                'button:has-text("Logout")', 
-                'button:has-text("Sign Out")',
-                'a:has-text("Logout")',
-                'a:has-text("Sign Out")',
-                '[data-testid="logout"]',
-                '.logout-btn',
-                '#logout'
+                'a.dropdown-item:has-text("Sign Out")',
+                'button:has-text("Sign Out")'
             ];
             
             let foundLogout = false;
@@ -145,14 +160,23 @@ test.describe('Authentication and Logout Tests', () => {
         await page.goto(DEPLOYMENT_URL);
         await page.waitForLoadState('networkidle');
         
-        // Check if MSAL library is loaded
+        // Check if MSAL library is loaded and msalAuthService is resolvable via Angular injector
         const msalCheck = await page.evaluate(() => {
-            return {
+            const result = {
                 msalLibrary: typeof window.msal !== 'undefined',
-                msalInstance: typeof window.msalInstance !== 'undefined',
-                msalService: typeof window.angular !== 'undefined' && 
-                           window.angular.module('coeCheckApp').requires.includes('msalAuthService')
+                msalInstanceGlobal: typeof window.msalInstance !== 'undefined',
+                msalServiceResolvable: false
             };
+            try {
+                if (window.angular) {
+                    const injector = window.angular.element(document.body).injector();
+                    const svc = injector && injector.get('msalAuthService');
+                    result.msalServiceResolvable = !!svc;
+                }
+            } catch (e) {
+                result.msalServiceResolvable = false;
+            }
+            return result;
         });
         
         console.log('MSAL integration status:', msalCheck);
@@ -162,5 +186,8 @@ test.describe('Authentication and Logout Tests', () => {
         } else {
             console.log('❌ MSAL library not detected');
         }
+
+        expect(msalCheck.msalLibrary).toBeTruthy();
+        expect(msalCheck.msalServiceResolvable).toBeTruthy();
     });
 });
