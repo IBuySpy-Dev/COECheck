@@ -73,6 +73,16 @@
             return moment().format('M/D/YYYY');
         };
 
+        $scope.getAssessmentTypeDisplay = function(assessment) {
+            if (!assessment) return 'Assessment';
+            if (assessment.assessmentType && (assessment.assessmentType.title || assessment.assessmentType.name)) {
+                return assessment.assessmentType.title || assessment.assessmentType.name;
+            }
+            if (assessment.assessmentTitle) return assessment.assessmentTitle;
+            if (assessment.type) return assessment.type.charAt(0).toUpperCase() + assessment.type.slice(1);
+            return 'Assessment';
+        };
+
         $scope.formatMaturity = function(value) {
 
             var formattedMaturityLevel = null;
