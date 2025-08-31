@@ -1,0 +1,56 @@
+name: Deploy App Service Direct
+
+on:
+  workflow_dispatch:
+    inputs:
+      webapp_name:
+        description: 'Azure Web App name'
+        required: true
+        default: 'app-REDACTED'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Create deployment package
+        run: |
+          zip -r ../app-deployment.zip . \
+            -x "tests/*" \
+            -x "*.map" \
+            -x "node_modules/.cache/*" \
+            -x "node_modules/*/test/*" \
+            -x "node_modules/*/tests/*"
+      
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      
+      - name: Deploy to App Service
+        run: |
+          az webapp deploy \
+            --resource-group rg-REDACTED \
+            --name ${{ github.event.inputs.webapp_name }} \
+            --src-path ../app-deployment.zip \
+            --type zip
