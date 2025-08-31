@@ -30,7 +30,7 @@ jobs:
       #   run: npx gulp
       - name: Prepare artifact (zip)
         run: |
-          zip -r app.zip . -x "tests/*" -x "*.map" -x "node_modules/.cache/*"
+          zip -r app.zip . -x@zip-exclude.txt
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,14 @@
+# Zip exclusion patterns for COECheck application deployment
+# This file is used by multiple workflows to maintain consistent exclusion patterns
+# when creating deployment zip archives
+
+# Test directories and files
+tests/*
+
+# Source map files
+*.map
+
+# Node modules cache and test directories  
+node_modules/.cache/*
+node_modules/*/test/*
+node_modules/*/tests/*

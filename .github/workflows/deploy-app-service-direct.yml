@@ -33,12 +33,7 @@ jobs:
       
       - name: Create deployment package
         run: |
-          zip -r ../app-deployment.zip . \
-            -x "tests/*" \
-            -x "*.map" \
-            -x "node_modules/.cache/*" \
-            -x "node_modules/*/test/*" \
-            -x "node_modules/*/tests/*"
+          zip -r ../app-deployment.zip . -x@zip-exclude.txt
       
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -50,7 +45,7 @@ jobs:
       - name: Deploy to App Service
         run: |
           az webapp deploy \
-            --resource-group rg-REDACTED \
+            --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
             --name ${{ github.event.inputs.webapp_name }} \
             --src-path ../app-deployment.zip \
             --type zip

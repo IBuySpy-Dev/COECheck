@@ -600,6 +600,10 @@ temp-*
 *-temp.*
 *-backup.*
 
+# Test zip files
+**/test-*.zip
+**/*-test.zip
+
 # Environment and build artifacts
 *.log
 *.env
