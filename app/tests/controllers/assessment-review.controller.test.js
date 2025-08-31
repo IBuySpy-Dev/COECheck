@@ -94,8 +94,9 @@ describe('AssessmentReviewController', () => {
       $scope.showScores = false;
 
       // Add scope methods that match the real controller
-      $scope.sendEmail = function(groupName, url) {
-        const link = "mailto:?subject=COE Assessment for " + escape(groupName) + "&body=Assessment is available at " + escape(url);
+      $scope.sendEmail = function(nameOrType, url) {
+        var subject = 'Assessment for ' + (nameOrType || 'Group');
+        const link = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent('Assessment is available at ' + url);
         $window.location.href = link;
       };
 
@@ -184,8 +185,9 @@ describe('AssessmentReviewController', () => {
           });
 
         // Set up scope methods that match the real controller
-        $scope.sendEmail = function(groupName, url) {
-          const link = "mailto:?subject=COE Assessment for " + escape(groupName) + "&body=Assessment is available at " + escape(url);
+        $scope.sendEmail = function(nameOrType, url) {
+          var subject = 'Assessment for ' + (nameOrType || 'Group');
+          const link = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent('Assessment is available at ' + url);
           $window.location.href = link;
         };
 
@@ -308,23 +310,28 @@ describe('AssessmentReviewController', () => {
 
   describe('Email Functionality', () => {
     test('should create email link with correct parameters', () => {
-      const groupName = 'Test Group';
+      const assessmentType = 'COE Skills Assessment';
       const url = 'http://example.com/assessment';
       
-      $scope.sendEmail(groupName, url);
+      $scope.sendEmail(assessmentType, url);
       
-      const expectedLink = `mailto:?subject=COE Assessment for ${encodeURIComponent(groupName)}&body=Assessment is available at ${encodeURIComponent(url)}`;
+      const subject = 'Assessment for ' + assessmentType;
+      const body = 'Assessment is available at ' + url;
+      const expectedLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       expect($window.location.href).toBe(expectedLink);
     });
 
-    test('should handle special characters in group name and URL', () => {
-      const groupName = 'Test & Special Group!';
+    test('should handle special characters in assessment type and URL', () => {
+      const assessmentType = 'COE & Special Assessment!';
       const url = 'http://example.com/assessment?id=123&debug=true';
       
-      $scope.sendEmail(groupName, url);
+      $scope.sendEmail(assessmentType, url);
       
-      expect(escape).toHaveBeenCalledWith(groupName);
-      expect(escape).toHaveBeenCalledWith(url);
+      // Verify the email link is created properly with encoding
+      const subject = 'Assessment for ' + assessmentType;
+      const body = 'Assessment is available at ' + url;
+      const expectedLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      expect($window.location.href).toBe(expectedLink);
     });
   });
 

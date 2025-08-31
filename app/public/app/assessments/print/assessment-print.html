@@ -12,14 +12,14 @@
         <div class="print-cover">
             <img src="lib/img/print-cover.jpg" alt="Print Cover" class="img-responsive">
             <h1>{{ (ui.header && ui.header.companyName) || 'Azure Center of Excellence' }} <br /> {{ (ui.header && ui.header.assessmentTitle) || 'Assessment Report' }}</h1>
-            <h2>Prepared for {{assessment.group}} on {{date()}}</h2>
+            <h2>Prepared for {{ getAssessmentTypeDisplay(assessment) }} Assessment on {{date()}}</h2>
             <h3>{{userInfo.profile.given_name}} {{userInfo.profile.family_name}}</h3>
         </div>
     </div>
 
     <div class="print-break">
 
-        <h1>COE Assessment Report for {{assessment.group}}</h1>
+        <h1>COE Assessment Report for {{ getAssessmentTypeDisplay(assessment) }}</h1>
 
         <p>A Center of Excellence (COE) is a team of technical subject matter experts that help in the incubation of new technologies.
         </p>
@@ -117,16 +117,16 @@
         <table class="table">
             <tbody>
                 <tr>
-                    <td>Group</td>
-                    <td>{{assessment.group}}</td>
-                </tr>
-                <tr>
                     <td>Created</td>
                     <td>{{assessment.created}}</td>
                 </tr>
                 <tr>
                     <td>Author</td>
                     <td><a ng-href="mailto:{{assessment.author.userName}}">{{assessment.author.name}}</a></td>
+                </tr>
+                <tr>
+                    <td>Assessment Type</td>
+                    <td>{{ getAssessmentTypeDisplay(assessment) }}</td>
                 </tr>
                 <tr>
                     <td>Overall Score</td>

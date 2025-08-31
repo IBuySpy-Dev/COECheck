@@ -5,9 +5,9 @@
         .module('app')
         .controller('HomeController', HomeController);
 
-    HomeController.$inject = ['$scope', '$http', '$rootScope', '$location', 'AssessmentFactory'];
+    HomeController.$inject = ['$scope', '$http', '$rootScope', '$location', '$filter', 'AssessmentFactory'];
 
-    function HomeController($scope, $http, $rootScope, $location, AssessmentFactory) {
+    function HomeController($scope, $http, $rootScope, $location, $filter, AssessmentFactory) {
         console.log('HomeController activated');
         
         $scope.ui = {};
@@ -50,7 +50,8 @@
                             columns: [
                                 { key: 'assessmentType', label: 'Assessment Type' },
                                 { key: 'created', label: 'Assessment Date' },
-                                { key: 'author', label: 'Performed By' }
+                                { key: 'author', label: 'Performed By' },
+                                { key: 'score', label: 'Score' }
                             ],
                             emptyText: 'No assessments found. Create your first assessment!'
                         },
@@ -196,6 +197,33 @@
             });
             
             return $scope.formatDate(mostRecent.created);
+        };
+
+        // Get overall score for an assessment (adapted from assessment-review controller)
+        $scope.getOverallScore = function(assessment) {
+            if (!assessment) return 'No Score';
+            
+            var overall = null;
+            
+            // Support both current (score) and legacy (scores) shapes
+            if (assessment.score && typeof assessment.score === 'object' && assessment.score.overall !== undefined) {
+                overall = assessment.score.overall;
+            } else if (assessment.scores && assessment.scores.overall !== undefined) {
+                overall = assessment.scores.overall;
+            } else if (assessment.score && typeof assessment.score === 'number') {
+                // Handle simple numeric score
+                overall = assessment.score;
+            }
+            
+            if (overall === null || overall === undefined) {
+                return 'No Score';
+            }
+            
+            try {
+                return $filter('transformScore')(overall);
+            } catch (e) {
+                return 'No Score';
+            }
         };
 
         // Delete assessment function (replace duplicate)

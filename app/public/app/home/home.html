@@ -141,7 +141,10 @@
                     <span ng-if="col.key === 'assessmentType'" class="assessment-type-badge">
                       <span class="badge badge-primary">{{getAssessmentTypeDisplay(assessment)}}</span>
                     </span>
-                    <span ng-if="col.key !== 'created' && col.key !== 'author' && col.key !== 'assessmentType'" class="assessment-data">{{assessment[col.key]}}</span>
+                    <span ng-if="col.key === 'score'" class="assessment-score">
+                      <span class="badge badge-success">{{getOverallScore(assessment)}}</span>
+                    </span>
+                    <span ng-if="col.key !== 'created' && col.key !== 'author' && col.key !== 'assessmentType' && col.key !== 'score'" class="assessment-data">{{assessment[col.key]}}</span>
                   </td>
                   <td class="actions-column">
                     <button class="btn btn-sm btn-outline-primary" ng-click="navigate(assessment.id)" title="View Details">
@@ -365,6 +368,12 @@
 }
 
 .assessment-type-badge .badge {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  border-radius: 20px;
+}
+
+.assessment-score .badge {
   padding: 8px 12px;
   font-size: 0.9rem;
   border-radius: 20px;
