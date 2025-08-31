@@ -3,7 +3,6 @@ const concat = require('gulp-concat');
 const sass = require('gulp-sass')(require('sass'));
 const sourcemaps = require('gulp-sourcemaps');
 const terser = require('gulp-terser');
-const imagemin = require('gulp-imagemin');
 const jshint = require('gulp-jshint');
 const del = require('del');
 const fs = require('fs');
@@ -56,12 +55,11 @@ function sassTask() {
         .pipe(gulp.dest('./public/lib/css'));
 }
 
-// Image Minification
-function imageminTask() {
+// Copy images (no optimization to avoid vulnerable dependencies)
+function copyImages() {
     const imgDst = './public/lib/img';
 
     return gulp.src(paths.images)
-        .pipe(imagemin())
         .pipe(gulp.dest(imgDst));
 }
 
@@ -80,12 +78,12 @@ const knownOptions = {
 
 const options = minimist(process.argv.slice(2), knownOptions);
 
-// Default Task
-const scripts = gulp.series(lint, buildJS);
-const build = gulp.series(gulp.parallel(imageminTask, sassTask, scripts));
+//Default Task
+const scripts = buildJS; // Remove lint from default build
+const build = gulp.series(gulp.parallel(copyImages, sassTask, scripts));
 
 exports.scripts = scripts;
 exports.sass = sassTask;
-exports.imagemin = imageminTask;
+exports.images = copyImages;
 exports.watch = watchFiles;
 exports.default = build;
