@@ -11,7 +11,6 @@ variable "tenant_id" {
 variable "resource_group_name" {
   description = "Name of the Azure Resource Group"
   type        = string
-  default     = "rg-REDACTED"
 }
 
 variable "location" {
@@ -23,49 +22,41 @@ variable "location" {
 variable "app_insights_name" {
   description = "Name of the Azure Application Insights"
   type        = string
-  default     = "appi-REDACTED"
 }
 
 variable "search_name" {
   description = "Name of the Azure Search Service"
   type        = string
-  default     = "srch-coecheck-44729"
 }
 
 variable "storage_account_name" {
   description = "Name of the Azure Storage Account"
   type        = string
-  default     = "st-REDACTED"
 }
 
 variable "cdn_profile_name" {
   description = "Name of the Azure CDN Profile"
   type        = string
-  default     = "cdnp-coecheck-86950"
 }
 
 variable "cdn_endpoint_name" {
   description = "Name of the Azure CDN Endpoint"
   type        = string
-  default     = "cdne-coecheck-86950"
 }
 
 variable "app_service_plan_name" {
   description = "Name of the Azure App Service Plan"
   type        = string
-  default     = "asp-coecheck-86950"
 }
 
 variable "app_service_name" {
   description = "Name of the Azure App Service"
   type        = string
-  default     = "app-REDACTED"
 }
 
 variable "cosmos_db_account_name" {
   description = "Name of the Azure Cosmos DB Account"
   type        = string
-  default     = "cosmos-REDACTED"
 }
 
 variable "cosmos_db_database_name" {
@@ -77,7 +68,6 @@ variable "cosmos_db_database_name" {
 variable "apim_name" {
   description = "Name of the Azure API Management service"
   type        = string
-  default     = "apim-REDACTED"
 }
 
 variable "apim_publisher_email" {
@@ -121,7 +111,6 @@ variable "storage_allowed_ip_ranges" {
 variable "managed_storage_account_name" {
   description = "Name of the managed storage account"
   type        = string
-  default     = "st-REDACTEDmi"
 }
 
 variable "cdn_location" {
@@ -175,7 +164,6 @@ variable "application_name" {
 variable "acr_name" {
   description = "Name of the Azure Container Registry"
   type        = string
-  default     = "acr-REDACTED"
 }
 
 variable "acr_sku" {
@@ -232,13 +220,11 @@ variable "load_test_name" {
 variable "aca_environment_name" {
   description = "Name of the Azure Container Apps Environment"
   type        = string
-  default     = "acae-coecheck-86950"
 }
 
 variable "aca_app_name" {
   description = "Name of the Azure Container App"
   type        = string
-  default     = "aca-REDACTED"
 }
 
 variable "aca_image_repository" {

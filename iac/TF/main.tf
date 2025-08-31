@@ -86,9 +86,9 @@ resource "azurerm_storage_account" "managed_storage" {
   allow_nested_items_to_be_public = true
 
   network_rules {
-    default_action             = "Deny"
-    ip_rules                  = var.storage_allowed_ip_ranges
-    bypass                    = ["AzureServices"]
+    default_action = "Deny"
+    ip_rules       = var.storage_allowed_ip_ranges
+    bypass         = ["AzureServices"]
   }
 
   tags = local.storage_tags
@@ -134,7 +134,7 @@ module "cosmos_db" {
   app_managed_identity_principal_id = module.security.user_assigned_identity_principal_id
   current_user_principal_id         = data.azurerm_client_config.current.object_id
   allowed_ip_ranges                 = var.cosmos_allowed_ip_ranges
-  create_custom_role                = true   # <-- create the Cosmos DB SQL role definition
+  create_custom_role                = true # <-- create the Cosmos DB SQL role definition
   create_role_assignments           = true
   existing_custom_role_id           = ""
 }
