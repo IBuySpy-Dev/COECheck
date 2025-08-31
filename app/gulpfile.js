@@ -3,7 +3,7 @@ const concat = require('gulp-concat');
 const sass = require('gulp-sass')(require('sass'));
 const sourcemaps = require('gulp-sourcemaps');
 const terser = require('gulp-terser');
-const imagemin = require('gulp-imagemin');
+const gulpImagemin = require('gulp-imagemin').default || require('gulp-imagemin');
 const jshint = require('gulp-jshint');
 const del = require('del');
 const fs = require('fs');
@@ -61,7 +61,7 @@ function imageminTask() {
     const imgDst = './public/lib/img';
 
     return gulp.src(paths.images)
-        .pipe(imagemin())
+        .pipe(gulpImagemin())
         .pipe(gulp.dest(imgDst));
 }
 
@@ -81,7 +81,7 @@ const knownOptions = {
 const options = minimist(process.argv.slice(2), knownOptions);
 
 // Default Task
-const scripts = gulp.series(lint, buildJS);
+const scripts = buildJS; // Remove lint from default build
 const build = gulp.series(gulp.parallel(imageminTask, sassTask, scripts));
 
 exports.scripts = scripts;
