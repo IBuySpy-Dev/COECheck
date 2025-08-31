@@ -35,22 +35,29 @@
 
 ---
 
-## Auto-Deployment Flow
+## Manual Deployment Flow
 
-### Current Implementation
-1. **Push to protected branch** → Triggers CI workflow
-2. **CI Success** → Triggers auto-deployment workflow
-3. **Auto-deployment** → Builds container and deploys to appropriate environment
+### Current Implementation (UPDATED)
+1. **Push to protected branch** → Triggers CI workflow (validation only)
+2. **CI Success** → ✅ Code quality validated, ready for manual deployment
+3. **Manual deployment** → Developer manually triggers build and deployment workflows
 
-### Branch → Environment Mapping
-- `main`/`master` → Production environment
-- `develop` → Staging environment  
-- `feat/*` → Development environment
+### Branch Protection Only
+- No automatic deployments after CI
+- CI validates code quality for merge approval
+- Deployments require explicit manual action
 
-### Quality Gates
+### Quality Gates for Merging
 - Unit tests must pass
 - E2E tests must pass
-- Container build must succeed
-- Previous deployment must complete successfully
+- Pull request reviews required
+- Branch must be up-to-date
 
-This ensures that only validated, tested code reaches production automatically.
+### Manual Deployment Process
+1. **Validate**: CI ensures code quality
+2. **Merge**: Manual merge after review and CI success
+3. **Build**: Manual trigger of build workflows
+4. **Deploy**: Manual trigger of deployment workflows
+5. **Verify**: Manual health check validation
+
+This ensures that merges are validated but deployments are controlled and intentional.

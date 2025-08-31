@@ -1,12 +1,12 @@
 name: 20 - Build App (Zip)
 
 on:
-  push:
-    branches: [ "**" ]
-    paths:
-      - 'app/**'
-      - '!app/tests/**'
   workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for manual build'
+        required: false
+        default: 'Manual build for deployment'
 
 permissions:
   contents: read

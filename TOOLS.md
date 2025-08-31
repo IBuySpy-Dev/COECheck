@@ -39,13 +39,21 @@ Useful TF scripts (iac/TF/scripts)
 
 GitHub Actions (CI/CD)
 - Key workflows:
-  - `20 - Build App (Zip)` -> `.github/workflows/20-build-zip.yml`
-  - `21 - Release App Service (Zip)` -> `.github/workflows/21-release-appservice-zip.yml`
-  - `22 - Release Static Site + CDN` -> `.github/workflows/22-release-static-site.yml`
-- Dispatch examples (GitHub CLI):
-  - Build is triggered by pushes; to run a release manually:
-    - `gh workflow run 21-release-appservice-zip.yml -f environment=Production -f webapp_name=app-REDACTED`
-    - `gh workflow run 22-release-static-site.yml -f environment=Production`
+  - **CI**: `01 - CI (Build and Test)` -> `.github/workflows/01-ci.yml` (auto-triggered)
+  - **Builds**: Manual only
+    - `20 - Build App (Zip)` -> `.github/workflows/20-build-zip.yml`
+    - `30 - Build Container (ACR)` -> `.github/workflows/30-build-container.yml`
+  - **Deployments**: Manual only
+    - `11 - Infra Apply` -> `.github/workflows/11-infra-apply.yml`
+    - `21 - Release App Service (Zip)` -> `.github/workflows/21-release-appservice-zip.yml`
+    - `22 - Release Static Site + CDN` -> `.github/workflows/22-release-static-site.yml`
+    - `32 - Release Container App (ACA)` -> `.github/workflows/32-release-aca-container.yml`
+- Manual deployment examples (GitHub CLI):
+  - Build container: `gh workflow run 30-build-container.yml -f environment=Production`
+  - Deploy app service: `gh workflow run 21-release-appservice-zip.yml -f environment=Production -f webapp_name=app-REDACTED`
+  - Deploy static site: `gh workflow run 22-release-static-site.yml -f environment=Production`
+  - Deploy container app: `gh workflow run 32-release-aca-container.yml -f environment=Production`
+- **Note**: Auto-deployment has been disabled to ensure controlled, manual deployments only
 
 Azure / OIDC notes
 - This repo supports GitHub OIDC federated credentials. Terraform creates `azuread_application_federated_identity_credential` resources using `var.github_oidc_subjects` — ensure subjects match your repo/environment names.
