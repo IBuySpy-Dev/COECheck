@@ -181,20 +181,35 @@
                 // Clear any previous submission errors
                 $scope.submissionError = null;
             
-                // create a new assessment with the Assessment Factory
-                return AssessmentFactory.createAssessment($scope.newAssessment).then(function (response) {
+                // calculate scores before submitting and wait for completion
+                return $scope.calculateAverage().then(function() {
+                    // create a new assessment with the Assessment Factory
+                    return AssessmentFactory.createAssessment($scope.newAssessment).then(function (response) {
+                        $log.log('Finished posting new assessment');
 
-                    $log.log('Finished posting new assessment');
+                        // redirect user to the review assessment page
+                        $location.path("assessments/" + response.id);
+                        
+                        return response;
 
-                    // redirect user to the review assessment page
-                    $location.path("assessments/" + response.id);
-                    
-                    return response;
-
-                }).catch(function (error) {
-                    $log.error('Failed to submit assessment:', error);
-                    $scope.submissionError = 'Failed to submit assessment. Please try again.';
-                    throw error; // Re-throw for test consistency
+                    }).catch(function (error) {
+                        $log.error('Failed to submit assessment:', error);
+                        $scope.submissionError = 'Failed to submit assessment. Please try again.';
+                        throw error; // Re-throw for test consistency
+                    });
+                }).catch(function(error) {
+                    console.error('Error calculating scores:', error);
+                    $scope.submissionError = 'Failed to calculate scores. Please try again.';
+                    // Still proceed with submission even if scoring fails
+                    return AssessmentFactory.createAssessment($scope.newAssessment).then(function (response) {
+                        $log.log('Finished posting new assessment (without scores)');
+                        $location.path("assessments/" + response.id);
+                        return response;
+                    }).catch(function (error) {
+                        $log.error('Failed to submit assessment after score calculation failure:', error);
+                        $scope.submissionError = 'Failed to submit assessment. Please try again.';
+                        throw error;
+                    });
                 });
 
             };
@@ -207,16 +222,26 @@
             
                 // define a spot in the model to hold scores
                 $scope.newAssessment.score = $scope.newAssessment.score || {};
+                
+                // collect all promises from score calculations
+                var promises = [];
             
                 // calculate the overall average
-                calculateAverageOverall();
+                var overallPromise = calculateAverageOverall();
+                if (overallPromise) {
+                    promises.push(overallPromise);
+                }
                             
                 // loop through each of the sections and pass to parsing functions
                 $.each($scope.newAssessment.assessment, function (section, sectionValues) {
-
-                    calculateAverageSection(section, sectionValues);
-
+                    var sectionPromise = calculateAverageSection(section, sectionValues);
+                    if (sectionPromise) {
+                        promises.push(sectionPromise);
+                    }
                 });
+                
+                // return a promise that resolves when all calculations are complete
+                return Promise.all(promises);
 
             };
 
@@ -483,10 +508,10 @@
                     // No answers yet; treat as 0 and skip async work
                     $scope.newAssessment.score = $scope.newAssessment.score || {};
                     $scope.newAssessment.score[section] = 0;
-                    return;
+                    return Promise.resolve(); // Return resolved promise for consistency
                 }
 
-                ScoringService.getScoringConfig($scope.newAssessment.assessmentTypeId)
+                return ScoringService.getScoringConfig($scope.newAssessment.assessmentTypeId)
                     .then(function(scoringConfig) {
                         var sectionScore = ScoringService.calculateNormalizedAverage(sectionAnswers, scoringConfig);
                         
@@ -543,10 +568,10 @@
                 if (!overallAnswers || overallAnswers.length === 0) {
                     $scope.newAssessment.score = $scope.newAssessment.score || {};
                     $scope.newAssessment.score.overall = 0;
-                    return;
+                    return Promise.resolve(); // Return resolved promise for consistency
                 }
 
-                ScoringService.getScoringConfig($scope.newAssessment.assessmentTypeId)
+                return ScoringService.getScoringConfig($scope.newAssessment.assessmentTypeId)
                     .then(function(scoringConfig) {
                         var scoreOverall = ScoringService.calculateNormalizedAverage(overallAnswers, scoringConfig);
                         
