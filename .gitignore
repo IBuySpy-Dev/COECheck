@@ -567,3 +567,37 @@ Thumbs.db
 
 # Application Insights keys
 ApplicationInsights*.json
+
+# Temporary workspace artifacts - organized in .temp/
+.temp/
+**/.temp/
+
+# Legacy temp patterns (moved to .temp/)
+deploy/*.zip
+deploy/deployment-*.zip
+deploy/deployment.log
+deploy/terraform-output.log
+
+# Deployment artifacts
+*-deployment.zip
+*-deployment.tar.gz
+app-service-*.zip
+deployment-packages/
+
+# Azure logs and diagnostics
+app-service-logs/
+app-service-logs.zip
+*-logs.zip
+kudu-logs/
+
+# Test artifacts and temporary files
+test-artifacts/
+temp-*
+*-temp.*
+*-backup.*
+
+# Environment and build artifacts
+*.log
+*.env
+*.env.*
+!.env.example

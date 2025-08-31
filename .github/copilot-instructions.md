@@ -49,10 +49,23 @@ config/secrets/
 **/appsettings.json
 **/local.settings.json
 
+# Temporary workspace artifacts - organized in .temp/
+.temp/
+**/.temp/
+
 # Azure and deployment
 .azure/
 publish/
 ```
+
+### Workspace Organization
+**All temporary files, deployment packages, logs, and test artifacts should be organized in the `.temp/` directory:**
+
+- **`.temp/deployments/`** - Deployment packages (ZIP, TAR.GZ files)
+- **`.temp/logs/`** - Azure App Service logs and diagnostic files  
+- **`.temp/artifacts/`** - Test results, screenshots, and temporary files
+
+**Never scatter temporary files in the repository root.** Always use the organized `.temp/` structure.
 
 ### Development Port Management
 **Always kill conflicting processes before starting development:**
