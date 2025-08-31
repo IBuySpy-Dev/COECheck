@@ -291,6 +291,7 @@ output "spa_redirect_uris" {
   description = "SPA redirect URIs configured for MSAL.js authentication"
   value = [
     "http://localhost:3004/",
+    "https://${var.app_service_name}.azurewebsites.net/",
     try("https://${azurerm_container_app.coecheck_aca.latest_revision_fqdn}/", "")
   ]
 }
