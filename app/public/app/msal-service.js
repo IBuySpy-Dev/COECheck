@@ -41,6 +41,8 @@
                     return $q.resolve();
                 }
                 
+                console.log('🔐 MSAL Service: Starting initialization...');
+                
                 return $http.get('/api/environment').then(function(response) {
                     environmentConfig = response.data;
                     // Only use development mode when explicitly set to development
@@ -49,21 +51,30 @@
                     
                     isDevelopment = shouldUseDevelopmentMode;
                     
-                    console.log('MSAL Service Environment:', {
+                    console.log('🔐 MSAL Service Environment Detection:', {
                         environment: environmentConfig.env,
                         isDevelopment: isDevelopment,
                         hasAADConfig: !!(environmentConfig.aad_client_id && environmentConfig.aad_tenant_id),
+                        aad_client_id: environmentConfig.aad_client_id ? 'Present' : 'Missing',
+                        aad_tenant_id: environmentConfig.aad_tenant_id ? 'Present' : 'Missing',
+                        msalLibraryLoaded: typeof $window.msal !== 'undefined',
                         reason: shouldUseDevelopmentMode ? 'Development environment' : 'Production environment'
                     });
                     
                     // Initialize MSAL for production if we have proper config
                     if (!isDevelopment && environmentConfig.aad_client_id && environmentConfig.aad_tenant_id) {
+                        console.log('🔐 MSAL Service: Initializing production MSAL...');
                         initializeMSAL();
+                    } else if (!isDevelopment) {
+                        console.error('🔐 MSAL Service: Production mode but missing AAD config!', {
+                            aad_client_id: environmentConfig.aad_client_id,
+                            aad_tenant_id: environmentConfig.aad_tenant_id
+                        });
                     }
                     
                     isInitialized = true;
                 }).catch(function(error) {
-                    console.warn('Failed to get environment config, defaulting to development mode:', error);
+                    console.warn('🔐 MSAL Service: Failed to get environment config, defaulting to development mode:', error);
                     isDevelopment = true;
                     isInitialized = true;
                 });
@@ -71,8 +82,10 @@
             
             // Initialize MSAL instance for production
             function initializeMSAL() {
+                console.log('🔐 MSAL Service: initializeMSAL called');
+                
                 if (typeof $window.msal === 'undefined') {
-                    console.warn('MSAL library not loaded, falling back to development mode');
+                    console.error('🔐 MSAL Service: MSAL library not loaded, falling back to development mode');
                     isDevelopment = true;
                     return;
                 }
@@ -90,11 +103,25 @@
                     }
                 };
                 
+                console.log('🔐 MSAL Service: Creating MSAL instance with config:', {
+                    clientId: msalConfig.auth.clientId,
+                    authority: msalConfig.auth.authority,
+                    redirectUri: msalConfig.auth.redirectUri
+                });
+                
                 try {
                     msalInstance = new $window.msal.PublicClientApplication(msalConfig);
-                    console.log('MSAL initialized successfully for production');
+                    console.log('🔐 MSAL Service: MSAL initialized successfully for production');
+                    
+                    // Check for existing accounts
+                    var accounts = msalInstance.getAllAccounts();
+                    console.log('🔐 MSAL Service: Found ' + accounts.length + ' existing accounts');
+                    if (accounts.length > 0) {
+                        msalInstance.setActiveAccount(accounts[0]);
+                        console.log('🔐 MSAL Service: Set active account:', accounts[0].username);
+                    }
                 } catch (error) {
-                    console.error('Failed to initialize MSAL:', error);
+                    console.error('🔐 MSAL Service: Failed to initialize MSAL:', error);
                     isDevelopment = true; // Fallback to development mode
                 }
             }
@@ -111,8 +138,13 @@
             return {
                 login: function() {
                     return ensureInitialized().then(function() {
+                        console.log('🔐 MSAL Service: Login called', {
+                            isDevelopment: isDevelopment,
+                            hasMsalInstance: !!msalInstance
+                        });
+                        
                         if (isDevelopment || !msalInstance) {
-                            console.log('Development mode login - setting auth state');
+                            console.log('🔐 MSAL Service: Development mode login - setting auth state');
                             // In development, set logged in state
                             developmentAuthState = true;
                             return $q.resolve({
@@ -123,17 +155,17 @@
                         }
                         
                         // Production MSAL login
-                        console.log('Initiating Azure AD login...');
+                        console.log('🔐 MSAL Service: Initiating Azure AD login...');
                         var loginRequest = {
                             scopes: ["openid", "profile", "User.Read"],
                             prompt: "select_account"
                         };
                         
                         return msalInstance.loginPopup(loginRequest).then(function(response) {
-                            console.log('Azure AD login successful:', response);
+                            console.log('🔐 MSAL Service: Azure AD login successful:', response);
                             return response.account;
                         }).catch(function(error) {
-                            console.error('Azure AD login failed:', error);
+                            console.error('🔐 MSAL Service: Azure AD login failed:', error);
                             throw error;
                         });
                     });
@@ -201,7 +233,14 @@
                 },
                 
                 getUserInfo: function() {
+                    console.log('🔐 MSAL Service: getUserInfo called', {
+                        isInitialized: isInitialized,
+                        isDevelopment: isDevelopment,
+                        hasMsalInstance: !!msalInstance
+                    });
+                    
                     if (!isInitialized || isDevelopment || !msalInstance) {
+                        console.log('🔐 MSAL Service: Returning development user info');
                         // In development mode, always return user info for UI testing
                         return { 
                             name: 'Development User',
@@ -212,14 +251,19 @@
                     
                     // Get user info from MSAL
                     var activeAccount = msalInstance.getActiveAccount();
+                    console.log('🔐 MSAL Service: Active account from MSAL:', activeAccount);
+                    
                     if (activeAccount) {
-                        return {
+                        var userInfo = {
                             name: activeAccount.name || activeAccount.username,
                             username: activeAccount.username,
                             upn: activeAccount.username
                         };
+                        console.log('🔐 MSAL Service: Returning production user info:', userInfo);
+                        return userInfo;
                     }
                     
+                    console.log('🔐 MSAL Service: No active account found, returning null');
                     return null;
                 },
                 

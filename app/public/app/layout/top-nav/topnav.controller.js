@@ -26,8 +26,13 @@
             // Initialize user info based on authentication state
             $scope.userInfo = null;
             
+            console.log('🔐 TopNav Controller: Initializing user info...');
+            
             if (msalAuthService.isAuthenticated()) {
+                console.log('🔐 TopNav Controller: User is authenticated, getting user info...');
                 var account = msalAuthService.getUserInfo();
+                console.log('🔐 TopNav Controller: Retrieved account from MSAL service:', account);
+                
                 if (account) {
                     $scope.userInfo = {
                         profile: {
@@ -35,11 +40,17 @@
                             upn: account.upn || account.username || 'user@example.com'
                         }
                     };
+                    console.log('🔐 TopNav Controller: Set userInfo:', $scope.userInfo);
+                } else {
+                    console.log('🔐 TopNav Controller: Account is null/undefined');
                 }
+            } else {
+                console.log('🔐 TopNav Controller: User is not authenticated');
             }
             
             // Listen for login success
             $scope.$on('msal:loginSuccess', function(event, account) {
+                console.log('🔐 TopNav Controller: Login success event received:', account);
                 if (account) {
                     $scope.userInfo = {
                         profile: {
@@ -47,7 +58,10 @@
                             upn: account.upn || account.username || 'user@example.com'
                         }
                     };
+                    console.log('🔐 TopNav Controller: Updated userInfo after login:', $scope.userInfo);
                     $scope.$apply();
+                } else {
+                    console.log('🔐 TopNav Controller: Login success but account is null');
                 }
             });
             

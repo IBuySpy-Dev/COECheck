@@ -137,23 +137,24 @@
 
         <!-- GitHub Skills Style (flat structure with level_100, level_200, etc.) -->
         <div ng-if="sectionValues.level_100" class="github-skills-assessment">
-            <div class="row">
+            <div class="row d-none d-md-flex">
                 <div class="col-sm-2"></div>
                 <div class="col-sm-2" ng-repeat="levelKey in ['level_100', 'level_200', 'level_300', 'level_400']">
                     <h3 class="text-center">{{ui.levels[levelKey]}}</h3>
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col-sm-2 option-heading">
+            <div class="row assessment-grid-row">
+                <div class="col-sm-2 col-12 option-heading">
                     <h3>Select Level</h3>
                 </div>
 
-                <div class="col-sm-2" ng-repeat="levelKey in ['level_100', 'level_200', 'level_300', 'level_400']">
+                <div class="col-sm-2 col-12 col-md-6 col-lg-2" ng-repeat="levelKey in ['level_100', 'level_200', 'level_300', 'level_400']">
                     <div class="panel panel-default option"
                          ng-click="answerSimple(sectionName, sectionValues[levelKey])"
                          ng-class="{'active': newAssessment.assessment[sectionName] && newAssessment.assessment[sectionName].value === sectionValues[levelKey].value}">
                         <div class="panel-body">
+                            <div class="d-md-none level-indicator">{{ui.levels[levelKey]}}</div>
                             <span>{{sectionValues[levelKey].description}}</span>
                         </div>
                     </div>
@@ -165,11 +166,11 @@
         <div ng-if="!sectionValues.level_100" class="coe-assessment">
             <div ng-repeat="(groupName, groupValues) in sectionValues">
                 <h3>{{groupName | capitalize}}</h3>
-                <div class="row">
-                    <div class="col-sm-2 option-heading">
+                <div class="row assessment-grid-row">
+                    <div class="col-sm-2 col-12 option-heading">
                         <h4>Select Option</h4>
                     </div>
-                    <div class="col-sm-2" ng-repeat="option in groupValues">
+                    <div class="col-sm-2 col-12 col-md-6 col-lg-2" ng-repeat="option in groupValues">
                         <div class="panel panel-default option"
                              ng-click="answer(sectionName, groupName, option)"
                              ng-class="{'active': newAssessment.assessment[sectionName] && newAssessment.assessment[sectionName][groupName] && newAssessment.assessment[sectionName][groupName].value === option.value}">

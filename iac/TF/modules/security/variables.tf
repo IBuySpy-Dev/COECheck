@@ -13,6 +13,16 @@ variable "app_name" {
   type        = string
 }
 
+variable "deployment_id" {
+  description = "Global deployment identifier for consistent resource naming"
+  type        = string
+}
+
+variable "app_service_callback_url" {
+  description = "App Service callback URL for Azure AD authentication"
+  type        = string
+}
+
 variable "storage_account_id" {
   description = "ID of the storage account"
   type        = string

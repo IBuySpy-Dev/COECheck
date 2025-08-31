@@ -39,30 +39,32 @@
 
         <div class="col-sm-6">
 
-            <table class="table table-striped">
-                <tbody>
-                    <tr>
-                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.createdLabel) || 'Created' }}</th>
-                        <td>{{formatDate(assessment.created)}}</td>
-                    </tr>
-                    <tr>
-                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.authorLabel) || 'Author' }}</th>
-                        <td><a ng-href="mailto:{{assessment.author.userName}}">{{assessment.author.name}}</a></td>
-                    </tr>
-                    <tr>
-                        <th>Assessment Type</th>
-                        <td>{{ getAssessmentTypeDisplay(assessment) }}</td>
-                    </tr>
-                    <tr>
-                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.scoreLabel) || 'Overall Score' }}</th>
-                        <td>{{ getOverallScoreLabel() }}</td>
-                    </tr>
-                    <tr ng-if="assessment.comment">
-                        <th>{{ (ui.sections && ui.sections.details && ui.sections.details.commentLabel) || 'Comment' }}</th>
-                        <td>{{assessment.comment}}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="table-wrapper">
+                <table class="table table-striped">
+                    <tbody>
+                        <tr>
+                            <th>{{ (ui.sections && ui.sections.details && ui.sections.details.createdLabel) || 'Created' }}</th>
+                            <td>{{formatDate(assessment.created)}}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ (ui.sections && ui.sections.details && ui.sections.details.authorLabel) || 'Author' }}</th>
+                            <td><a ng-href="mailto:{{assessment.author.userName}}">{{assessment.author.name}}</a></td>
+                        </tr>
+                        <tr>
+                            <th>Assessment Type</th>
+                            <td>{{ getAssessmentTypeDisplay(assessment) }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ (ui.sections && ui.sections.details && ui.sections.details.scoreLabel) || 'Overall Score' }}</th>
+                            <td>{{ getOverallScoreLabel() }}</td>
+                        </tr>
+                        <tr ng-if="assessment.comment">
+                            <th>{{ (ui.sections && ui.sections.details && ui.sections.details.commentLabel) || 'Comment' }}</th>
+                            <td>{{assessment.comment}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
         </div>
 
@@ -88,23 +90,25 @@
 
             <div class="col-md-6">
 
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th ng-repeat="(sectionName, sectionValues) in assessment.assessment">{{sectionName | capitalize}}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td ng-repeat="(sectionName, sectionValues) in assessment.assessment" ng-class="{ danger: getSectionScoreLabel(sectionName) == 'Basic', 
-                                            warning: getSectionScoreLabel(sectionName) == 'Standardized', 
-                                            info: getSectionScoreLabel(sectionName) == 'Advanced', 
-                                            success: getSectionScoreLabel(sectionName) == 'Dynamic' }">
-                                {{ getSectionScoreLabel(sectionName) }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th ng-repeat="(sectionName, sectionValues) in assessment.assessment">{{sectionName | capitalize}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td ng-repeat="(sectionName, sectionValues) in assessment.assessment" ng-class="{ danger: getSectionScoreLabel(sectionName) == 'Basic', 
+                                                warning: getSectionScoreLabel(sectionName) == 'Standardized', 
+                                                info: getSectionScoreLabel(sectionName) == 'Advanced', 
+                                                success: getSectionScoreLabel(sectionName) == 'Dynamic' }">
+                                    {{ getSectionScoreLabel(sectionName) }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
             </div>
 
@@ -118,40 +122,42 @@
 
     <h2 class="section-heading">{{ sectionName | capitalize }}</h2>
 
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.activityHeader) || 'Activity' }}</th>
-                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.responseHeader) || 'Response' }}</th>
-                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.maturityHeader) || 'Maturity Level' }}</th>
-                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.stepsHeader) || 'Suggested Steps' }}</th>
-                    <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.resourcesHeader) || 'Resources' }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr ng-repeat="(activityName, activityValue) in sectionValues">
-                    <th style="text-transform:capitalize;">{{ activityName | capitalize }}</th>
-                    <td>{{ activityValue.title || activityValue.description || activityValue.name || ('Level ' + (activityValue.value || '')) }}</td>
-                    <td>{{ activityValue.value | transformScore }}</td>
-                    <td>
-                        <ul>
-                            <li ng-repeat="suggested in (activityValue.suggested || activityValue.suggestedActions) track by $index">
-                                {{ (suggested.title || suggested) }}
-                            </li>
-                            <li ng-if="!(activityValue.suggested || activityValue.suggestedActions)">—</li>
-                        </ul>
-                    </td>
-                    <td>
-                        <ul>
-                            <li ng-repeat="resource in (activityValue.resources || []) track by $index">
-                                <a ng-href="{{ (resource.url || resource) }}" target="_blank">{{ (resource.title || resource) }}</a>
-                            </li>
-                            <li ng-if="!(activityValue.resources && activityValue.resources.length)">—</li>
-                        </ul>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="table-wrapper">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.activityHeader) || 'Activity' }}</th>
+                        <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.responseHeader) || 'Response' }}</th>
+                        <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.maturityHeader) || 'Maturity Level' }}</th>
+                        <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.stepsHeader) || 'Suggested Steps' }}</th>
+                        <th>{{ (ui.sections && ui.sections.assessmentTable && ui.sections.assessmentTable.resourcesHeader) || 'Resources' }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="(activityName, activityValue) in sectionValues">
+                        <th class="activity-name">{{ activityName | capitalize }}</th>
+                        <td>{{ activityValue.title || activityValue.description || activityValue.name || ('Level ' + (activityValue.value || '')) }}</td>
+                        <td>{{ activityValue.value | transformScore }}</td>
+                        <td>
+                            <ul>
+                                <li ng-repeat="suggested in (activityValue.suggested || activityValue.suggestedActions) track by $index">
+                                    {{ (suggested.title || suggested) }}
+                                </li>
+                                <li ng-if="!(activityValue.suggested || activityValue.suggestedActions)">—</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li ng-repeat="resource in (activityValue.resources || []) track by $index">
+                                    <a ng-href="{{ (resource.url || resource) }}" target="_blank">{{ (resource.title || resource) }}</a>
+                                </li>
+                                <li ng-if="!(activityValue.resources && activityValue.resources.length)">—</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
         <hr />
 

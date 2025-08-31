@@ -10,6 +10,9 @@ locals {
   # Derived names
   derived_load_test_name = coalesce(var.load_test_name, "alt-${var.application_name}-${var.environment}")
 
+  # Global deployment identifier for consistent resource naming
+  deployment_id = substr(replace(lower(var.resource_group_name), "/[^a-z0-9]/", ""), 0, 8)
+
   # Consistent tagging strategy across all resources
   common_tags = merge(var.common_tags, {
     Environment = var.environment
@@ -140,15 +143,17 @@ module "cosmos_db" {
 module "security" {
   source = "./modules/security"
 
-  resource_group_name = module.resource_group.resource_group_name
-  location            = var.location
-  app_name            = var.app_service_name
-  storage_account_id  = azurerm_storage_account.managed_storage.id
-  search_service_id   = module.azure_search.id
-  tags                = local.common_tags
-  additional_redirect_uris = var.additional_redirect_uris
+  resource_group_name       = module.resource_group.resource_group_name
+  location                  = var.location
+  app_name                  = var.app_service_name
+  deployment_id             = local.deployment_id
+  app_service_callback_url  = "https://${var.app_service_name}.azurewebsites.net/.auth/login/aad/callback"
+  storage_account_id        = azurerm_storage_account.managed_storage.id
+  search_service_id         = module.azure_search.id
+  tags                      = local.common_tags
+  additional_redirect_uris  = var.additional_redirect_uris
   # Start with minimal SPA redirect URIs, will be updated after Container App deployment
-  spa_redirect_uris   = ["http://localhost:3004/"]
+  spa_redirect_uris         = ["http://localhost:3004/"]
 }
 
 # Azure Container Registry (for containerized deployment pipelines)
