@@ -83,6 +83,8 @@
             }
             if (assessment.assessmentTitle) return assessment.assessmentTitle;
             if (assessment.type) return assessment.type.charAt(0).toUpperCase() + assessment.type.slice(1);
+            // Legacy format: assessment has group field
+            if (assessment.group) return assessment.group;
             return 'Assessment';
         };
 
