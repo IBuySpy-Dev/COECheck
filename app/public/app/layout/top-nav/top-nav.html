@@ -17,10 +17,10 @@
             <span class="toggler-line"></span>
         </button>
 
-        <!-- Navigation Content -->
-        <div class="collapse navbar-collapse" id="navbarNav">
+        <!-- Navigation Content - Fixed Layout to Prevent Logo Shift -->
+        <div class="navbar-nav-wrapper">
             <!-- Main Navigation -->
-            <ul class="navbar-nav me-auto main-nav" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
+            <ul class="navbar-nav main-nav" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
                 <li class="nav-item">
                     <a class="nav-link modern-nav-link" ng-href="#/" title="{{ui.navigation.home.tooltip || 'Go to main dashboard'}}">
                         <i class="fa {{ui.navigation.home.icon || 'fa-home'}}"></i>
@@ -34,9 +34,11 @@
                     </a>
                 </li>
             </ul>
+        </div>
 
+        <div class="navbar-user-wrapper">
             <!-- User Actions -->
-            <ul class="navbar-nav ms-auto user-nav" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
+            <ul class="navbar-nav user-nav" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
                 <li class="nav-item">
                     <a class="nav-link modern-nav-link" ng-href="#/help" title="{{ui.navigation.help.tooltip || 'Help and documentation'}}">
                         <i class="fa {{ui.navigation.help.icon || 'fa-question-circle'}}"></i>
@@ -87,7 +89,7 @@
             </ul>
             
             <!-- Login Section -->
-            <ul class="navbar-nav ms-auto login-nav" ng-if="!userInfo || !userInfo.profile || !userInfo.profile.name">
+            <ul class="navbar-nav login-nav" ng-if="!userInfo || !userInfo.profile || !userInfo.profile.name">
                 <li class="nav-item">
                     <a class="nav-link login-link" ng-href="#/login">
                         <i class="fa fa-sign-in-alt"></i>
@@ -112,7 +114,15 @@
     z-index: 1030;
 }
 
-/* Enhanced Brand */
+/* Navigation Layout Fix - Prevent Logo Shifting */
+.modern-navbar .container-fluid {
+    display: grid;
+    grid-template-columns: 300px 1fr auto;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Enhanced Brand - Fixed Position */
 .modern-brand {
     display: flex;
     align-items: center;
@@ -120,6 +130,8 @@
     color: white !important;
     font-weight: 600;
     transition: all 0.3s ease;
+    width: 100%;
+    justify-self: start;
 }
 
 .modern-brand:hover {
@@ -171,9 +183,26 @@
     border-radius: 1px;
 }
 
-/* Navigation Links */
-.main-nav, .user-nav {
+/* Navigation Layout Wrappers */
+.navbar-nav-wrapper {
+    display: flex;
     align-items: center;
+    justify-self: center;
+}
+
+.navbar-user-wrapper {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+}
+
+/* Navigation Links */
+.main-nav, .user-nav, .login-nav {
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
 }
 
 .modern-nav-link {
@@ -335,6 +364,29 @@
 
 /* Responsive Design */
 @media (max-width: 991.98px) {
+    .modern-navbar .container-fluid {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+    }
+    
+    .modern-brand {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    
+    .navbar-nav-wrapper {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: start;
+        margin-top: 0.5rem;
+    }
+    
+    .navbar-user-wrapper {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+    }
+    
     .brand-subtitle {
         display: none;
     }
