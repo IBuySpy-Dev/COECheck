@@ -5,8 +5,8 @@
         .module('app')
         .controller('AdminController', AdminController);
 
-    AdminController.$inject = ['$scope', '$http', '$log', '$location', 'BootstrapModal', 'AssessmentFactory', 'AssessmentTypeFactory'];
-    function AdminController($scope, $http, $log, $location, BootstrapModal, AssessmentFactory, AssessmentTypeFactory) {
+    AdminController.$inject = ['$scope', '$http', '$log', '$location', 'BootstrapModal', 'AssessmentFactory', 'AssessmentTypeFactory', 'rbacService'];
+    function AdminController($scope, $http, $log, $location, BootstrapModal, AssessmentFactory, AssessmentTypeFactory, rbacService) {
         console.log('AdminController activated');
         
         $scope.ui = {};
@@ -14,6 +14,7 @@
         $scope.error = null;
         $scope.loadingAssessments = true;
         $scope.loadingAssessmentTypes = true;
+        $scope.rbac = {}; // Expose RBAC info to view
 
         // Initialize controller
         activate();
@@ -22,9 +23,41 @@
 
         function activate() {
             console.log('AdminController - Starting activation');
-            fetchUiDefinition();
-            loadAssessments();
-            loadAssessmentTypes();
+            
+            // Initialize RBAC first, then check permissions
+            rbacService.initialize().then(function() {
+                console.log('🔐 AdminController - RBAC initialized');
+                
+                // Check if user can access admin features
+                if (!rbacService.canManageUsers()) {
+                    console.log('🔐 AdminController - User lacks admin permissions, redirecting');
+                    $scope.error = 'You do not have permission to access the admin panel. Admin role required.';
+                    $scope.loading = false;
+                    return;
+                }
+                
+                // User has admin access, expose RBAC capabilities to view
+                $scope.rbac = {
+                    canManageUsers: rbacService.canManageUsers(),
+                    canDeleteAssessment: rbacService.canDeleteAssessment(),
+                    canCreateAssessment: rbacService.canCreateAssessment(),
+                    canEditAssessment: rbacService.canEditAssessment(),
+                    canExportData: rbacService.canExportData(),
+                    userRoles: rbacService.getUserRoles(),
+                    privilegeLevel: rbacService.getUserPrivilegeLevel()
+                };
+                
+                console.log('🔐 AdminController - User RBAC permissions:', $scope.rbac);
+                
+                // Continue with normal admin initialization
+                fetchUiDefinition();
+                loadAssessments();
+                loadAssessmentTypes();
+            }).catch(function(error) {
+                console.error('🔐 AdminController - RBAC initialization failed:', error);
+                $scope.error = 'Failed to initialize security. Please try again.';
+                $scope.loading = false;
+            });
         }
 
         function fetchUiDefinition() {

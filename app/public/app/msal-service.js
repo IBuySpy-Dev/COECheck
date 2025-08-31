@@ -135,7 +135,7 @@
             }
             
             // Service implementation
-            return {
+            var service = {
                 login: function() {
                     return ensureInitialized().then(function() {
                         console.log('🔐 MSAL Service: Login called', {
@@ -245,7 +245,8 @@
                         return { 
                             name: 'Development User',
                             username: 'dev.user@example.com',
-                            upn: 'dev.user@example.com'
+                            upn: 'dev.user@example.com',
+                            roles: ['Assessment.Admin'] // Give admin role in development
                         };
                     }
                     
@@ -254,10 +255,17 @@
                     console.log('🔐 MSAL Service: Active account from MSAL:', activeAccount);
                     
                     if (activeAccount) {
+                        // Extract roles from token claims if available
+                        var roles = [];
+                        if (activeAccount.idTokenClaims && activeAccount.idTokenClaims.roles) {
+                            roles = activeAccount.idTokenClaims.roles;
+                        }
+                        
                         var userInfo = {
                             name: activeAccount.name || activeAccount.username,
                             username: activeAccount.username,
-                            upn: activeAccount.username
+                            upn: activeAccount.username,
+                            roles: roles
                         };
                         console.log('🔐 MSAL Service: Returning production user info:', userInfo);
                         return userInfo;
@@ -265,6 +273,21 @@
                     
                     console.log('🔐 MSAL Service: No active account found, returning null');
                     return null;
+                },
+                
+                // Get detailed user info including roles from backend
+                getUserInfoDetailed: function() {
+                    console.log('🔐 MSAL Service: getUserInfoDetailed called');
+                    
+                    // Always try to get from backend first for most up-to-date role information
+                    return $http.get('/api/user').then(function(response) {
+                        console.log('🔐 MSAL Service: User info from backend:', response.data);
+                        return response.data;
+                    }).catch(function(error) {
+                        console.warn('🔐 MSAL Service: Failed to get user info from backend, falling back to local:', error);
+                        // Fallback to local user info
+                        return service.getUserInfo();
+                    });
                 },
                 
                 // Method to get access token for API calls
@@ -292,5 +315,7 @@
                 // Initialize the service (call this on app startup)
                 initialize: initialize
             };
+            
+            return service;
         }]);
 })();

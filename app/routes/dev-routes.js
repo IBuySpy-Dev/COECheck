@@ -507,6 +507,28 @@ function getDefaultAssessmentType(req, res) {
     }
 }
 
+// User information API for development (provides mock admin user)
+function getUserInfo(req, res) {
+    console.log('🔐 Dev Routes: User info requested in development mode');
+    
+    // Return mock user with admin role for development
+    const mockUserInfo = {
+        id: 'dev-user-id',
+        displayName: 'Development User',
+        upn: 'dev.user@example.com',
+        email: 'dev.user@example.com',
+        roles: ['Assessment.Admin'], // Give admin access in development
+        profile: {
+            upn: 'dev.user@example.com',
+            name: 'Development User',
+            roles: ['Assessment.Admin']
+        }
+    };
+    
+    console.log('🔐 Dev Routes: Sending mock user info:', mockUserInfo);
+    res.json(mockUserInfo);
+}
+
 module.exports = {
     getGroups,
     addGroup,
@@ -521,5 +543,6 @@ module.exports = {
     getHelp,
     getAssessmentTypes,
     getAvailableAssessmentTypes,
-    getDefaultAssessmentType
+    getDefaultAssessmentType,
+    getUserInfo
 };

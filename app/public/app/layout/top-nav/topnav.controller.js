@@ -5,9 +5,9 @@
         .module('app')
         .controller('TopNavController', TopNavController);
 
-    TopNavController.$inject = ['$scope', '$http', 'msalAuthService'];
+    TopNavController.$inject = ['$scope', '$http', 'msalAuthService', 'rbacService'];
 
-    function TopNavController($scope, $http, msalAuthService) {
+    function TopNavController($scope, $http, msalAuthService, rbacService) {
         /* jshint validthis:true */
         var vm = this;
         vm.title = 'topnav';
@@ -15,6 +15,7 @@
         $scope.ui = {};
         $scope.loading = true;
         $scope.error = null;
+        $scope.rbac = {}; // Expose RBAC capabilities to the view
 
         activate();
 
@@ -23,53 +24,110 @@
             //setup the navigation
             initNav();
             
-            // Initialize user info based on authentication state
+            // Initialize RBAC first
+            console.log('🔐 TopNav Controller: Initializing RBAC...');
+            rbacService.initialize().then(function() {
+                console.log('🔐 TopNav Controller: RBAC initialized successfully');
+                
+                // Set RBAC permissions for navigation
+                $scope.rbac = {
+                    canManageUsers: rbacService.canManageUsers(),
+                    canDeleteAssessment: rbacService.canDeleteAssessment(),
+                    canCreateAssessment: rbacService.canCreateAssessment(),
+                    canEditAssessment: rbacService.canEditAssessment(),
+                    canExportData: rbacService.canExportData(),
+                    canViewAssessment: rbacService.canViewAssessment(),
+                    userRoles: rbacService.getUserRoles(),
+                    privilegeLevel: rbacService.getUserPrivilegeLevel()
+                };
+                
+                console.log('🔐 TopNav Controller: RBAC permissions set:', $scope.rbac);
+                
+                // Initialize user info based on authentication state
+                initUserInfo();
+                
+            }).catch(function(error) {
+                console.error('🔐 TopNav Controller: RBAC initialization failed:', error);
+                // Continue with basic user info even if RBAC fails
+                initUserInfo();
+            });
+        }
+        
+        function initUserInfo() {
             $scope.userInfo = null;
             
             console.log('🔐 TopNav Controller: Initializing user info...');
             
             if (msalAuthService.isAuthenticated()) {
                 console.log('🔐 TopNav Controller: User is authenticated, getting user info...');
-                var account = msalAuthService.getUserInfo();
-                console.log('🔐 TopNav Controller: Retrieved account from MSAL service:', account);
                 
-                if (account) {
-                    $scope.userInfo = {
-                        profile: {
-                            name: account.name || account.username || 'User',
-                            upn: account.upn || account.username || 'user@example.com'
+                // Try to get detailed user info with roles first
+                if (msalAuthService.getUserInfoDetailed) {
+                    msalAuthService.getUserInfoDetailed().then(function(userInfo) {
+                        console.log('🔐 TopNav Controller: Retrieved detailed user info:', userInfo);
+                        
+                        if (userInfo) {
+                            $scope.userInfo = {
+                                profile: {
+                                    name: userInfo.displayName || userInfo.name || 'User',
+                                    upn: userInfo.upn || userInfo.email || 'user@example.com',
+                                    roles: userInfo.roles || []
+                                }
+                            };
+                            console.log('🔐 TopNav Controller: Set detailed userInfo:', $scope.userInfo);
                         }
-                    };
-                    console.log('🔐 TopNav Controller: Set userInfo:', $scope.userInfo);
+                    }).catch(function(error) {
+                        console.warn('🔐 TopNav Controller: Failed to get detailed user info, falling back to basic:', error);
+                        setBasicUserInfo();
+                    });
                 } else {
-                    console.log('🔐 TopNav Controller: Account is null/undefined');
+                    setBasicUserInfo();
                 }
             } else {
                 console.log('🔐 TopNav Controller: User is not authenticated');
             }
+        }
+        
+        function setBasicUserInfo() {
+            var account = msalAuthService.getUserInfo();
+            console.log('🔐 TopNav Controller: Retrieved basic account from MSAL service:', account);
             
-            // Listen for login success
-            $scope.$on('msal:loginSuccess', function(event, account) {
-                console.log('🔐 TopNav Controller: Login success event received:', account);
-                if (account) {
-                    $scope.userInfo = {
-                        profile: {
-                            name: account.name || account.username || 'User',
-                            upn: account.upn || account.username || 'user@example.com'
-                        }
-                    };
-                    console.log('🔐 TopNav Controller: Updated userInfo after login:', $scope.userInfo);
-                    $scope.$apply();
-                } else {
-                    console.log('🔐 TopNav Controller: Login success but account is null');
-                }
-            });
+            if (account) {
+                $scope.userInfo = {
+                    profile: {
+                        name: account.name || account.username || 'User',
+                        upn: account.upn || account.username || 'user@example.com',
+                        roles: account.roles || []
+                    }
+                };
+                console.log('🔐 TopNav Controller: Set basic userInfo:', $scope.userInfo);
+            } else {
+                console.log('🔐 TopNav Controller: Account is null/undefined');
+            }
+        }
             
-            // Listen for logout
-            $scope.$on('msal:logout', function() {
-                $scope.userInfo = null;
+        // Listen for login success
+        $scope.$on('msal:loginSuccess', function(event, account) {
+            console.log('🔐 TopNav Controller: Login success event received:', account);
+            if (account) {
+                $scope.userInfo = {
+                    profile: {
+                        name: account.name || account.username || 'User',
+                        upn: account.upn || account.username || 'user@example.com'
+                    }
+                };
+                console.log('🔐 TopNav Controller: Updated userInfo after login:', $scope.userInfo);
                 $scope.$apply();
-            });
+            } else {
+                console.log('🔐 TopNav Controller: Login success but account is null');
+            }
+        });
+        
+        // Listen for logout
+        $scope.$on('msal:logout', function() {
+            $scope.userInfo = null;
+            $scope.$apply();
+        });
         }
 
         function fetchUiDefinition() {
@@ -142,8 +200,6 @@
                 $event.stopPropagation();
                 $scope.status.isopen = !$scope.status.isopen;
             };
-        }
-
         // Refresh function for dynamic content updates
         $scope.refreshContent = fetchUiDefinition;
     }

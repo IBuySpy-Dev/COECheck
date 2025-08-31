@@ -27,7 +27,7 @@
                         <span class="nav-text">{{ui.navigation.home.label || 'Dashboard'}}</span>
                     </a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item" ng-if="rbac.canCreateAssessment">
                     <a class="nav-link modern-nav-link" ng-href="#/assessments/new" title="{{ui.navigation.assessments.tooltip || 'Create a new assessment'}}">
                         <i class="fa {{ui.navigation.assessments.icon || 'fa-plus-circle'}}"></i>
                         <span class="nav-text">{{ui.navigation.assessments.label || 'New Assessment'}}</span>
@@ -43,7 +43,7 @@
                         <span class="nav-text d-none d-lg-inline">{{ui.navigation.help.label || 'Help'}}</span>
                     </a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item" ng-if="rbac.canManageUsers">
                     <a class="nav-link modern-nav-link" ng-href="#/admin" title="{{ui.navigation.admin.tooltip || 'Administration panel'}}">
                         <i class="fa {{ui.navigation.admin.icon || 'fa-cog'}}"></i>
                         <span class="nav-text d-none d-lg-inline">{{ui.navigation.admin.label || 'Admin'}}</span>
@@ -67,6 +67,12 @@
                             <div class="user-info">
                                 <div class="user-name-header">{{userInfo.profile.name}}</div>
                                 <div class="user-email">{{userInfo.profile.upn}}</div>
+                                <div class="user-roles" ng-if="rbac.userRoles && rbac.userRoles.length > 0">
+                                    <small class="text-muted">
+                                        <i class="fa fa-shield-alt"></i>
+                                        Role: {{rbac.privilegeLevel | capitalize}}
+                                    </small>
+                                </div>
                             </div>
                         </li>
                         <li><hr class="dropdown-divider"></li>
