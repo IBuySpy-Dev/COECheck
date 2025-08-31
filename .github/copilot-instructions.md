@@ -1,6 +1,11 @@
 # Copilot Instructions for COECheck
 
-## Architecture Overview
+> **Repository**: COECheck - Azure practice maturity assessment tool  
+> **Stack**: Angular.js 1.8.3 frontend + Node.js/Express backend  
+> **Database**: Azure Cosmos DB with local JSON fallbacks  
+> **Authentication**: Azure AD (production) / Mock auth (development)
+
+## 📋 Architecture Overview
 COECheck is a **dual-environment Angular.js/Node.js assessment tool** with a **Dynamic UI pattern** that enables runtime content management. The app runs in development mode (mock auth, simplified routes) or production mode (Azure AD auth, full middleware).
 
 ### Core Components
@@ -9,10 +14,17 @@ COECheck is a **dual-environment Angular.js/Node.js assessment tool** with a **D
 - **Data Layer**: Azure Cosmos DB with connection manager + local JSON fallbacks
 - **Dynamic UI System**: JSON-driven content definitions with API endpoints and fallback mechanisms
 
+## 🚨 CRITICAL: Working Directory
+**ALL development commands must be run from the `app/` directory, not the repository root.**
+
+```bash
+cd /path/to/COECheck/app/  # ← Always work from here
+```
+
 ## 🔐 CRITICAL SECURITY RULES
 
 ### SECRET PROTECTION (MANDATORY)
-**NEVER COMMIT SECRETS TO THE REPOSITORY**
+**🚨 NEVER COMMIT SECRETS TO THE REPOSITORY**
 
 #### Pre-Commit Checklist:
 - [ ] `.gitignore` is updated with secret patterns
@@ -59,7 +71,23 @@ taskkill /F /PID <process_id>
 Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force
 ```
 
-## Dynamic UI Pattern (Critical)
+## ⚡ Quick Start
+
+### Development Setup
+```bash
+cd app/                    # ALWAYS work from app/ directory
+npm ci                     # Install dependencies (preferred over npm install)
+node server.js            # Start development server (NOT npm start)
+```
+
+### Verify Setup
+```bash
+# In separate terminal
+curl http://localhost:3001/health  # Should return server status
+npm test                           # Run unit tests (187 tests should pass)
+```
+
+## 🔄 Dynamic UI Pattern (Critical)
 **Every page controller** implements this standardized pattern:
 
 ```javascript
@@ -79,16 +107,19 @@ function fetchUiDefinition() {
 
 **Templates use**: `{{ ui.title || 'Default' }}` for graceful degradation. **UI definitions** live in `config/documents/[page]-ui.json` and are served via `/api/ui/:pageKey` endpoint.
 
-## Development Workflow
+## 🛠️ Development Workflow
 
 ### Environment Setup
 ```bash
-cd app/                    # ALWAYS work from app/ directory
-npm install               # Install dependencies
+cd app/                    # ALWAYS work from app/ directory  
+npm ci                     # Install dependencies
 node server.js            # Start server (NOT npm start - doesn't work)
 ```
 
 ### Making Changes - Security-First Approach
+
+> **⚠️ CRITICAL**: Follow this exact sequence to prevent secrets from being committed
+
 1. **Create a feature branch:**
    ```bash
    git checkout -b feature/your-feature-name
@@ -125,13 +156,13 @@ node server.js            # Start server (NOT npm start - doesn't work)
    git commit -m "feat: add new assessment feature"
    ```
 
-### Testing Strategy
-- **Unit Tests**: Jest for controllers/factories (`npm test`)
-- **E2E Tests**: Playwright for UI interactions (`npm run test:e2e`)
+### 🧪 Testing Strategy
+- **Unit Tests**: Jest for controllers/factories (`npm test` - 187 tests should pass)
+- **E2E Tests**: Playwright for UI interactions (`npm run test:e2e` - requires running server)
 - **Dynamic UI Tests**: `tests/e2e/dynamic-ui.spec.js` validates API integration
 - **Controller Tests**: Must mock `global.fetch` for UI API calls
 
-### Key Development Patterns
+### 🔧 Key Development Patterns
 
 1. **Environment Detection**: Server auto-detects via `NODE_ENV` - development uses mock auth and simplified routes
 2. **Factory Pattern**: Data services (`GroupFactory`, `AssessmentFactory`) return promises
@@ -139,7 +170,7 @@ node server.js            # Start server (NOT npm start - doesn't work)
 4. **Loading States**: Always implement `$scope.loading` and error handling
 5. **Route Parameters**: Controllers use `$routeParams` for URL parameters
 
-## File Organization Conventions
+## 📁 File Organization Conventions
 
 ```
 app/
@@ -151,7 +182,7 @@ app/
 └── tests/e2e/[feature].spec.js                # E2E tests
 ```
 
-## Critical Integration Points
+## 🔌 Critical Integration Points
 
 ### Authentication Flow
 - **Development**: Mock service returns hardcoded user data
@@ -169,10 +200,10 @@ Standard controller signature:
 Controller.$inject = ['$scope', '$http', '$log', '$routeParams', 'FactoryName'];
 ```
 
-## Common Gotchas
+## ⚠️ Common Gotchas
 
 1. **Working Directory**: Commands must run from `app/` not root
-2. **NPM Start**: Broken - use `node server.js` directly
+2. **NPM Start**: Broken - use `node server.js` directly  
 3. **Module Loading**: Controllers auto-register via `public/index.html` script tags
 4. **Mock Data**: Development mode uses `dev-routes.js` with hardcoded responses
 5. **UI Fallbacks**: Essential for offline/API failure scenarios - never skip fallback data
@@ -192,20 +223,20 @@ Controller.$inject = ['$scope', '$http', '$log', '$routeParams', 'FactoryName'];
    Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force
    ```
 
-## Testing Best Practices
+## 🧪 Testing Best Practices
 
 - **Mock fetch globally**: `global.fetch = jest.fn()` for UI API calls
 - **Async handling**: Use `setTimeout` to wait for promise resolution
 - **Playwright setup**: Tests expect server running on `localhost:3004`
 - **Coverage targets**: Focus on controller logic and UI integration
 
-## Useful Commands
+## 📚 Useful Commands
 
 ```bash
-# Development
+# Development (run from app/ directory)
 cd app/ && node server.js  # Start development server
-npm test                   # Run all tests
-npm run test:e2e          # Run E2E tests with Playwright
+npm test                   # Run all tests (187 tests should pass)
+npm run test:e2e          # Run E2E tests with Playwright (requires server)
 
 # 🔒 Security & Port Management
 git diff --cached         # Review staged changes before commit
@@ -214,8 +245,22 @@ netstat -ano | findstr :3004  # Check port usage
 taskkill /F /PID <pid>     # Kill process by PID
 Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force  # PowerShell port kill
 
-# Azure Deployment
+# Build & Quality
+npm run build             # Build frontend assets with Gulp
+npm run test:coverage     # Run tests with coverage report
+npm audit                 # Check for security vulnerabilities
+
+# Azure Deployment  
 azd init && azd up         # Deploy to Azure with azd
 ```
 
+## 🎯 Summary
+
 This codebase prioritizes **content management flexibility** through the Dynamic UI system while maintaining **backward compatibility** via comprehensive fallback mechanisms. **Security-first development** prevents common credential leaks and port conflicts.
+
+### Key Principles:
+- 🔐 **Security First**: Never commit secrets, always check before committing
+- 📁 **Work from app/**: All commands run from the app directory
+- 🔄 **Dynamic UI**: Every page implements the UI definition pattern with fallbacks
+- 🧪 **Test Coverage**: 187 unit tests ensure reliability
+- 🛡️ **Dual Environment**: Development (mock) vs Production (Azure AD) authentication
