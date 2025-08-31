@@ -12,7 +12,6 @@ module.exports = function (app) {
         app.get('/api/assessments/:id', devRoutes.getAssessment);  // Add single assessment route
         app.post('/api/assessments/my', devRoutes.getMyAssessments);  // Add the missing /my endpoint
         app.post('/api/assessments', devRoutes.createAssessment);  // Add POST route for assessment creation
-        app.get('/api/test-debug', function(req, res) { res.json({ message: 'Debug route works', assessments: devRoutes.getMyAssessments }); });  // Debug route
         // Assessment Types routes for development
         app.get('/api/assessment-types', devRoutes.getAssessmentTypes);
         app.get('/api/assessment-types/available', devRoutes.getAvailableAssessmentTypes);

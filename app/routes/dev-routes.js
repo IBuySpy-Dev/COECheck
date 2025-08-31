@@ -29,71 +29,65 @@ function getAssessments(req, res) {
 }
 
 function getMyAssessments(req, res) {
-    console.log('***** getMyAssessments function called *****');
-    
-    // For now, return mock data to test the UI changes
-    const mockAssessments = [
-        {
-            "id": "test-assessment-1",
-            "group": "Development Team",
-            "type": "readiness",
-            "title": "Team Readiness Assessment",
-            "author": {
-                "upn": "development.user@test.com",
-                "name": "Development User"
-            },
-            "created": "2024-01-15T15:30:00Z",
-            "status": "completed",
-            "score": 75,
-            "deleted": false,
-            "assessmentType": {
-                "id": "coecheck",
-                "name": "COE Readiness Assessment",
-                "title": "COE Readiness Assessment"
+    try {
+        const upn = req.body.upn;
+        const path = require('path');
+        const fs = require('fs');
+        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
+        const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+        
+        if (fs.existsSync(assessmentsPath)) {
+            const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
+            const assessments = JSON.parse(assessmentsData);
+            
+            // Load assessment types for transformation
+            let assessmentTypes = [];
+            if (fs.existsSync(assessmentTypesPath)) {
+                const assessmentTypesData = fs.readFileSync(assessmentTypesPath, 'utf8');
+                assessmentTypes = JSON.parse(assessmentTypesData);
             }
-        },
-        {
-            "id": "test-assessment-2",
-            "group": "QA Team", 
-            "type": "delivery",
-            "title": "Delivery Process Assessment",
-            "author": {
-                "upn": "development.user@test.com",
-                "name": "Development User"
-            },
-            "created": "2024-01-16T11:45:00Z",
-            "status": "completed",
-            "score": 82,
-            "deleted": false,
-            "assessmentType": {
-                "id": "coecheck",
-                "name": "COE Readiness Assessment", 
-                "title": "COE Readiness Assessment"
-            }
-        },
-        {
-            "id": "test-assessment-3",
-            "title": "GitHub Skills Assessment",
-            "author": {
-                "upn": "development.user@test.com",
-                "name": "Development User"
-            },
-            "created": "2024-01-17T14:20:00Z",
-            "status": "completed",
-            "scores": {
-                "overall": 3.2
-            },
-            "deleted": false,
-            "assessmentType": {
-                "id": "ghskills",
-                "name": "GitHub Skills Assessment",
-                "title": "GitHub Skills Assessment"
-            }
+            
+            // Filter by upn and not deleted - for dev mode, return all assessments regardless of user
+            const myAssessments = assessments.filter(assessment => 
+                !assessment.deleted
+            ).map(assessment => {
+                // Transform legacy assessments to include assessmentType object
+                if (!assessment.assessmentType && assessment.type) {
+                    // Try to find matching assessment type by section (legacy 'type' field)
+                    const matchingType = assessmentTypes.find(at => 
+                        at.sections && at.sections.some(section => section.key === assessment.type)
+                    );
+                    
+                    if (matchingType) {
+                        assessment.assessmentType = {
+                            id: matchingType.id,
+                            name: matchingType.title,
+                            title: matchingType.title
+                        };
+                    } else {
+                        // Fallback to coecheck if no specific match
+                        const coecheckType = assessmentTypes.find(at => at.id === 'coecheck');
+                        if (coecheckType) {
+                            assessment.assessmentType = {
+                                id: coecheckType.id,
+                                name: coecheckType.title,
+                                title: coecheckType.title
+                            };
+                        }
+                    }
+                }
+                
+                return assessment;
+            });
+            
+            res.json(myAssessments);
+        } else {
+            res.json([]); // Return empty array if no assessments file
         }
-    ];
-    
-    console.log('Returning mock assessments:', mockAssessments.length);
-    res.json(mockAssessments);
+    } catch (error) {
+        console.error('Error reading my assessments:', error);
+        res.status(500).json({ error: 'Error reading my assessments: ' + error.message });
+    }
 }
 
 function getAssessment(req, res) {
