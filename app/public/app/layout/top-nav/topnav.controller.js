@@ -128,8 +128,7 @@
             $scope.userInfo = null;
             $scope.$apply();
         });
-        }
-
+        
         function fetchUiDefinition() {
             $scope.loading = true;
             
@@ -200,6 +199,8 @@
                 $event.stopPropagation();
                 $scope.status.isopen = !$scope.status.isopen;
             };
+        }
+        
         // Refresh function for dynamic content updates
         $scope.refreshContent = fetchUiDefinition;
     }
