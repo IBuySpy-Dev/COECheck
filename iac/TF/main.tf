@@ -152,8 +152,12 @@ module "security" {
   search_service_id         = module.azure_search.id
   tags                      = local.common_tags
   additional_redirect_uris  = var.additional_redirect_uris
-  # Start with minimal SPA redirect URIs, will be updated after Container App deployment
-  spa_redirect_uris         = ["http://localhost:3004/"]
+  # Include both localhost and App Service URL in SPA redirect URIs
+  # Container App URL will be added dynamically after deployment
+  spa_redirect_uris         = [
+    "http://localhost:3004/",
+    "https://${var.app_service_name}.azurewebsites.net/"
+  ]
 }
 
 # Azure Container Registry (for containerized deployment pipelines)
@@ -250,10 +254,15 @@ module "app_service" {
   managed_identity_client_id = module.security.user_assigned_identity_client_id
 
   app_settings = {
-    "WEBSITE_NODE_DEFAULT_VERSION"        = "~20"
+    # Node.js Runtime and Build Configuration
+    "WEBSITE_NODE_DEFAULT_VERSION"        = "~18"
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
-    "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "true"
+    "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
     "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
+    
+    # Working Directory Configuration
+    "PROJECT"                             = "app"
+    "WEBSITE_WEBDEPLOY_USE_SCM"          = "true"
 
     # Azure AD Authentication (using names expected by the application)
     "AAD_CLIENT_ID"     = module.security.app_client_id
@@ -273,8 +282,9 @@ module "app_service" {
     "APPLICATIONINSIGHTS_CONNECTION_STRING" = module.app_insights.connection_string
     "APPINSIGHTS_INSTRUMENTATIONKEY"        = module.app_insights.instrumentation_key
 
-    # Logging
-    "LOG_LEVEL" = "info"
+    # Enhanced Logging and Performance Configuration
+    "LOG_LEVEL"                          = "info"
+    "WEBSITE_TIME_ZONE"                  = "UTC"
   }
 
   cors_allowed_origins = [
@@ -432,5 +442,5 @@ resource "azurerm_container_app" "coecheck_aca" {
 }
 
 # Note: AcrPull for the user-assigned identity is handled by azurerm_role_assignment.acr_pull_mi (conditional)
-# Note: SPA redirect URIs for the Azure AD app registration are updated manually after deployment
-# due to the dynamic nature of Container App revision URLs
+# Note: SPA redirect URIs include both localhost and App Service URLs at deployment time
+# Container App revision URLs are updated manually after deployment due to their dynamic nature

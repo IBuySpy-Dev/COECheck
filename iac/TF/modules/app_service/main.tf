@@ -5,9 +5,23 @@ resource "azurerm_windows_web_app" "coecheck_app" {
   service_plan_id     = var.app_service_plan_id
 
   app_settings = merge({
-    "WEBSITE_NODE_DEFAULT_VERSION" = "~20"
-    "WEBSITE_RUN_FROM_PACKAGE"     = "1"
-    "AZURE_CLIENT_ID"              = var.managed_identity_client_id
+    # Node.js Runtime Configuration
+    "WEBSITE_NODE_DEFAULT_VERSION"        = "~18"
+    "WEBSITE_RUN_FROM_PACKAGE"            = "1"
+    "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
+    "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
+    
+    # Working Directory and Startup Configuration
+    "PROJECT"                             = "app"
+    "WEBSITE_WEBDEPLOY_USE_SCM"          = "true"
+    
+    # Managed Identity Configuration
+    "AZURE_CLIENT_ID"                     = var.managed_identity_client_id
+    
+    # Performance and Debugging
+    "WEBSITE_TIME_ZONE"                   = "UTC"
+    "WEBSITE_LOAD_CERTIFICATES"           = "*"
+    "WEBSITE_LOCAL_CACHE_OPTION"          = "Never"
   }, var.app_settings)
 
   # Use UserAssigned identity from the security module
@@ -16,14 +30,34 @@ resource "azurerm_windows_web_app" "coecheck_app" {
     identity_ids = [var.user_assigned_identity_id]
   }
 
+  # Enable detailed logging
+  logs {
+    detailed_error_messages = true
+    failed_request_tracing  = true
+    
+    http_logs {
+      file_system {
+        retention_in_days = 7
+        retention_in_mb   = 35
+      }
+    }
+    
+    application_logs {
+      file_system_level = "Information"
+    }
+  }
+
   site_config {
     always_on          = true
     http2_enabled      = true
     ftps_state         = "Disabled"
     websockets_enabled = true
+    
+    # Set the default document to handle SPA routing
+    default_documents = ["server.js", "index.html"]
 
     application_stack {
-      node_version = "~20"
+      node_version = "~18"
     }
 
     cors {
