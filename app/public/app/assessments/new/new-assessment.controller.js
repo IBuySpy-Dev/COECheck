@@ -12,6 +12,7 @@
             $scope.ui = {};
             $scope.loading = true;
             $scope.error = null;
+            $scope.submissionError = null;
 
             activate();
         
@@ -170,15 +171,30 @@
             };
 
             $scope.submitAssessment = function () {
+                
+                // Validate that user has made at least one selection
+                if (!$scope.hasUserMadeSelections()) {
+                    $scope.submissionError = 'Please complete at least one section before submitting the assessment.';
+                    return Promise.resolve(); // Return resolved promise for consistency
+                }
+                
+                // Clear any previous submission errors
+                $scope.submissionError = null;
             
                 // create a new assessment with the Assessment Factory
-                AssessmentFactory.createAssessment($scope.newAssessment).then(function (response) {
+                return AssessmentFactory.createAssessment($scope.newAssessment).then(function (response) {
 
                     $log.log('Finished posting new assessment');
 
                     // redirect user to the review assessment page
                     $location.path("assessments/" + response.id);
+                    
+                    return response;
 
+                }).catch(function (error) {
+                    $log.error('Failed to submit assessment:', error);
+                    $scope.submissionError = 'Failed to submit assessment. Please try again.';
+                    throw error; // Re-throw for test consistency
                 });
 
             };

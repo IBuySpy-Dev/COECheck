@@ -193,8 +193,16 @@
         <h2>{{ui.submit.title}}</h2>
         <p>{{ui.submit.description}}</p>
 
+        <!-- Error message for submission validation -->
+        <div ng-if="submissionError" class="alert alert-danger" role="alert">
+            <i class="fa fa-exclamation-triangle"></i> {{submissionError}}
+        </div>
+
         <a class="btn btn-default btn-lg" ng-click="cancelAssessment()">{{ui.navigation.backText}}</a>
-        <a class="btn btn-success btn-lg" ng-click="submitAssessment()">{{ui.navigation.submitText}}</a>
+        <a class="btn btn-success btn-lg" 
+           ng-click="submitAssessment()" 
+           ng-class="{'btn-secondary': !hasUserMadeSelections(), 'btn-success': hasUserMadeSelections()}"
+           ng-disabled="!hasUserMadeSelections()">{{ui.navigation.submitText}}</a>
 
     </section>
 
