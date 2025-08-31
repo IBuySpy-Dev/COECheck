@@ -2066,5 +2066,365 @@
       "partner_collaboration": 0
     },
     "id": "49ce7e04-867e-4519-a9c4-98a456e05bbf"
+  },
+  {
+    "assessment": {
+      "general_purpose_compute_linux": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "general_purpose_compute_windows": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "monitoring": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "infrastructure_services": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "sap": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "azure_virtual_desktop": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "artificial_intelligence": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "analytics": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "core_databases": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "build_apps": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "developer_platform": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "modernize_apps": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "network_security": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "security_copilot": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "defender_for_cloud": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "sentinel": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      }
+    },
+    "assessmentType": {
+      "id": "azureseskills",
+      "title": "FY26 Azure SE Skills Assessment",
+      "description": "Microsoft FY26 Azure Solutions Engineering Skills Framework assessment covering strategic pillars including compute, infrastructure, specialized workloads, data/AI, application development, and security",
+      "schema": "azureseskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-28T12:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "general_purpose_compute",
+          "title": "General Purpose Compute",
+          "description": "Linux and Windows compute services, virtual machines, and containerization"
+        },
+        {
+          "key": "infrastructure_monitoring",
+          "title": "Infrastructure & Monitoring",
+          "description": "Infrastructure services, monitoring, observability, and operational excellence"
+        },
+        {
+          "key": "specialized_workloads",
+          "title": "Specialized Workloads",
+          "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads"
+        },
+        {
+          "key": "data_ai_services",
+          "title": "Data & AI Services",
+          "description": "Artificial intelligence, analytics platforms, and database services"
+        },
+        {
+          "key": "application_development",
+          "title": "Application Development & Modernization",
+          "description": "App development, developer platform, and application modernization"
+        },
+        {
+          "key": "security_compliance",
+          "title": "Security & Compliance",
+          "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel"
+        }
+      ]
+    },
+    "assessmentTypeId": "azureseskills",
+    "assessmentTitle": "FY26 Azure SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-08-31T14:58:05.715Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "general_purpose_compute_linux": 0,
+      "general_purpose_compute_windows": 0,
+      "monitoring": 0,
+      "infrastructure_services": 0,
+      "sap": 0,
+      "azure_virtual_desktop": 0,
+      "artificial_intelligence": 0,
+      "analytics": 0,
+      "core_databases": 0,
+      "build_apps": 0,
+      "developer_platform": 0,
+      "modernize_apps": 0,
+      "network_security": 0,
+      "security_copilot": 0,
+      "defender_for_cloud": 0,
+      "sentinel": 0
+    },
+    "id": "0c4a0311-7a14-4d2d-94fd-483da1237658"
+  },
+  {
+    "assessment": {
+      "azure_infrastructure_hybrid_cloud": {
+        "value": 100,
+        "description": "I have basic understanding of Azure infrastructure concepts and hybrid cloud architecture principles",
+        "suggestedActions": [
+          "Complete Azure fundamentals training focusing on infrastructure services",
+          "Learn Azure landing zone concepts and Cloud Adoption Framework basics",
+          "Understand Azure Arc overview and hybrid cloud scenarios"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/azure/azure-arc/overview",
+          "https://learn.microsoft.com/azure/architecture/hybrid/"
+        ]
+      },
+      "azure_consumed_revenue": {
+        "value": 200,
+        "description": "I can monitor infrastructure consumption and implement cost optimization strategies using Azure tools",
+        "suggestedActions": [
+          "Use Azure Cost Management to create budgets and alerts",
+          "Identify and resize underutilized infrastructure resources",
+          "Implement automated cost optimization policies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices",
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/manage-budgets",
+          "https://learn.microsoft.com/azure/architecture/framework/cost/overview"
+        ]
+      },
+      "azure_marketplace_partner_solutions": {
+        "value": 300,
+        "description": "I can collaborate effectively with infrastructure partners to deliver comprehensive customer solutions and joint demonstrations",
+        "suggestedActions": [
+          "Lead joint customer engagements with infrastructure ISV partners",
+          "Demonstrate integrated marketplace solutions in customer environments",
+          "Coordinate partner resources for complex infrastructure projects"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-US/co-sell/overview",
+          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps?filters=networking",
+          "https://docs.microsoft.com/partner-center/"
+        ]
+      },
+      "infrastructure_automation_ai_ops": {
+        "value": 200,
+        "description": "I can implement Infrastructure as Code and basic automation scenarios for Azure resources",
+        "suggestedActions": [
+          "Create Bicep templates for common infrastructure deployments",
+          "Implement Azure Automation runbooks for routine tasks",
+          "Use GitHub Copilot for infrastructure script development"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview",
+          "https://learn.microsoft.com/azure/automation/automation-runbook-execution",
+          "https://github.blog/2023-04-03-using-github-copilot-to-automate-infrastructure-tasks/"
+        ]
+      },
+      "sales_skills": {
+        "value": 200,
+        "description": "I can present infrastructure ROI analysis and handle basic objections about cloud migration costs and complexity",
+        "suggestedActions": [
+          "Develop infrastructure business value calculators and ROI models",
+          "Practice handling common migration and cost objections",
+          "Create compelling infrastructure transformation case studies"
+        ],
+        "resources": [
+          "https://www.microsoft.com/en-us/azure/azure-cost-management/calculator",
+          "https://azure.microsoft.com/resources/",
+          "https://customers.microsoft.com/"
+        ]
+      },
+      "business_acumen": {
+        "value": 200,
+        "description": "I can map business objectives to infrastructure solutions and understand industry-specific technology requirements",
+        "suggestedActions": [
+          "Develop industry-specific infrastructure solution frameworks",
+          "Map customer business goals to infrastructure modernization opportunities",
+          "Understand compliance and regulatory impact on infrastructure decisions"
+        ],
+        "resources": [
+          "https://hbr.org/2020/09/how-to-link-technology-to-business-outcomes",
+          "https://azure.microsoft.com/solutions/industries/",
+          "https://learn.microsoft.com/azure/compliance/"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "infraeskills",
+      "title": "Infrastructure SE Skills Assessment",
+      "description": "Assessment of Infrastructure Solutions Engineer skills in cloud architecture, security, and enterprise solutions",
+      "schema": "infraeskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-08T06:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "azure_infrastructure",
+          "title": "Azure Infrastructure",
+          "description": "Core Azure infrastructure services and architecture"
+        },
+        {
+          "key": "security_compliance",
+          "title": "Security & Compliance",
+          "description": "Azure security services and compliance frameworks"
+        },
+        {
+          "key": "networking_hybrid",
+          "title": "Networking & Hybrid",
+          "description": "Azure networking and hybrid cloud solutions"
+        },
+        {
+          "key": "customer_engagement",
+          "title": "Customer Engagement",
+          "description": "Architecture design and customer engagement skills"
+        }
+      ]
+    },
+    "assessmentTypeId": "infraeskills",
+    "assessmentTitle": "Infrastructure SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-08-31T14:59:04.168Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "azure_infrastructure_hybrid_cloud": 0,
+      "azure_consumed_revenue": 0,
+      "azure_marketplace_partner_solutions": 0,
+      "infrastructure_automation_ai_ops": 0,
+      "sales_skills": 0,
+      "business_acumen": 0
+    },
+    "id": "09e538b9-cb11-4269-b7cb-f61e269b4b62"
   }
 ]
