@@ -1,7 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
 // Test against the deployed ACA application
-const DEPLOYMENT_URL = 'https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io';
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('Logout Functionality Test', () => {
     test('should test logout functionality now that MSAL is fixed', async ({ page }) => {
@@ -12,7 +14,7 @@ test.describe('Logout Functionality Test', () => {
         await page.waitForTimeout(3000);
         
         // Find the user dropdown
-        const userDropdown = page.locator('.dropdown-toggle').first();
+    const userDropdown = page.locator('#userDropdown, .user-profile-link, .user-dropdown .dropdown-toggle').first();
         const dropdownText = await userDropdown.textContent();
         console.log('👤 User dropdown text:', dropdownText.trim());
         
@@ -21,11 +23,12 @@ test.describe('Logout Functionality Test', () => {
         await page.waitForTimeout(1000);
         
         // Find and click the logout button
-        const logoutButton = page.locator('a:has-text("Logout")');
-        await expect(logoutButton).toBeVisible();
+    const logoutButton = page.locator('a.dropdown-item:has-text("Sign Out")');
+    await page.waitForSelector('.dropdown-menu', { state: 'visible', timeout: 2000 });
+    await expect(logoutButton.first()).toBeVisible();
         
         console.log('🚪 Clicking logout button...');
-        await logoutButton.click();
+    await logoutButton.first().click();
         
         // Wait for logout to process
         await page.waitForTimeout(3000);

@@ -1,9 +1,12 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test('Detailed authentication status check', async ({ page }) => {
   try {
     // Navigate to the deployed application
-    await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io', {
+  await page.goto(DEPLOYMENT_URL + '/#/', {
       waitUntil: 'networkidle',
       timeout: 60000
     });
@@ -32,8 +35,8 @@ test('Detailed authentication status check', async ({ page }) => {
         isAuthenticated: window.userInfo && window.userInfo.isAuthenticated,
         
         // Check for authentication elements
-        hasLoginButton: !!document.querySelector('button:contains("Login"), a:contains("Login"), .login-btn'),
-        hasUserMenu: !!document.querySelector('.user-menu, .user-info, .logout-btn'),
+  hasLoginButton: !!Array.from(document.querySelectorAll('a,button')).some(el => /login/i.test(el.textContent || '')),
+  hasUserMenu: !!document.querySelector('#userDropdown, .user-dropdown, .user-profile-link, .user-menu, .user-info, .logout-btn'),
         
         // Page content indicators
         pageContent: document.body.innerText.substring(0, 500),
@@ -50,7 +53,7 @@ test('Detailed authentication status check', async ({ page }) => {
       console.log('User is already authenticated');
       
       // Try to find logout functionality
-      const logoutButton = page.locator('button:has-text("Logout"), a:has-text("Logout"), .logout-btn');
+  const logoutButton = page.locator('a:has-text("Sign Out"), button:has-text("Sign Out"), .logout-btn');
       const logoutVisible = await logoutButton.count() > 0;
       console.log('Logout button visible:', logoutVisible);
       

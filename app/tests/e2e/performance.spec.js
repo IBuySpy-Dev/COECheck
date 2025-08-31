@@ -5,7 +5,7 @@ test.describe('Performance Tests', () => {
   test('should load home page within acceptable time', async ({ page }) => {
     const startTime = Date.now();
     
-    await page.goto('http://localhost:3004');
+  await page.goto('/');
     await page.waitForLoadState('networkidle');
     
     const endTime = Date.now();
@@ -19,7 +19,7 @@ test.describe('Performance Tests', () => {
   });
 
   test('should handle large assessment data efficiently', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/assessments/new');
+  await page.goto('/#/assessments/new');
     
     const startTime = Date.now();
     await page.waitForLoadState('networkidle');
@@ -31,7 +31,7 @@ test.describe('Performance Tests', () => {
   });
 
   test('should handle navigation operations efficiently', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/admin');
+  await page.goto('/#/admin');
     await page.waitForLoadState('networkidle');
     
     const startTime = Date.now();
@@ -58,10 +58,10 @@ test.describe('Performance Tests', () => {
 
   test('should not have memory leaks during navigation', async ({ page }) => {
     const pages = [
-      'http://localhost:3004',
-      'http://localhost:3004/#/assessments/new',
-      'http://localhost:3004/#/admin',
-      'http://localhost:3004/#/help'
+      '/',
+      '/#/assessments/new',
+      '/#/admin',
+      '/#/help'
     ];
     
     for (const url of pages) {
@@ -89,7 +89,7 @@ test.describe('Performance Tests', () => {
   });
 
   test('should handle rapid user interactions gracefully', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/admin');
+  await page.goto('/#/admin');
     await page.waitForLoadState('networkidle');
     
     // Rapidly click navigation links multiple times
@@ -123,7 +123,7 @@ test.describe('Performance Tests', () => {
   });
 
   test('should handle form input performance', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/assessments/new');
+  await page.goto('/#/assessments/new');
     await page.waitForLoadState('networkidle');
     
     const textarea = page.locator('textarea#assessmentNote');
@@ -146,7 +146,7 @@ test.describe('Performance Tests', () => {
   });
 
   test('should maintain performance with multiple tables', async ({ page }) => {
-    await page.goto('http://localhost:3004/#/admin');
+  await page.goto('/#/admin');
     
     const startTime = Date.now();
     await page.waitForLoadState('networkidle');
@@ -163,7 +163,7 @@ test.describe('Performance Tests', () => {
   });
 
   test('should handle responsive layout changes efficiently', async ({ page }) => {
-    await page.goto('http://localhost:3004');
+  await page.goto('/');
     await page.waitForLoadState('networkidle');
     
     const viewports = [

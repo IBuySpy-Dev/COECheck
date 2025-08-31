@@ -1,10 +1,10 @@
 # Entra ID Groups for Assessment Security Management
 # This module creates custom Entra ID groups for managing assessment access
 
-# Generate a unique deployment ID based on resource group name or subscription
+# Use the global deployment ID for consistent naming across all resources
 locals {
-  # Extract unique identifier from resource group name or use a random suffix
-  deployment_id = substr(replace(lower(var.resource_group_name), "/[^a-z0-9]/", ""), 0, 8) //TODO: Make this global to the deployment and use it as a seed for all of the resource names
+  # Use the deployment_id passed from the main configuration
+  deployment_id = var.deployment_id
 }
 
 # Admin Group - Full assessment management permissions

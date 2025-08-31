@@ -1,11 +1,14 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test('Simple MSAL library check', async ({ page }) => {
   try {
     console.log('🔍 Testing MSAL library loading...');
 
-    // Navigate to the deployed application with shorter timeout
-    await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io', {
+  // Navigate to the deployed application with shorter timeout
+    await page.goto(DEPLOYMENT_URL, {
       waitUntil: 'domcontentloaded',
       timeout: 30000
     });

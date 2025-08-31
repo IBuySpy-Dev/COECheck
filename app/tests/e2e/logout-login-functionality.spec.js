@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
-
-const DEPLOYMENT_URL = 'https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io';
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('Logout/Login Functionality Test', () => {
   test('should test logout and login functionality in development mode', async ({ page }) => {
@@ -50,7 +51,7 @@ test.describe('Logout/Login Functionality Test', () => {
         await page.waitForTimeout(1000);
         
         // Look for logout option
-        const logoutOption = page.locator('a.dropdown-item').filter({ hasText: 'Logout' });
+  const logoutOption = page.locator('a.dropdown-item').filter({ hasText: 'Sign Out' });
         const logoutVisible = await logoutOption.count() > 0;
         console.log('🚪 Logout option visible:', logoutVisible);
         

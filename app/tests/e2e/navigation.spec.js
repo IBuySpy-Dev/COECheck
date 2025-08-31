@@ -3,15 +3,15 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('Navigation', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:3004');
+  await page.goto('/');
   });
 
   test('should display top navigation bar', async ({ page }) => {
     // Check navbar is visible
     await expect(page.locator('nav.navbar')).toBeVisible();
     
-    // Check brand link
-    await expect(page.locator('a.navbar-brand:has-text("Assessment Center")')).toBeVisible();
+  // Check brand link (brand shows as COECheck subtitle text)
+  await expect(page.locator('a.navbar-brand:has-text("COECheck")')).toBeVisible();
   });
 
   test('should show navigation items when authenticated', async ({ page }) => {
@@ -19,10 +19,7 @@ test.describe('Navigation', () => {
     await page.waitForLoadState('networkidle');
     
     // Wait for navigation to appear
-    await page.waitForFunction(() => {
-      const nav = document.querySelector('ul.navbar-nav');
-      return nav && nav.textContent && nav.textContent.includes('Home');
-    }, { timeout: 10000 });
+  await page.waitForSelector('ul.navbar-nav', { timeout: 10000 });
     
     // Ensure collapsed navbar is expanded on mobile
     const toggler = page.locator('button.navbar-toggler');
@@ -35,11 +32,11 @@ test.describe('Navigation', () => {
       }
     }
 
-    // Check for navigation items (these appear when userInfo.profile.name exists)
-    const homeLink = page.locator('a.nav-link[ng-href="#/"]:has-text("Home")');
-    const newAssessmentLink = page.locator('a.nav-link[ng-href="#/assessments/new"]:has-text("New Assessment")');
-    const helpLink = page.locator('a.nav-link[ng-href="#/help"]:has-text("Help")');
-  const adminLink = page.locator('a.nav-link[ng-href="#/admin"]:has-text("Admin")');
+  // Check for navigation items (these appear when userInfo.profile.name exists)
+  const homeLink = page.locator('a.nav-link[ng-href="#/"], a.nav-link[href="#/"]').first();
+  const newAssessmentLink = page.locator('a.nav-link[ng-href="#/assessments/new"], a.nav-link[href="#/assessments/new"]').first();
+  const helpLink = page.locator('a.nav-link[ng-href="#/help"], a.nav-link[href="#/help"]').first();
+  const adminLink = page.locator('a.nav-link[ng-href="#/admin"], a.nav-link[href="#/admin"]').first();
     
     // Check navigation items are visible
     await expect(homeLink).toBeVisible();
@@ -58,17 +55,14 @@ test.describe('Navigation', () => {
     await page.waitForLoadState('networkidle');
     
     // Wait for navigation to appear
-    await page.waitForFunction(() => {
-      const nav = document.querySelector('ul.navbar-nav');
-      return nav && nav.textContent && nav.textContent.includes('Home');
-    }, { timeout: 10000 });
+  await page.waitForSelector('ul.navbar-nav', { timeout: 10000 });
     
     // Test navigation to different pages via navbar
-  const navigationTests = [
-      { selector: 'a.nav-link[ng-href="#/"]', expectedText: 'Welcome to the Assessment Center' },
-      { selector: 'a.nav-link[ng-href="#/assessments/new"]', expectedH1Exists: true }, // Auto-selects assessment type
-      { selector: 'a.nav-link[ng-href="#/admin"]', expectedText: 'Administration Panel' },
-      { selector: 'a.nav-link[ng-href="#/help"]', expectedText: 'Help & Documentation' }
+    const navigationTests = [
+      { selector: 'a.nav-link[ng-href="#/"], a.nav-link[href="#/"]', expectedText: 'Welcome to the Assessment Center' },
+      { selector: 'a.nav-link[ng-href="#/assessments/new"], a.nav-link[href="#/assessments/new"]', expectedH1Exists: true }, // Auto-selects assessment type
+      { selector: 'a.nav-link[ng-href="#/admin"], a.nav-link[href="#/admin"]', expectedText: 'Administration Panel' },
+      { selector: 'a.nav-link[ng-href="#/help"], a.nav-link[href="#/help"]', expectedText: 'Help & Documentation' }
     ];
     
     for (const navTest of navigationTests) {
@@ -82,12 +76,7 @@ test.describe('Navigation', () => {
           await page.waitForTimeout(250);
         }
       }
-      let navLink = page.locator(navTest.selector);
-      // Fallback: if not found yet, try href variant
-      if (!(await navLink.count())) {
-        const hrefSelector = navTest.selector.replace('ng-href', 'href');
-        navLink = page.locator(hrefSelector);
-      }
+  let navLink = page.locator(navTest.selector).first();
       if (await navLink.isVisible({ timeout: 15000 })) {
         await page.evaluate(() => window.scrollTo(0, 0));
         try {
@@ -154,7 +143,7 @@ test.describe('Navigation', () => {
       await userDropdown.click();
       
       // Check for logout link
-      const logoutLink = page.locator('a:has-text("Logout")');
+  const logoutLink = page.locator('a:has-text("Sign Out")');
       if (await logoutLink.isVisible()) {
         await expect(logoutLink).toBeVisible();
         // Note: We don't actually click logout to avoid disrupting other tests

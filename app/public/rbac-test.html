@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBAC Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .rbac-info { background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .role-item { background: #e8f5e8; padding: 8px; margin: 5px 0; border-radius: 3px; }
+        .permission { background: #fff3cd; padding: 5px; margin: 3px 0; border-radius: 3px; }
+        .permission.allowed { background: #d4edda; }
+        .permission.denied { background: #f8d7da; }
+    </style>
+</head>
+<body>
+    <h1>RBAC System Test</h1>
+    
+    <div class="rbac-info">
+        <h3>User Information</h3>
+        <div id="user-info">Loading...</div>
+    </div>
+    
+    <div class="rbac-info">
+        <h3>User Roles</h3>
+        <div id="user-roles">Loading...</div>
+    </div>
+    
+    <div class="rbac-info">
+        <h3>Permissions</h3>
+        <div id="permissions">Loading...</div>
+    </div>
+
+    <script>
+        // Test the RBAC API directly
+        function testRbac() {
+            // Test user info endpoint
+            fetch('/api/user')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('User info response:', data);
+                    document.getElementById('user-info').innerHTML = `
+                        <strong>Name:</strong> ${data.displayName}<br>
+                        <strong>Email:</strong> ${data.upn}<br>
+                        <strong>ID:</strong> ${data.id}
+                    `;
+                    
+                    // Display roles
+                    const rolesHtml = data.roles.map(role => 
+                        `<div class="role-item">${role}</div>`
+                    ).join('');
+                    document.getElementById('user-roles').innerHTML = rolesHtml || 'No roles assigned';
+                    
+                    // Test permissions based on roles
+                    const permissions = {
+                        'Can Create Assessment': data.roles.includes('Assessment.Admin') || data.roles.includes('Assessment.Contributor'),
+                        'Can Edit Assessment': data.roles.includes('Assessment.Admin') || data.roles.includes('Assessment.Contributor'),
+                        'Can Delete Assessment': data.roles.includes('Assessment.Admin'),
+                        'Can View Assessment': data.roles.includes('Assessment.Admin') || data.roles.includes('Assessment.Contributor') || data.roles.includes('Assessment.Reader'),
+                        'Can Manage Users': data.roles.includes('Assessment.Admin'),
+                        'Can Export Data': data.roles.includes('Assessment.Admin') || data.roles.includes('Assessment.Contributor')
+                    };
+                    
+                    const permissionsHtml = Object.entries(permissions).map(([permission, allowed]) =>
+                        `<div class="permission ${allowed ? 'allowed' : 'denied'}">
+                            ${permission}: ${allowed ? '✅ Allowed' : '❌ Denied'}
+                        </div>`
+                    ).join('');
+                    document.getElementById('permissions').innerHTML = permissionsHtml;
+                })
+                .catch(error => {
+                    console.error('Error fetching user info:', error);
+                    document.getElementById('user-info').innerHTML = 'Error loading user info';
+                    document.getElementById('user-roles').innerHTML = 'Error loading roles';
+                    document.getElementById('permissions').innerHTML = 'Error loading permissions';
+                });
+        }
+        
+        // Run test on page load
+        testRbac();
+    </script>
+</body>
+</html>

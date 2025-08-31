@@ -1,7 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
 // Test against the deployed ACA application
-const DEPLOYMENT_URL = 'https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io';
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('Frontend Authentication UI Tests', () => {
     test('should analyze and test the complete UI authentication flow', async ({ page }) => {
@@ -61,7 +63,7 @@ test.describe('Frontend Authentication UI Tests', () => {
                             await page.waitForTimeout(1000);
                             
                             // Look for logout after clicking
-                            const logoutAfterClick = await page.locator('a:has-text("Logout"), button:has-text("Logout")').all();
+                            const logoutAfterClick = await page.locator('a:has-text("Sign Out"), button:has-text("Sign Out")').all();
                             console.log(`🚪 After clicking ${selector}, found ${logoutAfterClick.length} logout elements`);
                             
                             for (let j = 0; j < logoutAfterClick.length; j++) {

@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('Dynamic UI Pages', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:3004');
+  await page.goto('/');
     await page.waitForLoadState('networkidle');
   });
 

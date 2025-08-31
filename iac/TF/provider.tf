@@ -10,6 +10,10 @@ terraform {
       source  = "hashicorp/azuread"
       version = "3.5.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = ">= 3.5.1"
+    }
   }
 
   # Remote state backend (Azure Storage) — values supplied via -backend-config=backend.hcl

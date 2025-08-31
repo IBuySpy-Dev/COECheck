@@ -63,6 +63,136 @@
         font-size: 16px;
         padding: 8px;
     }
+    
+    /* Assessment Grid Responsive Fixes */
+    .github-skills-assessment,
+    .coe-assessment {
+        .row {
+            margin-left: 0;
+            margin-right: 0;
+        }
+        
+        .col-sm-2 {
+            padding-left: 5px;
+            padding-right: 5px;
+            margin-bottom: 15px;
+        }
+        
+        /* Stack the grid vertically on mobile */
+        .option-heading {
+            text-align: center;
+            margin-bottom: 20px;
+            
+            h3, h4 {
+                font-size: 18px;
+                margin-bottom: 10px;
+            }
+        }
+        
+        /* Make assessment options full width on mobile */
+        [class*="col-sm-2"]:not(.option-heading) {
+            width: 100%;
+            float: none;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .panel.option {
+            margin-bottom: 10px;
+            
+            .panel-body {
+                padding: 15px 10px;
+                text-align: center;
+            }
+            
+            .option-title {
+                font-size: 14px;
+                display: block;
+                margin-bottom: 5px;
+            }
+            
+            small {
+                font-size: 12px;
+            }
+        }
+    }
+    
+    /* Level headers on mobile */
+    .github-skills-assessment {
+        .row:first-child {
+            display: none; /* Hide level headers on mobile */
+        }
+        
+        /* Add level labels to each option on mobile */
+        .col-sm-2:nth-child(2) .panel-body::before {
+            content: "Level 100: ";
+            font-weight: bold;
+            color: #0078d7;
+        }
+        
+        .col-sm-2:nth-child(3) .panel-body::before {
+            content: "Level 200: ";
+            font-weight: bold;
+            color: #0078d7;
+        }
+        
+        .col-sm-2:nth-child(4) .panel-body::before {
+            content: "Level 300: ";
+            font-weight: bold;
+            color: #0078d7;
+        }
+        
+        .col-sm-2:nth-child(5) .panel-body::before {
+            content: "Level 400: ";
+            font-weight: bold;
+            color: #0078d7;
+        }
+    }
+}
+
+/* Tablet responsive adjustments (768px - 991px) */
+@media (min-width: 768px) and (max-width: 991px) {
+    .github-skills-assessment,
+    .coe-assessment {
+        .col-sm-2 {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+        
+        .panel.option {
+            .panel-body {
+                padding: 12px 8px;
+                font-size: 13px;
+            }
+            
+            .option-title {
+                font-size: 13px;
+            }
+        }
+        
+        .col-sm-2 h3 {
+            font-size: 14px;
+            padding: 8px 4px;
+        }
+    }
+}
+
+/* Small desktop responsive adjustments (992px - 1199px) */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .github-skills-assessment,
+    .coe-assessment {
+        .col-sm-2 {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+        
+        .panel.option {
+            .panel-body {
+                padding: 15px 10px;
+                font-size: 14px;
+            }
+        }
+    }
 }
 
 /* Improve readability of instructions */
@@ -80,6 +210,106 @@
 .container-fluid ul li {
     margin-bottom: 8px;
     line-height: 1.5;
+}
+
+/* Assessment Grid Improvements */
+.assessment-grid-row {
+    align-items: stretch;
+}
+
+.level-indicator {
+    background-color: #0078d7;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    display: inline-block;
+}
+
+/* Responsive grid layout fixes */
+@media (max-width: 767px) {
+    .d-none.d-md-flex {
+        display: none !important;
+    }
+    
+    .d-md-none {
+        display: block !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .d-md-none {
+        display: none !important;
+    }
+    
+    .d-none.d-md-flex {
+        display: flex !important;
+    }
+}
+
+/* Assessment Review Page Responsive Fixes */
+@media (max-width: 768px) {
+    /* Make tables horizontally scrollable on mobile */
+    .table-responsive {
+        border: none;
+    }
+    
+    .table {
+        font-size: 14px;
+        
+        th, td {
+            padding: 8px 4px;
+            white-space: nowrap;
+        }
+        
+        /* Prevent text wrapping in small cells */
+        td:first-child,
+        th:first-child {
+            min-width: 120px;
+        }
+    }
+    
+    /* Stack assessment details vertically */
+    .row .col-sm-6 {
+        margin-bottom: 20px;
+    }
+    
+    /* Improve button group layout on mobile */
+    .btn-group.btn-group-lg {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        margin-bottom: 20px;
+        
+        .btn {
+            margin-bottom: 5px;
+            border-radius: 4px !important;
+        }
+    }
+    
+    /* Section headings */
+    .section-heading {
+        font-size: 20px;
+        margin-top: 25px;
+    }
+}
+
+/* Wrap assessment tables in responsive containers */
+.table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 20px;
+    
+    .table {
+        margin-bottom: 0;
+        min-width: 600px; /* Minimum width to prevent crushing */
+    }
+}
+
+/* Activity name styling for assessment review tables */
+.activity-name {
+    text-transform: capitalize;
 }
 
 /* Assessment Type Card Styling */

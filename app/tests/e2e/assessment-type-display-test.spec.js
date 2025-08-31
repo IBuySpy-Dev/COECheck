@@ -5,7 +5,10 @@ test.describe('Assessment Type Display Fix', () => {
         console.log('Testing assessment type display fix...');
 
         // Navigate to the application
-        await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io');
+    const { getDeploymentUrl } = require('./utils/env');
+    const DEPLOYMENT_URL = getDeploymentUrl();
+    if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
+    await page.goto(DEPLOYMENT_URL);
 
         // Wait for page to load
         await page.waitForLoadState('networkidle');
@@ -49,7 +52,10 @@ test.describe('Assessment Type Display Fix', () => {
     test('should test getAssessmentTypeDisplay function directly', async ({ page }) => {
         console.log('Testing getAssessmentTypeDisplay function...');
 
-        await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io');
+    const { getDeploymentUrl } = require('./utils/env');
+    const DEPLOYMENT_URL = getDeploymentUrl();
+    if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
+    await page.goto(DEPLOYMENT_URL);
         await page.waitForLoadState('networkidle');
 
         // Wait for Angular to initialize

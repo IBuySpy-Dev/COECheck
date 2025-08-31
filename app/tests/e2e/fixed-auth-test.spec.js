@@ -1,7 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
 // Test against the deployed ACA application
-const DEPLOYMENT_URL = 'https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io';
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test.describe('Fixed Authentication Flow Tests', () => {
     test('should test the complete fixed authentication and logout flow', async ({ page }) => {
@@ -35,13 +37,14 @@ test.describe('Fixed Authentication Flow Tests', () => {
         
         console.log('🔐 Authentication Status:', JSON.stringify(authStatus, null, 2));
         
-        // Check what's displayed in the UI
-        const navContent = await page.locator('nav .navbar-nav').textContent();
-        console.log('🧭 Navigation content:', navContent);
+    // Check what's displayed in the UI (target a unique navbar list to avoid strict mode)
+    const navLocator = page.locator('ul.navbar-nav.main-nav, ul.navbar-nav.user-nav, ul.navbar-nav').first();
+    const navContent = await navLocator.textContent();
+    console.log('🧭 Navigation content:', (navContent || '').trim());
         
         // Look for login button or user dropdown
-        const loginButton = page.locator('button:has-text("Login"), a:has-text("Login"), button:has-text("Sign In"), a:has-text("Sign In")');
-        const userDropdown = page.locator('.dropdown-toggle:has-text("Hi,")');
+    const loginButton = page.locator('button:has-text("Login"), a:has-text("Login"), button:has-text("Sign In"), a:has-text("Sign In")');
+    const userDropdown = page.locator('#userDropdown, .user-profile-link, .user-dropdown .dropdown-toggle');
         
         const hasLoginButton = await loginButton.count() > 0;
         const hasUserDropdown = await userDropdown.count() > 0;
@@ -74,15 +77,23 @@ test.describe('Fixed Authentication Flow Tests', () => {
             }
         } else if (hasUserDropdown) {
             console.log('⚠️ DEVELOPMENT MODE: User dropdown found');
-            
+
+            // Ensure mobile navbar is expanded before interacting with dropdown
+            const toggler = page.locator('.navbar-toggler');
+            if (await toggler.isVisible()) {
+                await toggler.click();
+                await page.waitForSelector('#navbarNav.collapse.show, #navbarNav[aria-expanded="true"]', { timeout: 2000 }).catch(() => {});
+            }
+
             // Test logout functionality
             await userDropdown.first().click();
             await page.waitForTimeout(1000);
             
-            const logoutButton = page.locator('a:has-text("Logout")');
-            if (await logoutButton.isVisible()) {
+            const logoutButton = page.locator('a.dropdown-item:has-text("Sign Out")');
+            await page.waitForSelector('.dropdown-menu', { state: 'visible', timeout: 2000 });
+            if (await logoutButton.first().isVisible()) {
                 console.log('🚪 Testing logout...');
-                await logoutButton.click();
+                await logoutButton.first().click();
                 await page.waitForTimeout(2000);
                 
                 const afterLogoutUrl = page.url();

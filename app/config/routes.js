@@ -18,9 +18,12 @@ module.exports = function (app) {
         app.get('/api/assessment-types/default', devRoutes.getDefaultAssessmentType);
         app.get('/api/documentation', devRoutes.getDocumentation);
         app.get('/api/documentation/help', devRoutes.getHelp);  // Add help endpoint fallback BEFORE middleware
+        app.get('/api/user', devRoutes.getUserInfo);  // Add user info endpoint for development
         // Environment route is already working
         app.use('/api/environment', require('../routes/environment'));
         app.use('/api/ui', require('../routes/ui'));
+        // User information route (for RBAC)
+        app.use('/api/user', require('../routes/user'));
         // Documentation route with help endpoint - AFTER specific routes
         app.use('/api/documentation', require('../routes/documentation'));
         // Multi-assessment system routes
@@ -35,6 +38,8 @@ module.exports = function (app) {
         app.use('/api/environment', require('../routes/environment'));
         app.use('/api/documentation', require('../routes/documentation'));
         app.use('/api/ui', require('../routes/ui'));
+        // User information route (for RBAC)
+        app.use('/api/user', require('../routes/user'));
         // Multi-assessment system routes
         app.use('/api/assessment-types', require('../routes/assessment-types'));
         app.use('/api/assessment-instances', require('../routes/assessment-instances'));

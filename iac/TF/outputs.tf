@@ -127,6 +127,33 @@ output "app_client_secret" {
   sensitive   = true
 }
 
+# Entra ID Groups outputs
+output "assessment_admin_group_id" {
+  description = "Object ID of the assessment admin group"
+  value       = module.security.assessment_admin_group_id
+}
+
+output "assessment_user_group_id" {
+  description = "Object ID of the assessment user group"
+  value       = module.security.assessment_user_group_id
+}
+
+# App Role outputs
+output "app_role_admin_id" {
+  description = "ID of the Admin app role"
+  value       = module.security.app_role_admin_id
+}
+
+output "app_role_contributor_id" {
+  description = "ID of the Contributor app role"
+  value       = module.security.app_role_contributor_id
+}
+
+output "app_role_reader_id" {
+  description = "ID of the Reader app role"
+  value       = module.security.app_role_reader_id
+}
+
 output "cosmos_db_name" {
   description = "The name of the Cosmos DB account"
   value       = module.cosmos_db.cosmos_db_name
@@ -257,4 +284,13 @@ output "log_analytics_workspace_name" {
 output "container_app_environment_id" {
   description = "ID of the Container App Environment"
   value       = try(azurerm_container_app_environment.coecheck_acae.id, null)
+}
+
+# SPA Redirect URIs for reference (actual values used by Azure AD app)
+output "spa_redirect_uris" {
+  description = "SPA redirect URIs configured for MSAL.js authentication"
+  value = [
+    "http://localhost:3004/",
+    try("https://${azurerm_container_app.coecheck_aca.latest_revision_fqdn}/", "")
+  ]
 }
