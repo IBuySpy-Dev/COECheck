@@ -1,4 +1,4 @@
-name: 21 - Release App Service (Zip Deploy)
+name: 21a - Deploy App Service (Zip)
 
 on:
   workflow_dispatch:
@@ -9,6 +9,10 @@ on:
       webapp_name:
         description: 'Azure Web App name'
         required: true
+      artifact_name:
+        description: 'Name of the artifact to deploy'
+        required: false
+        default: 'app-zip'
 
 permissions:
   contents: read
@@ -17,6 +21,7 @@ permissions:
 
 env:
   AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name }}
+  ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'app-zip' }}
 
 jobs:
   deploy:
@@ -27,7 +32,7 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v4
         with:
-          name: app-zip
+          name: ${{ env.ARTIFACT_NAME }}
           path: app
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -39,4 +44,4 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
-          package: app/app.zip
+          package: app/${{ env.ARTIFACT_NAME }}.zip

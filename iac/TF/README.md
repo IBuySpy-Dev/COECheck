@@ -10,12 +10,12 @@ The Terraform configuration is now fully configurable for different environments
 
 ### 2. Creating Your Configuration
 
-1. Copy the example configuration:
+1. Copy the example configuration (do not edit the example directly and do not commit your real tfvars):
    ```bash
    cp terraform.tfvars.example terraform.tfvars
    ```
 
-2. Edit `terraform.tfvars` with your environment-specific values:
+2. Edit `terraform.tfvars` with your environment-specific values (this file is gitignored):
    - Replace `YOUR_ENV_ID` with your environment identifier (e.g., `dev`, `prod`, `staging`)
    - Replace `YOUR_SUBSCRIPTION_ID` with your Azure subscription ID
    - Replace `YOUR_TENANT_ID` with your Azure tenant ID
@@ -66,9 +66,9 @@ GitHub Actions workflows use the `AZURE_RESOURCE_GROUP` secret to reference the 
 
 ## Backend Configuration
 
-For production use, configure remote state storage by:
+For production use, configure remote state storage by (do not commit backend.hcl):
 
-1. Copy `backend.hcl.example` to `backend.hcl`
+1. Copy `backend.hcl.example` to `backend.hcl` (backend.hcl is gitignored)
 2. Update values in `backend.hcl` for your state storage
 3. Initialize with backend:
    ```bash

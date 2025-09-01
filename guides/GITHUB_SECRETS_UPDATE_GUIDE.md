@@ -8,19 +8,19 @@ Based on the current Terraform deployment, the following secrets need to be conf
 
 ### 🌐 Core Azure Authentication
 ```
-AZURE_SUBSCRIPTION_ID=REDACTED-SUBSCRIPTION-ID
-AZURE_TENANT_ID=REDACTED-TENANT-ID
-AZURE_CLIENT_ID=REDACTED-CLIENT-ID
+AZURE_SUBSCRIPTION_ID=<your-subscription-id>
+AZURE_TENANT_ID=<your-tenant-id>
+AZURE_CLIENT_ID=<your-app-client-id>
 ```
 
 ### 🏗️ Infrastructure & Resource Group
 ```
-AZURE_RESOURCE_GROUP=rg-REDACTED
+AZURE_RESOURCE_GROUP=<your-resource-group>
 ```
 
 ### 📦 Terraform State Management
 ```
-TF_STATE_STORAGE_ACCOUNT=strgcoecheck86950state01
+TF_STATE_STORAGE_ACCOUNT=<your-state-storage-account>
 TF_STATE_CONTAINER=tfstate
 TF_STATE_KEY=coecheck/terraform.tfstate
 ```
@@ -28,24 +28,24 @@ TF_STATE_KEY=coecheck/terraform.tfstate
 ### 🚀 Deployment Targets
 ```
 # App Service
-APP_SERVICE_NAME=app-REDACTED
+APP_SERVICE_NAME=<your-app-service-name>
 
 # Container Registry
-ACR_LOGIN_SERVER=acr-REDACTED.azurecr.io
-ACR_NAME=acr-REDACTED
+ACR_LOGIN_SERVER=<your-acr>.azurecr.io
+ACR_NAME=<your-acr>
 
 # Container Apps
-ACA_APP_NAME=aca-REDACTED
-ACA_ENVIRONMENT_NAME=acae-coecheck-86950
+ACA_APP_NAME=<your-aca-app>
+ACA_ENVIRONMENT_NAME=<your-aca-env>
 ```
 
 ### 📊 Monitoring & Testing
 ```
 # Application Insights
-APP_INSIGHTS_CONNECTION_STRING=InstrumentationKey=7d029760-c01d-4054-af54-163341f084c4;IngestionEndpoint=https://swedencentral-0.in.applicationinsights.azure.com/;LiveEndpoint=https://swedencentral.livediagnostics.monitor.azure.com/;ApplicationId=6e583abf-2dc6-4856-9a7d-5e77bd0ff81a
+APP_INSIGHTS_CONNECTION_STRING=<your-appinsights-connection-string>
 
 # Load Testing
-LOAD_TEST_RESOURCE_ID=/subscriptions/REDACTED-SUBSCRIPTION-ID/resourceGroups/rg-REDACTED/providers/Microsoft.LoadTestService/loadTests/alt-COECheck-Production
+LOAD_TEST_RESOURCE_ID=/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.LoadTestService/loadTests/<name>
 ```
 
 ## 🔧 How to Update GitHub Secrets
@@ -56,30 +56,30 @@ LOAD_TEST_RESOURCE_ID=/subscriptions/REDACTED-SUBSCRIPTION-ID/resourceGroups/rg-
 gh auth login
 
 # Set core Azure secrets
-gh secret set AZURE_SUBSCRIPTION_ID --body "REDACTED-SUBSCRIPTION-ID"
-gh secret set AZURE_TENANT_ID --body "REDACTED-TENANT-ID"
-gh secret set AZURE_CLIENT_ID --body "REDACTED-CLIENT-ID"
+gh secret set AZURE_SUBSCRIPTION_ID --body "<your-subscription-id>"
+gh secret set AZURE_TENANT_ID --body "<your-tenant-id>"
+gh secret set AZURE_CLIENT_ID --body "<your-app-client-id>"
 
 # Set resource group
-gh secret set AZURE_RESOURCE_GROUP --body "rg-REDACTED"
+gh secret set AZURE_RESOURCE_GROUP --body "<your-resource-group>"
 
 # Set Terraform state secrets
-gh secret set TF_STATE_STORAGE_ACCOUNT --body "strgcoecheck86950state01"
+gh secret set TF_STATE_STORAGE_ACCOUNT --body "<your-state-storage-account>"
 gh secret set TF_STATE_CONTAINER --body "tfstate"
 gh secret set TF_STATE_KEY --body "coecheck/terraform.tfstate"
 
 # Set deployment targets
-gh secret set APP_SERVICE_NAME --body "app-REDACTED"
-gh secret set ACR_LOGIN_SERVER --body "acr-REDACTED.azurecr.io"
-gh secret set ACR_NAME --body "acr-REDACTED"
-gh secret set ACA_APP_NAME --body "aca-REDACTED"
-gh secret set ACA_ENVIRONMENT_NAME --body "acae-coecheck-86950"
+gh secret set APP_SERVICE_NAME --body "<your-app-service-name>"
+gh secret set ACR_LOGIN_SERVER --body "<your-acr>.azurecr.io"
+gh secret set ACR_NAME --body "<your-acr>"
+gh secret set ACA_APP_NAME --body "<your-aca-app>"
+gh secret set ACA_ENVIRONMENT_NAME --body "<your-aca-env>"
 
 # Set monitoring (Application Insights - multiline)
-gh secret set APP_INSIGHTS_CONNECTION_STRING --body "InstrumentationKey=7d029760-c01d-4054-af54-163341f084c4;IngestionEndpoint=https://swedencentral-0.in.applicationinsights.azure.com/;LiveEndpoint=https://swedencentral.livediagnostics.monitor.azure.com/;ApplicationId=6e583abf-2dc6-4856-9a7d-5e77bd0ff81a"
+gh secret set APP_INSIGHTS_CONNECTION_STRING --body "<your-appinsights-connection-string>"
 
 # Set load testing
-gh secret set LOAD_TEST_RESOURCE_ID --body "/subscriptions/REDACTED-SUBSCRIPTION-ID/resourceGroups/rg-REDACTED/providers/Microsoft.LoadTestService/loadTests/alt-COECheck-Production"
+gh secret set LOAD_TEST_RESOURCE_ID --body "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.LoadTestService/loadTests/<name>"
 ```
 
 ### Method 2: GitHub Web Interface

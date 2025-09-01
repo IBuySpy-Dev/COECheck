@@ -5,8 +5,6 @@ on:
     inputs:
       webapp_name:
         description: 'Azure Web App name'
-        required: true
-        default: 'app-REDACTED'
 
 permissions:
   contents: read
@@ -15,6 +13,8 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      NODE_VERSION: '20'
     defaults:
       run:
         working-directory: app
@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
           cache-dependency-path: app/package-lock.json
       
@@ -41,11 +41,19 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve Web App name
+        id: resolve
+        shell: bash
+        run: |
+          if [[ -n "${{ inputs.webapp_name }}" ]]; then echo "name=${{ inputs.webapp_name }}" >> $GITHUB_OUTPUT; exit 0; fi
+          if [[ -n "${{ secrets.APP_SERVICE_NAME }}" ]]; then echo "name=${{ secrets.APP_SERVICE_NAME }}" >> $GITHUB_OUTPUT; exit 0; fi
+          echo "No webapp_name input provided and APP_SERVICE_NAME secret not set" >&2; exit 1
       
       - name: Deploy to App Service
         run: |
           az webapp deploy \
             --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
-            --name ${{ github.event.inputs.webapp_name }} \
+            --name ${{ steps.resolve.outputs.name }} \
             --src-path ../app-deployment.zip \
             --type zip

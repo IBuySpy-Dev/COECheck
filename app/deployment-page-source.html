@@ -25,84 +25,376 @@
     <div class="page-wrapper">
       <div class="wrapper">
         <!-- Top Nav -->
-        <!-- ngInclude: 'app/layout/top-nav/top-nav.html' --><div ng-include="'app/layout/top-nav/top-nav.html'" class="ng-scope" style=""><nav class="navbar navbar-expand-lg navbar-light ms-bgColor-blue ng-scope" ng-controller="TopNavController">
+        <!-- ngInclude: 'app/layout/top-nav/top-nav.html' --><div ng-include="'app/layout/top-nav/top-nav.html'" class="ng-scope" style=""><!-- Modern Navigation Bar -->
+<nav class="navbar navbar-expand-lg modern-navbar ng-scope" ng-controller="TopNavController">
     <div class="container-fluid">
-        <!-- Brand -->
-        <a class="navbar-brand" ng-href="#/" href="#/">Assessment Center</a>
+        <!-- Enhanced Brand Section -->
+        <a class="navbar-brand modern-brand" ng-href="#/" href="#/">
+            <i class="fa brand-icon {&quot;url&quot;:&quot;/images/coe-logo.png&quot;,&quot;alt&quot;:&quot;COECheck&quot;,&quot;width&quot;:&quot;150px&quot;}"></i>
+            <span class="brand-text">
+                <span class="brand-title ng-binding">COECheck</span>
+                <span class="brand-subtitle ng-binding">Center of Excellence Assessment Tool</span>
+            </span>
+        </a>
         
-        <!-- Toggle button for mobile -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
+        <!-- Mobile Toggle Button -->
+        <button class="navbar-toggler modern-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="toggler-line"></span>
+            <span class="toggler-line"></span>
+            <span class="toggler-line"></span>
         </button>
 
-        <!-- Collapsible content -->
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <!-- Left side of Nav -->
-            <!-- ngIf: userInfo.profile.name --><ul class="navbar-nav me-auto ng-scope" ng-if="userInfo.profile.name">
-                <li class="nav-item"><a class="nav-link" ng-href="#/" href="#/"><i class="fa fa-home"></i> Home</a></li>
-                <li class="nav-item"><a class="nav-link" ng-href="#/assessments/new" href="#/assessments/new"><i class="fa fa-plus"></i> New Assessment</a></li>
-            </ul><!-- end ngIf: userInfo.profile.name -->
+        <!-- Navigation Content - Fixed Layout to Prevent Logo Shift -->
+        <div class="navbar-nav-wrapper">
+            <!-- Main Navigation -->
+            <!-- ngIf: userInfo && userInfo.profile && userInfo.profile.name -->
+        </div>
 
-            <!-- Right side of Nav -->
-            <!-- ngIf: userInfo.profile.name --><ul class="navbar-nav ms-auto ng-scope" ng-if="userInfo.profile.name">
-                <li class="nav-item"><a class="nav-link" ng-href="#/help" href="#/help"><i class="fa fa-question-circle"></i> Help</a></li>
-                <li class="nav-item"><a class="nav-link" ng-href="#/admin" href="#/admin"><i class="fa fa-cog"></i> Admin</a></li>
-                <li class="nav-item dropdown" uib-dropdown="" on-toggle="toggled(open)">
-                    <a class="nav-link dropdown-toggle ng-binding" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" uib-dropdown-toggle="" aria-haspopup="true">
-                        Hi, Development User
+        <div class="navbar-user-wrapper">
+            <!-- User Actions -->
+            <!-- ngIf: userInfo && userInfo.profile && userInfo.profile.name -->
+            
+            <!-- Login Section -->
+            <!-- ngIf: !userInfo || !userInfo.profile || !userInfo.profile.name --><ul class="navbar-nav login-nav ng-scope" ng-if="!userInfo || !userInfo.profile || !userInfo.profile.name" style="">
+                <li class="nav-item">
+                    <a class="nav-link login-link" ng-href="#/login" href="#/login">
+                        <i class="fa fa-sign-in-alt"></i>
+                        <span class="nav-text ng-binding">Sign In</span>
                     </a>
-                    <ul class="dropdown-menu" aria-labelledby="navbarDropdown" uib-dropdown-menu="">
-                        <li><a class="dropdown-item" ng-click="logout()">Logout</a></li>
-                    </ul>
                 </li>
-            </ul><!-- end ngIf: userInfo.profile.name -->
+            </ul><!-- end ngIf: !userInfo || !userInfo.profile || !userInfo.profile.name -->
         </div>
     </div>
-</nav></div>
+</nav>
+
+<!-- Navigation Styles -->
+<style class="ng-scope">
+/* Modern Navigation Styling */
+.modern-navbar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    padding: 0.75rem 0;
+    border: none;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+/* Navigation Layout Fix - Prevent Logo Shifting */
+.modern-navbar .container-fluid {
+    display: grid;
+    grid-template-columns: 300px 1fr auto;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Enhanced Brand - Fixed Position */
+.modern-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: white !important;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    width: 100%;
+    justify-self: start;
+}
+
+.modern-brand:hover {
+    color: #f8f9fa !important;
+    transform: translateY(-1px);
+}
+
+.brand-icon {
+    font-size: 2rem;
+    margin-right: 0.75rem;
+    color: #ffd700;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.brand-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.brand-subtitle {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    font-weight: 400;
+}
+
+/* Modern Toggle Button */
+.modern-toggler {
+    border: none;
+    padding: 0.25rem 0.5rem;
+    background: transparent;
+}
+
+.modern-toggler:focus {
+    box-shadow: none;
+}
+
+.toggler-line {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background-color: white;
+    margin: 3px 0;
+    transition: 0.3s;
+    border-radius: 1px;
+}
+
+/* Navigation Layout Wrappers */
+.navbar-nav-wrapper {
+    display: flex;
+    align-items: center;
+    justify-self: center;
+}
+
+.navbar-user-wrapper {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+}
+
+/* Navigation Links */
+.main-nav, .user-nav, .login-nav {
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+}
+
+.modern-nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    padding: 0.75rem 1rem !important;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    margin: 0 0.25rem;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.modern-nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white !important;
+    transform: translateY(-1px);
+}
+
+.modern-nav-link i {
+    margin-right: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.nav-text {
+    font-weight: 500;
+}
+
+/* User Profile Section */
+.user-dropdown {
+    margin-left: 1rem;
+}
+
+.user-profile-link {
+    color: white !important;
+    padding: 0.5rem 1rem !important;
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex !important;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.user-profile-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white !important;
+    transform: translateY(-1px);
+}
+
+.user-avatar {
+    margin-right: 0.5rem;
+}
+
+.user-avatar i {
+    font-size: 1.5rem;
+    color: #ffd700;
+}
+
+.user-greeting {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    margin-right: 0.5rem;
+}
+
+.greeting-text {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+.user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.dropdown-arrow {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    transition: transform 0.3s ease;
+}
+
+.show .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+/* Modern Dropdown */
+.modern-dropdown {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    padding: 0.5rem 0;
+    min-width: 250px;
+    margin-top: 0.5rem;
+}
+
+.dropdown-header {
+    padding: 1rem 1.25rem 0.5rem;
+    border-bottom: none;
+}
+
+.user-info {
+    text-align: center;
+}
+
+.user-name-header {
+    font-weight: 600;
+    color: #333;
+    font-size: 1rem;
+}
+
+.user-email {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 0.25rem;
+}
+
+.modern-dropdown-item {
+    padding: 0.75rem 1.25rem;
+    color: #333;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.modern-dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #667eea;
+}
+
+.dropdown-icon {
+    margin-right: 0.75rem;
+    width: 1rem;
+    text-align: center;
+}
+
+/* Login Link */
+.login-link {
+    color: white !important;
+    padding: 0.5rem 1.5rem !important;
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white !important;
+    transform: translateY(-1px);
+}
+
+.login-link i {
+    margin-right: 0.5rem;
+}
+
+/* Responsive Design */
+@media (max-width: 991.98px) {
+    .modern-navbar .container-fluid {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+    }
+    
+    .modern-brand {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    
+    .navbar-nav-wrapper {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: start;
+        margin-top: 0.5rem;
+    }
+    
+    .navbar-user-wrapper {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+    }
+    
+    .brand-subtitle {
+        display: none;
+    }
+    
+    .user-greeting {
+        display: none;
+    }
+    
+    .modern-nav-link {
+        margin: 0.25rem 0;
+    }
+    
+    .user-dropdown {
+        margin-left: 0;
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .brand-title {
+        font-size: 1.2rem;
+    }
+    
+    .brand-icon {
+        font-size: 1.5rem;
+        margin-right: 0.5rem;
+    }
+}
+</style></div>
 
         <!-- Route Insertion -->
         <div class="ng-view-container">
-          <!-- ngView: --><div class="ng-view ng-scope" style=""><!-- ngIf: debug -->
-
-<div class="container-fluid ng-scope">
-  <div class="row">
-    <div class="col-8 offset-2 text-center mx-auto">
-      <h1 class="ng-binding">Welcome to the Assessment Center</h1>
-      <h3 class="ng-binding">This tool provides a comprehensive platform for conducting various types of organizational and technical assessments. Choose from multiple assessment types including Center of Excellence maturity, GitHub skills evaluation, and DevOps capabilities assessment. Each assessment type offers tailored questions and scoring to help you understand your organization's strengths and areas for improvement.</h3>
-      <h3 class="ng-binding">
-        Below you will find a list of your completed assessments to date. Please click a row for more details, or create a new assessment.
-        <a class="ng-binding" ng-href="#/assessments/new" href="#/assessments/new">Create a new assessment</a>.
-      </h3>
+          <!-- ngView: --><div class="ng-view ng-scope" style=""><div class="container-fluid ng-scope">
+    <div class="row justify-content-center">
+        <div class="col-sm-8 col-md-6 col-lg-4 text-center">
+            <h1>Hello! Welcome to the COECheck tool</h1>
+            <h3>Please click below to login with your Microsoft Organizational Account. Thanks!</h3>
+            <hr>
+            <a class="btn btn-primary btn-lg mx-auto d-block" ng-click="login()">Login</a>
+        </div>
     </div>
-  </div>
-
-  <div class="row">
-    <div class="col-8 offset-2 mx-auto">
-      <h2 class="text-center ng-binding">Your Assessments</h2>
-
-      <div class="table-responsive">
-        <table class="table table-striped table-hover table-clickable">
-          <thead>
-            <tr>
-              <!-- ngRepeat: col in ui.table.columns --><th ng-repeat="col in ui.table.columns" class="ng-binding ng-scope" style="">Assessment Type</th><!-- end ngRepeat: col in ui.table.columns --><th ng-repeat="col in ui.table.columns" class="ng-binding ng-scope">Assessment Date</th><!-- end ngRepeat: col in ui.table.columns --><th ng-repeat="col in ui.table.columns" class="ng-binding ng-scope">Performed By</th><!-- end ngRepeat: col in ui.table.columns -->
-            </tr>
-          </thead>
-          <tbody>
-            <!-- ngRepeat: assessment in assessments | orderBy: '-created' -->
-            <!-- ngIf: assessments.length === 0 --><tr ng-click="navigate('new')" ng-if="assessments.length === 0" class="ng-scope">
-              <td colspan="3" class="text-center ng-binding">
-                It does not appear that you have completed any assessments
-              </td>
-            </tr><!-- end ngIf: assessments.length === 0 -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- ngIf: loading -->
-    </div>
-  </div>
-</div>
-</div>
+</div></div>
         </div>
 
         <div class="push"></div>
@@ -140,7 +432,7 @@
     <script src="https://cdn.jsdelivr.net/npm/angular-ui-bootstrap@2.5.6/dist/ui-bootstrap-tpls.min.js" integrity="sha256-dXSauIB6apyNPN36GiFlwxL+k7Wi/+eyHn2vf5DMbEE=" crossorigin="anonymous"></script>
 
     <!-- Microsoft Authentication Library (MSAL) for Azure AD -->
-    <script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js" integrity="sha384-LUJgVG3u/YnzSdubKAQMwPWZBQyYqAHPjbC4fEgFKL85CXPHjOJMVQRPOeHFBM3B" crossorigin="anonymous"></script>
+    <script src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js" integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp" crossorigin="anonymous"></script>
 
     <!-- Moment.js to Day.js Compatibility Shim -->
     <script src="lib/js/moment-compat.js"></script>
@@ -153,6 +445,8 @@
     
     <!-- Services and Factories -->
     <script src="app/services/modal.service.js"></script>
+    <script src="app/services/scoring.service.js"></script>
+    <script src="app/services/rbac-service.js"></script>
     <script src="app/data/assessment.factory.js"></script>
     <script src="app/data/assessment-type.factory.js"></script>
     <script src="app/data/documentation.factory.js"></script>

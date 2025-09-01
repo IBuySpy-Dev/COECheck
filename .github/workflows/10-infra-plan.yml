@@ -1,4 +1,4 @@
-name: 10 - Infra Plan (Terraform)
+name: 10 - Infra Plan
 
 on:
   pull_request:
@@ -11,6 +11,10 @@ on:
         description: 'Terraform working directory'
         required: false
         default: 'iac/TF'
+      terraform_version:
+        description: 'Terraform version'
+        required: false
+        default: '1.9.5'
 
 permissions:
   contents: read
@@ -18,6 +22,7 @@ permissions:
 
 env:
   TF_WORKING_DIR: ${{ github.event.inputs.tf_working_dir || 'iac/TF' }}
+  TERRAFORM_VERSION: ${{ github.event.inputs.terraform_version || '1.9.5' }}
   ARM_USE_OIDC: 'true'
   ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
   ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
@@ -31,7 +36,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: 1.9.5
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:

@@ -1,4 +1,4 @@
-name: 32 - Release Container App (ACA)
+name: 32 - Release Container App
 
 on:
   workflow_dispatch:
@@ -9,6 +9,10 @@ on:
       aca_app_name:
         description: 'ACA app name (defaults to secret ACA_APP_NAME)'
         required: false
+      image_name:
+        description: 'Name of the container image'
+        required: false
+        default: 'coecheck'
       image_tag:
         description: 'Image tag to deploy (defaults to commit SHA)'
         required: false
@@ -17,6 +21,11 @@ permissions:
   contents: read
   id-token: write
   deployments: write
+
+env:
+  IMAGE_NAME: ${{ github.event.inputs.image_name || 'coecheck' }}
+  IMAGE_TAG: ${{ github.event.inputs.image_tag || github.sha }}
+  ACA_APP_NAME: ${{ github.event.inputs.aca_app_name || secrets.ACA_APP_NAME }}
 
 jobs:
   deploy:
@@ -35,7 +44,7 @@ jobs:
         with:
           inlineScript: |
             set -euo pipefail
-            APP_NAME="${{ github.event.inputs.aca_app_name || secrets.ACA_APP_NAME }}"
+            APP_NAME="${{ env.ACA_APP_NAME }}"
             RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
             if [ -z "$APP_NAME" ]; then
               echo "ACA app name not provided via input or secret. Attempting to infer from resource group '$RG'..."
@@ -54,8 +63,7 @@ jobs:
                 exit 1
               fi
             fi
-            TAG="${{ github.event.inputs.image_tag || github.sha }}"
-            IMAGE="${{ secrets.ACR_NAME }}.azurecr.io/coecheck:${TAG}"
+            IMAGE="${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
             echo "Updating ACA app '$APP_NAME' in RG '$RG' to image '$IMAGE'..."
             az containerapp update \
               --name "$APP_NAME" \
@@ -66,7 +74,7 @@ jobs:
         with:
           inlineScript: |
             set -euo pipefail
-            APP_NAME="${{ github.event.inputs.aca_app_name || secrets.ACA_APP_NAME }}"
+            APP_NAME="${{ env.ACA_APP_NAME }}"
             RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
             if [ -z "$APP_NAME" ]; then
               names=$(az containerapp list -g "$RG" --query "[].name" -o tsv)

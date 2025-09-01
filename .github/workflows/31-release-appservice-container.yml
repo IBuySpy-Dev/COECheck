@@ -1,4 +1,4 @@
-name: 31 - Release App Service (Container)
+name: 31 - Release App Service Container
 
 on:
   workflow_dispatch:
@@ -9,6 +9,10 @@ on:
       webapp_name:
         description: 'Azure Web App name'
         required: true
+      image_name:
+        description: 'Name of the container image'
+        required: false
+        default: 'coecheck'
       image_tag:
         description: 'Image tag to deploy'
         required: true
@@ -20,6 +24,7 @@ permissions:
 
 env:
   AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name }}
+  IMAGE_NAME: ${{ github.event.inputs.image_name || 'coecheck' }}
 
 jobs:
   deploy:
@@ -40,7 +45,7 @@ jobs:
             az webapp config container set \
               --name ${{ env.AZURE_WEBAPP_NAME }} \
               --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
-              --docker-custom-image-name ${{ secrets.ACR_NAME }}.azurecr.io/coecheck:${{ github.event.inputs.image_tag }} \
+              --docker-custom-image-name ${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.event.inputs.image_tag }} \
               --docker-registry-server-url https://${{ secrets.ACR_NAME }}.azurecr.io
       - name: Enable ACR pull via managed identity
         uses: azure/cli@v2

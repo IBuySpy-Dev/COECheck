@@ -1,9 +1,12 @@
 const { test, expect } = require('@playwright/test');
+const { getDeploymentUrl } = require('./utils/env');
+const DEPLOYMENT_URL = getDeploymentUrl();
+if (!DEPLOYMENT_URL) test.describe.configure({ mode: 'skip' });
 
 test('Simple authentication status check', async ({ page }) => {
   try {
-    // Navigate to the deployed application
-    await page.goto('https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io', {
+  // Navigate to the deployed application
+  await page.goto(DEPLOYMENT_URL, {
       waitUntil: 'networkidle',
       timeout: 60000
     });

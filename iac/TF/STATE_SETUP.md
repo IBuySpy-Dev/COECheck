@@ -13,7 +13,7 @@ This project is configured to use the AzureRM backend with Azure AD authenticati
 2. Assign yourself (or CI principal) `Storage Blob Data Contributor` on that account or container.
 
 ## Initialize backend
-1. Copy `backend.hcl.example` to `backend.hcl` and edit values.
+1. Copy `backend.hcl.example` to `backend.hcl` and edit values. Do not commit backend.hcl; it's gitignored.
 2. Initialize:
 
 ```pwsh

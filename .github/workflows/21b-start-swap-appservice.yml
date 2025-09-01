@@ -1,4 +1,4 @@
-name: 21 - Release App Service (Start/Swap)
+name: 21b - Start/Swap App Service
 
 on:
   workflow_dispatch:

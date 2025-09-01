@@ -195,7 +195,7 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
       expect($scope.submissionError).toBe('Please complete at least one section before submitting the assessment.');
     });
 
-    test('should allow submission when valid selections exist (simple structure)', () => {
+  test('should allow submission when valid selections exist (simple structure)', async () => {
       // Set up assessment with valid simple selection (GitHub Skills style)
       $scope.newAssessment.assessment = {
         section1: {
@@ -204,17 +204,17 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
         }
       };
       
-      // Attempt to submit
-      $scope.submitAssessment();
+  // Attempt to submit and await async work
+  await $scope.submitAssessment();
       
       // Should call the factory
       expect(AssessmentFactory.createAssessment).toHaveBeenCalledWith($scope.newAssessment);
       
       // Should not set error message
-      expect($scope.submissionError).toBeNull();
+  expect($scope.submissionError).toBeNull();
     });
 
-    test('should allow submission when valid selections exist (complex structure)', () => {
+  test('should allow submission when valid selections exist (complex structure)', async () => {
       // Set up assessment with valid complex selection (COE style)
       $scope.newAssessment.assessment = {
         section1: {
@@ -225,17 +225,17 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
         }
       };
       
-      // Attempt to submit
-      $scope.submitAssessment();
+  // Attempt to submit and await async work
+  await $scope.submitAssessment();
       
       // Should call the factory
       expect(AssessmentFactory.createAssessment).toHaveBeenCalledWith($scope.newAssessment);
       
       // Should not set error message
-      expect($scope.submissionError).toBeNull();
+  expect($scope.submissionError).toBeNull();
     });
 
-    test('should clear previous error when valid submission is made', () => {
+  test('should clear previous error when valid submission is made', async () => {
       // Set initial error
       $scope.submissionError = 'Previous error';
       
@@ -247,11 +247,11 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
         }
       };
       
-      // Submit
-      $scope.submitAssessment();
+  // Submit and await
+  await $scope.submitAssessment();
       
       // Error should be cleared
-      expect($scope.submissionError).toBeNull();
+  expect($scope.submissionError).toBeNull();
     });
 
     test('should handle submission errors gracefully', async () => {

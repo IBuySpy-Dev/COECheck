@@ -14,9 +14,18 @@ on:
         description: 'Timeout in minutes'
         required: false
         default: '5'
+      max_attempts:
+        description: 'Max polling attempts (10s interval)'
+        required: false
+        default: '30'
 
 permissions:
   contents: read
+
+env:
+  PROD_URL: 'https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io'
+  STAGING_URL: 'https://aca-coecheck-staging.azurecontainerapps.io'
+  DEV_URL: 'https://aca-coecheck-dev.azurecontainerapps.io'
 
 jobs:
   health-check:
@@ -32,13 +41,13 @@ jobs:
             # Default URLs for each environment
             case "${{ github.event.inputs.environment }}" in
               "prod")
-                URL="https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io"
+                URL="${{ env.PROD_URL }}"
                 ;;
               "staging")
-                URL="https://aca-coecheck-staging.azurecontainerapps.io" 
+                URL="${{ env.STAGING_URL }}"
                 ;;
               "dev")
-                URL="https://aca-coecheck-dev.azurecontainerapps.io"
+                URL="${{ env.DEV_URL }}"
                 ;;
               *)
                 echo "Unknown environment: ${{ github.event.inputs.environment }}"
@@ -52,7 +61,7 @@ jobs:
       - name: Wait for deployment to be ready
         run: |
           URL="${{ steps.url.outputs.url }}"
-          MAX_ATTEMPTS=30
+          MAX_ATTEMPTS=${{ fromJson(github.event.inputs.max_attempts || '30') }}
           ATTEMPT=1
           
           echo "⏳ Waiting for deployment to be healthy..."

@@ -66,14 +66,14 @@ test.describe('Environment Health Check', () => {
 
   test('should handle authentication state', async ({ page }) => {
     await page.goto('/');
-    
+
     // Wait for authentication to initialize
     await page.waitForLoadState('networkidle');
-    
-    // In development mode, should show dev user
-    // In production, should show login or authenticated user
-    const userInfo = page.locator('[data-testid="user-info"], .user-profile, .login-link');
-    await expect(userInfo).toBeVisible({ timeout: 15000 });
+
+    // Updated selectors to match new top-nav structure
+    // Prefer the inline user name, otherwise fall back to login link or dropdown visibility
+  const authIndicator = page.locator('.user-name, .login-link, .user-dropdown');
+  await expect(authIndicator.first()).toBeVisible({ timeout: 15000 });
   });
 
   test('should be responsive on different screen sizes', async ({ page }) => {

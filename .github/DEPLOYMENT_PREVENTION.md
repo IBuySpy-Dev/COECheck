@@ -45,9 +45,13 @@ This document outlines the improved CI/CD pipeline that separates CI validation 
 - ✅ Manual dispatch only
 - ✅ Environment protection gates
 
-**App Service** (`21-release-appservice-zip.yml`):
+**App Service (Zip)** (`21a-deploy-appservice-zip.yml`):
 - ✅ Manual dispatch only
-- ✅ Controlled app service deployments
+- ✅ Controlled App Service deployments
+
+**App Service Start/Swap** (`21b-start-swap-appservice.yml`):
+- ✅ Manual dispatch only
+- ✅ Optional start and slot swap
 
 **Container App** (`32-release-aca-container.yml`):
 - ✅ Manual dispatch only
@@ -57,12 +61,9 @@ This document outlines the improved CI/CD pipeline that separates CI validation 
 - ✅ Manual dispatch only
 - ✅ CDN and static content updates
 
-### 4. Disabled Auto-Deployment
+### 4. Auto-Deployment Removed
 
-**Auto-Deploy** (`35-auto-deploy.yml.disabled`):
-- ❌ **DISABLED** - Previously triggered automatic deployments
-- ❌ Renamed to prevent automatic execution
-- ✅ Documentation provided for manual alternative
+Automatic post-CI deployments have been removed from this repo to enforce manual, environment-protected releases. If you need an auto-deploy pattern in the future, create a new workflow with explicit environment protections and approvals.
 
 ## 🛡️ Controlled Deployment Process
 
@@ -134,26 +135,42 @@ gh workflow run 32-release-aca-container.yml -f environment=Production
 gh workflow run 36-health-check.yml -f environment=Production
 ```
 
-**Alternative: App Service Deployment**
+**Alternative: App Service Zip Deployment**
 ```bash
 # Build app zip
 gh workflow run 20-build-zip.yml
 
 # Deploy to App Service
-gh workflow run 21-release-appservice-zip.yml -f environment=Production -f webapp_name=app-REDACTED
+gh workflow run 21a-deploy-appservice-zip.yml -f environment=Production -f webapp_name=app-REDACTED
+
+# (Optional) Start/Swap slots
+gh workflow run 21b-start-swap-appservice.yml -f environment=Production -f webapp_name=app-REDACTED -f slot=staging
+```
+
+**Alternative: App Service Container Deployment**
+```bash
+# Build image
+gh workflow run 30-build-container.yml -f environment=Production -f image_tag=<tag>
+
+# Configure Web App to new image
+gh workflow run 31-release-appservice-container.yml -f environment=Production -f webapp_name=app-REDACTED -f image_tag=<tag>
+
+# (Optional) Health check
+gh workflow run 36-health-check.yml -f environment=Production -f deployment_url=https://<your-app-service-hostname>
 ```
 
 ## 🔧 Configuration
 
-### Environment Variables Required
+### Environment Variables / Secrets Required
 
-Each GitHub environment (dev, staging, prod) needs:
-- `AZURE_CLIENT_ID`
-- `AZURE_TENANT_ID` 
-- `AZURE_SUBSCRIPTION_ID`
-- `ACR_NAME`
-- `AZURE_RESOURCE_GROUP`
-- `ACA_APP_NAME`
+Each GitHub environment (dev, staging, prod) should provide:
+- Azure auth: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`
+- Resource scoping: `AZURE_RESOURCE_GROUP`
+- Container registry: `ACR_NAME`
+- App Service (optional): `APP_SERVICE_NAME`, `APP_SERVICE_URL`
+- Container Apps (optional): `ACA_APP_NAME`
+- Static + CDN (optional): `MANAGED_STORAGE_ACCOUNT_NAME`, `CDN_PROFILE_NAME`, `CDN_ENDPOINT_NAME`
+- Load testing (optional): `LOAD_TEST_RESOURCE_NAME`, `CDN_ENDPOINT_URL`
 
 ### Workflow Permissions
 
@@ -172,7 +189,9 @@ permissions:
 - Get deployment summaries
 
 ### Deployment URLs
-- **Production**: https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io
+- Example (ACA): https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io
+
+Tip: For health checks (36-health-check.yml), provide `-f deployment_url=...` for App Service or CDN targets, or define environment-level defaults.
 
 ### Health Check Endpoints
 - `GET /` - Main application

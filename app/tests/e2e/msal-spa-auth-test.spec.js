@@ -36,8 +36,8 @@ test.describe('MSAL SPA Authentication Test', () => {
         if (window.msal && window.msal.PublicClientApplication) {
           const msalConfig = {
             auth: {
-              clientId: 'REDACTED-CLIENT-ID',
-              authority: 'https://login.microsoftonline.com/REDACTED-TENANT-ID',
+              clientId: '00000000-0000-0000-0000-000000000000', // placeholder only for test init
+              authority: 'https://login.microsoftonline.com/common',
               redirectUri: window.location.origin + '/'
             },
             cache: {

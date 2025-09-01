@@ -22,8 +22,9 @@
                     // Try to create a temporary instance to check for active accounts
                     var tempConfig = {
                         auth: {
-                            clientId: "REDACTED-CLIENT-ID", // Use known client ID
-                            authority: "https://login.microsoftonline.com/REDACTED-TENANT-ID"
+                            // Use environment-provided values when available; otherwise, skip check
+                            clientId: (environmentConfig && environmentConfig.aad_client_id) || "00000000-0000-0000-0000-000000000000",
+                            authority: 'https://login.microsoftonline.com/' + ((environmentConfig && environmentConfig.aad_tenant_id) || 'common')
                         }
                     };
                     var tempInstance = new $window.msal.PublicClientApplication(tempConfig);

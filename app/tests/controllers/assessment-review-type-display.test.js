@@ -48,8 +48,10 @@ describe('AssessmentReviewController - getAssessmentTypeDisplay Fix', () => {
         global._ = { size: jest.fn(() => 1) };
         global.console = { ...global.console, log: jest.fn(), info: jest.fn() };
 
-        // Load the actual controller
-        const AssessmentReviewController = require('/home/runner/work/COECheck/COECheck/app/public/app/assessments/review/assessment-review.controller.js');
+    // Load the actual controller (portable path resolution)
+    const path = require('path');
+    const controllerPath = path.resolve(__dirname, '../../public/app/assessments/review/assessment-review.controller.js');
+    const AssessmentReviewController = require(controllerPath);
         
         // Mock Angular dependencies and create controller instance
         const mockAngular = {

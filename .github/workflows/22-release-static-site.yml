@@ -27,6 +27,8 @@ jobs:
     name: Upload to $web and purge CDN
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    env:
+      NODE_VERSION: '20'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,7 +36,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
           cache-dependency-path: app/package-lock.json
 

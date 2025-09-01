@@ -181,36 +181,32 @@
                 // Clear any previous submission errors
                 $scope.submissionError = null;
             
-                // calculate scores before submitting and wait for completion
-                return $scope.calculateAverage().then(function() {
-                    // create a new assessment with the Assessment Factory
-                    return AssessmentFactory.createAssessment($scope.newAssessment).then(function (response) {
-                        $log.log('Finished posting new assessment');
+                // calculate scores before submitting; if scoring fails, continue to attempt submission
+                return $scope.calculateAverage()
+                    .catch(function(error) {
+                        // Handle only scoring errors here and continue
+                        console.error('Error calculating scores:', error);
+                        $scope.submissionError = 'Failed to calculate scores. Please try again.';
+                        return Promise.resolve();
+                    })
+                    .then(function() {
+                        // create a new assessment with the Assessment Factory
+                        return AssessmentFactory.createAssessment($scope.newAssessment)
+                            .then(function (response) {
+                                $log.log('Finished posting new assessment');
 
-                        // redirect user to the review assessment page
-                        $location.path("assessments/" + response.id);
-                        
-                        return response;
-
-                    }).catch(function (error) {
-                        $log.error('Failed to submit assessment:', error);
-                        $scope.submissionError = 'Failed to submit assessment. Please try again.';
-                        throw error; // Re-throw for test consistency
+                                // redirect user to the review assessment page
+                                $location.path("assessments/" + response.id);
+                                
+                                return response;
+                            })
+                            .catch(function (error) {
+                                // Submission failure
+                                $log.error('Failed to submit assessment:', error);
+                                $scope.submissionError = 'Failed to submit assessment. Please try again.';
+                                throw error; // Re-throw for test consistency
+                            });
                     });
-                }).catch(function(error) {
-                    console.error('Error calculating scores:', error);
-                    $scope.submissionError = 'Failed to calculate scores. Please try again.';
-                    // Still proceed with submission even if scoring fails
-                    return AssessmentFactory.createAssessment($scope.newAssessment).then(function (response) {
-                        $log.log('Finished posting new assessment (without scores)');
-                        $location.path("assessments/" + response.id);
-                        return response;
-                    }).catch(function (error) {
-                        $log.error('Failed to submit assessment after score calculation failure:', error);
-                        $scope.submissionError = 'Failed to submit assessment. Please try again.';
-                        throw error;
-                    });
-                });
 
             };
 

@@ -128,7 +128,8 @@ test.describe('Deployment Tests', () => {
         ];
         
         for (const endpoint of apiEndpoints) {
-            const url = `${DEPLOYMENT_URL}${endpoint}`;
+            const base = DEPLOYMENT_URL.replace(/\/$/, '');
+            const url = `${base}${endpoint}`;
             
             try {
                 const response = await page.request.get(url);

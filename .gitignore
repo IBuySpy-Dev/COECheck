@@ -310,11 +310,18 @@ lib
 .terraform.lock.hcl
 terraform_output.json
 *_output.json
+tf_outputs.json
 *.tfplan
 # Specific plan files used during local workflows
 iac/TF/tfplan
+iac/TF/tfplan*
 iac/TF/tfplan_after_import
-# Environment-specific tfvars files (keep terraform.tfvars and terraform.tfvars.example)
+# Local backend and tfvars should never be committed (use the .example files)
+backend.hcl
+terraform.tfvars
+iac/TF/terraform.tfvars
+iac/TF/backend.hcl
+# Environment-specific tfvars files
 iac/TF/terraform.tfvars.dev
 iac/TF/terraform.tfvars.staging
 iac/TF/terraform.tfvars.local

@@ -21,6 +21,10 @@ jobs:
   loadtest:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    env:
+      LOADTEST_ARTIFACT_DIR: ./.loadtest
+      LOADTEST_CONFIG_FILE: test.yaml
+      LOADTEST_TESTPLAN_FILE: test.jmx
     steps:
       - uses: actions/checkout@v4
 
@@ -31,50 +35,10 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Prepare JMeter test plan
+      - name: Stage load test assets
         run: |
-          mkdir -p ./.loadtest
-          cat > ./.loadtest/test.jmx << 'JMX'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.5">
-            <hashTree>
-              <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="COECheck Smoke" enabled="true">
-                <stringProp name="TestPlan.comments"></stringProp>
-                <boolProp name="TestPlan.functional_mode">false</boolProp>
-                <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
-                <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
-                  <collectionProp name="Arguments.arguments"/>
-                </elementProp>
-                <stringProp name="TestPlan.user_define_classpath"></stringProp>
-              </TestPlan>
-              <hashTree>
-                <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Thread Group" enabled="true">
-                  <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
-                  <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
-                    <boolProp name="LoopController.continue_forever">false</boolProp>
-                    <intProp name="LoopController.loops">10</intProp>
-                  </elementProp>
-                  <stringProp name="ThreadGroup.num_threads">1</stringProp>
-                  <stringProp name="ThreadGroup.ramp_time">1</stringProp>
-                  <boolProp name="ThreadGroup.scheduler">false</boolProp>
-                  <stringProp name="ThreadGroup.duration"></stringProp>
-                  <stringProp name="ThreadGroup.delay"></stringProp>
-                </ThreadGroup>
-                <hashTree>
-                  <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET Root" enabled="true">
-                    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
-                    <stringProp name="HTTPSampler.domain">${__groovy(new java.net.URL(vars.get('TARGET_URL')).host)}</stringProp>
-                    <stringProp name="HTTPSampler.port"></stringProp>
-                    <stringProp name="HTTPSampler.protocol">https</stringProp>
-                    <stringProp name="HTTPSampler.path">/</stringProp>
-                    <stringProp name="HTTPSampler.method">GET</stringProp>
-                  </HTTPSamplerProxy>
-                  <hashTree/>
-                </hashTree>
-              </hashTree>
-            </hashTree>
-          </jmeterTestPlan>
-          JMX
+          mkdir -p "$LOADTEST_ARTIFACT_DIR"
+          cp "load-testing/${{ env.LOADTEST_TESTPLAN_FILE }}" "$LOADTEST_ARTIFACT_DIR/${{ env.LOADTEST_TESTPLAN_FILE }}"
 
       - name: Resolve target URL
         id: url
@@ -86,13 +50,13 @@ jobs:
 
       - name: Write load test configuration
         run: |
-          cat > ./.loadtest/test.yaml << YAML
+          cat > "$LOADTEST_ARTIFACT_DIR/${{ env.LOADTEST_CONFIG_FILE }}" << YAML
           version: v0.1
           testId: coecheck-smoke
           displayName: COECheck smoke
           description: "Simple smoke load test"
           testType: JMX
-          testPlan: test.jmx
+          testPlan: ${LOADTEST_TESTPLAN_FILE}
           engineInstances: 1
           failureCriteria:
             - avg(requests_per_sec) < 1
@@ -105,7 +69,7 @@ jobs:
       - name: Run Azure Load Testing
         uses: azure/load-testing@v1
         with:
-          loadtestConfigFile: ./.loadtest/test.yaml
+          loadtestConfigFile: ${{ env.LOADTEST_ARTIFACT_DIR }}/${{ env.LOADTEST_CONFIG_FILE }}
           loadtestResource: ${{ secrets.LOAD_TEST_RESOURCE_NAME }}
           resourceGroup: ${{ secrets.AZURE_RESOURCE_GROUP }}
 
