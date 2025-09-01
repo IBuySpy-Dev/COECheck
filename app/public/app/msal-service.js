@@ -4,14 +4,15 @@
 
     angular
         .module('app')
-        .factory('msalAuthService', ['$window', '$http', '$q', function($window, $http, $q) {
+    .factory('msalAuthService', ['$window', '$http', '$q', function($window, $http, $q) {
             
             // Service state
-            var isDevelopment = true; // Default to development
+            var isDevelopment = true; // Default to development (overridden in initialize when environment is detected)
             var msalInstance = null;
             var environmentConfig = null;
             var isInitialized = false;
             var developmentAuthState = true; // Track auth state in development mode
+            var DEV_AUTH_KEY = 'coecheck_dev_auth_state';
             
             // Helper function to check if there's an active authenticated user
             function hasActiveUser() {
@@ -33,6 +34,26 @@
                 } catch (error) {
                     console.log('Could not check for active user:', error.message);
                     return false;
+                }
+            }
+
+            // Helper to retrieve the first active account when msalInstance is not available
+            function getFallbackActiveAccount() {
+                try {
+                    if (!$window.msal || !$window.msal.PublicClientApplication) {
+                        return null;
+                    }
+                    var tempConfig = {
+                        auth: {
+                            clientId: (environmentConfig && environmentConfig.aad_client_id) || "00000000-0000-0000-0000-000000000000",
+                            authority: 'https://login.microsoftonline.com/' + ((environmentConfig && environmentConfig.aad_tenant_id) || 'common')
+                        }
+                    };
+                    var tempInstance = new $window.msal.PublicClientApplication(tempConfig);
+                    var accounts = tempInstance.getAllAccounts();
+                    return (accounts && accounts.length > 0) ? accounts[0] : null;
+                } catch (_) {
+                    return null;
                 }
             }
             
@@ -73,10 +94,35 @@
                         });
                     }
                     
+                    // In development, restore persisted auth state so logout survives reloads
+                    if (isDevelopment) {
+                        try {
+                            var stored = $window.sessionStorage.getItem(DEV_AUTH_KEY);
+                            if (stored === 'false') {
+                                developmentAuthState = false;
+                            } else if (stored === 'true') {
+                                developmentAuthState = true;
+                            } else {
+                                // default to authenticated on first run
+                                developmentAuthState = true;
+                                $window.sessionStorage.setItem(DEV_AUTH_KEY, 'true');
+                            }
+                            console.log('🔐 MSAL Service: Restored dev auth state:', developmentAuthState);
+                        } catch (e) {
+                            console.warn('🔐 MSAL Service: Could not restore dev auth state:', e.message);
+                        }
+                    }
+
                     isInitialized = true;
                 }).catch(function(error) {
                     console.warn('🔐 MSAL Service: Failed to get environment config, defaulting to development mode:', error);
                     isDevelopment = true;
+                    // Attempt to restore stored dev auth state even if env call failed
+                    try {
+                        var stored = $window.sessionStorage.getItem(DEV_AUTH_KEY);
+                        if (stored === 'false') developmentAuthState = false;
+                        if (stored === 'true') developmentAuthState = true;
+                    } catch (_) {}
                     isInitialized = true;
                 });
             }
@@ -148,6 +194,7 @@
                             console.log('🔐 MSAL Service: Development mode login - setting auth state');
                             // In development, set logged in state
                             developmentAuthState = true;
+                            try { $window.sessionStorage.setItem(DEV_AUTH_KEY, 'true'); } catch (_) {}
                             return $q.resolve({
                                 name: 'Development User',
                                 username: 'dev.user@example.com',
@@ -176,10 +223,14 @@
                     return ensureInitialized().then(function() {
                         if (isDevelopment || !msalInstance) {
                             console.log('Development mode logout - clearing auth state');
-                            // In development, set logged out state
+                            // In development, set logged out state and persist it across reloads
                             developmentAuthState = false;
-                            $window.sessionStorage.clear();
-                            $window.localStorage.clear();
+                            try {
+                                // Clear session and then persist our dev flag again
+                                $window.sessionStorage.clear();
+                                $window.sessionStorage.setItem(DEV_AUTH_KEY, 'false');
+                            } catch (_) {}
+                            try { $window.localStorage.clear(); } catch (_) {}
                             // Redirect to login page instead of reloading
                             $window.location.href = '/#/login';
                             return $q.resolve();
@@ -220,17 +271,24 @@
                 },
                 
                 isAuthenticated: function() {
+                    // During initialization, assume authenticated to avoid flashing
                     if (!isInitialized) {
-                        return true; // Default during initialization
+                        return true;
                     }
-                    
-                    if (isDevelopment || !msalInstance) {
-                        return true; // Always authenticated in development mode for UI testing
+
+                    // In development mode, reflect the current dev auth state so logout works
+                    if (isDevelopment) {
+                        return !!developmentAuthState;
                     }
-                    
-                    // Check if user is authenticated in MSAL
-                    var activeAccount = msalInstance.getActiveAccount();
-                    return activeAccount !== null;
+
+                    // Production
+                    if (msalInstance) {
+                        var activeAccount = msalInstance.getActiveAccount();
+                        return activeAccount !== null;
+                    }
+
+                    // Fallback: no instance yet, check using temporary instance if MSAL is present
+                    return hasActiveUser();
                 },
                 
                 getUserInfo: function() {
@@ -241,14 +299,39 @@
                     });
                     
                     if (!isInitialized || isDevelopment || !msalInstance) {
-                        console.log('🔐 MSAL Service: Returning development user info');
-                        // In development mode, always return user info for UI testing
-                        return { 
-                            name: 'Development User',
-                            username: 'dev.user@example.com',
-                            upn: 'dev.user@example.com',
-                            roles: ['Assessment.Admin'] // Give admin role in development
-                        };
+                        // In development mode, only return user info if logged in
+                        if (isDevelopment) {
+                            if (!developmentAuthState) {
+                                console.log('🔐 MSAL Service: Dev mode logged out, returning null user');
+                                return null;
+                            }
+                            console.log('🔐 MSAL Service: Returning development user info');
+                            return { 
+                                name: 'Development User',
+                                username: 'dev.user@example.com',
+                                upn: 'dev.user@example.com',
+                                roles: ['Assessment.Admin']
+                            };
+                        }
+
+                        // Production but not initialized or no msalInstance
+                        if (!msalInstance) {
+                            var fallbackAccount = getFallbackActiveAccount();
+                            if (fallbackAccount) {
+                                var fallbackRoles = [];
+                                if (fallbackAccount.idTokenClaims && fallbackAccount.idTokenClaims.roles) {
+                                    fallbackRoles = fallbackAccount.idTokenClaims.roles;
+                                }
+                                return {
+                                    name: fallbackAccount.name || fallbackAccount.username,
+                                    username: fallbackAccount.username,
+                                    upn: fallbackAccount.username,
+                                    roles: fallbackRoles
+                                };
+                            }
+                        }
+                        // Not initialized and no available account
+                        return null;
                     }
                     
                     // Get user info from MSAL

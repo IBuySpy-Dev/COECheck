@@ -5,9 +5,9 @@
         .module('app')
         .controller('TopNavController', TopNavController);
 
-    TopNavController.$inject = ['$scope', '$http', 'msalAuthService', 'rbacService'];
+    TopNavController.$inject = ['$scope', '$rootScope', '$http', 'msalAuthService', 'rbacService'];
 
-    function TopNavController($scope, $http, msalAuthService, rbacService) {
+    function TopNavController($scope, $rootScope, $http, msalAuthService, rbacService) {
         /* jshint validthis:true */
         var vm = this;
         vm.title = 'topnav';
@@ -21,14 +21,14 @@
 
         function activate() {
             fetchUiDefinition();
-            //setup the navigation
+            // Setup the navigation actions
             initNav();
-            
-            // Initialize RBAC first
+
+            // Initialize RBAC first, then set user info so navbar can render role
             console.log('🔐 TopNav Controller: Initializing RBAC...');
             rbacService.initialize().then(function() {
                 console.log('🔐 TopNav Controller: RBAC initialized successfully');
-                
+
                 // Set RBAC permissions for navigation
                 $scope.rbac = {
                     canManageUsers: rbacService.canManageUsers(),
@@ -40,19 +40,18 @@
                     userRoles: rbacService.getUserRoles(),
                     privilegeLevel: rbacService.getUserPrivilegeLevel()
                 };
-                
+
                 console.log('🔐 TopNav Controller: RBAC permissions set:', $scope.rbac);
-                
-                // Initialize user info based on authentication state
+
+                // Initialize user info after RBAC so we can show role badge
                 initUserInfo();
-                
             }).catch(function(error) {
                 console.error('🔐 TopNav Controller: RBAC initialization failed:', error);
                 // Continue with basic user info even if RBAC fails
                 initUserInfo();
             });
         }
-        
+
         function initUserInfo() {
             $scope.userInfo = null;
             
@@ -106,27 +105,45 @@
             }
         }
             
-        // Listen for login success
-        $scope.$on('msal:loginSuccess', function(event, account) {
+        // Listen for login success on root scope
+        $rootScope.$on('msal:loginSuccess', function(event, account) {
             console.log('🔐 TopNav Controller: Login success event received:', account);
             if (account) {
                 $scope.userInfo = {
                     profile: {
                         name: account.name || account.username || 'User',
-                        upn: account.upn || account.username || 'user@example.com'
+                        upn: account.upn || account.username || 'user@example.com',
+                        roles: account.roles || []
                     }
                 };
+                // Refresh RBAC after login to update role badge
+                rbacService.initialize().then(function() {
+                    $scope.rbac = {
+                        canManageUsers: rbacService.canManageUsers(),
+                        canDeleteAssessment: rbacService.canDeleteAssessment(),
+                        canCreateAssessment: rbacService.canCreateAssessment(),
+                        canEditAssessment: rbacService.canEditAssessment(),
+                        canExportData: rbacService.canExportData(),
+                        canViewAssessment: rbacService.canViewAssessment(),
+                        userRoles: rbacService.getUserRoles(),
+                        privilegeLevel: rbacService.getUserPrivilegeLevel()
+                    };
+                });
                 console.log('🔐 TopNav Controller: Updated userInfo after login:', $scope.userInfo);
-                $scope.$apply();
+                $scope.$applyAsync();
             } else {
                 console.log('🔐 TopNav Controller: Login success but account is null');
             }
         });
         
-        // Listen for logout
-        $scope.$on('msal:logout', function() {
+        // Listen for logout on root scope
+        $rootScope.$on('msal:logout', function() {
             $scope.userInfo = null;
-            $scope.$apply();
+            if ($scope.rbac) {
+                $scope.rbac.userRoles = [];
+                $scope.rbac.privilegeLevel = null;
+            }
+            $scope.$applyAsync();
         });
         
         function fetchUiDefinition() {
@@ -176,12 +193,12 @@
             // logout of the current user with the msal service
             $scope.logout = function () {
                 msalAuthService.logout().then(function() {
-                    // Emit logout event to update UI
-                    $scope.$emit('msal:logout');
+                    // Broadcast logout event so all scopes update
+                    $rootScope.$broadcast('msal:logout');
                 }).catch(function(error) {
                     console.error('Logout failed:', error);
-                    // Still emit logout event to clear UI
-                    $scope.$emit('msal:logout');
+                    // Still broadcast logout event to clear UI
+                    $rootScope.$broadcast('msal:logout');
                 });
             };
 

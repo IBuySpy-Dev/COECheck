@@ -61,6 +61,7 @@
                         <span class="user-greeting d-none d-md-inline">
                             <span class="greeting-text">{{ui.userMenu.greeting || 'Welcome'}},</span>
                             <span class="user-name">{{userInfo.profile.name}}</span>
+                            <span class="badge bg-light text-dark ms-2" ng-if="rbac && rbac.privilegeLevel">{{rbac.privilegeLevel | capitalize}}</span>
                         </span>
                         <i class="fa fa-chevron-down dropdown-arrow"></i>
                     </a>
