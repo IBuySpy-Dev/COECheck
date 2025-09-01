@@ -44,18 +44,18 @@ require('./config/express')(app, express);
 // Configure authentication with Passport
 require('./config/auth')(app);
 
-// Configure routes
-require('./config/routes')(app);
-
-// Add health check endpoint for Docker
+// Add health check endpoint early so it isn't shadowed by 404 handlers in routes
 app.get('/health', function(req, res) {
-    res.status(200).json({ 
-        status: 'OK', 
+    res.status(200).json({
+        status: 'OK',
         timestamp: new Date().toISOString(),
         uptime: process.uptime(),
         environment: process.env.NODE_ENV || 'development'
     });
 });
+
+// Configure routes
+require('./config/routes')(app);
 
 // Set up routes, each using Azure AD bearer auth
 app.use(express.Router());
