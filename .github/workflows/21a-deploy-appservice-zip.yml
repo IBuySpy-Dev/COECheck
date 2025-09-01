@@ -9,6 +9,9 @@ on:
       webapp_name:
         description: 'Azure Web App name'
         required: true
+      build_run_id:
+        description: 'Workflow run ID of 20-build-zip that produced the artifact'
+        required: true
       artifact_name:
         description: 'Name of the artifact to deploy'
         required: false
@@ -22,6 +25,7 @@ permissions:
 env:
   AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name }}
   ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'app-zip' }}
+  BUILD_RUN_ID: ${{ github.event.inputs.build_run_id }}
 
 jobs:
   deploy:
@@ -32,6 +36,7 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v4
         with:
+          run-id: ${{ env.BUILD_RUN_ID }}
           name: ${{ env.ARTIFACT_NAME }}
           path: app
       - name: Azure login (OIDC)
