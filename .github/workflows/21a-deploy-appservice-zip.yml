@@ -37,6 +37,7 @@ jobs:
       - name: Download artifact
         id: download
         uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           run-id: ${{ env.BUILD_RUN_ID }}
           name: ${{ env.ARTIFACT_NAME }}
@@ -60,6 +61,15 @@ jobs:
           fi
           echo "Found artifact name: $ART_NAME"
           gh run download $BUILD_RUN_ID -n "$ART_NAME" -D app
+      - name: Validate artifact
+        shell: bash
+        run: |
+          echo "Listing app directory:"
+          ls -la app || true
+          if [[ ! -f "app/${ARTIFACT_NAME}.zip" ]]; then
+            echo "Expected artifact file app/${ARTIFACT_NAME}.zip not found" >&2
+            exit 1
+          fi
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
