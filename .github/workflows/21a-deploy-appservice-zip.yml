@@ -44,10 +44,16 @@ jobs:
       - name: Fallback download (list by run)
         if: failure() && env.BUILD_RUN_ID
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "Primary download failed, attempting to list artifacts for run $BUILD_RUN_ID and download matching name..."
-          # List artifacts for the run and get the first name
-          ART_NAME=$(gh api repos/${{ github.repository }}/actions/runs/$BUILD_RUN_ID/artifacts --jq '.artifacts[0].name' || true)
+          # Try to find an artifact matching requested name first
+          ART_NAME=$(gh api repos/${{ github.repository }}/actions/runs/$BUILD_RUN_ID/artifacts --jq ".artifacts[] | select(.name == \"${ARTIFACT_NAME}\") | .name" | head -n1 || true)
+          if [[ -z "$ART_NAME" ]]; then
+            # Fallback to first artifact if exact name not found
+            ART_NAME=$(gh api repos/${{ github.repository }}/actions/runs/$BUILD_RUN_ID/artifacts --jq '.artifacts[0].name' || true)
+          fi
           if [[ -z "$ART_NAME" || "$ART_NAME" == "null" ]]; then
             echo "No artifacts found on the specified run." >&2
             exit 1
