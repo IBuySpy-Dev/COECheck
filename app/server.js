@@ -75,8 +75,8 @@ app.use((err, req, res, next) => {
     res.status(500).json({ error: 'Internal Server Error', requestId: req && req.correlationId });
 });
 
-// Start Server
-var port = process.env.PORT || 3001; // Configurable port from environment or default to 3001
+// Start Server  
+var port = process.env.PORT || 8090; // Use port 8090 to avoid firewall issues
 
 // Check if we have local SSL certificates for development HTTPS
 var httpsOptions = null;
@@ -104,7 +104,7 @@ if (httpsOptions) {
     });
 } else {
     // Otherwise use HTTP (for development or when behind a load balancer that terminates SSL)
-    server = app.listen(port, function () {
-        console.log('COECheck app listening with HTTP on port', port);
+    server = app.listen(port, '127.0.0.1', function () {
+        console.log('COECheck app listening with HTTP on 127.0.0.1:' + port);
     });
 }

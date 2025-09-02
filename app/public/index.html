@@ -1,6 +1,10 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
-  <head>
+  <h  </head>
+
+  <body>
+    <div class="page-wrapper">
+      <div class="wrapper">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -104,13 +108,23 @@
         }, 3000);
       }
       
-      // Set a timer to check if dependencies load within 5 seconds
+      // Set a timer to check if dependencies load within 30 seconds (extended for dev)
       fallbackTimer = setTimeout(function() {
         if (dependenciesLoaded < dependenciesRequired) {
-          console.warn('Dependencies failed to load, redirecting to offline mode');
+          console.warn('Dependencies failed to load after 30 seconds. Loaded:', dependenciesLoaded, 'Required:', dependenciesRequired);
+          console.warn('In development mode, this might indicate a CDN issue. Proceeding anyway...');
+          
+          // In development, don't redirect - just log and continue
+          if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            console.log('Development mode detected - skipping offline redirect');
+            return;
+          }
+          
           showFallbackRedirect();
+        } else {
+          console.log('All dependencies loaded successfully:', dependenciesLoaded, '/', dependenciesRequired);
         }
-      }, 5000);
+      }, 30000); // Increased to 30 seconds
     </script>
     
     <script

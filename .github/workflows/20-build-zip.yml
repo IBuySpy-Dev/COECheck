@@ -34,8 +34,15 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
         run: npm ci
-      # - name: Build frontend assets
-      #   run: npx gulp
+      - name: Build frontend assets
+        run: npm run build
+      - name: Verify build output
+        run: |
+          echo "Verifying build artifacts..."
+          ls -la public/lib/css/
+          ls -la public/lib/js/
+          ls -la public/lib/img/
+          echo "✅ Build verification complete"
       - name: Prepare artifact (zip)
         run: |
           zip -r ${{ env.ARTIFACT_NAME }}.zip . -x@zip-exclude.txt
