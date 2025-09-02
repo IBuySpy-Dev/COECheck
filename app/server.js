@@ -19,10 +19,9 @@ if (fs.existsSync(envPath)) {
     }
 }
 
-// Force NODE_ENV to development if not set
+// Do not force development in production environments; honor the platform setting
 if (!process.env.NODE_ENV) {
-    console.log('NODE_ENV not set, defaulting to development');
-    process.env.NODE_ENV = 'development';
+    console.log('NODE_ENV not set; leaving unset to allow platform defaults');
 }
 
 console.log('Environment variables loaded from .env file');

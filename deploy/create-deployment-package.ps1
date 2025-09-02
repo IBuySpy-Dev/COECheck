@@ -2,7 +2,7 @@
 # This script creates a minimal package containing only necessary files
 
 param(
-    [string]$OutputPath = "../app-service-deployment.zip"
+  [string]$OutputPath = "../app-service-deployment.zip"
 )
 
 Write-Host "Creating optimized App Service deployment package..." -ForegroundColor Green
@@ -68,13 +68,14 @@ if (Test-Path "web.config") {
     Copy-Item "web.config" -Destination $TempDir
 }
 
-# Copy directories with exclusions
-$Directories = @("public", "config", "routes", "middleware", "utility", "node_modules")
+# Copy directories with exclusions (EXCLUDE node_modules; App Service will build with Oryx)
+$Directories = @("public", "config", "routes", "middleware", "utility")
 foreach ($dir in $Directories) {
     if (Test-Path $dir) {
         Write-Host "  Copying $dir..." -ForegroundColor Cyan
-        $destDir = Join-Path $TempDir $dir
-        robocopy $dir $destDir /E /XD test-results tests playwright-report /XF *.log *.md docker* Dockerfile* *.ps1 *.sh *.png *.jpg *.jpeg | Out-Null
+  $destDir = Join-Path $TempDir $dir
+  # Exclude any node_modules directories anywhere in the tree
+  robocopy $dir $destDir /E /XD test-results tests playwright-report node_modules /XF *.log *.md docker* Dockerfile* *.ps1 *.sh *.png *.jpg *.jpeg | Out-Null
     }
 }
 
@@ -124,6 +125,13 @@ Write-Host "Creating zip package..." -ForegroundColor Yellow
 $fullOutputPath = Join-Path (Get-Location) $OutputPath
 if (Test-Path $fullOutputPath) {
     Remove-Item $fullOutputPath -Force
+}
+else {
+  # Ensure destination directory exists
+  $destDir = Split-Path -Path $fullOutputPath -Parent
+  if (-not (Test-Path $destDir)) {
+    New-Item -ItemType Directory -Path $destDir | Out-Null
+  }
 }
 
 # Use System.IO.Compression for better control

@@ -57,6 +57,8 @@ module.exports = function (app, express) {
             "style-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
             "img-src 'self' data: https:",
+            // Allow MSAL popup/iframe flows and token refresh frames
+            "frame-src 'self' https://*.microsoftonline.com https://login.microsoftonline.com https://alcdn.msauth.net",
             "connect-src 'self' https://dc.services.visualstudio.com https://*.microsoftonline.com https://login.microsoftonline.com",
             "frame-ancestors 'none'",
             "base-uri 'self'"

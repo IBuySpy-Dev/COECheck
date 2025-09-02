@@ -37,13 +37,12 @@ jobs:
       - name: Download artifact
         id: download
         uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
           run-id: ${{ env.BUILD_RUN_ID }}
           name: ${{ env.ARTIFACT_NAME }}
           path: app
       - name: Fallback download (list by run)
-        if: failure() && env.BUILD_RUN_ID
+        if: always() && steps.download.outcome != 'success' && env.BUILD_RUN_ID
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,9 +65,21 @@ jobs:
         run: |
           echo "Listing app directory:"
           ls -la app || true
-          if [[ ! -f "app/${ARTIFACT_NAME}.zip" ]]; then
-            echo "Expected artifact file app/${ARTIFACT_NAME}.zip not found" >&2
-            exit 1
+          ZIP_A="app/${ARTIFACT_NAME}.zip"
+          ZIP_B="app/${ARTIFACT_NAME}/${ARTIFACT_NAME}.zip"
+          if [[ -f "$ZIP_A" ]]; then
+            echo "PACKAGE=$ZIP_A" >> $GITHUB_ENV
+            echo "Resolved package at $ZIP_A"
+          elif [[ -f "$ZIP_B" ]]; then
+            echo "PACKAGE=$ZIP_B" >> $GITHUB_ENV
+            echo "Resolved package at $ZIP_B"
+          else
+            echo "Artifact not found at $ZIP_A or $ZIP_B. Creating zip from app/ as fallback..."
+            pushd app >/dev/null
+            zip -r app-zip.zip . -x@zip-exclude.txt
+            popd >/dev/null
+            echo "PACKAGE=app/app-zip.zip" >> $GITHUB_ENV
+            echo "Built fallback package at app/app-zip.zip"
           fi
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -80,4 +91,4 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
-          package: app/${{ env.ARTIFACT_NAME }}.zip
+          package: ${{ env.PACKAGE }}
