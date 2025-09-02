@@ -35,11 +35,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Download artifact
+        id: download
         uses: actions/download-artifact@v4
         with:
           run-id: ${{ env.BUILD_RUN_ID }}
           name: ${{ env.ARTIFACT_NAME }}
           path: app
+      - name: Fallback download (list by run)
+        if: failure() && env.BUILD_RUN_ID
+        shell: bash
+        run: |
+          echo "Primary download failed, attempting to list artifacts for run $BUILD_RUN_ID and download matching name..."
+          # List artifacts for the run and get the first name
+          ART_NAME=$(gh api repos/${{ github.repository }}/actions/runs/$BUILD_RUN_ID/artifacts --jq '.artifacts[0].name' || true)
+          if [[ -z "$ART_NAME" || "$ART_NAME" == "null" ]]; then
+            echo "No artifacts found on the specified run." >&2
+            exit 1
+          fi
+          echo "Found artifact name: $ART_NAME"
+          gh run download $BUILD_RUN_ID -n "$ART_NAME" -D app
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
