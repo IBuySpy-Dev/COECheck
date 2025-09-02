@@ -58,20 +58,81 @@
     </div>
 
     <!-- 3rd Party JS - UPDATED SECURE VERSIONS -->
+    <script>
+      // Dependency loading with fallback to working offline mode
+      var dependenciesLoaded = 0;
+      var dependenciesRequired = 8; // jQuery, Bootstrap, Day.js, Lodash, Angular + 3 modules
+      var fallbackTimer;
+      
+      function checkDependencies() {
+        dependenciesLoaded++;
+        if (dependenciesLoaded >= dependenciesRequired) {
+          clearTimeout(fallbackTimer);
+          console.log('All dependencies loaded successfully');
+        }
+      }
+      
+      function showFallbackRedirect() {
+        var notice = document.createElement('div');
+        notice.style.cssText = `
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
+          background: rgba(0,0,0,0.8); z-index: 99999; 
+          display: flex; align-items: center; justify-content: center;
+          font-family: sans-serif; color: white; text-align: center;
+        `;
+        notice.innerHTML = `
+          <div style="background: white; color: black; padding: 30px; border-radius: 8px; max-width: 500px;">
+            <h3 style="margin-top: 0;">External Dependencies Unavailable</h3>
+            <p>The application cannot load external CDN resources. Redirecting to offline mode...</p>
+            <div style="margin: 20px 0;">
+              <div style="width: 100%; height: 4px; background: #eee; border-radius: 2px;">
+                <div style="width: 0%; height: 100%; background: #0066cc; border-radius: 2px; animation: loading 3s ease-in-out forwards;"></div>
+              </div>
+            </div>
+            <p style="margin-bottom: 0; font-size: 0.9em; color: #666;">Automatically redirecting in 3 seconds...</p>
+          </div>
+          <style>
+            @keyframes loading {
+              to { width: 100%; }
+            }
+          </style>
+        `;
+        document.body.appendChild(notice);
+        
+        setTimeout(function() {
+          window.location.href = '/offline-fallback.html';
+        }, 3000);
+      }
+      
+      // Set a timer to check if dependencies load within 5 seconds
+      fallbackTimer = setTimeout(function() {
+        if (dependenciesLoaded < dependenciesRequired) {
+          console.warn('Dependencies failed to load, redirecting to offline mode');
+          showFallbackRedirect();
+        }
+      }, 5000);
+    </script>
+    
     <script
       src="https://code.jquery.com/jquery-3.7.1.min.js"
       integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
       crossorigin="anonymous"
+      onload="checkDependencies()"
+      onerror="console.warn('jQuery failed to load')"
     ></script>
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
       integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
       crossorigin="anonymous"
+      onload="checkDependencies()"
+      onerror="console.warn('Bootstrap failed to load')"
     ></script>
     <script
       src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js"
       integrity="sha256-nP25Pzivzy0Har7NZtMr/TODzfGWdlTrwmomYF2vQXM="
       crossorigin="anonymous"
+      onload="checkDependencies()"
+      onerror="console.warn('Day.js failed to load')"
     ></script>
     <script
       src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/advancedFormat.js"
@@ -85,6 +146,8 @@
       src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"
       integrity="sha256-qXBd/EfAdjOA2FGrGAG+b3YBn2tn5A6bhz+LSgYD96k="
       crossorigin="anonymous"
+      onload="checkDependencies()"
+      onerror="console.warn('Lodash failed to load')"
     ></script>
 
     <!-- Angular JS - UPDATED TO LATEST LTS -->
@@ -92,21 +155,29 @@
       src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"
       integrity="sha256-OW3BoD1swC6cUagCRuDbU8XI35vQcofjtRvOSinas1U="
       crossorigin="anonymous"
+      onload="checkDependencies()"
+      onerror="console.warn('Angular failed to load')"
     ></script>
     <script
       src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js"
       integrity="sha256-+d3utwxWPJ8MKCiZyCaKlD914EGzTm3ZYuZGKVJHqrs="
       crossorigin="anonymous"
+      onload="checkDependencies()"
+      onerror="console.warn('Angular Route failed to load')"
     ></script>
     <script
       src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-animate.min.js"
       integrity="sha256-jmICsTMKRpphzN7rvRyzog0OzfyNEG9o2luF6bZ6HNU="
       crossorigin="anonymous"
+      onload="checkDependencies()"
+      onerror="console.warn('Angular Animate failed to load')"
     ></script>
     <script
       src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-sanitize.min.js"
       integrity="sha256-zICjCtBDnC6cIJs9f8/7HRDmAH/R0AycwUTzk2ZKcEU="
       crossorigin="anonymous"
+      onload="checkDependencies()"
+      onerror="console.warn('Angular Sanitize failed to load')"
     ></script>
 
     <!-- Angular UI Bootstrap - Required for typeahead -->
