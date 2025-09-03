@@ -53,6 +53,9 @@
             // Setup userInfo immediately
             setupUserInfo();
 
+            // Setup userInfo immediately
+            setupUserInfo();
+
             // Listen for route changes to check authentication
             $rootScope.$on('$routeChangeStart', function (event, next) {
                 if (next.requiresAuth && !msalAuthService.isAuthenticated()) {
