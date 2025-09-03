@@ -8,6 +8,15 @@
             $httpProvider.interceptors.push('msalHttpInterceptor');
         }])
         .run(['$rootScope', '$location', 'msalAuthService', function ($rootScope, $location, msalAuthService) {
+            // Initialize userInfo on rootScope first
+            $rootScope.userInfo = {
+                userName: '',
+                profile: {
+                    name: '',
+                    upn: ''
+                }
+            };
+
             // Initialize MSAL service
             msalAuthService.initialize().then(function() {
                 console.log('MSAL service initialized successfully');
@@ -20,25 +29,24 @@
             
             // Initialize userInfo on rootScope so all controllers can access it
             function setupUserInfo() {
-                $rootScope.userInfo = {
-                    userName: '',
-                    profile: {
-                        name: '',
-                        upn: ''
+                // Don't call other MSAL methods here - they will trigger ensureInitialized() again
+                // Just set default user info and let individual pages handle authentication checks
+                try {
+                    if (msalAuthService.isAuthenticated()) {
+                        var account = msalAuthService.getUserInfo();
+                        if (account) {
+                            $rootScope.userInfo = {
+                                userName: account.username || account.upn || 'dev.user@example.com',
+                                profile: {
+                                    name: account.name || account.username || 'Development User',
+                                    upn: account.upn || account.username || 'dev.user@example.com'
+                                }
+                            };
+                        }
                     }
-                };
-
-                if (msalAuthService.isAuthenticated()) {
-                    var account = msalAuthService.getUserInfo();
-                    if (account) {
-                        $rootScope.userInfo = {
-                            userName: account.username || account.upn || 'dev.user@example.com',
-                            profile: {
-                                name: account.name || account.username || 'Development User',
-                                upn: account.upn || account.username || 'dev.user@example.com'
-                            }
-                        };
-                    }
+                } catch (error) {
+                    console.warn('Error setting up user info:', error);
+                    // Keep default empty user info
                 }
             }
 

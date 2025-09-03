@@ -24,6 +24,8 @@ module.exports = function (app) {
         app.use('/api/ui', require('../routes/ui'));
         // User information route (for RBAC)
         app.use('/api/user', require('../routes/user'));
+        // CDN diagnostics
+        app.use('/api/cdn', require('../routes/cdn-test'));
         // Documentation route with help endpoint - AFTER specific routes
         app.use('/api/documentation', require('../routes/documentation'));
         // Multi-assessment system routes
@@ -40,6 +42,8 @@ module.exports = function (app) {
         app.use('/api/ui', require('../routes/ui'));
         // User information route (for RBAC)
         app.use('/api/user', require('../routes/user'));
+        // CDN diagnostics
+        app.use('/api/cdn', require('../routes/cdn-test'));
         // Multi-assessment system routes
         app.use('/api/assessment-types', require('../routes/assessment-types'));
         app.use('/api/assessment-instances', require('../routes/assessment-instances'));

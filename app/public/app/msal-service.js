@@ -11,6 +11,7 @@
             var msalInstance = null;
             var environmentConfig = null;
             var isInitialized = false;
+            var initializationPromise = null; // Cache the initialization promise to prevent race conditions
             var developmentAuthState = true; // Track auth state in development mode
             var DEV_AUTH_KEY = 'coecheck_dev_auth_state';
             
@@ -63,9 +64,14 @@
                     return $q.resolve();
                 }
                 
+                // Return cached promise if initialization is already in progress
+                if (initializationPromise) {
+                    return initializationPromise;
+                }
+                
                 console.log('🔐 MSAL Service: Starting initialization...');
                 
-                return $http.get('/api/environment').then(function(response) {
+                initializationPromise = $http.get('/api/environment').then(function(response) {
                     environmentConfig = response.data;
                     // Only use development mode when explicitly set to development
                     // In production, always use production mode to ensure proper MSAL initialization
@@ -114,6 +120,7 @@
                     }
 
                     isInitialized = true;
+                    initializationPromise = null; // Clear the cached promise
                 }).catch(function(error) {
                     console.warn('🔐 MSAL Service: Failed to get environment config, defaulting to development mode:', error);
                     isDevelopment = true;
@@ -124,7 +131,10 @@
                         if (stored === 'true') developmentAuthState = true;
                     } catch (_) {}
                     isInitialized = true;
+                    initializationPromise = null; // Clear the cached promise
                 });
+                
+                return initializationPromise;
             }
             
             // Initialize MSAL instance for production

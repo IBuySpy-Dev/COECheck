@@ -104,23 +104,22 @@
         }, 3000);
       }
       
-      // Set a timer to check if dependencies load within 30 seconds (extended for dev)
+      // Set a timer to check if dependencies load within 60 seconds (very generous for production)
       fallbackTimer = setTimeout(function() {
         if (dependenciesLoaded < dependenciesRequired) {
-          console.warn('Dependencies failed to load after 30 seconds. Loaded:', dependenciesLoaded, 'Required:', dependenciesRequired);
-          console.warn('In development mode, this might indicate a CDN issue. Proceeding anyway...');
+          console.warn('Dependencies failed to load after 60 seconds. Loaded:', dependenciesLoaded, 'Required:', dependenciesRequired);
+          console.warn('This might indicate a CDN issue. Proceeding anyway...');
           
-          // In development, don't redirect - just log and continue
-          if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            console.log('Development mode detected - skipping offline redirect');
-            return;
-          }
+          // Don't redirect in any environment - just log and continue
+          // The fallback is too aggressive for normal operation
+          console.log('Skipping offline redirect - allowing application to continue');
+          return;
           
-          showFallbackRedirect();
+          // showFallbackRedirect(); // Disabled - too aggressive
         } else {
           console.log('All dependencies loaded successfully:', dependenciesLoaded, '/', dependenciesRequired);
         }
-      }, 30000); // Increased to 30 seconds
+      }, 60000); // Increased to 60 seconds and disabled redirect
     </script>
     
     <script
