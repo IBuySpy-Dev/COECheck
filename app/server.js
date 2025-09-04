@@ -104,7 +104,9 @@ if (httpsOptions) {
     });
 } else {
     // Otherwise use HTTP (for development or when behind a load balancer that terminates SSL)
-    server = app.listen(port, '127.0.0.1', function () {
-        console.log('COECheck app listening with HTTP on 127.0.0.1:' + port);
+    // In Azure App Service we must bind to 0.0.0.0 so the platform can route traffic.
+    const host = process.env.HOST || '0.0.0.0';
+    server = app.listen(port, host, function () {
+        console.log('COECheck app listening with HTTP on ' + host + ':' + port);
     });
 }
