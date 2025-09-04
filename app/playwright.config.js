@@ -14,9 +14,13 @@ const { defineConfig, devices } = require('@playwright/test');
 // Use environment variables for configuration, with sensible defaults
 const baseURL = process.env.BASE_URL || process.env.PLAYWRIGHT_BASE_URL || (process.env.CI ? 'http://localhost:3004' : 'http://localhost:3001');
 const isCI = !!process.env.CI;
-const isDeployed = baseURL.includes('azurewebsites.net'); 
+const isDeployed = baseURL.includes('azurewebsites.net');
+// When the CI workflow has already started the server manually, set MANUAL_SERVER=true
+// to prevent Playwright from attempting to spawn a second instance (which causes EADDRINUSE).
+const manualServer = process.env.MANUAL_SERVER === 'true';
 
-module.exports = defineConfig({
+// Base config object (we'll conditionally add webServer below)
+const baseConfig = defineConfig({
   testDir: './tests/e2e',
   
   // Test execution settings
@@ -79,16 +83,19 @@ module.exports = defineConfig({
   ],
 
   // Local development server (only for local testing)
-  ...(isDeployed ? {} : {
-    webServer: {
-      command: isCI ? 'PORT=3004 node server.js' : 'node server.js',
-      url: baseURL,
-      reuseExistingServer: !isCI,
-      timeout: 120000, // 2 minutes to start server
-    }
-  })
 });
 
-// Export for external use
+// Only attach the webServer helper if we are NOT deployed and NOT using a manually started server.
+if (!isDeployed && !manualServer) {
+  baseConfig.webServer = {
+    command: isCI ? 'PORT=3004 node server.js' : 'node server.js',
+    url: baseURL,
+    reuseExistingServer: !isCI,
+    timeout: 120000
+  };
+}
+
+module.exports = baseConfig;
 module.exports.baseURL = baseURL;
 module.exports.isDeployed = isDeployed;
+module.exports.manualServer = manualServer;
