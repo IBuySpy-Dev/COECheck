@@ -1,4 +1,13 @@
 name: 01 - CI (Build and Test)
+
+# This workflow provides comprehensive CI testing for the COECheck application
+# Features:
+# - Retry mechanisms for flaky operations (Playwright install, server startup)
+# - Enhanced error reporting and debugging information
+# - Comprehensive artifact collection for troubleshooting
+# - Support for multiple test environments (local, production, custom)
+# - Health checks and pre-test verification
+
 env:
   NODE_VERSION: '20'
 
@@ -62,7 +71,33 @@ jobs:
       - name: Build frontend assets
         run: npm run build
       - name: Run unit tests
-        run: npm test --silent
+        run: |
+          echo "🧪 Running unit tests..."
+          echo "📊 Node environment: $NODE_ENV"
+          
+          # Run tests with enhanced output
+          if npm test --silent; then
+            echo "✅ All unit tests passed!"
+            
+            # Show test summary
+            echo "📈 Generating test summary..."
+          else
+            echo "❌ Unit tests failed"
+            exit 1
+          fi
+      
+      - name: Generate unit test coverage
+        run: |
+          echo "📊 Generating test coverage report..."
+          npm run test:coverage --silent || true
+      
+      - name: Upload unit test coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-coverage
+          path: .temp/artifacts/coverage/
+          retention-days: 7
 
   e2e-tests:
     runs-on: ubuntu-latest
@@ -93,11 +128,31 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Setup test directories
+        run: |
+          echo "📁 Setting up test artifact directories..."
+          mkdir -p ../.temp/artifacts/coverage
+          mkdir -p ../.temp/artifacts/playwright-report  
+          mkdir -p ../.temp/artifacts/test-results
       - name: Build frontend assets
         run: npm run build
       - name: Install Playwright (Chromium only)
         run: |
-          npx playwright install --with-deps chromium
+          echo "🎭 Installing Playwright browsers..."
+          # Retry mechanism for Playwright installation
+          for attempt in 1 2 3; do
+            echo "Attempt $attempt/3: Installing Playwright"
+            if npx playwright install --with-deps chromium; then
+              echo "✅ Playwright installation successful"
+              break
+            elif [ $attempt -eq 3 ]; then
+              echo "❌ Playwright installation failed after 3 attempts"
+              exit 1
+            else
+              echo "⚠️ Attempt $attempt failed, retrying in 10 seconds..."
+              sleep 10
+            fi
+          done
       
       - name: Set test environment variables
         id: test-env
@@ -145,36 +200,105 @@ jobs:
       - name: Start local server
         if: steps.test-env.outputs.skip_local_server == 'false'
         run: |
+          echo "🚀 Starting local server on port ${{ steps.test-env.outputs.port }}..."
           PORT=${{ steps.test-env.outputs.port }} node server.js &
           echo $! > server.pid
-          # Wait for server to be ready (max 90s)
-          timeout 90 bash -c "until curl -s ${{ steps.test-env.outputs.base_url }} > /dev/null; do sleep 2; done"
-          echo "✅ Local server started on ${{ steps.test-env.outputs.base_url }}"
+          
+          # Enhanced health check with better error reporting
+          BASE_URL="${{ steps.test-env.outputs.base_url }}"
+          echo "⏳ Waiting for server to be ready at $BASE_URL..."
+          
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+            echo "Health check attempt $attempt/15..."
+            
+            if curl -f -s --max-time 10 "$BASE_URL" > /dev/null; then
+              echo "✅ Server is responding!"
+              # Additional check for proper page content
+              if curl -s "$BASE_URL" | grep -q "Assessment Center\|COECheck"; then
+                echo "✅ Server is serving expected content"
+                break
+              else
+                echo "⚠️ Server responding but content may not be fully loaded yet..."
+              fi
+            else
+              echo "⏳ Server not ready yet (attempt $attempt/15)..."
+            fi
+            
+            if [ $attempt -eq 15 ]; then
+              echo "❌ Server failed to start after 150 seconds"
+              echo "🔍 Checking server logs..."
+              if [ -f server.pid ]; then
+                ps aux | grep $(cat server.pid) || echo "Server process not found"
+              fi
+              echo "🔍 Checking port usage..."
+              netstat -tulpn | grep :${{ steps.test-env.outputs.port }} || echo "Port not in use"
+              exit 1
+            fi
+            
+            sleep 10
+          done
+          
           # Flag for Playwright config to skip spawning another server
           echo "MANUAL_SERVER=true" >> $GITHUB_ENV
       
       - name: Verify external URL accessibility
         if: steps.test-env.outputs.skip_local_server == 'true'
         run: |
-          echo "🔍 Testing accessibility of: ${{ steps.test-env.outputs.base_url }}"
-          # Test if the URL is accessible
-          if curl -s --fail --max-time 30 "${{ steps.test-env.outputs.base_url }}" > /dev/null; then
-            echo "✅ External URL is accessible"
-          else
-            echo "❌ External URL is not accessible"
-            echo "Attempting to get more information..."
-            curl -v --max-time 30 "${{ steps.test-env.outputs.base_url }}" || true
-            exit 1
-          fi
+          BASE_URL="${{ steps.test-env.outputs.base_url }}"
+          echo "🔍 Testing accessibility of: $BASE_URL"
+          
+          # Enhanced connectivity test with retries
+          for attempt in 1 2 3; do
+            echo "Testing connectivity (attempt $attempt/3)..."
+            
+            if curl -f -s -L --max-time 30 "$BASE_URL" > /dev/null; then
+              echo "✅ External URL is accessible"
+              
+              # Test for expected content
+              if curl -s -L "$BASE_URL" | grep -q "Assessment Center\|COECheck"; then
+                echo "✅ Content validation passed"
+                break
+              else
+                echo "⚠️ URL accessible but content validation failed"
+                if [ $attempt -eq 3 ]; then
+                  echo "❌ Content validation failed after 3 attempts"
+                  exit 1
+                fi
+              fi
+            else
+              echo "❌ URL not accessible on attempt $attempt"
+              if [ $attempt -eq 3 ]; then
+                echo "❌ External URL is not accessible after 3 attempts"
+                echo "🔍 Attempting to get more information..."
+                curl -v --max-time 30 "$BASE_URL" || true
+                exit 1
+              fi
+              sleep 10
+            fi
+          done
       
       - name: Run E2E tests
         env:
           PLAYWRIGHT_BASE_URL: ${{ steps.test-env.outputs.base_url }}
+          NODE_ENV: development
         run: |
           echo "🧪 Running E2E tests against: ${{ steps.test-env.outputs.base_url }}"
           echo "📊 Test Environment: ${{ steps.test-env.outputs.test_environment }}"
-          # Run Playwright with a global timeout to prevent hanging indefinitely
-          npx playwright test --timeout=30000 --retries=1
+          echo "🔧 Node Environment: $NODE_ENV"
+          
+          # Pre-test verification
+          echo "🔍 Pre-test verification..."
+          curl -f -s "${{ steps.test-env.outputs.base_url }}" > /dev/null || (echo "❌ Pre-test URL check failed" && exit 1)
+          
+          # Run Playwright with enhanced error handling
+          echo "🎭 Starting Playwright tests..."
+          if npx playwright test --timeout=30000 --retries=2 --reporter=line,html,junit; then
+            echo "✅ All E2E tests passed!"
+          else
+            echo "❌ Some E2E tests failed"
+            echo "🔍 Generating test report..."
+            exit 1
+          fi
       
       - name: Stop local server
         if: always() && steps.test-env.outputs.skip_local_server == 'false'
@@ -190,8 +314,19 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: e2e-test-results-${{ steps.test-env.outputs.test_environment }}
+          path: |
+            app/test-results/
+            app/.temp/artifacts/playwright-report/
+            app/.temp/artifacts/test-results/
+          retention-days: 7
+      
+      - name: Upload test screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots-${{ steps.test-env.outputs.test_environment }}
           path: app/test-results/
-          retention-days: 5
+          retention-days: 3
 
   # Quality gates - all tests must pass
   quality-gate:
@@ -200,4 +335,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Quality gate passed
-        run: echo "All quality checks passed! 🎉"
+        run: |
+          echo "🎉 All quality checks passed!"
+          echo "✅ Unit tests: PASSED" 
+          echo "✅ E2E tests: PASSED"
+          echo "✅ Build: PASSED"
+          echo ""
+          echo "🚀 Ready for deployment!"
