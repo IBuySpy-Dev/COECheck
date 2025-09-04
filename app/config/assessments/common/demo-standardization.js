@@ -2,6 +2,10 @@
  * Schema Standardization Demo
  * Demonstrates migration and validation tools
  * 
+ * DEMO/DEVELOPMENT SCRIPT ONLY - NOT FOR PRODUCTION USE
+ * This script contains console logging with emoji for demonstration purposes.
+ * It is intended to be run manually for testing and demonstration.
+ * 
  * Usage: node demo-standardization.js
  */
 

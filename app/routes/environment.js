@@ -1,5 +1,6 @@
 var express = require('express');
 var router = express.Router();
+const { logger, withReq } = require('../utility/logger');
 
 /* GET environment configuration */
 // Anonymous route, since the AzureAD ClientID is necessary to establish ADAL
@@ -35,20 +36,20 @@ router.get('/', function (req, res) {
         data.appinsights_instrumentationkey = process.env.APPINSIGHTS_INSTRUMENTATIONKEY;
     }
 
-    // Log environment configuration for debugging
-    console.log('🌍 Environment API called:', {
-        timestamp: new Date().toISOString(),
-        nodeEnv: process.env.NODE_ENV,
-        hasAADClientId: !!process.env.AAD_CLIENT_ID,
-        hasAADTenantId: !!(process.env.AAD_TENANT_ID || process.env.TENANT_ID),
-        hasAppInsights: !!process.env.APPINSIGHTS_INSTRUMENTATIONKEY,
-        userAgent: req.get('User-Agent'),
-        data: {
-            ...data,
-            aad_client_id: data.aad_client_id ? 'Present' : 'Missing',
-            aad_tenant_id: data.aad_tenant_id ? 'Present' : 'Missing'
-        }
-    });
+    // Log environment configuration for debugging in development
+    if (process.env.NODE_ENV === 'development') {
+        logger.debug('Environment API called', withReq(req, {
+            nodeEnv: process.env.NODE_ENV,
+            hasAADClientId: !!process.env.AAD_CLIENT_ID,
+            hasAADTenantId: !!(process.env.AAD_TENANT_ID || process.env.TENANT_ID),
+            hasAppInsights: !!process.env.APPINSIGHTS_INSTRUMENTATIONKEY,
+            userAgent: req.get('User-Agent'),
+            configPresence: {
+                aad_client_id: data.aad_client_id ? 'Present' : 'Missing',
+                aad_tenant_id: data.aad_tenant_id ? 'Present' : 'Missing'
+            }
+        }));
+    }
 
     // Return data 
     res.json(data);

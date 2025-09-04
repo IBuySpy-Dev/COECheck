@@ -2,25 +2,29 @@
 // Provides authenticated user information including roles for RBAC
 const express = require('express');
 const router = express.Router();
+const { logger, withReq } = require('../utility/logger');
 
 // Get current user information
 router.get('/', (req, res) => {
-    console.log('🔐 User API: Request for user information');
+    logger.debug('User API: Request for user information', withReq(req));
     
     // Check if user is authenticated
     if (!req.user) {
-        console.log('🔐 User API: No authenticated user found');
+        logger.warn('User API: No authenticated user found', withReq(req));
         return res.status(401).json({ 
             error: 'Not authenticated',
             message: 'User must be authenticated to access this endpoint'
         });
     }
     
-    console.log('🔐 User API: Authenticated user found:', {
-        displayName: req.user.displayName,
-        upn: req.user._json?.upn || req.user.emails?.[0]?.value,
-        roles: req.user.roles || req.user._json?.roles || []
-    });
+    // Log user details in development only
+    if (process.env.NODE_ENV === 'development') {
+        logger.debug('User API: Authenticated user found', withReq(req, {
+            displayName: req.user.displayName,
+            upn: req.user._json?.upn || req.user.emails?.[0]?.value,
+            rolesCount: (req.user.roles || req.user._json?.roles || []).length
+        }));
+    }
     
     // Extract user information
     const userInfo = {
@@ -36,14 +40,17 @@ router.get('/', (req, res) => {
         }
     };
     
-    // Log the response for debugging
-    console.log('🔐 User API: Sending user information:', {
-        id: userInfo.id,
-        displayName: userInfo.displayName,
-        upn: userInfo.upn,
-        rolesCount: userInfo.roles.length,
-        roles: userInfo.roles
-    });
+    // Log the response for debugging in development only
+    if (process.env.NODE_ENV === 'development') {
+        logger.debug('User API: Sending user information', withReq(req, {
+            id: userInfo.id,
+            displayName: userInfo.displayName,
+            upn: userInfo.upn,
+            rolesCount: userInfo.roles.length
+        }));
+    }
+    
+    res.json(userInfo);
     
     res.json(userInfo);
 });
