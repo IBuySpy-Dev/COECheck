@@ -1,5 +1,6 @@
 // Role-based authorization middleware for API endpoints
 // Provides middleware functions to check user roles and permissions
+const { logger, withReq } = require('../utility/logger');
 
 // App role definitions (must match Azure AD app registration)
 const APP_ROLES = {
@@ -40,20 +41,20 @@ function getUserRoles(req) {
  */
 function requireRoles(requiredRoles) {
     return function(req, res, next) {
-        console.log('🔐 Authorization: Checking roles for endpoint:', req.originalUrl);
+        logger.debug(' Authorization: Checking roles for endpoint:', req.originalUrl);
         
         // Get user roles
         const userRoles = getUserRoles(req);
         
-        console.log('🔐 Authorization: User roles:', userRoles);
-        console.log('🔐 Authorization: Required roles:', requiredRoles);
+        logger.debug(' Authorization: User roles:', userRoles);
+        logger.debug(' Authorization: Required roles:', requiredRoles);
         
         // Check if user has any of the required roles
         if (hasAnyRole(userRoles, requiredRoles)) {
-            console.log('🔐 Authorization: Access granted');
+            logger.debug(' Authorization: Access granted');
             return next();
         } else {
-            console.log('🔐 Authorization: Access denied - insufficient roles');
+            logger.debug(' Authorization: Access denied - insufficient roles');
             return res.status(403).json({
                 error: 'Insufficient permissions',
                 message: 'User does not have the required role(s) to access this resource',
@@ -87,32 +88,32 @@ function requireReader(req, res, next) {
  * Specific permission checks
  */
 function canCreateAssessment(req, res, next) {
-    console.log('🔐 Authorization: Checking assessment creation permission');
+    logger.debug(' Authorization: Checking assessment creation permission');
     return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR])(req, res, next);
 }
 
 function canEditAssessment(req, res, next) {
-    console.log('🔐 Authorization: Checking assessment edit permission');
+    logger.debug(' Authorization: Checking assessment edit permission');
     return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR])(req, res, next);
 }
 
 function canDeleteAssessment(req, res, next) {
-    console.log('🔐 Authorization: Checking assessment delete permission');
+    logger.debug(' Authorization: Checking assessment delete permission');
     return requireRoles([APP_ROLES.ADMIN])(req, res, next);
 }
 
 function canViewAssessment(req, res, next) {
-    console.log('🔐 Authorization: Checking assessment view permission');
+    logger.debug(' Authorization: Checking assessment view permission');
     return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR, APP_ROLES.READER])(req, res, next);
 }
 
 function canManageUsers(req, res, next) {
-    console.log('🔐 Authorization: Checking user management permission');
+    logger.debug(' Authorization: Checking user management permission');
     return requireRoles([APP_ROLES.ADMIN])(req, res, next);
 }
 
 function canExportData(req, res, next) {
-    console.log('🔐 Authorization: Checking data export permission');
+    logger.debug(' Authorization: Checking data export permission');
     return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR])(req, res, next);
 }
 
