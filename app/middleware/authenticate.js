@@ -1,14 +1,17 @@
 // This module provides a compatible authentication middleware that works in both development and production
 const passport = require('passport');
 const BearerStrategy = require('passport-azure-ad').BearerStrategy;
+const { logger } = require('../utility/logger');
 
 // Load configuration
 const tenantId = process.env.AAD_TENANT_ID;
 const clientId = process.env.AAD_CLIENT_ID;
 
-console.log('🔐 Auth middleware loading with environment:', process.env.NODE_ENV);
-console.log('🔐 Tenant ID configured:', !!tenantId);
-console.log('🔐 Client ID configured:', !!clientId);
+logger.info('Auth middleware loading', {
+    environment: process.env.NODE_ENV,
+    hasTenantId: !!tenantId,
+    hasClientId: !!clientId
+});
 
 // App role definitions (must match Azure AD app registration)
 const APP_ROLES = {
@@ -19,7 +22,7 @@ const APP_ROLES = {
 
 // Configure Azure AD Bearer Strategy for production
 if (process.env.NODE_ENV === 'production' && tenantId && clientId) {
-    console.log('🔐 Configuring OAuth Bearer strategy for production...');
+    logger.info('Configuring OAuth Bearer strategy for production');
     
     const options = {
         identityMetadata: `https://login.microsoftonline.com/${tenantId}/v2.0/.well-known/openid_configuration`,
@@ -32,7 +35,9 @@ if (process.env.NODE_ENV === 'production' && tenantId && clientId) {
     };
 
     passport.use('oauth-bearer', new BearerStrategy(options, (token, done) => {
-        console.log('🔐 Bearer strategy: token received for user:', token.upn || token.preferred_username);
+        logger.info('Bearer strategy: token received', {
+            upn: token.upn || token.preferred_username
+        });
         
         // Extract app roles from token
         const userRoles = extractUserRoles(token);
