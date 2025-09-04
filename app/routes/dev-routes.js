@@ -1,16 +1,15 @@
 // This file implements route handlers that bypass authentication in development mode
 const express = require('express');
-const path = require('path');
+const paths = require('../utility/paths');
 const fs = require('fs');
+
 
 console.log('Using development routes with no authentication');
 
 // Assessment APIs - Skip authentication in development
 function getAssessments(req, res) {
     try {
-        const path = require('path');
-        const fs = require('fs');
-        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
+        const assessmentsPath = paths.config('documents', 'coecheck', 'data', 'assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -31,10 +30,8 @@ function getAssessments(req, res) {
 function getMyAssessments(req, res) {
     try {
         const upn = req.body.upn;
-        const path = require('path');
-        const fs = require('fs');
-        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
-        const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+        const assessmentsPath = paths.config('documents', 'coecheck', 'data', 'assessments.json');
+        const assessmentTypesPath = paths.config('documents', 'coecheck', 'data', 'assessment-types.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -93,9 +90,7 @@ function getMyAssessments(req, res) {
 function getAssessment(req, res) {
     try {
         const assessmentId = req.params.id;
-        const path = require('path');
-        const fs = require('fs');
-        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
+        const assessmentsPath = paths.config('documents', 'coecheck', 'data', 'assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -120,9 +115,7 @@ function getAssessment(req, res) {
 function getGroupAssessments(req, res) {
     try {
         const groupName = req.params.name;
-        const path = require('path');
-        const fs = require('fs');
-        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
+        const assessmentsPath = paths.config('documents', 'coecheck', 'data', 'assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -145,9 +138,7 @@ function getGroupAssessments(req, res) {
 function getGroups(req, res) {
     try {
         // In development mode, serve the local groups.json file
-        const path = require('path');
-        const fs = require('fs');
-        const groupsPath = path.join(__dirname, '../config/documents/coecheck/data/groups.json');
+        const groupsPath = paths.config('documents', 'coecheck', 'data', 'groups.json');
         
         if (fs.existsSync(groupsPath)) {
             const groupsData = fs.readFileSync(groupsPath, 'utf8');
@@ -172,9 +163,9 @@ function addGroup(req, res) {
             return res.status(400).json({ error: 'Group name is required' });
         }
         
-        const path = require('path');
-        const fs = require('fs');
-        const groupsPath = path.join(__dirname, '../config/documents/coecheck/data/groups.json');
+        
+        
+        const groupsPath = paths.config('documents', 'coecheck', 'data', 'groups.json');
         
         // Read existing groups
         let groups = [];
@@ -215,7 +206,7 @@ function addGroup(req, res) {
 function getSchema(req, res) {
     try {
         const assessmentType = req.params.assessmentType || 'coecheck'; // Default to coecheck
-        const schemaPath = path.join(__dirname, `../config/assessments/${assessmentType}/schemas/schema.json`);
+        const schemaPath = paths.config('assessments', assessmentType, 'schemas', 'schema.json');
         
         console.log('Schema request for assessment type:', assessmentType);
         console.log('Schema path:', schemaPath);
@@ -227,7 +218,7 @@ function getSchema(req, res) {
         } else {
             console.warn('Schema not found for assessment type:', assessmentType, 'at path:', schemaPath);
             // Fallback to default coecheck schema
-            const fallbackPath = path.join(__dirname, '../config/assessments/coecheck/schemas/schema.json');
+            const fallbackPath = paths.config('assessments', 'coecheck', 'schemas', 'schema.json');
             if (fs.existsSync(fallbackPath)) {
                 const schemaData = fs.readFileSync(fallbackPath, 'utf8');
                 const schema = JSON.parse(schemaData);
@@ -245,7 +236,7 @@ function getSchema(req, res) {
 // A basic placeholder for assessments route
 function getAssessments(req, res) {
     try {
-        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
+        const assessmentsPath = paths.config('documents', 'coecheck', 'data', 'assessments.json');
         
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -266,7 +257,7 @@ function getAssessments(req, res) {
 // Get assessments for a specific user (development mode)
 function getMyAssessments(req, res) {
     try {
-        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
+        const assessmentsPath = paths.config('documents', 'coecheck', 'data', 'assessments.json');
 
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
@@ -297,7 +288,7 @@ function createAssessment(req, res) {
         }
 
         // Read existing assessments
-        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
+        const assessmentsPath = paths.config('documents', 'coecheck', 'data', 'assessments.json');
         let assessments = [];
         
         if (fs.existsSync(assessmentsPath)) {
@@ -334,9 +325,9 @@ function editGroup(req, res) {
             return res.status(400).json({ error: 'Group name is required' });
         }
         
-        const path = require('path');
-        const fs = require('fs');
-        const groupsPath = path.join(__dirname, '../config/documents/coecheck/data/groups.json');
+        
+        
+        const groupsPath = paths.config('documents', 'coecheck', 'data', 'groups.json');
         
         // Read existing groups
         let groups = [];
@@ -416,7 +407,7 @@ function getHelp(req, res) {
 // Assessment Types APIs - Development mode
 function getAssessmentTypes(req, res) {
     try {
-        const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+        const assessmentTypesPath = paths.config('documents', 'coecheck', 'data', 'assessment-types.json');
         
         if (fs.existsSync(assessmentTypesPath)) {
             const assessmentTypesData = fs.readFileSync(assessmentTypesPath, 'utf8');
@@ -463,7 +454,7 @@ function getAssessmentTypes(req, res) {
 
 function getAvailableAssessmentTypes(req, res) {
     try {
-        const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+        const assessmentTypesPath = paths.config('documents', 'coecheck', 'data', 'assessment-types.json');
         
         if (fs.existsSync(assessmentTypesPath)) {
             const assessmentTypesData = fs.readFileSync(assessmentTypesPath, 'utf8');
@@ -481,7 +472,7 @@ function getAvailableAssessmentTypes(req, res) {
 
 function getDefaultAssessmentType(req, res) {
     try {
-        const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+        const assessmentTypesPath = paths.config('documents', 'coecheck', 'data', 'assessment-types.json');
         
         if (fs.existsSync(assessmentTypesPath)) {
             const assessmentTypesData = fs.readFileSync(assessmentTypesPath, 'utf8');

@@ -1,3 +1,4 @@
+const path = require('path');
 describe('NewAssessmentController', () => {
   let $scope, $http, $rootScope, $window, $location, $log, AssessmentTypeFactory, SchemaFactory, AssessmentFactory, BootstrapModal, $uibModal, controller;
 
@@ -129,7 +130,7 @@ describe('NewAssessmentController', () => {
     };
 
   // Load the controller file (registers with angular; not used directly in this unit test)
-  require('../../../app/public/app/assessments/new/new-assessment.controller.js');
+  require(path.resolve(__dirname, '../../../app/public/app/assessments/new/new-assessment.controller.js'));
 
   // Create controller instance (simulate Angular DI)
   const NewAssessmentController = function($scope, $http, $rootScope, $window, $location, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal) {

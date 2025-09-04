@@ -1,3 +1,4 @@
+const path = require('path');
 describe('SchemaFactory', () => {
   let $http, $log, SchemaFactory;
 
@@ -15,7 +16,7 @@ describe('SchemaFactory', () => {
     };
 
     // Load the factory file
-    require('../../../app/public/app/data/schema.factory.js');
+    require(path.resolve(__dirname, '../../../app/public/app/data/schema.factory.js'));
 
     // Create factory instance (simulate Angular DI)
     SchemaFactory = function($http, $log) {

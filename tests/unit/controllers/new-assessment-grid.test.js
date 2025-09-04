@@ -1,3 +1,4 @@
+const path = require('path');
 describe('NewAssessmentController - Assessment Grid Functionality', () => {
   let $scope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, $uibModal, $q, $rootScope;
 

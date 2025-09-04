@@ -1,3 +1,4 @@
+const path = require('path');
 describe('NewAssessmentController - Score Calculation on Submit', () => {
   let $scope, $location, $log, AssessmentFactory, ScoringService, controller;
 

@@ -3,7 +3,7 @@ const router = express.Router();
 const authenticate = require('../middleware/authenticate');
 const CosmosConnectionManager = require('../config/cosmos-connection-manager');
 const { v4: uuidv4 } = require('uuid');
-const path = require('path');
+const paths = require('../utility/paths');
 const fs = require('fs');
 
 const cosmosManager = new CosmosConnectionManager();
@@ -14,7 +14,7 @@ const ASSESSMENT_VERSIONS_COLLECTION = 'AssessmentVersions';
 const ASSESSMENT_ANALYTICS_COLLECTION = 'AssessmentAnalytics';
 
 // Path to assessment types data file for development
-const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+const assessmentTypesPath = paths.config('documents', 'coecheck', 'data', 'assessment-types.json');
 
 // Helper function to read assessment types from file (development mode)
 function readAssessmentTypesFromFile() {

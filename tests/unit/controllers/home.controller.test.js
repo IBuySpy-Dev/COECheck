@@ -1,3 +1,4 @@
+const path = require('path');
 describe('HomeController', () => {
   let $scope, $http, $rootScope, $location, $log, AssessmentFactory, controller;
 

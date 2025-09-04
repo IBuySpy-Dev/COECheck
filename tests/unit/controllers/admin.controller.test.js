@@ -1,3 +1,4 @@
+const path = require('path');
 describe('AdminController', () => {
   let $scope, $log, $http, $location, $uibModal, AssessmentFactory, GroupFactory, controller;
 

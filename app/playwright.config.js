@@ -1,5 +1,6 @@
 // @ts-check
 const { defineConfig, devices } = require('@playwright/test');
+const paths = require('./utility/paths');
 
 /**
  * Unified Playwright Test Configuration
@@ -32,12 +33,12 @@ const baseConfig = defineConfig({
   // Reporting
   reporter: [
     ['line'],
-    ['html', { open: 'never', outputFolder: '../.temp/artifacts/playwright-report' }],
-    ['junit', { outputFile: '../.temp/artifacts/test-results/junit.xml' }]
+    ['html', { open: 'never', outputFolder: paths.tempArtifacts('playwright-report') }],
+    ['junit', { outputFile: paths.tempArtifacts('test-results', 'junit.xml') }]
   ],
   
   // Output directory for test artifacts
-  outputDir: '../.temp/artifacts/test-results',
+  outputDir: paths.tempArtifacts('test-results'),
   
   // Global timeouts
   timeout: isDeployed ? 60000 : 30000, // Longer timeout for deployed tests

@@ -1,3 +1,4 @@
+const path = require('path');
 describe('HelpController', () => {
   let $scope, $log, $http, DocumentationFactory, controller;
 

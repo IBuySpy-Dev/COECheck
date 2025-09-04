@@ -1,3 +1,4 @@
+const path = require('path');
 describe('HomeController UI Components', () => {
   let $scope, $location, $log, $http, $rootScope, AssessmentFactory, controller;
 

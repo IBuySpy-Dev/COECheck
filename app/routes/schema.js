@@ -1,7 +1,7 @@
 var express = require('express');
 var router = express.Router();
 var authenticate = require('../middleware/authenticate');
-var path = require('path');
+var paths = require('../utility/paths');
 var fs = require('fs');
 
 // setup DocDB
@@ -52,13 +52,13 @@ module.exports = router;
 // Helper: serve local schema file with coecheck fallback
 function serveLocalSchema(res, assessmentType) {
     try {
-        var schemaPath = path.join(__dirname, `../config/assessments/${assessmentType}/schemas/schema.json`);
+        var schemaPath = paths.config('assessments', assessmentType, 'schemas', 'schema.json');
         if (fs.existsSync(schemaPath)) {
             var schemaData = fs.readFileSync(schemaPath, 'utf8');
             return res.json(JSON.parse(schemaData));
         }
         // Fallback to coecheck schema
-        var fallbackPath = path.join(__dirname, '../config/assessments/coecheck/schemas/schema.json');
+        var fallbackPath = paths.config('assessments', 'coecheck', 'schemas', 'schema.json');
         if (fs.existsSync(fallbackPath)) {
             var fallbackData = fs.readFileSync(fallbackPath, 'utf8');
             return res.json(JSON.parse(fallbackData));

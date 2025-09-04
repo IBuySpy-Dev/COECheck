@@ -1,3 +1,4 @@
+const path = require('path');
 describe('DocumentationFactory', () => {
   let $http, $log, DocumentationFactory;
 
@@ -15,7 +16,7 @@ describe('DocumentationFactory', () => {
     };
 
     // Load the factory file
-    require('../../../app/public/app/data/documentation.factory.js');
+    require(path.resolve(__dirname, '../../../app/public/app/data/documentation.factory.js'));
 
     // Create factory instance (simulate Angular DI)
     DocumentationFactory = function($http, $log) {

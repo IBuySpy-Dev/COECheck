@@ -1,3 +1,4 @@
+const path = require('path');
 // Test the transform score filter directly - matching actual implementation
 describe('TransformScore Filter Integration Test', () => {
   let transformScoreFilter;

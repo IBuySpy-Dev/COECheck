@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const path = require('path');
+const paths = require('../utility/paths');
 const fs = require('fs');
 const authenticate = require('../middleware/authenticate');
 const CosmosConnectionManager = require('../config/cosmos-connection-manager');
@@ -18,7 +18,7 @@ function loadUIWithExtends(filePath) {
     // Check if this UI extends a common component
     if (uiData.extends) {
       const extendsPath = uiData.extends.replace('/common/ui/', '../config/assessments/common/ui/');
-      const commonPath = path.join(__dirname, extendsPath);
+      const commonPath = paths.fromAppRoot(extendsPath);
       
       if (fs.existsSync(commonPath)) {
         const commonData = fs.readFileSync(commonPath, 'utf8');
@@ -51,21 +51,21 @@ router.get('/:pageKey', async (req, res) => {
     // In development mode, try local files first
     if (process.env.NODE_ENV === 'development') {
       // Try config documents first (COECheck)
-      const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);
+      const configFilePath = paths.config('assessments', 'coecheck', 'ui', `${pageKey}-ui.json`);
       if (fs.existsSync(configFilePath)) {
         const uiData = loadUIWithExtends(configFilePath);
         if (uiData) return res.json(uiData);
       }
       
       // Try GitHub Skills assessment
-      const ghSkillsPath = path.join(__dirname, `../config/assessments/ghskills/ui/${pageKey}-ui.json`);
+      const ghSkillsPath = paths.config('assessments', 'ghskills', 'ui', `${pageKey}-ui.json`);
       if (fs.existsSync(ghSkillsPath)) {
         const uiData = loadUIWithExtends(ghSkillsPath);
         if (uiData) return res.json(uiData);
       }
       
       // Then try the public app directory (legacy)
-      const filePath = path.join(__dirname, `../public/app/${pageKey}/${pageKey}-ui.json`);
+      const filePath = paths.publicDir('app', pageKey, `${pageKey}-ui.json`);
       if (fs.existsSync(filePath)) {
         const uiData = loadUIWithExtends(filePath);
         if (uiData) return res.json(uiData);
@@ -87,20 +87,20 @@ router.get('/:pageKey', async (req, res) => {
     }
     
     // Fallback to local files if not found in Cosmos
-    const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);
+    const configFilePath = paths.config('assessments', 'coecheck', 'ui', `${pageKey}-ui.json`);
     if (fs.existsSync(configFilePath)) {
       const uiData = loadUIWithExtends(configFilePath);
       if (uiData) return res.json(uiData);
     }
     
     // Try GitHub Skills assessment
-    const ghSkillsPath = path.join(__dirname, `../config/assessments/ghskills/ui/${pageKey}-ui.json`);
+    const ghSkillsPath = paths.config('assessments', 'ghskills', 'ui', `${pageKey}-ui.json`);
     if (fs.existsSync(ghSkillsPath)) {
       const uiData = loadUIWithExtends(ghSkillsPath);
       if (uiData) return res.json(uiData);
     }
 
-    const filePath = path.join(__dirname, `../public/app/${pageKey}/${pageKey}-ui.json`);
+    const filePath = paths.publicDir('app', pageKey, `${pageKey}-ui.json`);
     if (fs.existsSync(filePath)) {
       const uiData = loadUIWithExtends(filePath);
       if (uiData) return res.json(uiData);
@@ -113,19 +113,19 @@ router.get('/:pageKey', async (req, res) => {
     // In case of any error, try fallback to local files
     const pageKey = req.params.pageKey;
     try {
-      const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);
+      const configFilePath = paths.config('assessments', 'coecheck', 'ui', `${pageKey}-ui.json`);
       if (fs.existsSync(configFilePath)) {
         const uiData = loadUIWithExtends(configFilePath);
         if (uiData) return res.json(uiData);
       }
       
-      const ghSkillsPath = path.join(__dirname, `../config/assessments/ghskills/ui/${pageKey}-ui.json`);
+      const ghSkillsPath = paths.config('assessments', 'ghskills', 'ui', `${pageKey}-ui.json`);
       if (fs.existsSync(ghSkillsPath)) {
         const uiData = loadUIWithExtends(ghSkillsPath);
         if (uiData) return res.json(uiData);
       }
       
-      const filePath = path.join(__dirname, `../public/app/${pageKey}/${pageKey}-ui.json`);
+      const filePath = paths.publicDir('app', pageKey, `${pageKey}-ui.json`);
       if (fs.existsSync(filePath)) {
         const uiData = loadUIWithExtends(filePath);
         if (uiData) return res.json(uiData);

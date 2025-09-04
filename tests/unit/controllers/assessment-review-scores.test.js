@@ -1,3 +1,4 @@
+const path = require('path');
 describe('AssessmentReviewController - Score Display', () => {
   let $scope, $filter, controller;
 

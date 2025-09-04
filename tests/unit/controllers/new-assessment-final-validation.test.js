@@ -1,3 +1,4 @@
+const path = require('path');
 /**
  * Final Validation Test - New Assessment Grid Functionality
  * This test validates that the assessment grid display issue has been completely resolved

@@ -1,3 +1,4 @@
+const path = require('path');
 /**
  * Test for Blank Assessment Prevention
  * Validates that assessments cannot be submitted without any selections
@@ -113,7 +114,7 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
     };
 
     // Import and instantiate the controller
-    const NewAssessmentController = require('../../../app/public/app/assessments/new/new-assessment.controller.js');
+    const NewAssessmentController = require(path.resolve(__dirname, '../../../app/public/app/assessments/new/new-assessment.controller.js'));
     controller = new NewAssessmentController(
       $scope,
       $http,

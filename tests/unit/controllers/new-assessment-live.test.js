@@ -1,3 +1,4 @@
+const path = require('path');
 describe('NewAssessmentController - Live Integration Test', () => {
   let $scope, $window, $location, $log, GroupFactory, SchemaFactory, AssessmentFactory, $uibModal;
 

@@ -1,3 +1,4 @@
+const path = require('path');
 describe('LoginController', () => {
   let $scope, msalAuthService, controller;
 
@@ -10,7 +11,7 @@ describe('LoginController', () => {
     };
 
     // Load the controller file
-    require('../../../app/public/app/login/login.controller.js');
+    require(path.resolve(__dirname, '../../../app/public/app/login/login.controller.js'));
 
     // Create controller instance (simulate Angular DI)
     const LoginController = function($scope, msalAuthService) {

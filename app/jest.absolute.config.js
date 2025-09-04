@@ -1,22 +1,22 @@
-const path = require('path');
+const paths = require('./utility/paths');
 
 module.exports = {
   testEnvironment: 'jsdom',
-  setupFilesAfterEnv: [path.join(__dirname, '..', 'tests', 'config', 'setup.js')],
+  setupFilesAfterEnv: [paths.tests('config', 'setup.js')],
   testMatch: [
-    path.join(__dirname, '..', 'tests', 'unit', '**', '*.test.js'),
-    path.join(__dirname, '..', 'tests', 'integration', '**', '*.test.js')
+    paths.tests('unit', '**', '*.test.js'),
+    paths.tests('integration', '**', '*.test.js')
   ],
   testPathIgnorePatterns: [
-    path.join(__dirname, '..', 'tests', 'ui'),
-    path.join(__dirname, '..', 'tests', 'config', 'setup.js')
+    paths.tests('ui'),
+    paths.tests('config', 'setup.js')
   ],
   collectCoverageFrom: [
     'public/app/**/*.js',
     '!public/app/**/*.min.js',
     '!public/lib/**/*.js'
   ],
-  coverageDirectory: path.join(__dirname, '..', '.temp', 'artifacts', 'coverage'),
+  coverageDirectory: paths.tempArtifacts('coverage'),
   coverageReporters: ['text', 'lcov', 'html'],
   globals: {
     'angular': {},

@@ -1,3 +1,4 @@
+const path = require('path');
 describe('NewAssessmentController', () => {
   let $scope, $http, $rootScope, $window, $location, $log, controller;
   let GroupFactory, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal;
@@ -76,7 +77,7 @@ describe('NewAssessmentController', () => {
     };
 
     // Load the controller file
-    require('../../../app/public/app/assessments/new/new-assessment.controller.js');
+    require(path.resolve(__dirname, '../../../app/public/app/assessments/new/new-assessment.controller.js'));
   });
 
   test('should be able to instantiate controller', () => {

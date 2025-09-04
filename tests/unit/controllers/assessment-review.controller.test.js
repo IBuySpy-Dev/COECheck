@@ -1,3 +1,4 @@
+const path = require('path');
 describe('AssessmentReviewController', () => {
   let $scope, $log, $routeParams, $window, $location, $http, SchemaFactory, AssessmentFactory, controller;
 
