@@ -8,26 +8,11 @@
     HomeController.$inject = ['$scope', '$http', '$rootScope', '$location', '$filter', 'AssessmentFactory', 'rbacService'];
 
     function HomeController($scope, $http, $rootScope, $location, $filter, AssessmentFactory, rbacService) {
-        console.log('🔥 URGENT: HomeController activated - IMMEDIATE CALL');
-        console.log('🔥 URGENT: All dependencies injected successfully');
-        console.log('🔥 URGENT: $scope available:', !!$scope);
-        console.log('🔥 URGENT: $http available:', !!$http);
-        
         $scope.ui = {};
         $scope.loading = true;
         $scope.error = null;
         $scope.assessments = [];
         $scope.rbac = {}; // Expose RBAC info to view
-
-        console.log('🔥 URGENT: About to call activate() function');
-        
-        // IMMEDIATE SERVER TEST - Call API right away to confirm controller is executing
-        console.log('🔥 URGENT: Making immediate test API call to confirm controller execution');
-        $http.get('/api/ui/home').then(function(response) {
-            console.log('🔥 SUCCESS: HomeController executed and API call successful', response.data);
-        }).catch(function(error) {
-            console.log('🔥 ERROR: HomeController API call failed', error);
-        });
         
         // Initialize controller
         activate();
