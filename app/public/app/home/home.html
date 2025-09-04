@@ -31,9 +31,14 @@
               ng-click="navigate('new')"
               class="btn btn-primary btn-lg"
               role="button"
+              ng-if="rbac.canCreate"
             >
               <i class="fa fa-plus"></i> {{ui.actions.newAssessmentLink.text}}
             </a>
+            <div ng-if="!rbac.canCreate" class="alert alert-info">
+              <i class="fa fa-info-circle"></i> 
+              You have read-only access. Contact an administrator to create new assessments.
+            </div>
           </div>
         </div>
       </div>
