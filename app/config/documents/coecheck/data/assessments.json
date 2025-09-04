@@ -2426,5 +2426,234 @@
       "business_acumen": 0
     },
     "id": "09e538b9-cb11-4269-b7cb-f61e269b4b62"
+  },
+  {
+    "assessment": {
+      "sentinel": {
+        "value": 100,
+        "description": "Basic SIEM deployment and security monitoring",
+        "suggestedActions": [
+          "Configure data connectors and log sources",
+          "Create basic analytics rules and alerts",
+          "Implement incident response workflows"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/sentinel/connect-data-sources",
+          "https://learn.microsoft.com/en-us/azure/sentinel/detect-threats-built-in"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "azureseskills",
+      "title": "FY26 Azure SE Skills Assessment",
+      "description": "Microsoft FY26 Azure Solutions Engineering Skills Framework assessment covering strategic pillars including compute, infrastructure, specialized workloads, data/AI, application development, and security",
+      "schema": "azureseskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-28T12:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "general_purpose_compute",
+          "title": "General Purpose Compute",
+          "description": "Linux and Windows compute services, virtual machines, and containerization"
+        },
+        {
+          "key": "infrastructure_monitoring",
+          "title": "Infrastructure & Monitoring",
+          "description": "Infrastructure services, monitoring, observability, and operational excellence"
+        },
+        {
+          "key": "specialized_workloads",
+          "title": "Specialized Workloads",
+          "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads"
+        },
+        {
+          "key": "data_ai_services",
+          "title": "Data & AI Services",
+          "description": "Artificial intelligence, analytics platforms, and database services"
+        },
+        {
+          "key": "application_development",
+          "title": "Application Development & Modernization",
+          "description": "App development, developer platform, and application modernization"
+        },
+        {
+          "key": "security_compliance",
+          "title": "Security & Compliance",
+          "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel"
+        }
+      ]
+    },
+    "assessmentTypeId": "azureseskills",
+    "assessmentTitle": "FY26 Azure SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-09-03T23:43:28.362Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "general_purpose_compute_linux": 0,
+      "general_purpose_compute_windows": 0,
+      "monitoring": 0,
+      "infrastructure_services": 0,
+      "sap": 0,
+      "azure_virtual_desktop": 0,
+      "artificial_intelligence": 0,
+      "analytics": 0,
+      "core_databases": 0,
+      "build_apps": 0,
+      "developer_platform": 0,
+      "modernize_apps": 0,
+      "network_security": 0,
+      "security_copilot": 0,
+      "defender_for_cloud": 0,
+      "sentinel": 0
+    },
+    "id": "e6ca250e-ddfa-4eed-b76f-97360f803145"
+  },
+  {
+    "assessment": {
+      "unified_data_platform_analytics": {
+        "value": 100,
+        "description": "I have basic awareness of modern data platform concepts and understand the value of unified analytics",
+        "suggestedActions": [
+          "Complete Microsoft Fabric overview and fundamentals training",
+          "Learn Azure Synapse Analytics basic concepts and architecture",
+          "Understand data governance principles and Microsoft Purview overview"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/fabric/overview",
+          "https://learn.microsoft.com/azure/synapse-analytics/",
+          "https://learn.microsoft.com/azure/purview/purview-overview"
+        ]
+      },
+      "azure_consumed_revenue": {
+        "value": 200,
+        "description": "I can monitor data service consumption and implement basic cost optimization strategies",
+        "suggestedActions": [
+          "Use Azure Cost Management to track data service spending",
+          "Implement auto-pause and scaling for Synapse pools",
+          "Optimize database DTU/vCore configurations"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/optimize-data-costs",
+          "https://learn.microsoft.com/azure/cost-management-billing/reservations/save-compute-costs-reservations",
+          "https://learn.microsoft.com/azure/azure-sql/database/resource-limits-dtu-single-databases"
+        ]
+      },
+      "azure_marketplace_partner_solutions": {
+        "value": 200,
+        "description": "I can deploy and integrate marketplace data solutions with Azure data services",
+        "suggestedActions": [
+          "Deploy Confluent Cloud for Kafka streaming scenarios",
+          "Integrate third-party ML platforms with Azure data services",
+          "Configure marketplace solutions for customer environments"
+        ],
+        "resources": [
+          "https://docs.confluent.io/cloud/current/connectors/cc-azure-functions-sink.html",
+          "https://learn.microsoft.com/azure/databricks/",
+          "https://docs.microsoft.com/azure/marketplace/marketplace-virtual-machines"
+        ]
+      },
+      "azure_ai_integration": {
+        "value": 300,
+        "description": "I can design and demonstrate AI-enhanced data solutions for customers using advanced Azure AI capabilities",
+        "suggestedActions": [
+          "Build customer demos showing AI insights from their data",
+          "Implement conversational data query using Azure OpenAI",
+          "Design ML pipelines for predictive analytics scenarios"
+        ],
+        "resources": [
+          "https://github.com/Azure-Samples/openai-dotnet-samples",
+          "https://learn.microsoft.com/azure/machine-learning/how-to-deploy-pipelines",
+          "https://docs.microsoft.com/azure/architecture/example-scenario/ai/intelligent-apps-image-processing"
+        ]
+      },
+      "sales_skills": {
+        "value": 200,
+        "description": "I can handle competitive objections and present compelling data platform value propositions",
+        "suggestedActions": [
+          "Develop competitive positioning for Azure vs AWS/GCP data services",
+          "Create business value calculators for data platform investments",
+          "Practice handling common objections about cloud data security"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/resources/azure-aws-comparison/",
+          "https://microsoft.sharepoint.com/compete/GCP-analytics",
+          "https://azure.microsoft.com/overview/trusted-cloud/"
+        ]
+      },
+      "business_acumen": {
+        "value": 200,
+        "description": "I can tailor data solutions to specific industry requirements and compliance needs",
+        "suggestedActions": [
+          "Design industry-specific data architectures (healthcare, financial services, retail)",
+          "Implement compliance-aware data governance solutions",
+          "Map business processes to data analytics opportunities"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/solutions/industries/healthcare/",
+          "https://azure.microsoft.com/solutions/industries/financial/",
+          "https://docs.microsoft.com/azure/architecture/industries/"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "dataseskills",
+      "title": "Data SE Skills Assessment",
+      "description": "Evaluation of Data Solutions Engineer expertise in analytics, AI/ML, and data platform technologies",
+      "schema": "dataseskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-08T06:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "azure_data_services",
+          "title": "Azure Data Services",
+          "description": "Azure data platform services and analytics tools"
+        },
+        {
+          "key": "ai_ml_services",
+          "title": "AI/ML Services",
+          "description": "Azure AI and Machine Learning capabilities"
+        },
+        {
+          "key": "data_engineering",
+          "title": "Data Engineering",
+          "description": "Data pipeline design and implementation"
+        },
+        {
+          "key": "customer_engagement",
+          "title": "Customer Engagement",
+          "description": "Customer solution design and engagement skills"
+        }
+      ]
+    },
+    "assessmentTypeId": "dataseskills",
+    "assessmentTitle": "Data SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-09-04T00:00:33.772Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "unified_data_platform_analytics": 0,
+      "azure_consumed_revenue": 0,
+      "azure_marketplace_partner_solutions": 0,
+      "azure_ai_integration": 0,
+      "sales_skills": 0,
+      "business_acumen": 0
+    },
+    "id": "a44a14c3-8d68-496d-98f7-a572d3932458"
   }
 ]

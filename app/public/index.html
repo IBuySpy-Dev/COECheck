@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" ng-app="app" ng-csp>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,7 +47,7 @@
 
         <!-- Route Insertion -->
         <div class="ng-view-container">
-          <div class="ng-view"></div>
+          <div ng-view></div>
         </div>
 
         <div class="push"></div>
@@ -197,11 +197,14 @@
     ></script>
 
     <!-- Microsoft Authentication Library (MSAL) for Azure AD -->
+    <!-- TEMPORARILY DISABLED: MSAL components block HomeController execution -->
+    <!--
     <script
       src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"
       integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"
       crossorigin="anonymous"
     ></script>
+    -->
 
     <!-- Moment.js to Day.js Compatibility Shim -->
     <script src="lib/js/moment-compat.js"></script>
@@ -236,9 +239,10 @@
     <script src="app/assessments/review/assessment-review.controller.js"></script>
     <script src="app/assessments/print/assessment-print.controller.js"></script>
     <script src="app/layout/top-nav/topnav.controller.js"></script>
+    <script src="app/layout/top-nav/topnav-minimal.controller.js"></script>
     
-    <!-- MSAL Services -->
-    <script src="app/msal-service.js"></script>
-    <script src="app/msal-http-interceptor.js"></script>
+  <!-- MSAL Services (required for auth + interceptor; safe in dev without MSAL library) -->
+  <script src="app/msal-service.js"></script>
+  <script src="app/msal-http-interceptor.js"></script>
   </body>
 </html>

@@ -25,7 +25,13 @@
           <h1 class="hero-title">{{ui.title}}</h1>
           <p class="hero-description">{{ui.description}}</p>
           <div class="hero-actions">
-            <a ng-href="{{ui.actions.newAssessmentLink.route}}" class="btn btn-primary btn-lg">
+            <a
+              href="#/assessments/new"
+              ng-href="{{ui.actions.newAssessmentLink.route}}"
+              ng-click="navigate('new')"
+              class="btn btn-primary btn-lg"
+              role="button"
+            >
               <i class="fa fa-plus"></i> {{ui.actions.newAssessmentLink.text}}
             </a>
           </div>
@@ -86,7 +92,10 @@
         <div class="container">
           <h2 class="section-title">Assessment Types Overview</h2>
           <div class="row">
-            <div class="col-md-4" ng-repeat="type in getUniqueAssessmentTypes()">
+            <div
+              class="col-md-4"
+              ng-repeat="type in getUniqueAssessmentTypes()"
+            >
               <div class="assessment-type-card">
                 <div class="type-header">
                   <div class="type-icon">
@@ -95,11 +104,20 @@
                   <h4>{{type}}</h4>
                 </div>
                 <div class="type-content">
-                  <p class="type-count">{{getAssessmentCountByType(type)}} assessment{{getAssessmentCountByType(type) !== 1 ? 's' : ''}}</p>
-                  <p class="type-description">{{getAssessmentTypeDescription(type)}}</p>
+                  <p class="type-count">
+                    {{getAssessmentCountByType(type)}}
+                    assessment{{getAssessmentCountByType(type) !== 1 ? 's' :
+                    ''}}
+                  </p>
+                  <p class="type-description">
+                    {{getAssessmentTypeDescription(type)}}
+                  </p>
                 </div>
                 <div class="type-actions">
-                  <a ng-href="{{ui.actions.newAssessmentLink.route}}" class="btn btn-outline-primary btn-sm">
+                  <a
+                    ng-href="{{ui.actions.newAssessmentLink.route}}"
+                    class="btn btn-outline-primary btn-sm"
+                  >
                     <i class="fa fa-plus"></i> Create New
                   </a>
                 </div>
@@ -122,311 +140,108 @@
           </div>
 
           <div class="table-responsive" ng-if="assessments.length > 0">
-          <div class="table-responsive" ng-if="assessments.length > 0">
-            <table class="table table-modern">
-              <thead>
-                <tr>
-                  <th ng-repeat="col in ui.table.columns">{{col.label}}</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  ng-repeat="assessment in assessments | orderBy: '-created'"
-                  class="assessment-row"
-                >
-                  <td ng-repeat="col in ui.table.columns">
-                    <span ng-if="col.key === 'created'" class="assessment-date">{{formatDate(assessment[col.key])}}</span>
-                    <span ng-if="col.key === 'author'" class="assessment-author">{{assessment.author.name}}</span>
-                    <span ng-if="col.key === 'assessmentType'" class="assessment-type-badge">
-                      <span class="badge badge-primary">{{getAssessmentTypeDisplay(assessment)}}</span>
-                    </span>
-                    <span ng-if="col.key === 'score'" class="assessment-score">
-                      <span class="badge badge-success">{{getOverallScore(assessment)}}</span>
-                    </span>
-                    <span ng-if="col.key !== 'created' && col.key !== 'author' && col.key !== 'assessmentType' && col.key !== 'score'" class="assessment-data">{{assessment[col.key]}}</span>
-                  </td>
-                  <td class="actions-column">
-                    <button class="btn btn-sm btn-outline-primary" ng-click="navigate(assessment.id)" title="View Details">
-                      <i class="fa fa-eye"></i>
-                    </button>
-                    <button class="btn btn-sm btn-outline-danger" ng-click="deleteAssessment(assessment)" title="Delete">
-                      <i class="fa fa-trash"></i>
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Empty State -->
-          <div class="empty-state" ng-if="assessments.length === 0 && !loading">
-            <div class="empty-state-content">
-              <i class="fa fa-clipboard-list fa-4x text-muted"></i>
-              <h3>{{ui.table.emptyText}}</h3>
-              <p>Get started by creating your first assessment to track your organization's progress.</p>
-              <a ng-href="{{ui.actions.newAssessmentLink.route}}" class="btn btn-primary btn-lg">
-                <i class="fa fa-plus"></i> Create Your First Assessment
-              </a>
+            <div class="table-responsive" ng-if="assessments.length > 0">
+              <table class="table table-modern">
+                <thead>
+                  <tr>
+                    <th ng-repeat="col in ui.table.columns">{{col.label}}</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    ng-repeat="assessment in assessments | orderBy: '-created'"
+                    class="assessment-row"
+                  >
+                    <td ng-repeat="col in ui.table.columns">
+                      <span
+                        ng-if="col.key === 'created'"
+                        class="assessment-date"
+                        >{{formatDate(assessment[col.key])}}</span
+                      >
+                      <span
+                        ng-if="col.key === 'author'"
+                        class="assessment-author"
+                        >{{assessment.author.name}}</span
+                      >
+                      <span
+                        ng-if="col.key === 'assessmentType'"
+                        class="assessment-type-badge"
+                      >
+                        <span class="badge badge-primary"
+                          >{{ getAssessmentType(assessment) }}</span
+                        >
+                      </span>
+                      <span
+                        ng-if="col.key === 'score'"
+                        class="assessment-score"
+                      >
+                        <span class="badge badge-success"
+                          >{{getOverallScore(assessment)}}</span
+                        >
+                      </span>
+                      <span
+                        ng-if="col.key !== 'created' && col.key !== 'author' && col.key !== 'assessmentType' && col.key !== 'score'"
+                        class="assessment-data"
+                        >{{assessment[col.key]}}</span
+                      >
+                    </td>
+                    <td class="actions-column">
+                      <button
+                        class="btn btn-sm btn-outline-primary"
+                        ng-click="navigate(assessment.id)"
+                        title="View Details"
+                      >
+                        <i class="fa fa-eye"></i>
+                      </button>
+                      <button
+                        class="btn btn-sm btn-outline-danger"
+                        ng-click="deleteAssessment(assessment)"
+                        title="Delete"
+                      >
+                        <i class="fa fa-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-          </div>
 
-          <!-- Loading State -->
-          <div class="loading-state text-center" ng-if="loading">
-            <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
-            <p class="mt-3">{{ui.loading.text}}</p>
+            <!-- Empty State -->
+            <div
+              class="empty-state"
+              ng-if="assessments.length === 0 && !loading"
+            >
+              <div class="empty-state-content">
+                <i class="fa fa-clipboard-list fa-4x text-muted"></i>
+                <h3>{{ui.table.emptyText}}</h3>
+                <!-- Text loads from UI framework with fallback in controller -->
+                <p>
+                  Get started by creating your first assessment to track your
+                  organization's progress.
+                </p>
+                <a
+                  href="#/assessments/new"
+                  ng-href="{{ui.actions.newAssessmentLink.route}}"
+                  ng-click="navigate('new')"
+                  class="btn btn-primary btn-lg"
+                  role="button"
+                >
+                  <i class="fa fa-plus"></i> Create Your First Assessment
+                </a>
+              </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-state text-center" ng-if="loading">
+              <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+              <p class="mt-3">{{ui.loading.text}}</p>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Styles moved to _home.scss for better maintainability -->
 </div>
-
-<!-- Custom Styles -->
-<style>
-.hero-section {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 80px 0;
-  margin-bottom: 40px;
-}
-
-.hero-content {
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.hero-title {
-  font-size: 3.5rem;
-  font-weight: 300;
-  margin-bottom: 20px;
-}
-
-.hero-description {
-  font-size: 1.2rem;
-  margin-bottom: 30px;
-  opacity: 0.9;
-  line-height: 1.6;
-}
-
-.hero-actions .btn {
-  padding: 12px 30px;
-  font-size: 1.1rem;
-  border-radius: 30px;
-  transition: all 0.3s ease;
-}
-
-.hero-actions .btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-}
-
-.stats-section {
-  background: #f8f9fa;
-  padding: 60px 0;
-  margin-bottom: 40px;
-}
-
-.stat-card {
-  background: white;
-  border-radius: 10px;
-  padding: 30px;
-  text-align: center;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-  transition: transform 0.3s ease;
-  margin-bottom: 20px;
-}
-
-.stat-card:hover {
-  transform: translateY(-5px);
-}
-
-.stat-icon {
-  font-size: 3rem;
-  color: #667eea;
-  margin-bottom: 20px;
-}
-
-.stat-content h3 {
-  font-size: 2.5rem;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 10px;
-}
-
-.stat-content p {
-  color: #666;
-  font-size: 1.1rem;
-  margin: 0;
-}
-
-.assessment-types-section {
-  padding: 60px 0;
-  margin-bottom: 40px;
-}
-
-.section-title {
-  text-align: center;
-  font-size: 2.5rem;
-  font-weight: 300;
-  color: #333;
-  margin-bottom: 50px;
-}
-
-.assessment-type-card {
-  background: white;
-  border-radius: 10px;
-  padding: 30px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-  transition: all 0.3s ease;
-  margin-bottom: 30px;
-  border-left: 4px solid #667eea;
-}
-
-.assessment-type-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-}
-
-.type-header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.type-icon {
-  font-size: 2rem;
-  color: #667eea;
-  margin-right: 15px;
-}
-
-.type-header h4 {
-  margin: 0;
-  color: #333;
-  font-weight: 600;
-}
-
-.type-count {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: #667eea;
-  margin-bottom: 10px;
-}
-
-.type-description {
-  color: #666;
-  margin-bottom: 20px;
-}
-
-.recent-assessments-section {
-  padding: 60px 0;
-}
-
-.section-header {
-  text-align: center;
-  margin-bottom: 50px;
-}
-
-.section-subtitle {
-  font-size: 1.1rem;
-  color: #666;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.table-modern {
-  background: white;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-}
-
-.table-modern thead th {
-  background: #667eea;
-  color: white;
-  border: none;
-  padding: 20px;
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 0.9rem;
-  letter-spacing: 0.5px;
-}
-
-.table-modern tbody tr {
-  transition: all 0.3s ease;
-}
-
-.table-modern tbody tr:hover {
-  background: #f8f9fa;
-  transform: scale(1.02);
-}
-
-.table-modern tbody td {
-  padding: 20px;
-  border: none;
-  vertical-align: middle;
-}
-
-.assessment-type-badge .badge {
-  padding: 8px 12px;
-  font-size: 0.9rem;
-  border-radius: 20px;
-}
-
-.assessment-score .badge {
-  padding: 8px 12px;
-  font-size: 0.9rem;
-  border-radius: 20px;
-}
-
-.actions-column {
-  text-align: center;
-}
-
-.actions-column .btn {
-  margin: 0 2px;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 80px 20px;
-}
-
-.empty-state-content {
-  max-width: 500px;
-  margin: 0 auto;
-}
-
-.empty-state h3 {
-  color: #666;
-  margin: 30px 0 20px;
-}
-
-.empty-state p {
-  color: #999;
-  margin-bottom: 40px;
-}
-
-.loading-state {
-  padding: 80px 20px;
-}
-
-.loading-state p {
-  color: #666;
-  font-size: 1.1rem;
-}
-
-@media (max-width: 768px) {
-  .hero-title {
-    font-size: 2.5rem;
-  }
-  
-  .stat-card {
-    margin-bottom: 20px;
-  }
-  
-  .assessment-type-card {
-    margin-bottom: 20px;
-  }
-}
-</style>

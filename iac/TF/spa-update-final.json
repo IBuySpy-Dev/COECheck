@@ -1,8 +1,0 @@
-{
-  "spa": {
-    "redirectUris": [
-      "http://localhost:3004/",
-      "https://aca-REDACTED--0000015.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io/"
-    ]
-  }
-}

@@ -1,19 +1,20 @@
+const path = require('path');
+
 module.exports = {
   testEnvironment: 'jsdom',
-  setupFilesAfterEnv: ['<rootDir>/tests/setup.js'],
-  testMatch: [
-    '<rootDir>/tests/**/*.test.js'
-  ],
+  roots: [path.resolve(__dirname, '..', 'tests')],
+  testMatch: ['**/__tests__/**/*.test.js', '**/?(*.)+(spec|test).js'],
+  setupFilesAfterEnv: [path.resolve(__dirname, '..', 'tests', 'config', 'setup.js')],
   testPathIgnorePatterns: [
-    '<rootDir>/tests/e2e/', // Exclude e2e directory completely from Jest
-    '<rootDir>/tests/setup.js' // Exclude setup file from being run as test
+    path.resolve(__dirname, '..', 'tests', 'ui'),
+    path.resolve(__dirname, '..', 'tests', 'config')
   ],
   collectCoverageFrom: [
     'public/app/**/*.js',
     '!public/app/**/*.min.js',
     '!public/lib/**/*.js'
   ],
-  coverageDirectory: 'coverage',
+  coverageDirectory: '../.temp/artifacts/coverage',
   coverageReporters: ['text', 'lcov', 'html'],
   globals: {
     'angular': {},

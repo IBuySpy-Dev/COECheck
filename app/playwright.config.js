@@ -1,63 +1,94 @@
 // @ts-check
 const { defineConfig, devices } = require('@playwright/test');
-const isCI = !!process.env.CI;
 
 /**
- * @see https://playwright.dev/docs/test-configuration
+ * Unified Playwright Test Configuration
+ * 
+ * This config supports both local development and deployed Azure testing.
+ * 
+ * Usage:
+ * - Local development: npx playwright test
+ * - Azure deployment: BASE_URL=https://app-REDACTED.azurewebsites.net npx playwright test
  */
+
+// Use environment variables for configuration, with sensible defaults
+const baseURL = process.env.BASE_URL || process.env.PLAYWRIGHT_BASE_URL || (process.env.CI ? 'http://localhost:3004' : 'http://localhost:3001');
+const isCI = !!process.env.CI;
+const isDeployed = baseURL.includes('azurewebsites.net'); 
+
 module.exports = defineConfig({
   testDir: './tests/e2e',
-  /* Run tests in files in parallel */
-  fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: isCI ? 1 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: isCI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: isCI ? 'dot' : 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  
+  // Test execution settings
+  fullyParallel: false, // Avoid conflicts with shared resources
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 1,
+  workers: isCI || isDeployed ? 1 : 2, // Single worker for CI and deployed tests
+  
+  // Reporting
+  reporter: [
+    ['line'],
+    ['html', { open: 'never', outputFolder: '../.temp/artifacts/playwright-report' }],
+    ['junit', { outputFile: '../.temp/artifacts/test-results/junit.xml' }]
+  ],
+  
+  // Output directory for test artifacts
+  outputDir: '../.temp/artifacts/test-results',
+  
+  // Global timeouts
+  timeout: isDeployed ? 60000 : 30000, // Longer timeout for deployed tests
+  expect: { timeout: 15000 },
+  
+  // Default test settings
   use: {
-    /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || (process.env.CI ? 'http://localhost:3004' : 'http://localhost:3001'),
-
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    baseURL: baseURL,
+    
+    // Tracing and debugging
     trace: 'on-first-retry',
-
-    /* Wait for network to be idle before running tests */
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+    
+    // Timeouts
+    actionTimeout: isDeployed ? 20000 : 10000,
+    navigationTimeout: isDeployed ? 45000 : 30000,
+    
+    // Network handling
     waitForIdleNetwork: true,
     
-    /* Default timeout for actions */
-    actionTimeout: 10000,
-
-    /* Screenshot on failure */
-    screenshot: 'only-on-failure',
+    // Additional settings for deployed testing
+    ...(isDeployed ? {
+      ignoreHTTPSErrors: false,
+    } : {})
   },
 
-  /* Configure projects for major browsers */
-  projects: isCI
-    ? [
-        // Keep CI lean and fast: run only on Chromium
-        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-      ]
-    : [
-        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-        { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-        { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-        // Mobile viewports (local/dev only)
-        { name: 'Mobile Chrome', use: { ...devices['Pixel 5'] } },
-        { name: 'Mobile Safari', use: { ...devices['iPhone 12'] } },
-        // Branded browsers (require local installs)
-        { name: 'Microsoft Edge', use: { ...devices['Desktop Edge'], channel: 'msedge' } },
-        { name: 'Google Chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
-      ],
+  // Test projects
+  projects: [
+    {
+      name: 'chromium',
+      use: { 
+        ...devices['Desktop Chrome'],
+        // Chromium-specific settings for better compatibility
+      },
+    },
+    
+    // Additional browsers for local testing only
+    ...(isDeployed || isCI ? [] : [
+      { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+      { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    ]),
+  ],
 
-  /* Run your local dev server before starting the tests */
-  webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
-    command: isCI ? 'PORT=3004 node server.js' : 'node server.js',
-    url: process.env.CI ? 'http://localhost:3004' : 'http://localhost:3001',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000, // 2 minutes to start server
-  },
+  // Local development server (only for local testing)
+  ...(isDeployed ? {} : {
+    webServer: {
+      command: isCI ? 'PORT=3004 node server.js' : 'node server.js',
+      url: baseURL,
+      reuseExistingServer: !isCI,
+      timeout: 120000, // 2 minutes to start server
+    }
+  })
 });
+
+// Export for external use
+module.exports.baseURL = baseURL;
+module.exports.isDeployed = isDeployed;

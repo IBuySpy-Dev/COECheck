@@ -1,5 +1,6 @@
 <!-- Modern Navigation Bar -->
 <nav class="navbar navbar-expand-lg modern-navbar" ng-controller="TopNavController">
+    
     <div class="container-fluid">
         <!-- Enhanced Brand Section -->
         <a class="navbar-brand modern-brand" ng-href="#/">
@@ -79,6 +80,26 @@
                             </div>
                         </li>
                         <li><hr class="dropdown-divider"></li>
+                        
+                        <!-- Development User Switcher -->
+                        <li class="dropdown-header">
+                            <small class="text-info">
+                                <i class="fa fa-code"></i>
+                                Development Mode - Switch User (DEBUG):
+                            </small>
+                        </li>
+                        <li ng-repeat="user in mockUsers">
+                            <a class="dropdown-item modern-dropdown-item" 
+                               ng-click="switchMockUser(user.key)"
+                               ng-class="{'active': user.isCurrent}">
+                                <i class="fa fa-user dropdown-icon"></i>
+                                {{user.name}}
+                                <small class="text-muted d-block">{{user.roles.join(', ')}}</small>
+                                <i class="fa fa-check text-success float-end" ng-if="user.isCurrent"></i>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        
                         <li>
                             <a class="dropdown-item modern-dropdown-item" ng-click="logout()">
                                 <i class="fa {{ui.userMenu.logout.icon || 'fa-sign-out-alt'}} dropdown-icon"></i>

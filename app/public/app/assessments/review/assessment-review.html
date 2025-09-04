@@ -134,7 +134,8 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr ng-repeat="(activityName, activityValue) in sectionValues">
+                    <!-- Complex COE style: sectionValues is an object of groups -->
+                    <tr ng-repeat="(activityName, activityValue) in sectionValues" ng-if="activityValue && (activityValue.title || activityValue.value !== undefined || activityValue.description || activityValue.name)">
                         <th class="activity-name">{{ activityName | capitalize }}</th>
                         <td>{{ activityValue.title || activityValue.description || activityValue.name || ('Level ' + (activityValue.value || '')) }}</td>
                         <td>{{ activityValue.value | transformScore }}</td>
@@ -154,6 +155,15 @@
                                 <li ng-if="!(activityValue.resources && activityValue.resources.length)">—</li>
                             </ul>
                         </td>
+                    </tr>
+
+                    <!-- Simple schema style: sectionValues itself has value/title (no inner groups) -->
+                    <tr ng-if="sectionValues && (sectionValues.value !== undefined || sectionValues.title)">
+                        <th class="activity-name">{{ sectionName | capitalize }}</th>
+                        <td>{{ sectionValues.title || ('Level ' + (sectionValues.value || '')) }}</td>
+                        <td>{{ sectionValues.value | transformScore }}</td>
+                        <td>—</td>
+                        <td>—</td>
                     </tr>
                 </tbody>
             </table>
