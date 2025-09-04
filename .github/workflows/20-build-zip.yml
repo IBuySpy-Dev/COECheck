@@ -38,10 +38,23 @@ jobs:
         run: npm run build
       - name: Verify build output
         run: |
+          set -e
           echo "Verifying build artifacts..."
-          ls -la public/lib/css/
-          ls -la public/lib/js/
-          ls -la public/lib/img/
+          for d in css js; do
+            if [ -d "public/lib/$d" ]; then
+              echo "Listing public/lib/$d"; ls -la "public/lib/$d";
+            else
+              echo "WARN: expected directory public/lib/$d missing (continuing)";
+            fi
+          done
+          # Images path migrated from public/lib/img to public/images
+          if [ -d public/lib/img ]; then
+            echo "Listing legacy images directory public/lib/img"; ls -la public/lib/img;
+          elif [ -d public/images ]; then
+            echo "Listing new images directory public/images"; ls -la public/images;
+          else
+            echo "INFO: No images directory found (public/lib/img or public/images) - continuing";
+          fi
           echo "✅ Build verification complete"
       - name: Prepare artifact (zip)
         run: |

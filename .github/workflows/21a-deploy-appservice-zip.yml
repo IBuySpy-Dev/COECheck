@@ -63,24 +63,47 @@ jobs:
       - name: Validate artifact
         shell: bash
         run: |
-          echo "Listing app directory:"
+          set +e
+          echo "Listing app directory (top level):"
           ls -la app || true
+          echo "Searching for zip artifacts under app/ ..."
+          find app -maxdepth 3 -type f -name '*.zip' -printf '  %p\n' || true
+
           ZIP_A="app/${ARTIFACT_NAME}.zip"
-          ZIP_B="app/${ARTIFACT_NAME}/${ARTIFACT_NAME}.zip"
+            ZIP_B="app/${ARTIFACT_NAME}/${ARTIFACT_NAME}.zip"
+
           if [[ -f "$ZIP_A" ]]; then
-            echo "PACKAGE=$ZIP_A" >> $GITHUB_ENV
-            echo "Resolved package at $ZIP_A"
+            TARGET="$ZIP_A"
           elif [[ -f "$ZIP_B" ]]; then
-            echo "PACKAGE=$ZIP_B" >> $GITHUB_ENV
-            echo "Resolved package at $ZIP_B"
+            TARGET="$ZIP_B"
           else
-            echo "Artifact not found at $ZIP_A or $ZIP_B. Creating zip from app/ as fallback..."
-            pushd app >/dev/null
-            zip -r app-zip.zip . -x@zip-exclude.txt
-            popd >/dev/null
-            echo "PACKAGE=app/app-zip.zip" >> $GITHUB_ENV
-            echo "Built fallback package at app/app-zip.zip"
+            # Generic discovery: first zip we can find
+            DISCOVERED=$(find app -maxdepth 3 -type f -name '*.zip' | head -n1 || true)
+            if [[ -n "$DISCOVERED" ]]; then
+              TARGET="$DISCOVERED"
+              echo "Fell back to discovered zip: $DISCOVERED"
+            else
+              echo "Expected artifact not found at $ZIP_A or $ZIP_B and no other zip discovered. Building fallback zip from current app/ workspace..."
+              pushd app >/dev/null
+              if [[ -f zip-exclude.txt ]]; then
+                zip -r app-zip.zip . -x@zip-exclude.txt
+              else
+                zip -r app-zip.zip .
+              fi
+              popd >/dev/null
+              TARGET="app/app-zip.zip"
+              echo "Built fallback package at $TARGET"
+            fi
           fi
+
+          if [[ ! -f "$TARGET" ]]; then
+            echo "::error::Failed to resolve deployment package file. Exiting with failure." >&2
+            exit 1
+          fi
+
+          FILE_SIZE=$(stat -c%s "$TARGET" 2>/dev/null || echo 0)
+          echo "Resolved deployment package: $TARGET (${FILE_SIZE} bytes)"
+          echo "PACKAGE=$TARGET" >> $GITHUB_ENV
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
