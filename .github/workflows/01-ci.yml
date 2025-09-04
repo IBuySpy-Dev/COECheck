@@ -71,18 +71,19 @@ jobs:
       run:
         working-directory: app
     env:
-      NODE_ENV: test
-      CI: true
-      # Azure AD configuration for testing (using repository secrets)
-      AAD_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-      AAD_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      # Database configuration for testing
-      COSMOS_DB_ENDPOINT: ${{ secrets.COSMOS_DB_ENDPOINT }}
-      COSMOS_DB_DATABASE: ${{ secrets.COSMOS_DB_DATABASE }}
-      # Application Insights for testing
-      APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ secrets.APPLICATIONINSIGHTS_CONNECTION_STRING }}
-      # Managed Identity for testing
-      USER_ASSIGNED_IDENTITY_CLIENT_ID: ${{ secrets.USER_ASSIGNED_IDENTITY_CLIENT_ID }}
+  # Use development so auth.js selects mock authentication instead of real Azure AD
+  NODE_ENV: development
+  CI: true
+  # Azure AD configuration for testing (using repository secrets)
+  AAD_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  AAD_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  # Database configuration for testing
+  COSMOS_DB_ENDPOINT: ${{ secrets.COSMOS_DB_ENDPOINT }}
+  COSMOS_DB_DATABASE: ${{ secrets.COSMOS_DB_DATABASE }}
+  # Application Insights for testing
+  APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ secrets.APPLICATIONINSIGHTS_CONNECTION_STRING }}
+  # Managed Identity for testing
+  USER_ASSIGNED_IDENTITY_CLIENT_ID: ${{ secrets.USER_ASSIGNED_IDENTITY_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
