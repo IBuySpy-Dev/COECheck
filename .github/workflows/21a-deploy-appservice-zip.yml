@@ -70,7 +70,7 @@ jobs:
           find app -maxdepth 3 -type f -name '*.zip' -printf '  %p\n' || true
 
           ZIP_A="app/${ARTIFACT_NAME}.zip"
-            ZIP_B="app/${ARTIFACT_NAME}/${ARTIFACT_NAME}.zip"
+          ZIP_B="app/${ARTIFACT_NAME}/${ARTIFACT_NAME}.zip"
 
           if [[ -f "$ZIP_A" ]]; then
             TARGET="$ZIP_A"

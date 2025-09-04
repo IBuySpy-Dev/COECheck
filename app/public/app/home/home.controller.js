@@ -161,33 +161,76 @@
 
         // Assessment type display function (internal use only - not exposed to template)
         function getAssessmentTypeDisplayValue(assessment) {
-            // New format: assessment has assessmentType object with title
+            console.log('🔍 getAssessmentTypeDisplayValue called with:', assessment);
+            
+            // New format: assessment has assessmentType object with title (from backend transformation)
             if (assessment.assessmentType && assessment.assessmentType.title) {
+                console.log('✅ Found assessmentType.title:', assessment.assessmentType.title);
                 return assessment.assessmentType.title;
             }
             // Alternative new format: assessment has assessmentType object with name
             if (assessment.assessmentType && assessment.assessmentType.name) {
+                console.log('✅ Found assessmentType.name:', assessment.assessmentType.name);
                 return assessment.assessmentType.name;
             }
             // Assessment title field
             if (assessment.assessmentTitle) {
+                console.log('✅ Found assessmentTitle:', assessment.assessmentTitle);
                 return assessment.assessmentTitle;
             }
-            // Simple assessment format: assessment has type field
+            
+            // Legacy format handling with improved mapping
             if (assessment.type) {
-                // Capitalize the type for better display
-                return assessment.type.charAt(0).toUpperCase() + assessment.type.slice(1);
+                console.log('🔧 Processing legacy type:', assessment.type);
+                
+                // Map legacy types to proper assessment types
+                const legacyTypeMap = {
+                    'readiness': 'COE Readiness Assessment',
+                    'delivery': 'COE Delivery Assessment',
+                    'business development': 'COE Business Development Assessment',
+                    'coecheck': 'COE Readiness Assessment',
+                    'ghskills': 'GitHub Skills Assessment'
+                };
+                
+                const mappedType = legacyTypeMap[assessment.type.toLowerCase()];
+                if (mappedType) {
+                    console.log('✅ Mapped legacy type to:', mappedType);
+                    return mappedType;
+                }
+                
+                // Fallback: capitalize the type for better display
+                const capitalizedType = assessment.type.charAt(0).toUpperCase() + assessment.type.slice(1);
+                console.log('📝 Capitalized type:', capitalizedType);
+                return capitalizedType;
             }
+            
             // Legacy format: assessment has group field
             if (assessment.group) {
+                console.log('📁 Using group as fallback:', assessment.group);
                 return assessment.group;
             }
+            
             // Default fallback
+            console.log('❌ No assessment type found, using default');
             return 'Unknown Assessment Type';
         }
 
         // Expose a template-friendly helper that maps to the internal logic
         $scope.getAssessmentType = function(assessment) {
+            // First check if we already processed this assessment and have displayType
+            if (assessment.displayType) {
+                return assessment.displayType;
+            }
+            
+            // Check if backend provided assessmentType object (new format)
+            if (assessment.assessmentType && assessment.assessmentType.title) {
+                return assessment.assessmentType.title;
+            }
+            if (assessment.assessmentType && assessment.assessmentType.name) {
+                return assessment.assessmentType.name;
+            }
+            
+            // Fall back to the original logic
             return getAssessmentTypeDisplayValue(assessment);
         };
 

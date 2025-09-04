@@ -58,7 +58,28 @@ jobs:
           echo "✅ Build verification complete"
       - name: Prepare artifact (zip)
         run: |
-          zip -r ${{ env.ARTIFACT_NAME }}.zip . -x@zip-exclude.txt
+          echo "Creating minimal deployment package (excluding node_modules)..."
+          STAGING=deploy-staging
+          rm -rf "$STAGING"
+          mkdir "$STAGING"
+          # Core files
+          for f in server.js package.json package-lock.json web.config; do
+            [ -f "$f" ] && cp "$f" "$STAGING/" || true
+          done
+          # Selected directories (skip if absent)
+          for d in public config routes middleware utility; do
+            [ -d "$d" ] && cp -R "$d" "$STAGING/" || true
+          done
+          echo "Staging contents:"; find "$STAGING" -maxdepth 3 -type f | sed 's/^/  /'
+          pushd "$STAGING" >/dev/null
+          zip -r "../${{ env.ARTIFACT_NAME }}.zip" . \
+            -x "**/node_modules/**" "**/tests/**" "**/playwright-report/**" "**/*.log" || true
+          popd >/dev/null
+          echo "Zip content summary (first 40 lines):"
+          unzip -l "${{ env.ARTIFACT_NAME }}.zip" | head -n 40 || true
+          if unzip -l "${{ env.ARTIFACT_NAME }}.zip" | grep -q node_modules; then
+            echo "::error::node_modules directory leaked into artifact."; exit 1; fi
+          echo "✅ Minimal package created: ${{ env.ARTIFACT_NAME }}.zip"
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

@@ -2655,5 +2655,198 @@
       "business_acumen": 0
     },
     "id": "a44a14c3-8d68-496d-98f7-a572d3932458"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 100,
+        "description": "I have never used Git or GitHub",
+        "suggestedActions": [
+          "Complete GitHub Skills Git Handbook",
+          "Take Introduction to GitHub course",
+          "Practice basic Git commands locally"
+        ],
+        "resources": [
+          "https://skills.github.com/",
+          "https://docs.github.com/en/get-started",
+          "https://git-scm.com/book"
+        ]
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "description": "I have completed training on CI/CD concepts and can create basic GitHub Actions workflows for building and testing",
+        "suggestedActions": [
+          "Implement automated testing in pipelines",
+          "Set up deployment to staging environments",
+          "Learn about workflow triggers and conditions"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/automating-builds-and-tests",
+          "https://docs.github.com/en/actions/deployment",
+          "https://docs.github.com/en/actions/using-workflows"
+        ]
+      },
+      "azure_developer_platform": {
+        "value": 300,
+        "description": "I have built and deployed cloud-native applications on Azure with containerization, monitoring, and integration with GitHub workflows",
+        "suggestedActions": [
+          "Implement Azure Kubernetes Service (AKS) deployments",
+          "Design resilient cloud architectures with Azure services",
+          "Implement comprehensive observability and monitoring"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/aks/",
+          "https://docs.microsoft.com/en-us/azure/architecture/",
+          "https://docs.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"
+        ]
+      },
+      "devops_practices": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "ai_integration": {
+        "value": 200,
+        "description": "I have completed training on AI development tools and can use GitHub Copilot effectively for code generation and basic AI service integration",
+        "suggestedActions": [
+          "Build applications with Azure OpenAI integration",
+          "Implement AI-powered features in existing projects",
+          "Learn about responsible AI practices and governance"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/cognitive-services/openai/how-to/",
+          "https://docs.microsoft.com/en-us/azure/machine-learning/",
+          "https://www.microsoft.com/en-us/ai/responsible-ai"
+        ]
+      },
+      "security_compliance": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "marketplace_ecosystem": {
+        "value": 200,
+        "description": "I have completed training on marketplace ecosystems and can configure and use existing marketplace solutions effectively",
+        "suggestedActions": [
+          "Build custom GitHub Actions for team workflows",
+          "Develop GitHub Apps for organizational needs",
+          "Explore Azure Marketplace integration patterns"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/creating-actions",
+          "https://docs.github.com/en/developers/apps/building-github-apps",
+          "https://docs.microsoft.com/en-us/azure/marketplace/"
+        ]
+      },
+      "customer_engagement": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "solution_selling": {
+        "value": 200,
+        "description": "I have completed training on solution selling and can identify customer needs and position basic GitHub/Azure solutions",
+        "suggestedActions": [
+          "Develop ROI and business case methodologies",
+          "Lead technical sales presentations and demos",
+          "Build competitive differentiation strategies"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/learn/paths/business-value/",
+          "https://azure.microsoft.com/en-us/pricing/calculator/",
+          "https://github.com/enterprise/roi"
+        ]
+      },
+      "business_development": {
+        "value": 300,
+        "description": "I have successfully developed business partnerships, launched joint solutions, and driven ecosystem growth initiatives",
+        "suggestedActions": [
+          "Design comprehensive ecosystem strategies",
+          "Lead strategic partnership negotiations",
+          "Develop market expansion and growth plans"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/learn/paths/strategic-alliances/",
+          "https://partner.microsoft.com/en-us/partnership/strategic-alliances",
+          "https://github.com/enterprise/partnerships"
+        ]
+      },
+      "partner_collaboration": {
+        "value": 300,
+        "description": "I have successfully managed complex partner relationships, delivered joint solutions, and driven ecosystem collaboration initiatives",
+        "suggestedActions": [
+          "Design comprehensive partner programs and strategies",
+          "Lead ecosystem development and governance",
+          "Establish partner success and growth frameworks"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-us/partnership/",
+          "https://docs.microsoft.com/en-us/learn/paths/ecosystem-leadership/",
+          "https://github.com/enterprise/ecosystem"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "ghskills",
+      "title": "GitHub Skills Assessment",
+      "description": "Assessment of GitHub skills and development practices",
+      "schema": "ghskills/schemas/schema.json",
+      "isDefault": true,
+      "isActive": true,
+      "created": "2024-01-16T14:30:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "git_fundamentals",
+          "title": "Git Fundamentals",
+          "description": "Basic Git operations and version control concepts"
+        },
+        {
+          "key": "github_features",
+          "title": "GitHub Features",
+          "description": "GitHub-specific features and collaboration tools"
+        },
+        {
+          "key": "advanced_workflows",
+          "title": "Advanced Workflows",
+          "description": "Complex Git workflows and enterprise practices"
+        }
+      ],
+      "updated": "2025-08-08T04:29:31.255Z"
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "GitHub Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-09-04T22:23:22.150Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "github_version_control": 0,
+      "cicd_pipelines": 0,
+      "azure_developer_platform": 0,
+      "devops_practices": 0,
+      "ai_integration": 0,
+      "security_compliance": 0,
+      "marketplace_ecosystem": 0,
+      "customer_engagement": 0,
+      "solution_selling": 0,
+      "business_development": 0,
+      "partner_collaboration": 0
+    },
+    "id": "629ed2a7-142d-4a8f-8eef-15b7cf1f587f"
   }
 ]

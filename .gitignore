@@ -623,3 +623,10 @@ temp-*
 # Prevent frontend dependencies in public folder
 public/node_modules/
 app/public/node_modules/
+
+# Temporary deployment and test artifacts (root level)
+.temp_*.json
+.tmp_*.json
+artifacts*.json
+*_job_logs.zip
+deployment_error.log

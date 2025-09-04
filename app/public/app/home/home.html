@@ -122,9 +122,13 @@
                   <a
                     ng-href="{{ui.actions.newAssessmentLink.route}}"
                     class="btn btn-outline-primary btn-sm"
+                    ng-if="rbac.canCreate"
                   >
                     <i class="fa fa-plus"></i> Create New
                   </a>
+                  <span ng-if="!rbac.canCreate" class="text-muted small">
+                    <i class="fa fa-lock"></i> Read-only access
+                  </span>
                 </div>
               </div>
             </div>
@@ -201,6 +205,7 @@
                       </button>
                       <button
                         class="btn btn-sm btn-outline-danger"
+                        ng-if="rbac.canDelete"
                         ng-click="deleteAssessment(assessment)"
                         title="Delete"
                       >
