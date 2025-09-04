@@ -399,6 +399,9 @@ flake.lock
 /package-lock.json
 /node_modules/
 
+# COECheck hygiene: ignore app-root temp debug/test HTML (public assets live under app/public/)
+/app/*.html
+
 # Duplicate public directory at root (app/public/ contains actual files)
 /public/
 
@@ -616,3 +619,7 @@ temp-*
 *.env
 *.env.*
 !.env.example
+
+# Prevent frontend dependencies in public folder
+public/node_modules/
+app/public/node_modules/

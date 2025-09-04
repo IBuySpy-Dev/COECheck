@@ -1,0 +1,39 @@
+{
+  "title": "Create a New Assessment",
+  "titleWithGroup": "Creating a New Assessment for {group}",
+  "description": "Complete this assessment to evaluate your organization's readiness and identify areas for improvement.",
+  "groupSelection": {
+    "title": "Select a Group",
+    "placeholder": "Type to search for groups...",
+    "helpText": "Choose the group this assessment is for",
+    "newGroupButton": {
+      "text": "Create New Group",
+      "icon": "plus"
+    }
+  },
+  "assessmentTypeSelection": {
+    "title": "Choose Assessment Type",
+    "helpText": "Select the type of assessment you want to create",
+    "loadingText": "Loading assessment types..."
+  },
+  "buttons": {
+    "cancel": {
+      "text": "Cancel",
+      "class": "btn btn-secondary"
+    },
+    "create": {
+      "text": "Create Assessment",
+      "class": "btn btn-primary",
+      "icon": "plus"
+    }
+  },
+  "validation": {
+    "groupRequired": "Please select a group",
+    "assessmentTypeRequired": "Please select an assessment type"
+  },
+  "loading": {
+    "groups": "Loading groups...",
+    "assessmentTypes": "Loading assessment types...",
+    "creating": "Creating assessment..."
+  }
+}

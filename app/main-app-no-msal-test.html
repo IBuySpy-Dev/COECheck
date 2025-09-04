@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Removed</title>
+    <style>body{font-family:system-ui,Segoe UI,Arial;margin:3rem;color:#555}</style>
+</head>
+<body>
+    <h1>This file has been removed</h1>
+    <p>This temporary debug page was intentionally disabled and excluded from builds.</p>
+            <h1>🔬 Main App Test - No MSAL Components</h1>
+            <p class="text-info">Testing main application without MSAL service or interceptor</p>
+            <div ng-include="'app/layout/top-nav/top-nav.html'"></div>
+        </header>
+        
+        <main class="content-wrapper">
+            <div ng-view></div>
+        </main>
+        
+        <footer ng-include="'app/layout/footer/footer.html'"></footer>
+    </div>
+
+    <script>
+        console.log('🔬 Main App No MSAL Test: Page loaded at', new Date().toISOString());
+        console.log('🔬 AngularJS version:', angular.version.full);
+        
+        // Wait for Angular to bootstrap
+        setTimeout(function() {
+            console.log('🔬 Angular bootstrap check...');
+            try {
+                var app = angular.element(document.body).scope();
+                if (app) {
+                    console.log('🔬 Angular app scope found:', app);
+                } else {
+                    console.log('🔬 No Angular app scope found');
+                }
+            } catch (e) {
+                console.log('🔬 Error checking Angular:', e);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

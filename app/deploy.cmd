@@ -5,7 +5,9 @@
 :: Version: 1.0.8
 :: ----------------------
 
-:: TODO: CHECK TO SEE IF THIS IS STILL VALID For deploying to an app service
+:: LEGACY: This script is for traditional App Service deployments
+:: Current deployment uses Docker containers via Dockerfile
+:: Consider removing if container-only deployment strategy is adopted
 
 :: Prerequisites
 :: -------------

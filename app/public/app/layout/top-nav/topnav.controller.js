@@ -1,33 +1,116 @@
 (function () {
     'use strict';
 
+    console.log('🔥 TOPNAV CONTROLLER IIFE EXECUTING - ' + new Date().toISOString());
     angular
         .module('app')
         .controller('TopNavController', TopNavController);
 
-    TopNavController.$inject = ['$scope', '$rootScope', '$http', 'msalAuthService', 'rbacService'];
+    // Include all services actually used below
+    TopNavController.$inject = ['$scope', '$rootScope', '$http', '$window', 'rbacService', 'msalAuthService'];
 
-    function TopNavController($scope, $rootScope, $http, msalAuthService, rbacService) {
+    function TopNavController($scope, $rootScope, $http, $window, rbacService, msalAuthService) {
         /* jshint validthis:true */
         var vm = this;
         vm.title = 'topnav';
+
+        console.log('🚀 TopNavController: INITIALIZED SUCCESSFULLY (MINIMAL VERSION)');
+        console.log('🚀 TopNavController: $scope available:', !!$scope);
+        console.log('🚀 TopNavController LOADED - No alert, checking loadMockUsers call');
+        
+        // TEST: Basic user info and functions for debugging
+        $scope.userInfo = {
+            profile: {
+                name: 'Test User (Minimal)',
+                upn: 'test@example.com'
+            }
+        };
+        
+        $scope.switchMockUser = function(userType) {
+            console.log('🔥 Switching mock user to:', userType);
+            
+            // Call the backend API to switch users
+            fetch('/api/dev/switch-user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ userType: userType })
+            })
+            .then(function(response) {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(function(data) {
+                console.log('✅ User switched successfully:', data);
+                // Reload user info after successful switch
+                loadUserInfo();
+                // Show success message
+                alert('✅ Switched to ' + userType + ' user successfully!');
+            })
+            .catch(function(error) {
+                console.error('❌ Error switching user:', error);
+                alert('❌ Failed to switch user: ' + error.message);
+            });
+        };
+
+        function loadUserInfo() {
+            console.log('🔄 Loading user info...');
+            
+            fetch('/api/user')
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch user info');
+                    }
+                    return response.json();
+                })
+                .then(function(userData) {
+                    console.log('✅ User info loaded:', userData);
+                    $scope.$apply(function() {
+                        $scope.userInfo = userData;
+                        $scope.currentMockUser = userData.currentMockUser;
+                    });
+                })
+                .catch(function(error) {
+                    console.error('❌ Error loading user info:', error);
+                });
+        }
+
+    // TopNav controller initialized successfully
 
         $scope.ui = {};
         $scope.loading = true;
         $scope.error = null;
         $scope.rbac = {}; // Expose RBAC capabilities to the view
+        
+        // Development user switching
+        $scope.isDevelopment = false;
+        $scope.mockUsers = [];
+        $scope.currentMockUser = null;
 
         activate();
 
         function activate() {
+            console.log('🚀 TopNav Controller ACTIVATE function starting');
             fetchUiDefinition();
             // Setup the navigation actions
             initNav();
+            
+            console.log('🚀 About to call checkDevelopmentMode');
+            // Check if we're in development mode and load mock users
+            checkDevelopmentMode();
+            
+            console.log('🚀 About to call loadMockUsers directly');
+            // Load mock users for development
+            loadMockUsers();
+            console.log('🚀 About to call loadUserInfo');
+            // Load current user info
+            loadUserInfo();
 
             // Initialize RBAC first, then set user info so navbar can render role
-            console.log('🔐 TopNav Controller: Initializing RBAC...');
             rbacService.initialize().then(function() {
-                console.log('🔐 TopNav Controller: RBAC initialized successfully');
 
                 // Set RBAC permissions for navigation
                 $scope.rbac = {
@@ -189,7 +272,7 @@
                 });
         }
 
-        function initNav() {
+    function initNav() {
             // logout of the current user with the msal service
             $scope.logout = function () {
                 msalAuthService.logout().then(function() {
@@ -217,6 +300,104 @@
                 $scope.status.isopen = !$scope.status.isopen;
             };
         }
+        
+        // Development mode functions
+        function checkDevelopmentMode() {
+            console.log('🔐 TopNav Controller: Checking development mode...');
+            // Check if we're in development mode by calling environment API
+            $http.get('/api/environment').then(function(response) {
+                console.log('🔐 TopNav Controller: Environment response:', response.data);
+                if (response.data && response.data.env === 'development') {
+                    console.log('🔐 TopNav Controller: Development mode detected, setting isDevelopment = true');
+                    $scope.isDevelopment = true;
+                    loadMockUsers();
+                } else {
+                    console.log('🔐 TopNav Controller: Not in development mode, env =', response.data ? response.data.env : 'undefined');
+                }
+            }).catch(function(error) {
+                console.log('🔐 TopNav Controller: Could not determine environment:', error);
+            });
+        }
+        
+        function loadMockUsers() {
+            console.log('🔐 LOAD MOCK USERS FUNCTION STARTING');
+            console.log('🔐 Current $scope.isDevelopment:', $scope.isDevelopment);
+            console.log('🔐 About to make HTTP call to /api/dev/users');
+            
+            // Set development mode to true for debugging
+            $scope.isDevelopment = true;
+            console.log('🔐 Force set isDevelopment = true');
+            
+            $http.get('/api/dev/users').then(function(response) {
+                console.log('🔐 TopNav Controller: Mock users response:', response.data);
+                if (response.data) {
+                    $scope.mockUsers = response.data.users;
+                    $scope.currentMockUser = response.data.currentUser;
+                    console.log('🔐 TopNav Controller: Loaded mock users:', $scope.mockUsers);
+                    console.log('🔐 TopNav Controller: Current mock user:', $scope.currentMockUser);
+                    console.log('🔐 TopNav Controller: mockUsers length:', $scope.mockUsers ? $scope.mockUsers.length : 'undefined');
+                    
+                    // Force manual assignment for debugging
+                    if (!$scope.mockUsers || $scope.mockUsers.length === 0) {
+                        console.log('🔐 TopNav Controller: Creating fallback mock users');
+                        $scope.mockUsers = [
+                            { key: 'admin', name: 'Admin User', roles: ['Assessment.Admin'], isCurrent: true },
+                            { key: 'contributor', name: 'Contributor User', roles: ['Assessment.Contributor'], isCurrent: false },
+                            { key: 'reader', name: 'Reader User', roles: ['Assessment.Reader'], isCurrent: false }
+                        ];
+                    }
+                    
+                    $scope.$applyAsync(); // Force UI update
+                    
+                    // Verify the scope variables after setting
+                    setTimeout(function() {
+                        console.log('🔐 TopNav Controller: POST-UPDATE - isDevelopment:', $scope.isDevelopment);
+                        console.log('🔐 TopNav Controller: POST-UPDATE - mockUsers:', $scope.mockUsers);
+                    }, 100);
+                } else {
+                    console.log('🔐 TopNav Controller: No mock users data received');
+                }
+            }).catch(function(error) {
+                console.error('🔐 TopNav Controller: Failed to load mock users:', error);
+                
+                // Fallback mock users for debugging
+                console.log('🔐 TopNav Controller: Setting fallback mock users due to API error');
+                $scope.isDevelopment = true;
+                $scope.mockUsers = [
+                    { key: 'admin', name: 'Admin User (Fallback)', roles: ['Assessment.Admin'], isCurrent: true },
+                    { key: 'contributor', name: 'Contributor User (Fallback)', roles: ['Assessment.Contributor'], isCurrent: false },
+                    { key: 'reader', name: 'Reader User (Fallback)', roles: ['Assessment.Reader'], isCurrent: false }
+                ];
+                $scope.$applyAsync();
+            });
+        }
+        
+        $scope.switchMockUser = function(userType) {
+            console.log('🚨 CLICK DETECTED! switchMockUser function called with:', userType);
+            
+            if (!$scope.isDevelopment) return;
+            
+            console.log('🔐 TopNav Controller: Switching to mock user:', userType);
+            
+            $http.post('/api/dev/switch-user', { userType: userType }).then(function(response) {
+                if (response.data.success) {
+                    $scope.currentMockUser = response.data.currentUser;
+                    console.log('🔐 TopNav Controller: Successfully switched to:', userType);
+                    
+                    // Refresh RBAC state from server and then force a full page reload
+                    rbacService.refresh().finally(function() {
+                        try {
+                            // Persist a small flag to show we intentionally refreshed after role change
+                            $window.sessionStorage.setItem('coecheck_role_switched', 'true');
+                        } catch (_) {}
+                        // Hard reload to ensure all routes/controllers re-evaluate permissions
+                        $window.location.reload(true);
+                    });
+                }
+            }).catch(function(error) {
+                console.error('Failed to switch mock user:', error);
+            });
+        };
         
         // Refresh function for dynamic content updates
         $scope.refreshContent = fetchUiDefinition;

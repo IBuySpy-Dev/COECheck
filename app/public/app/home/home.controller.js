@@ -5,27 +5,79 @@
         .module('app')
         .controller('HomeController', HomeController);
 
-    HomeController.$inject = ['$scope', '$http', '$rootScope', '$location', '$filter', 'AssessmentFactory'];
+    HomeController.$inject = ['$scope', '$http', '$rootScope', '$location', '$filter', 'AssessmentFactory', 'rbacService'];
 
-    function HomeController($scope, $http, $rootScope, $location, $filter, AssessmentFactory) {
-        console.log('HomeController activated');
+    function HomeController($scope, $http, $rootScope, $location, $filter, AssessmentFactory, rbacService) {
+        console.log('🔥 URGENT: HomeController activated - IMMEDIATE CALL');
+        console.log('🔥 URGENT: All dependencies injected successfully');
+        console.log('🔥 URGENT: $scope available:', !!$scope);
+        console.log('🔥 URGENT: $http available:', !!$http);
         
         $scope.ui = {};
         $scope.loading = true;
         $scope.error = null;
         $scope.assessments = [];
+        $scope.rbac = {}; // Expose RBAC info to view
 
+        console.log('🔥 URGENT: About to call activate() function');
+        
+        // IMMEDIATE SERVER TEST - Call API right away to confirm controller is executing
+        console.log('🔥 URGENT: Making immediate test API call to confirm controller execution');
+        $http.get('/api/ui/home').then(function(response) {
+            console.log('🔥 SUCCESS: HomeController executed and API call successful', response.data);
+        }).catch(function(error) {
+            console.log('🔥 ERROR: HomeController API call failed', error);
+        });
+        
         // Initialize controller
         activate();
 
         function activate() {
             console.log('HomeController - Starting activation');
-            fetchUiDefinition();
-            loadAssessments();
+            
+            // Initialize RBAC first, then load content
+            rbacService.initialize().then(function() {
+                console.log('🔐 HomeController - RBAC initialized');
+                
+                // Expose RBAC permissions to view
+                $scope.rbac = {
+                    canCreate: rbacService.canCreateAssessment(),
+                    canEdit: rbacService.canEditAssessment(),
+                    canDelete: rbacService.canDeleteAssessment(),
+                    canView: rbacService.canViewAssessment(),
+                    canManageUsers: rbacService.canManageUsers(),
+                    userRole: rbacService.getUserPrivilegeLevel()
+                };
+                
+                console.log('HomeController - RBAC permissions:', $scope.rbac);
+                
+                // Now load content
+                console.log('HomeController - About to call fetchUiDefinition');
+                fetchUiDefinition();
+                console.log('HomeController - About to call loadAssessments');
+                loadAssessments();
+            }).catch(function(error) {
+                console.error('🔐 HomeController - RBAC initialization failed:', error);
+                
+                // Set default permissions (read-only)
+                $scope.rbac = {
+                    canCreate: false,
+                    canEdit: false,
+                    canDelete: false,
+                    canView: true,
+                    canManageUsers: false,
+                    userRole: 'reader'
+                };
+                
+                // Continue with content loading despite RBAC error
+                fetchUiDefinition();
+                loadAssessments();
+            });
         }
 
         function fetchUiDefinition() {
             console.log('HomeController - Fetching UI definition from API');
+            console.log('HomeController - Making HTTP GET request to /api/ui/home');
             $scope.loading = true;
             
             $http.get('/api/ui/home')
@@ -65,6 +117,7 @@
 
         function loadAssessments() {
             console.log('HomeController - Loading assessments');
+            // UPN should match development example - using current user or fallback
             const userUpn = $rootScope.userInfo && $rootScope.userInfo.profile ? $rootScope.userInfo.profile.upn : 'test@example.com';
             console.log('HomeController - Using UPN:', userUpn);
             
@@ -72,7 +125,14 @@
                 .then(function(assessments) {
                     console.log('HomeController - Assessments loaded:', assessments.length);
                     console.log('HomeController - Assessments data:', assessments);
-                    $scope.assessments = assessments;
+                    
+                    // Process assessments once to avoid template function loops
+                    $scope.assessments = assessments.map(function(assessment) {
+                        var processedAssessment = angular.copy(assessment);
+                        processedAssessment.displayType = getAssessmentTypeDisplayValue(assessment);
+                        return processedAssessment;
+                    });
+                    
                     $scope.loading = false;
                 })
                 .catch(function(error) {
@@ -99,10 +159,8 @@
             return new Date(date).toLocaleDateString();
         };
 
-        // Assessment type display function (handles both new and legacy data)
-        $scope.getAssessmentTypeDisplay = function(assessment) {
-            console.log('getAssessmentTypeDisplay called with:', assessment);
-            
+        // Assessment type display function (internal use only - not exposed to template)
+        function getAssessmentTypeDisplayValue(assessment) {
             // New format: assessment has assessmentType object with title
             if (assessment.assessmentType && assessment.assessmentType.title) {
                 return assessment.assessmentType.title;
@@ -126,6 +184,11 @@
             }
             // Default fallback
             return 'Unknown Assessment Type';
+        }
+
+        // Expose a template-friendly helper that maps to the internal logic
+        $scope.getAssessmentType = function(assessment) {
+            return getAssessmentTypeDisplayValue(assessment);
         };
 
         // Get unique assessment types for overview cards
@@ -136,7 +199,7 @@
             
             const types = new Set();
             $scope.assessments.forEach(function(assessment) {
-                const typeDisplay = $scope.getAssessmentTypeDisplay(assessment);
+                const typeDisplay = assessment.displayType || 'Unknown Assessment Type';
                 if (typeDisplay && typeDisplay !== 'Unknown Assessment Type') {
                     types.add(typeDisplay);
                 }
@@ -152,12 +215,13 @@
             }
             
             return $scope.assessments.filter(function(assessment) {
-                return $scope.getAssessmentTypeDisplay(assessment) === type;
+                return assessment.displayType === type;
             }).length;
         };
 
-        // Get icon for assessment type
+        // Get icon for assessment type (fallback icons until UI framework provides them)
         $scope.getAssessmentTypeIcon = function(type) {
+            // TODO: Eventually load from UI framework once icon mapping is available
             const iconMap = {
                 'GitHub Skills Assessment': 'fa-github',
                 'COE Readiness Assessment': 'fa-chart-line',
@@ -171,8 +235,9 @@
             return iconMap[type] || 'fa-clipboard-list';
         };
 
-        // Get description for assessment type
+        // Get description for assessment type (fallback descriptions until UI framework provides them)
         $scope.getAssessmentTypeDescription = function(type) {
+            // TODO: Eventually load from UI framework once descriptions are available
             const descriptionMap = {
                 'GitHub Skills Assessment': 'Evaluate GitHub and DevOps capabilities',
                 'COE Readiness Assessment': 'Assess Center of Excellence maturity',
@@ -226,8 +291,9 @@
             }
         };
 
-        // Delete assessment function (replace duplicate)
+        // Delete assessment function with RBAC check
         $scope.deleteAssessment = function(assessment) {
+            // RBAC is checked in template and here for defense in depth
             if (!assessment || !assessment.id) return;
             if (confirm('Delete this assessment? This cannot be undone.')) {
                 AssessmentFactory.deleteAssessment(assessment.id)

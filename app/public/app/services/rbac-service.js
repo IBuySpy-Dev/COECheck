@@ -23,6 +23,7 @@
              */
             function initialize() {
                 if (isInitialized) {
+                    console.log('🔐 RBAC Service: Already initialized, skipping...');
                     return $q.resolve();
                 }
                 
@@ -72,13 +73,14 @@
             /**
              * Extract roles from MSAL token claims
              */
-            function extractRolesFromMSAL() {
+        function extractRolesFromMSAL() {
                 var userInfo = msalAuthService.getUserInfo();
                 
                 // In development mode, assign default roles
                 if (!userInfo || userInfo.upn === 'dev.user@example.com') {
-                    console.log('🔐 RBAC Service: Development mode - assigning admin role');
-                    return [APP_ROLES.ADMIN]; // Give full access in development
+            console.log('🔐 RBAC Service: Development mode fallback - assigning READER role');
+            // Be conservative by default in development; backend /api/user will provide real roles
+            return [APP_ROLES.READER];
                 }
                 
                 // Try to get roles from the access token

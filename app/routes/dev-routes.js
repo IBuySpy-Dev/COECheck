@@ -266,17 +266,14 @@ function getAssessments(req, res) {
 // Get assessments for a specific user (development mode)
 function getMyAssessments(req, res) {
     try {
-        const upn = req.body.upn;
         const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
-        
+
         if (fs.existsSync(assessmentsPath)) {
             const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
             const assessments = JSON.parse(assessmentsData);
-            
-            // Filter by upn and not deleted - for dev mode, return all assessments if no upn provided
-            const myAssessments = assessments.filter(assessment => 
-                !assessment.deleted && (assessment.author?.upn === upn || !upn)
-            );
+
+            // In development, ignore UPN and return all non-deleted assessments for a richer home page
+            const myAssessments = assessments.filter(assessment => !assessment.deleted);
             res.json(myAssessments);
         } else {
             res.json([]); // Return empty array if no assessments file
@@ -507,26 +504,96 @@ function getDefaultAssessmentType(req, res) {
     }
 }
 
-// User information API for development (provides mock admin user)
+// Mock users for development testing
+let currentMockUser = 'admin'; // Default to admin user
+
+const MOCK_USERS = {
+    admin: {
+        id: 'dev-admin-id',
+        displayName: 'Admin User',
+        upn: 'admin.user@example.com',
+        email: 'admin.user@example.com',
+        roles: ['Assessment.Admin'],
+        profile: {
+            upn: 'admin.user@example.com',
+            name: 'Admin User',
+            roles: ['Assessment.Admin']
+        }
+    },
+    contributor: {
+        id: 'dev-contributor-id',
+        displayName: 'Contributor User',
+        upn: 'contributor.user@example.com',
+        email: 'contributor.user@example.com',
+        roles: ['Assessment.Contributor'],
+        profile: {
+            upn: 'contributor.user@example.com',
+            name: 'Contributor User',
+            roles: ['Assessment.Contributor']
+        }
+    },
+    reader: {
+        id: 'dev-reader-id',
+        displayName: 'Reader User',
+        upn: 'reader.user@example.com',
+        email: 'reader.user@example.com',
+        roles: ['Assessment.Reader'],
+        profile: {
+            upn: 'reader.user@example.com',
+            name: 'Reader User',
+            roles: ['Assessment.Reader']
+        }
+    }
+};
+
+// User information API for development (provides mock user based on selection)
 function getUserInfo(req, res) {
     console.log('🔐 Dev Routes: User info requested in development mode');
     
-    // Return mock user with admin role for development
-    const mockUserInfo = {
-        id: 'dev-user-id',
-        displayName: 'Development User',
-        upn: 'dev.user@example.com',
-        email: 'dev.user@example.com',
-        roles: ['Assessment.Admin'], // Give admin access in development
-        profile: {
-            upn: 'dev.user@example.com',
-            name: 'Development User',
-            roles: ['Assessment.Admin']
-        }
-    };
-    
-    console.log('🔐 Dev Routes: Sending mock user info:', mockUserInfo);
+    const mockUserInfo = MOCK_USERS[currentMockUser];
+    console.log(`🔐 Dev Routes: Sending mock user info for "${currentMockUser}":`, mockUserInfo);
     res.json(mockUserInfo);
+}
+
+// API to switch between mock users in development
+function switchMockUser(req, res) {
+    const { userType } = req.body;
+    
+    if (!userType || !MOCK_USERS[userType]) {
+        return res.status(400).json({ 
+            error: 'Invalid user type. Valid types: admin, contributor, reader',
+            availableUsers: Object.keys(MOCK_USERS)
+        });
+    }
+    
+    const previousUser = currentMockUser;
+    currentMockUser = userType;
+    
+    console.log(`🔐 Dev Routes: Switched mock user from "${previousUser}" to "${currentMockUser}"`);
+    
+    res.json({
+        success: true,
+        previousUser: previousUser,
+        currentUser: currentMockUser,
+        userInfo: MOCK_USERS[currentMockUser]
+    });
+}
+
+// API to get available mock users
+function getMockUsers(req, res) {
+    console.log('🔐 Dev Routes: Available mock users requested');
+    
+    const userList = Object.keys(MOCK_USERS).map(key => ({
+        key: key,
+        name: MOCK_USERS[key].displayName,
+        roles: MOCK_USERS[key].roles,
+        isCurrent: key === currentMockUser
+    }));
+    
+    res.json({
+        currentUser: currentMockUser,
+        users: userList
+    });
 }
 
 module.exports = {
@@ -544,5 +611,7 @@ module.exports = {
     getAssessmentTypes,
     getAvailableAssessmentTypes,
     getDefaultAssessmentType,
-    getUserInfo
+    getUserInfo,
+    switchMockUser,
+    getMockUsers
 };

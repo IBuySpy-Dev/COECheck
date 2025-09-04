@@ -320,7 +320,8 @@
                                 name: 'Development User',
                                 username: 'dev.user@example.com',
                                 upn: 'dev.user@example.com',
-                                roles: ['Assessment.Admin']
+                                // Do not assign roles client-side in development; backend /api/user provides roles
+                                roles: []
                             };
                         }
 
@@ -386,6 +387,10 @@
                 
                 // Method to get access token for API calls
                 getAccessToken: function(scopes) {
+                    // Fast-path in development to avoid blocking
+                    if (isDevelopment) {
+                        return $q.resolve('mock-access-token');
+                    }
                     return ensureInitialized().then(function() {
                         if (isDevelopment || !msalInstance) {
                             return $q.resolve('mock-access-token');

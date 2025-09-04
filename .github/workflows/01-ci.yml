@@ -149,6 +149,8 @@ jobs:
           # Wait for server to be ready (max 90s)
           timeout 90 bash -c "until curl -s ${{ steps.test-env.outputs.base_url }} > /dev/null; do sleep 2; done"
           echo "✅ Local server started on ${{ steps.test-env.outputs.base_url }}"
+          # Flag for Playwright config to skip spawning another server
+          echo "MANUAL_SERVER=true" >> $GITHUB_ENV
       
       - name: Verify external URL accessibility
         if: steps.test-env.outputs.skip_local_server == 'true'

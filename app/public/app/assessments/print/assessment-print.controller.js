@@ -4,7 +4,7 @@
     angular
         .module('app')
         .controller('AssessmentPrintController', AssessmentPrintController);
-
+// UI framework with comprehensive fallback - loads from API or defaults to prevent showing wrong content
     AssessmentPrintController.$inject = ['$scope', '$http', '$log', '$routeParams', '$window', '$location', 'SchemaFactory', 'AssessmentFactory'];
     function AssessmentPrintController($scope, $http, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
         console.log('AssessmentPrintController activated');

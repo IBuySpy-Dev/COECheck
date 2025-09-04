@@ -19,6 +19,24 @@ const paths = {
         './public/app/services/**/*.js',
         './public/app/**/*.js'
     ],
+    vendor: {
+        js: [
+            './node_modules/angular/angular.min.js',
+            './node_modules/angular-route/angular-route.min.js',
+            './node_modules/angular-animate/angular-animate.min.js',
+            './node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.min.js',
+            './node_modules/angular-ui-router/release/angular-ui-router.min.js',
+            './node_modules/jquery/dist/jquery.min.js',
+            './node_modules/bootstrap-sass/assets/javascripts/bootstrap.min.js',
+            './node_modules/lodash/lodash.min.js',
+            './node_modules/moment/min/moment.min.js'
+        ],
+        css: [
+            './node_modules/bootstrap-sass/assets/stylesheets/_bootstrap.scss',
+            './node_modules/font-awesome/css/font-awesome.min.css',
+            './node_modules/animate.css/animate.min.css'
+        ]
+    },
     stylesheets: './public/stylesheets/**/*',
     images: './public/images/**/*'
 };
@@ -57,10 +75,23 @@ function sassTask() {
 
 // Copy images (no optimization to avoid vulnerable dependencies)
 function copyImages() {
-    const imgDst = './public/lib/img';
+    const imgDst = './public/images';
 
     return gulp.src(paths.images)
         .pipe(gulp.dest(imgDst));
+}
+
+// Build vendor JS files
+function buildVendorJS() {
+    return gulp.src(paths.vendor.js, { allowEmpty: true })
+        .pipe(concat('vendor.js'))
+        .pipe(gulp.dest('./public/lib/js'));
+}
+
+// Copy vendor CSS files
+function buildVendorCSS() {
+    return gulp.src(paths.vendor.css, { allowEmpty: true })
+        .pipe(gulp.dest('./public/lib/css'));
 }
 
 // Watch
@@ -80,9 +111,11 @@ const options = minimist(process.argv.slice(2), knownOptions);
 
 //Default Task
 const scripts = buildJS; // Remove lint from default build
-const build = gulp.series(gulp.parallel(copyImages, sassTask, scripts));
+const vendors = gulp.parallel(buildVendorJS, buildVendorCSS);
+const build = gulp.series(gulp.parallel(copyImages, sassTask, scripts, vendors));
 
 exports.scripts = scripts;
+exports.vendors = vendors;
 exports.sass = sassTask;
 exports.images = copyImages;
 exports.watch = watchFiles;

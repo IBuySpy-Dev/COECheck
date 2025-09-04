@@ -10,6 +10,10 @@
                 request: function(config) {
                     // Only add auth headers to API requests (not templates, external URLs, etc.)
                     if (config.url && config.url.startsWith('/api/')) {
+                        // Avoid circular init: never intercept environment probe
+                        if (config.url === '/api/environment') {
+                            return config;
+                        }
                         try {
                             // Get the MSAL service (use $injector to avoid circular dependency)
                             var msalAuthService = $injector.get('msalAuthService');
@@ -54,7 +58,8 @@
                                     return config;
                                 });
                             } else {
-                                console.log('🔐 HTTP Interceptor: User not authenticated, no token added');
+                                console.log('🔐 HTTP Interceptor: User not authenticated, allowing request without token');
+                                return config;
                             }
                         } catch (error) {
                             console.error('🔐 HTTP Interceptor: Error in request interceptor:', error);
