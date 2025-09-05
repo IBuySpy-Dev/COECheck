@@ -61,6 +61,13 @@
                     requiresAuth: true,
                     requiredRoles: ['Assessment.Reader', 'Assessment.Contributor', 'Assessment.Admin'] // Anyone can view help
                 })
+                .when('/test/msal-rbac', {
+                    template: '<div>Redirecting to MSAL test page...</div>',
+                    controller: function($window) {
+                        $window.location.href = '/test/msal-rbac';
+                    },
+                    requiresAuth: false
+                })
                 .when('/unauthorized', {
                     template: '<div class="container mt-4"><div class="alert alert-warning"><h4>Access Denied</h4><p>You do not have the required permissions to access this page. Please contact your administrator.</p><a href="#/" class="btn btn-primary">Return to Home</a></div></div>'
                 })

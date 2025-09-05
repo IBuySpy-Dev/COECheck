@@ -30,6 +30,14 @@ module.exports = function (app) {
         
         // CDN diagnostics
         app.use('/api/cdn', require('../routes/cdn-test'));
+        // Test routes for MSAL and RBAC testing
+        app.use('/api/test', require('../routes/test'));
+        
+        // Serve the MSAL test page
+        app.get('/test/msal-rbac', function(req, res) {
+            res.sendFile(require('path').join(__dirname, '../public/msal-rbac-test.html'));
+        });
+        
         // These middleware routes won't override the specific routes above
         app.use('/api/assessment-instances', require('../routes/assessment-instances'));
     } else {
@@ -45,6 +53,14 @@ module.exports = function (app) {
         app.use('/api/user', require('../routes/user'));
         // CDN diagnostics
         app.use('/api/cdn', require('../routes/cdn-test'));
+        // Test routes for MSAL and RBAC testing
+        app.use('/api/test', require('../routes/test'));
+        
+        // Serve the MSAL test page
+        app.get('/test/msal-rbac', function(req, res) {
+            res.sendFile(require('path').join(__dirname, '../public/msal-rbac-test.html'));
+        });
+        
         // Multi-assessment system routes
         app.use('/api/assessment-types', require('../routes/assessment-types'));
         app.use('/api/assessment-instances', require('../routes/assessment-instances'));

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="msalTestApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSAL & RBAC Test - COECheck</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="lib/css/main.css">
+    
+    <style>
+        .test-section {
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: #f8f9fa;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-success { background-color: #28a745; }
+        .status-warning { background-color: #ffc107; }
+        .status-danger { background-color: #dc3545; }
+        .status-info { background-color: #17a2b8; }
+        .code-block {
+            background: #f1f3f4;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .test-actions {
+            margin-top: 1rem;
+        }
+        .test-actions .btn {
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body ng-controller="MSALTestController">
+    
+    <!-- Header -->
+    <div ng-include="'app/layout/top-nav/top-nav.html'"></div>
+    
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="mb-4">
+                    <i class="fa fa-flask text-primary"></i>
+                    MSAL & RBAC Test Suite
+                </h1>
+                <p class="lead">Comprehensive testing of Microsoft Authentication Library and Role-Based Access Control</p>
+            </div>
+        </div>
+        
+        <!-- Environment Status -->
+        <div class="row">
+            <div class="col-12">
+                <div class="test-section">
+                    <h3><i class="fa fa-cog"></i> Environment Configuration</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Environment Mode:</strong> 
+                                <span class="status-indicator" ng-class="{
+                                    'status-success': environment.env === 'production',
+                                    'status-warning': environment.env === 'development',
+                                    'status-danger': !environment.env
+                                }"></span>
+                                {{environment.env || 'Unknown'}}
+                            </p>
+                            <p><strong>AAD Client ID:</strong> 
+                                <span class="status-indicator" ng-class="{
+                                    'status-success': environment.aad_client_id,
+                                    'status-danger': !environment.aad_client_id
+                                }"></span>
+                                {{environment.aad_client_id ? 'Configured' : 'Missing'}}
+                            </p>
+                            <p><strong>AAD Tenant ID:</strong> 
+                                <span class="status-indicator" ng-class="{
+                                    'status-success': environment.aad_tenant_id,
+                                    'status-danger': !environment.aad_tenant_id
+                                }"></span>
+                                {{environment.aad_tenant_id ? 'Configured' : 'Missing'}}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="code-block">{{environment | json}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MSAL Library Status -->
+        <div class="row">
+            <div class="col-12">
+                <div class="test-section">
+                    <h3><i class="fa fa-code"></i> MSAL Library Status</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>MSAL Library Loaded:</strong> 
+                                <span class="status-indicator" ng-class="{
+                                    'status-success': msalStatus.libraryLoaded,
+                                    'status-danger': !msalStatus.libraryLoaded
+                                }"></span>
+                                {{msalStatus.libraryLoaded ? 'Yes' : 'No'}}
+                            </p>
+                            <p><strong>PublicClientApplication Available:</strong> 
+                                <span class="status-indicator" ng-class="{
+                                    'status-success': msalStatus.publicClientAvailable,
+                                    'status-danger': !msalStatus.publicClientAvailable
+                                }"></span>
+                                {{msalStatus.publicClientAvailable ? 'Yes' : 'No'}}
+                            </p>
+                            <p><strong>MSAL Instance Created:</strong> 
+                                <span class="status-indicator" ng-class="{
+                                    'status-success': msalStatus.instanceCreated,
+                                    'status-warning': msalStatus.instanceCreated === null,
+                                    'status-danger': msalStatus.instanceCreated === false
+                                }"></span>
+                                {{msalStatus.instanceCreated === null ? 'Not Attempted' : (msalStatus.instanceCreated ? 'Yes' : 'No')}}
+                            </p>
+                            <p ng-if="msalStatus.error"><strong>Error:</strong> <span class="text-danger">{{msalStatus.error}}</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="test-actions">
+                                <button class="btn btn-primary" ng-click="testMSALLibrary()">
+                                    <i class="fa fa-play"></i> Test MSAL Library
+                                </button>
+                                <button class="btn btn-info" ng-click="createMSALInstance()">
+                                    <i class="fa fa-plus"></i> Create MSAL Instance
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Authentication Status -->
+        <div class="row">
+            <div class="col-12">
+                <div class="test-section">
+                    <h3><i class="fa fa-user-shield"></i> Authentication Status</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Authenticated:</strong> 
+                                <span class="status-indicator" ng-class="{
+                                    'status-success': authStatus.isAuthenticated,
+                                    'status-danger': !authStatus.isAuthenticated
+                                }"></span>
+                                {{authStatus.isAuthenticated ? 'Yes' : 'No'}}
+                            </p>
+                            <p ng-if="authStatus.userInfo"><strong>User Name:</strong> {{authStatus.userInfo.name || authStatus.userInfo.username}}</p>
+                            <p ng-if="authStatus.userInfo"><strong>UPN:</strong> {{authStatus.userInfo.upn}}</p>
+                            <p ng-if="authStatus.userInfo && authStatus.userInfo.roles"><strong>Roles:</strong> {{authStatus.userInfo.roles.join(', ')}}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="test-actions">
+                                <button class="btn btn-success" ng-click="testLogin()" ng-if="!authStatus.isAuthenticated">
+                                    <i class="fa fa-sign-in-alt"></i> Test Login
+                                </button>
+                                <button class="btn btn-warning" ng-click="testLogout()" ng-if="authStatus.isAuthenticated">
+                                    <i class="fa fa-sign-out-alt"></i> Test Logout
+                                </button>
+                                <button class="btn btn-info" ng-click="refreshAuthStatus()">
+                                    <i class="fa fa-refresh"></i> Refresh Status
+                                </button>
+                            </div>
+                            <div class="code-block" ng-if="authStatus.userInfo">{{authStatus.userInfo | json}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- RBAC Testing -->
+        <div class="row">
+            <div class="col-12">
+                <div class="test-section">
+                    <h3><i class="fa fa-shield-alt"></i> RBAC (Role-Based Access Control) Testing</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Current Permissions:</h5>
+                            <div ng-if="rbacStatus.userRoles.length > 0">
+                                <p><strong>Roles:</strong> {{rbacStatus.userRoles.join(', ')}}</p>
+                                <p><strong>Privilege Level:</strong> {{rbacStatus.privilegeLevel}}</p>
+                                
+                                <h6>Specific Permissions:</h6>
+                                <ul class="list-unstyled">
+                                    <li>
+                                        <span class="status-indicator" ng-class="{
+                                            'status-success': rbacStatus.permissions.canManageUsers,
+                                            'status-danger': !rbacStatus.permissions.canManageUsers
+                                        }"></span>
+                                        Manage Users
+                                    </li>
+                                    <li>
+                                        <span class="status-indicator" ng-class="{
+                                            'status-success': rbacStatus.permissions.canCreateAssessment,
+                                            'status-danger': !rbacStatus.permissions.canCreateAssessment
+                                        }"></span>
+                                        Create Assessment
+                                    </li>
+                                    <li>
+                                        <span class="status-indicator" ng-class="{
+                                            'status-success': rbacStatus.permissions.canEditAssessment,
+                                            'status-danger': !rbacStatus.permissions.canEditAssessment
+                                        }"></span>
+                                        Edit Assessment
+                                    </li>
+                                    <li>
+                                        <span class="status-indicator" ng-class="{
+                                            'status-success': rbacStatus.permissions.canDeleteAssessment,
+                                            'status-danger': !rbacStatus.permissions.canDeleteAssessment
+                                        }"></span>
+                                        Delete Assessment
+                                    </li>
+                                    <li>
+                                        <span class="status-indicator" ng-class="{
+                                            'status-success': rbacStatus.permissions.canExportData,
+                                            'status-danger': !rbacStatus.permissions.canExportData
+                                        }"></span>
+                                        Export Data
+                                    </li>
+                                </ul>
+                            </div>
+                            <div ng-if="rbacStatus.userRoles.length === 0">
+                                <p class="text-muted">No roles assigned or not authenticated</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="test-actions">
+                                <button class="btn btn-primary" ng-click="testRBAC()">
+                                    <i class="fa fa-test"></i> Test RBAC
+                                </button>
+                                <button class="btn btn-info" ng-click="refreshRBAC()">
+                                    <i class="fa fa-refresh"></i> Refresh RBAC
+                                </button>
+                            </div>
+                            <div class="code-block" ng-if="rbacStatus.rawData">{{rbacStatus.rawData | json}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- API Testing -->
+        <div class="row">
+            <div class="col-12">
+                <div class="test-section">
+                    <h3><i class="fa fa-cloud"></i> API Testing</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Test API Endpoints:</h5>
+                            <div class="test-actions">
+                                <button class="btn btn-outline-primary" ng-click="testAPI('/api/user')">
+                                    <i class="fa fa-user"></i> Test /api/user
+                                </button>
+                                <button class="btn btn-outline-primary" ng-click="testAPI('/api/environment')">
+                                    <i class="fa fa-cog"></i> Test /api/environment
+                                </button>
+                                <button class="btn btn-outline-primary" ng-click="testAPI('/api/test/auth')" ng-if="authStatus.isAuthenticated">
+                                    <i class="fa fa-shield"></i> Test /api/test/auth
+                                </button>
+                                <button class="btn btn-outline-primary" ng-click="testAPI('/api/test/rbac')" ng-if="authStatus.isAuthenticated">
+                                    <i class="fa fa-shield-alt"></i> Test /api/test/rbac
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>API Response:</h5>
+                            <div class="code-block" ng-if="apiResponse">{{apiResponse | json}}</div>
+                            <p class="text-muted" ng-if="!apiResponse">Click a button to test an API endpoint</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Test Logs -->
+        <div class="row">
+            <div class="col-12">
+                <div class="test-section">
+                    <h3><i class="fa fa-list"></i> Test Logs</h3>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>{{testLogs.length}} log entries</span>
+                        <button class="btn btn-sm btn-outline-secondary" ng-click="clearLogs()">
+                            <i class="fa fa-trash"></i> Clear Logs
+                        </button>
+                    </div>
+                    <div class="code-block" style="max-height: 400px;">
+                        <div ng-repeat="log in testLogs track by $index" ng-class="{
+                            'text-success': log.level === 'success',
+                            'text-warning': log.level === 'warning',
+                            'text-danger': log.level === 'error',
+                            'text-info': log.level === 'info'
+                        }">
+                            [{{log.timestamp}}] {{log.level.toUpperCase()}}: {{log.message}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div ng-include="'app/layout/footer/footer.html'"></div>
+    
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"></script>
+    
+    <!-- MSAL Test App -->
+    <script>
+        angular.module('msalTestApp', [])
+        .controller('MSALTestController', ['$scope', '$http', '$window', function($scope, $http, $window) {
+            
+            // Initialize scope variables
+            $scope.environment = {};
+            $scope.msalStatus = {
+                libraryLoaded: false,
+                publicClientAvailable: false,
+                instanceCreated: null,
+                error: null
+            };
+            $scope.authStatus = {
+                isAuthenticated: false,
+                userInfo: null
+            };
+            $scope.rbacStatus = {
+                userRoles: [],
+                privilegeLevel: null,
+                permissions: {},
+                rawData: null
+            };
+            $scope.apiResponse = null;
+            $scope.testLogs = [];
+            
+            var msalInstance = null;
+            
+            // Utility functions
+            function addLog(level, message) {
+                $scope.testLogs.unshift({
+                    timestamp: new Date().toISOString(),
+                    level: level,
+                    message: message
+                });
+                console.log(`[MSAL Test] ${level.toUpperCase()}: ${message}`);
+            }
+            
+            // Initialize on load
+            function initialize() {
+                addLog('info', 'Initializing MSAL Test Suite...');
+                loadEnvironment();
+                testMSALLibrary();
+                refreshAuthStatus();
+            }
+            
+            // Load environment configuration
+            function loadEnvironment() {
+                $http.get('/api/environment')
+                    .then(function(response) {
+                        $scope.environment = response.data;
+                        addLog('success', `Environment loaded: ${response.data.env} mode`);
+                    })
+                    .catch(function(error) {
+                        addLog('error', `Failed to load environment: ${error.message}`);
+                    });
+            }
+            
+            // Test MSAL library availability
+            $scope.testMSALLibrary = function() {
+                addLog('info', 'Testing MSAL library availability...');
+                
+                $scope.msalStatus.libraryLoaded = typeof $window.msal !== 'undefined';
+                $scope.msalStatus.publicClientAvailable = typeof $window.msal?.PublicClientApplication !== 'undefined';
+                
+                if ($scope.msalStatus.libraryLoaded) {
+                    addLog('success', 'MSAL library loaded successfully');
+                } else {
+                    addLog('error', 'MSAL library not loaded');
+                    return;
+                }
+                
+                if ($scope.msalStatus.publicClientAvailable) {
+                    addLog('success', 'PublicClientApplication available');
+                } else {
+                    addLog('error', 'PublicClientApplication not available');
+                }
+            };
+            
+            // Create MSAL instance
+            $scope.createMSALInstance = function() {
+                if (!$scope.environment.aad_client_id || !$scope.environment.aad_tenant_id) {
+                    addLog('error', 'AAD configuration missing');
+                    return;
+                }
+                
+                try {
+                    var msalConfig = {
+                        auth: {
+                            clientId: $scope.environment.aad_client_id,
+                            authority: `https://login.microsoftonline.com/${$scope.environment.aad_tenant_id}`,
+                            redirectUri: $window.location.origin
+                        },
+                        cache: {
+                            cacheLocation: "sessionStorage",
+                            storeAuthStateInCookie: false
+                        }
+                    };
+                    
+                    msalInstance = new $window.msal.PublicClientApplication(msalConfig);
+                    $scope.msalStatus.instanceCreated = true;
+                    $scope.msalStatus.error = null;
+                    addLog('success', 'MSAL instance created successfully');
+                    
+                    // Check for existing accounts
+                    var accounts = msalInstance.getAllAccounts();
+                    if (accounts.length > 0) {
+                        msalInstance.setActiveAccount(accounts[0]);
+                        addLog('info', `Found ${accounts.length} existing account(s)`);
+                        refreshAuthStatus();
+                    }
+                    
+                } catch (error) {
+                    $scope.msalStatus.instanceCreated = false;
+                    $scope.msalStatus.error = error.message;
+                    addLog('error', `Failed to create MSAL instance: ${error.message}`);
+                }
+            };
+            
+            // Test login
+            $scope.testLogin = function() {
+                if (!msalInstance) {
+                    $scope.createMSALInstance();
+                    if (!msalInstance) return;
+                }
+                
+                addLog('info', 'Initiating login test...');
+                
+                var loginRequest = {
+                    scopes: ["openid", "profile", "User.Read"],
+                    prompt: "select_account"
+                };
+                
+                msalInstance.loginPopup(loginRequest)
+                    .then(function(response) {
+                        addLog('success', `Login successful: ${response.account.username}`);
+                        refreshAuthStatus();
+                        refreshRBAC();
+                    })
+                    .catch(function(error) {
+                        addLog('error', `Login failed: ${error.message}`);
+                    });
+            };
+            
+            // Test logout
+            $scope.testLogout = function() {
+                if (!msalInstance) {
+                    addLog('error', 'MSAL instance not available');
+                    return;
+                }
+                
+                addLog('info', 'Initiating logout test...');
+                
+                var account = msalInstance.getActiveAccount();
+                if (account) {
+                    var logoutRequest = {
+                        account: account,
+                        postLogoutRedirectUri: $window.location.href
+                    };
+                    
+                    msalInstance.logoutPopup(logoutRequest)
+                        .then(function() {
+                            addLog('success', 'Logout successful');
+                            refreshAuthStatus();
+                            refreshRBAC();
+                        })
+                        .catch(function(error) {
+                            addLog('error', `Logout failed: ${error.message}`);
+                        });
+                } else {
+                    addLog('warning', 'No active account to logout');
+                }
+            };
+            
+            // Refresh authentication status
+            $scope.refreshAuthStatus = function() {
+                if (msalInstance) {
+                    var account = msalInstance.getActiveAccount();
+                    $scope.authStatus.isAuthenticated = !!account;
+                    $scope.authStatus.userInfo = account ? {
+                        name: account.name,
+                        username: account.username,
+                        upn: account.username,
+                        roles: account.idTokenClaims?.roles || []
+                    } : null;
+                } else {
+                    $scope.authStatus.isAuthenticated = false;
+                    $scope.authStatus.userInfo = null;
+                }
+                
+                addLog('info', `Auth status refreshed: ${$scope.authStatus.isAuthenticated ? 'authenticated' : 'not authenticated'}`);
+            };
+            
+            // Test RBAC
+            $scope.testRBAC = function() {
+                addLog('info', 'Testing RBAC functionality...');
+                refreshRBAC();
+            };
+            
+            // Refresh RBAC status
+            $scope.refreshRBAC = function() {
+                $http.get('/api/test/rbac')
+                    .then(function(response) {
+                        $scope.rbacStatus = {
+                            userRoles: response.data.userRoles || [],
+                            privilegeLevel: response.data.privilegeLevel,
+                            permissions: response.data.permissions || {},
+                            rawData: response.data
+                        };
+                        addLog('success', `RBAC data loaded: ${response.data.userRoles?.join(', ') || 'No roles'}`);
+                    })
+                    .catch(function(error) {
+                        addLog('error', `Failed to load RBAC data: ${error.message}`);
+                        $scope.rbacStatus = {
+                            userRoles: [],
+                            privilegeLevel: null,
+                            permissions: {},
+                            rawData: null
+                        };
+                    });
+            };
+            
+            // Test API endpoint
+            $scope.testAPI = function(endpoint) {
+                addLog('info', `Testing API endpoint: ${endpoint}`);
+                
+                $http.get(endpoint)
+                    .then(function(response) {
+                        $scope.apiResponse = {
+                            endpoint: endpoint,
+                            status: response.status,
+                            data: response.data
+                        };
+                        addLog('success', `API test successful: ${endpoint}`);
+                    })
+                    .catch(function(error) {
+                        $scope.apiResponse = {
+                            endpoint: endpoint,
+                            status: error.status,
+                            error: error.data || error.message
+                        };
+                        addLog('error', `API test failed: ${endpoint} - ${error.status}`);
+                    });
+            };
+            
+            // Clear logs
+            $scope.clearLogs = function() {
+                $scope.testLogs = [];
+                addLog('info', 'Logs cleared');
+            };
+            
+            // Initialize the app
+            initialize();
+        }]);
+    </script>
+</body>
+</html>
