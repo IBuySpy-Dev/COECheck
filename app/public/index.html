@@ -61,7 +61,7 @@
     <script>
       // Dependency loading with fallback to working offline mode
       var dependenciesLoaded = 0;
-      var dependenciesRequired = 8; // jQuery, Bootstrap, Day.js, Lodash, Angular + 3 modules
+      var dependenciesRequired = 9; // jQuery, Bootstrap, Day.js, Lodash, Angular + 3 modules, MSAL
       var fallbackTimer;
       
       function checkDependencies() {
@@ -197,14 +197,13 @@
     ></script>
 
     <!-- Microsoft Authentication Library (MSAL) for Azure AD -->
-    <!-- TEMPORARILY DISABLED: MSAL components block HomeController execution -->
-    <!--
     <script
       src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js"
       integrity="sha384-hhkHFODse2T75wPL7oJ0RZ+0CgRa74LNPhgx6wO6DMNEhU3/fSbTZdVzxsgyUelp"
       crossorigin="anonymous"
+      onload="checkDependencies()"
+      onerror="console.warn('MSAL Browser failed to load')"
     ></script>
-    -->
 
     <!-- Moment.js to Day.js Compatibility Shim -->
     <script src="lib/js/moment-compat.js"></script>
