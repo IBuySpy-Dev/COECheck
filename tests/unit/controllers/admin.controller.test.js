@@ -1,5 +1,5 @@
 describe('AdminController', () => {
-  let $scope, $log, $http, $location, $uibModal, AssessmentFactory, GroupFactory, controller;
+  let $scope, $log, $http, $location, $uibModal, AssessmentFactory, GroupFactory, rbacService, controller;
 
   beforeEach(() => {
     // Mock dependencies
@@ -30,6 +30,18 @@ describe('AdminController', () => {
       }))
     };
 
+    // Mock rbacService
+    rbacService = {
+      initialize: jest.fn(() => Promise.resolve()),
+      canManageUsers: jest.fn(() => true),
+      canDeleteAssessment: jest.fn(() => true),
+      canCreateAssessment: jest.fn(() => true),
+      canEditAssessment: jest.fn(() => true),
+      canExportData: jest.fn(() => true),
+      getUserRoles: jest.fn(() => ['Assessment.Admin']),
+      getUserPrivilegeLevel: jest.fn(() => 'admin')
+    };
+
     $uibModal = {
       open: jest.fn(() => ({
         result: Promise.resolve({ id: 'new-assessment-123', title: 'New Assessment' })
@@ -55,28 +67,63 @@ describe('AdminController', () => {
     global.confirm = jest.fn();
     global.console = { ...global.console, log: jest.fn() };
 
-    // Mock controller function
-    global.AdminController = function($scope, $log, $uibModal, GroupFactory, AssessmentFactory) {
-      // Simulate activation
-      $log.info('AdminController activated');
-      
-      // Load data
-      $scope.loadingGroups = true;
-      $scope.loadingAssessments = true;
-      // Seed arrays to avoid undefined before async resolution
-      $scope.groups = [];
-      $scope.assessments = [];
-      
-  GroupFactory.getData().then(function(results) {
-        $scope.groups = results;
-        $scope.loadingGroups = false;
+    // Mock controller function with RBAC integration
+    global.AdminController = function($scope, $log, $location, $uibModal, GroupFactory, AssessmentFactory, rbacService) {
+      // Initialize RBAC first, then check permissions
+      rbacService.initialize().then(function() {
+        console.log('🔐 AdminController - RBAC initialized');
+        
+        // Check if user can access admin features
+        if (!rbacService.canManageUsers()) {
+          console.log('🔐 AdminController - User lacks admin permissions, redirecting');
+          $scope.error = 'You do not have permission to access the admin panel. Admin role required.';
+          $scope.loading = false;
+          return;
+        }
+        
+        // User has admin access, expose RBAC capabilities to view
+        $scope.rbac = {
+          canManageUsers: rbacService.canManageUsers(),
+          canDeleteAssessment: rbacService.canDeleteAssessment(),
+          canCreateAssessment: rbacService.canCreateAssessment(),
+          canEditAssessment: rbacService.canEditAssessment(),
+          canExportData: rbacService.canExportData(),
+          userRoles: rbacService.getUserRoles(),
+          privilegeLevel: rbacService.getUserPrivilegeLevel()
+        };
+        
+        console.log('🔐 AdminController - User RBAC permissions:', $scope.rbac);
+        
+        // Continue with normal admin initialization
+        loadData();
+      }).catch(function(error) {
+        console.error('🔐 AdminController - RBAC initialization failed:', error);
+        $scope.error = 'Failed to initialize security. Please try again.';
+        $scope.loading = false;
       });
 
-      AssessmentFactory.getAssessments().then(function(results) {
-        console.log('Retrieved assessment data');
-        $scope.assessments = results;
-        $scope.loadingAssessments = false;
-      });
+      function loadData() {
+        // Simulate activation
+        $log.info('AdminController activated');
+        
+        // Load data
+        $scope.loadingGroups = true;
+        $scope.loadingAssessments = true;
+        // Seed arrays to avoid undefined before async resolution
+        $scope.groups = [];
+        $scope.assessments = [];
+        
+        GroupFactory.getData().then(function(results) {
+          $scope.groups = results;
+          $scope.loadingGroups = false;
+        });
+
+        AssessmentFactory.getAssessments().then(function(results) {
+          console.log('Retrieved assessment data');
+          $scope.assessments = results;
+          $scope.loadingAssessments = false;
+        });
+      }
 
       $scope.openParterNewModal = function(e) {
         const modalInstance = $uibModal.open({
@@ -144,8 +191,8 @@ describe('AdminController', () => {
       };
     };
 
-    // Create controller instance
-  controller = global.AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
+    // Create controller instance with RBAC
+    controller = global.AdminController($scope, $log, $location, $uibModal, GroupFactory, AssessmentFactory, rbacService);
   });
 
   describe('Initialization', () => {
@@ -400,6 +447,83 @@ describe('AdminController', () => {
 
       expect($scope.assessmentsError).toBe('Assessments load failed');
       expect($scope.loadingAssessments).toBe(false);
+    });
+  });
+
+  describe('RBAC Integration Tests', () => {
+    test('should initialize RBAC service on controller activation', async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect(rbacService.initialize).toHaveBeenCalled();
+    });
+
+    test('should set RBAC permissions in scope', async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect($scope.rbac).toBeDefined();
+      expect($scope.rbac.canManageUsers).toBe(true);
+      expect($scope.rbac.canDeleteAssessment).toBe(true);
+      expect($scope.rbac.canCreateAssessment).toBe(true);
+      expect($scope.rbac.canEditAssessment).toBe(true);
+      expect($scope.rbac.canExportData).toBe(true);
+      expect($scope.rbac.userRoles).toEqual(['Assessment.Admin']);
+      expect($scope.rbac.privilegeLevel).toBe('admin');
+    });
+
+    test('should deny access when user lacks admin permissions', async () => {
+      // Setup non-admin user
+      rbacService.canManageUsers.mockReturnValue(false);
+      
+      // Create new controller instance
+      const testScope = {};
+      global.AdminController(testScope, $log, $location, $uibModal, GroupFactory, AssessmentFactory, rbacService);
+      
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect(testScope.error).toBe('You do not have permission to access the admin panel. Admin role required.');
+      expect(testScope.loading).toBe(false);
+      expect(GroupFactory.getData).not.toHaveBeenCalled(); // Should not load data
+    });
+
+    test('should handle RBAC initialization failure gracefully', async () => {
+      // Setup RBAC failure
+      rbacService.initialize.mockRejectedValue(new Error('RBAC initialization failed'));
+      
+      // Create new controller instance
+      const testScope = {};
+      global.AdminController(testScope, $log, $location, $uibModal, GroupFactory, AssessmentFactory, rbacService);
+      
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect(testScope.error).toBe('Failed to initialize security. Please try again.');
+      expect(testScope.loading).toBe(false);
+    });
+
+    test('should call RBAC permission methods correctly', async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect(rbacService.canManageUsers).toHaveBeenCalled();
+      expect(rbacService.canDeleteAssessment).toHaveBeenCalled();
+      expect(rbacService.canCreateAssessment).toHaveBeenCalled();
+      expect(rbacService.canEditAssessment).toHaveBeenCalled();
+      expect(rbacService.canExportData).toHaveBeenCalled();
+      expect(rbacService.getUserRoles).toHaveBeenCalled();
+      expect(rbacService.getUserPrivilegeLevel).toHaveBeenCalled();
+    });
+
+    test('should support different privilege levels', async () => {
+      // Test contributor level
+      rbacService.canManageUsers.mockReturnValue(false);
+      rbacService.canDeleteAssessment.mockReturnValue(false);
+      rbacService.getUserRoles.mockReturnValue(['Assessment.Contributor']);
+      rbacService.getUserPrivilegeLevel.mockReturnValue('contributor');
+      
+      const testScope = {};
+      global.AdminController(testScope, $log, $location, $uibModal, GroupFactory, AssessmentFactory, rbacService);
+      
+      await new Promise(resolve => setTimeout(resolve, 0));
+      
+      expect(testScope.error).toBe('You do not have permission to access the admin panel. Admin role required.');
     });
   });
 
