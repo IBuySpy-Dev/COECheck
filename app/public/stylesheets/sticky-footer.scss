@@ -18,7 +18,8 @@ html, body {
 
 footer {
     min-height: 65px; /* Changed from fixed height to min-height for flexibility */
-    background-color: #DCDCDC;
+    background-color: #ffffff;
+    border-top: 1px solid #e5e5e5;
     padding: 10px;
 }
 
@@ -28,5 +29,13 @@ footer {
     
     footer .container-fluid {
         padding: 5px 15px; /* Reduced internal Bootstrap padding */
+    }
+    
+    footer .microsoft-logo {
+        transition: opacity 0.3s ease;
+    }
+    
+    footer .microsoft-logo:hover {
+        opacity: 1 !important;
     }
 /*#endregion*/
