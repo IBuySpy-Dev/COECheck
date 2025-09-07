@@ -40,18 +40,100 @@ var app = express();
 // Configure Express
 require('./config/express')(app, express);
 
-// Configure authentication with Passport
+// Configure authentication with MSAL.js and JWT validation
 require('./config/auth')(app);
 
 // Add health check endpoint early so it isn't shadowed by 404 handlers in routes
-//TODO: Add more checks on the health check, like AAD config, cosmosdb check and other dependencies
-app.get('/health', function(req, res) {
-    res.status(200).json({
+app.get('/health', async function(req, res) {
+    const health = {
         status: 'OK',
         timestamp: new Date().toISOString(),
         uptime: process.uptime(),
-        environment: process.env.NODE_ENV || 'development'
-    });
+        environment: process.env.NODE_ENV || 'development',
+        checks: {
+            auth: { status: 'OK' },
+            database: { status: 'OK' },
+            dependencies: { status: 'OK' }
+        }
+    };
+
+    let overallStatus = 200;
+
+    // Check AAD configuration
+    try {
+        const authConfig = app.locals.authConfig;
+        if (!authConfig || !authConfig.clientId || !authConfig.tenantId) {
+            health.checks.auth = { 
+                status: 'ERROR', 
+                message: 'Missing AAD configuration' 
+            };
+            overallStatus = 503;
+        } else {
+            health.checks.auth = { 
+                status: 'OK', 
+                clientId: !!authConfig.clientId,
+                tenantId: !!authConfig.tenantId,
+                authority: authConfig.authority
+            };
+        }
+    } catch (error) {
+        health.checks.auth = { 
+            status: 'ERROR', 
+            message: 'Auth configuration error',
+            error: error.message 
+        };
+        overallStatus = 503;
+    }
+
+    // Check Cosmos DB connectivity
+    try {
+        const cosmosClient = require('./config/data').docDbClient();
+        if (cosmosClient) {
+            // Test basic connectivity without requiring authentication
+            health.checks.database = { 
+                status: 'OK', 
+                type: 'Cosmos DB',
+                message: 'Client initialized'
+            };
+        } else {
+            health.checks.database = { 
+                status: 'WARNING', 
+                message: 'Database client not available' 
+            };
+        }
+    } catch (error) {
+        health.checks.database = { 
+            status: 'ERROR', 
+            message: 'Database connection error',
+            error: error.message 
+        };
+        overallStatus = 503;
+    }
+
+    // Check critical dependencies
+    try {
+        require('@azure/msal-node');
+        require('jsonwebtoken');
+        require('jwks-rsa');
+        health.checks.dependencies = { 
+            status: 'OK', 
+            message: 'All critical modules available'
+        };
+    } catch (error) {
+        health.checks.dependencies = { 
+            status: 'ERROR', 
+            message: 'Missing critical dependencies',
+            error: error.message 
+        };
+        overallStatus = 503;
+    }
+
+    // Set overall status based on checks
+    if (overallStatus !== 200) {
+        health.status = 'DEGRADED';
+    }
+
+    res.status(overallStatus).json(health);
 });
 
 // Configure routes

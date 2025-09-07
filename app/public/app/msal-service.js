@@ -73,6 +73,10 @@
                 
                 initializationPromise = $http.get('/api/environment').then(function(response) {
                     environmentConfig = response.data;
+                    
+                    // Make environment config globally available for other services
+                    $window.environmentConfig = environmentConfig;
+                    
                     // Only use development mode when explicitly set to development
                     // In production, always use production mode to ensure proper MSAL initialization
                     var shouldUseDevelopmentMode = environmentConfig.env === 'development';

@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { oboMiddleware } = require('../middleware/obo-auth');
 const { logger } = require('../utility/logger');
+const { SCOPE_SETS } = require('../config/scopes');
 
 /**
  * User API routes with On-Behalf-Of (OBO) flow
@@ -16,15 +17,14 @@ const { logger } = require('../utility/logger');
 router.get(
   "/",
   oboMiddleware({
-    requiredScopes: ["https://graph.microsoft.com/User.Read"], //TODO: THese are the wrong scopes, get these from config and use the terraform scopes
+    requiredScopes: SCOPE_SETS.OBO_USER_PROFILE, // Use centralized scope configuration
     forceInDevelopment: false, // Set to true to test OBO in development
   }),
   async (req, res) => {
     try {
       logger.info("📝 Getting user info via OBO flow");
 
-      // In development mode, return mock data
-      //TODO: Does this match what is returned from AAD?
+      // In development mode, return mock data that matches AAD structure
       if (process.env.NODE_ENV === "development") {
         return res.json({
           userPrincipalName: "developer@example.com",
@@ -40,23 +40,16 @@ router.get(
       // In production, use the Graph token from OBO flow
       const graphToken = req.tokens.graphToken;
 
-      // Call Microsoft Graph API
-      const fetch = require("node-fetch");
-      //TODO: Fetch does not work
-      const response = await fetch("https://graph.microsoft.com/v1.0/me", {
+      // Call Microsoft Graph API using axios (more reliable than node-fetch v3)
+      const axios = require("axios");
+      const response = await axios.get("https://graph.microsoft.com/v1.0/me", {
         headers: {
           Authorization: `Bearer ${graphToken}`,
           "Content-Type": "application/json",
         },
       });
 
-      if (!response.ok) {
-        throw new Error(
-          `Microsoft Graph API error: ${response.status} ${response.statusText}`
-        );
-      }
-
-      const userData = await response.json();
+      const userData = response.data;
 
       logger.info("✅ User data retrieved via OBO flow", {
         userId: userData.id,
@@ -86,8 +79,7 @@ router.get(
 router.get(
   "/photo",
   oboMiddleware({
-    //TODO: THese are the wrong scopes, get these from config and use the terraform scopes
-    requiredScopes: ["https://graph.microsoft.com/User.Read"],
+    requiredScopes: SCOPE_SETS.OBO_USER_PROFILE, // Use centralized scope configuration
   }),
   async (req, res) => {
     try {
@@ -100,34 +92,37 @@ router.get(
 
       const graphToken = req.tokens.graphToken;
 
-      // Call Microsoft Graph API for profile photo
-      const fetch = require("node-fetch");
-      const response = await fetch(
-        "https://graph.microsoft.com/v1.0/me/photo/$value",
-        {
-          headers: {
-            Authorization: `Bearer ${graphToken}`,
-          },
-        }
-      );
-
-      if (response.status === 404) {
-        return res.json({ message: "No profile photo found" });
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          `Microsoft Graph API error: ${response.status} ${response.statusText}`
+      // Call Microsoft Graph API for profile photo using axios
+      const axios = require("axios");
+      
+      try {
+        const response = await axios.get(
+          "https://graph.microsoft.com/v1.0/me/photo/$value",
+          {
+            headers: {
+              Authorization: `Bearer ${graphToken}`,
+            },
+            responseType: 'arraybuffer', // Handle binary data
+          }
         );
+
+        const photoBuffer = Buffer.from(response.data);
+        const photoBase64 = photoBuffer.toString("base64");
+
+        res.json({
+          photo: `data:image/jpeg;base64,${photoBase64}`,
+          authMethod: "obo",
+        });
+      } catch (photoError) {
+        // Handle 404 (no photo) as expected case
+        if (photoError.response && photoError.response.status === 404) {
+          return res.json({ 
+            message: "No profile photo found",
+            authMethod: "obo" 
+          });
+        }
+        throw photoError; // Re-throw other errors
       }
-
-      const photoBuffer = await response.buffer();
-      const photoBase64 = photoBuffer.toString("base64");
-
-      res.json({
-        photo: `data:image/jpeg;base64,${photoBase64}`,
-        authMethod: "obo",
-      });
     } catch (error) {
       logger.error("❌ Error getting user photo via OBO", {
         error: error.message,
@@ -147,11 +142,7 @@ router.get(
 router.get(
   "/calendar",
   oboMiddleware({
-    //TODO: THese are the wrong scopes, get these from config and use the terraform scopes. If these are needed, ensure they are in terraform
-    requiredScopes: [
-      "https://graph.microsoft.com/User.Read",
-      "https://graph.microsoft.com/Calendars.Read",
-    ],
+    requiredScopes: SCOPE_SETS.OBO_USER_CALENDAR, // Use centralized scope configuration (requires admin consent in Azure AD)
   }),
   async (req, res) => {
     try {

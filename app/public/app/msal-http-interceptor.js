@@ -22,8 +22,8 @@
                             if (msalAuthService.isAuthenticated()) {
                                 // Get access token for OBO API calls
                                 return msalAuthService.getAccessToken([
-                                    // Request API scope for OBO flow
-                                    "api://" + (window.environmentConfig?.aad_client_id || "REDACTED-CLIENT-ID") + "/access_as_user" //TODO: This should read from env vars, not hard coded
+                                    // Request API scope for OBO flow - now reads from environment config
+                                    "api://" + (window.environmentConfig?.aad_client_id || console.error('Environment config not loaded!')) + "/access_as_user"
                                 ]).then(function(tokenResponse) {
                                     var accessToken;
                                     

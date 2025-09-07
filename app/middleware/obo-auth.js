@@ -1,5 +1,6 @@
 const { ConfidentialClientApplication } = require('@azure/msal-node');
 const { logger } = require('../utility/logger');
+const { SCOPE_SETS } = require('../config/scopes');
 
 /**
  * On-Behalf-Of (OBO) Flow Middleware for Express.js
@@ -110,7 +111,7 @@ setInterval(() => oboManager.cleanCache(), 10 * 60 * 1000);
  */
 function oboMiddleware(options = {}) {
     const {
-        requiredScopes = ['https://graph.microsoft.com/User.Read'], //TODO: THese are the wrong scopes, get these from config and use the terraform scopes
+        requiredScopes = SCOPE_SETS.OBO_USER_PROFILE, // Use centralized scope configuration from config/scopes.js
         skipAuthCheck = false
     } = options;
 
