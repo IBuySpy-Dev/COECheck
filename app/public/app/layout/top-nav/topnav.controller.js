@@ -136,7 +136,7 @@
             fetchUiDefinition();
             // Setup the navigation actions
             initNav();
-            loadDebugInfo();
+            // Note: moved loadDebugInfo() to after RBAC initialization
             
             console.log('🚀 About to call checkDevelopmentMode');
             // Check if we're in development mode and load mock users
@@ -168,10 +168,15 @@
 
                 // Initialize user info after RBAC so we can show role badge
                 initUserInfo();
+                
+                // Load debug info AFTER RBAC is initialized
+                loadDebugInfo();
             }).catch(function(error) {
                 console.error('🔐 TopNav Controller: RBAC initialization failed:', error);
                 // Continue with basic user info even if RBAC fails
                 initUserInfo();
+                // Still load debug info to show the error state
+                loadDebugInfo();
             });
         }
 
@@ -347,15 +352,22 @@
             // Check if we're in development mode by calling environment API
             $http.get('/api/environment').then(function(response) {
                 console.log('🔐 TopNav Controller: Environment response:', response.data);
-                if (response.data && response.data.env === 'development') {
+                const env = response.data ? response.data.env : 'development';
+                
+                // Only enable development mode for actual development environment
+                // Disable for production and production_local
+                if (env === 'development') {
                     console.log('🔐 TopNav Controller: Development mode detected, setting isDevelopment = true');
                     $scope.isDevelopment = true;
                     loadMockUsers();
                 } else {
-                    console.log('🔐 TopNav Controller: Not in development mode, env =', response.data ? response.data.env : 'undefined');
+                    console.log('🔐 TopNav Controller: Production mode detected (env=' + env + '), setting isDevelopment = false');
+                    $scope.isDevelopment = false;
                 }
             }).catch(function(error) {
                 console.log('🔐 TopNav Controller: Could not determine environment:', error);
+                // Default to false (production mode) if we can't determine environment
+                $scope.isDevelopment = false;
             });
         }
         
@@ -365,9 +377,21 @@
             // Get environment info
             $http.get('/api/environment').then(function(response) {
                 console.log('🔍 Environment response:', response.data);
-                $scope.debugInfo.environment = response.data.env || 'unknown';
-                $scope.debugInfo.appMode = response.data.env === 'development' ? 'development' : 
-                                         response.data.env === 'production_local' ? 'production_local' : 'production';
+                const env = response.data.env || 'unknown';
+                $scope.debugInfo.environment = env;
+                
+                // Set appMode properly to distinguish between development and production modes
+                if (env === 'development') {
+                    $scope.debugInfo.appMode = 'development';
+                } else if (env === 'production_local') {
+                    $scope.debugInfo.appMode = 'production_local';
+                } else if (env === 'production') {
+                    $scope.debugInfo.appMode = 'production';
+                } else {
+                    $scope.debugInfo.appMode = env;
+                }
+                
+                console.log('🔍 Debug info appMode set to:', $scope.debugInfo.appMode);
             }).catch(function(error) {
                 console.error('🔍 Error loading environment info:', error);
                 $scope.debugInfo.environment = 'error';
@@ -435,11 +459,14 @@
         function loadMockUsers() {
             console.log('🔐 LOAD MOCK USERS FUNCTION STARTING');
             console.log('🔐 Current $scope.isDevelopment:', $scope.isDevelopment);
-            console.log('🔐 About to make HTTP call to /api/dev/users');
             
-            // Set development mode to true for debugging
-            $scope.isDevelopment = true;
-            console.log('🔐 Force set isDevelopment = true');
+            // Don't load mock users in production or production_local mode
+            if (!$scope.isDevelopment) {
+                console.log('🔐 TopNav Controller: Not in development mode, skipping mock users');
+                return;
+            }
+            
+            console.log('🔐 About to make HTTP call to /api/dev/users');
             
             $http.get('/api/dev/users').then(function(response) {
                 console.log('🔐 TopNav Controller: Mock users response:', response.data);
@@ -488,7 +515,11 @@
         $scope.switchMockUser = function(userType) {
             console.log('🚨 CLICK DETECTED! switchMockUser function called with:', userType);
             
-            if (!$scope.isDevelopment) return;
+            // Only allow user switching in development mode
+            if (!$scope.isDevelopment) {
+                console.log('🔐 TopNav Controller: User switching disabled in production mode');
+                return;
+            }
             
             console.log('🔐 TopNav Controller: Switching to mock user:', userType);
             

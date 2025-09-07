@@ -333,6 +333,49 @@ function createAssessment(req, res) {
     }
 }
 
+// Delete assessment - Development mode implementation (soft delete)
+function deleteAssessment(req, res) {
+    try {
+        const assessmentId = req.params.id;
+        
+        if (!assessmentId) {
+            return res.status(400).json({ error: 'Assessment ID is required' });
+        }
+        
+        const path = require('path');
+        const fs = require('fs');
+        const assessmentsPath = path.join(__dirname, '../config/documents/coecheck/data/assessments.json');
+        
+        // Read existing assessments
+        let assessments = [];
+        if (fs.existsSync(assessmentsPath)) {
+            const assessmentsData = fs.readFileSync(assessmentsPath, 'utf8');
+            assessments = JSON.parse(assessmentsData);
+        } else {
+            return res.status(404).json({ error: 'Assessments file not found' });
+        }
+        
+        // Find the assessment to delete
+        const assessmentIndex = assessments.findIndex(a => a.id === assessmentId);
+        if (assessmentIndex === -1) {
+            return res.status(404).json({ error: 'Assessment not found' });
+        }
+        
+        // Soft delete - mark as deleted instead of removing
+        assessments[assessmentIndex].deleted = true;
+        
+        // Write back to file
+        fs.writeFileSync(assessmentsPath, JSON.stringify(assessments, null, 2));
+        
+        console.log('🔐 Dev Routes: Successfully deleted assessment:', assessmentId);
+        res.send(true);
+        
+    } catch (error) {
+        console.error('🔐 Dev Routes: Error deleting assessment:', error);
+        res.send(false);
+    }
+}
+
 // Edit group - Development mode implementation
 function editGroup(req, res) {
     try {
@@ -620,6 +663,7 @@ module.exports = {
     getAssessment,
     getGroupAssessments,
     createAssessment,
+    deleteAssessment,
     getDocumentation,
     getHelp,
     getAssessmentTypes,
