@@ -11,7 +11,7 @@
     "created": "2024-01-15T15:30:00Z",
     "status": "completed",
     "score": 75,
-    "deleted": false,
+    "deleted": true,
     "responses": {},
     "metadata": {
       "version": "1.0",
@@ -30,7 +30,7 @@
     "created": "2024-01-16T11:45:00Z",
     "status": "completed",
     "score": 82,
-    "deleted": false,
+    "deleted": true,
     "responses": {},
     "metadata": {
       "version": "1.0",
@@ -140,7 +140,7 @@
       "upn": "dev.user@example.com"
     },
     "created": "2025-08-08T04:14:54.092Z",
-    "deleted": false,
+    "deleted": true,
     "id": "46554488-9bb5-48c6-b529-2dcce5da8be2"
   },
   {
@@ -516,7 +516,7 @@
       "upn": "dev.user@example.com"
     },
     "created": "2025-08-08T04:33:22.906Z",
-    "deleted": false,
+    "deleted": true,
     "id": "98c43df9-4a5c-4062-8ef5-47b750804819"
   },
   {
@@ -2494,7 +2494,7 @@
       "upn": "dev.user@example.com"
     },
     "created": "2025-09-03T23:43:28.362Z",
-    "deleted": false,
+    "deleted": true,
     "score": {
       "overall": 0,
       "general_purpose_compute_linux": 0,
@@ -3561,5 +3561,145 @@
       "business_acumen_industry_insight": 0
     },
     "id": "7bdf117e-d712-4b12-8479-d7a591fa060e"
+  },
+  {
+    "assessment": {
+      "azure_application_platform_ai_apps": {
+        "value": 200,
+        "description": "I have hands-on experience building basic applications on Azure App Service and can implement simple Azure Functions with basic AI features",
+        "suggestedActions": [
+          "Build and deploy web apps on Azure App Service",
+          "Create basic Azure Functions for serverless scenarios",
+          "Integrate Azure OpenAI into simple applications"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/app-service/quickstart-dotnetcore",
+          "https://learn.microsoft.com/azure/cognitive-services/openai/chatgpt-quickstart",
+          "https://learn.microsoft.com/azure/architecture/patterns/"
+        ]
+      },
+      "azure_consumed_revenue": {
+        "value": 300,
+        "description": "I can provide customers with detailed cost breakdowns and recommend optimization strategies to increase Azure consumption",
+        "suggestedActions": [
+          "Analyze customer environments for modernization opportunities",
+          "Propose moving legacy applications to Azure PaaS services",
+          "Demonstrate ROI and cost benefits of Azure migration"
+        ],
+        "resources": [
+          "https://customers.microsoft.com/en-us/story/app-modernization-business-value",
+          "https://learn.microsoft.com/devops/plan/modernization-guide",
+          "https://azure.microsoft.com/migration/"
+        ]
+      },
+      "azure_marketplace_partner_solutions": {
+        "value": 200,
+        "description": "I can integrate third-party services from Azure Marketplace into customer applications",
+        "suggestedActions": [
+          "Deploy and configure marketplace solutions like Auth0 or Twilio",
+          "Integrate third-party APIs with Azure Functions and App Services",
+          "Understand marketplace billing and procurement processes"
+        ],
+        "resources": [
+          "https://auth0.com/docs/integrations/azure-marketplace",
+          "https://azure.microsoft.com/features/api-management/partners/",
+          "https://docs.microsoft.com/azure/marketplace/purchase-software-on-appsource"
+        ]
+      },
+      "devops_platform_engineering": {
+        "value": 200,
+        "description": "I can implement basic CI/CD pipelines and use Infrastructure as Code tools like Bicep or Terraform",
+        "suggestedActions": [
+          "Set up GitHub Actions or Azure DevOps pipelines",
+          "Create basic Infrastructure as Code templates",
+          "Use GitHub Copilot for code development and reviews"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/developer/github/github-actions",
+          "https://learn.microsoft.com/azure/developer/terraform/create-infrastructure",
+          "https://learn.microsoft.com/azure/azure-resource-manager/bicep/"
+        ]
+      },
+      "sales_skills": {
+        "value": 200,
+        "description": "I can develop basic case studies and handle common pricing questions about Azure PaaS services",
+        "suggestedActions": [
+          "Create compelling case studies from customer successes",
+          "Use Azure Pricing Calculator effectively for cost estimates",
+          "Practice objection handling for common cost concerns"
+        ],
+        "resources": [
+          "https://customers.microsoft.com/en-us/search?industries=Retail&products=Azure%20App%20Service",
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices-paasservices",
+          "https://azure.microsoft.com/case-studies/"
+        ]
+      },
+      "business_acumen": {
+        "value": 200,
+        "description": "I can research industry trends and engage with business stakeholders to understand their operational challenges",
+        "suggestedActions": [
+          "Research competitors and industry benchmarks for customer context",
+          "Conduct business stakeholder interviews and discovery sessions",
+          "Map business processes to potential technology solutions"
+        ],
+        "resources": [
+          "https://www.gartner.com/doc/reprints?id=1-1ZIGSED1&ct=210715",
+          "https://dynamics.microsoft.com/en-us/microsoft-catalyst/",
+          "https://azure.microsoft.com/blog/"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "appseskills",
+      "title": "Apps SE Skills Assessment",
+      "description": "Comprehensive evaluation of App Solutions Engineer skills including Azure services, development practices, and customer engagement capabilities",
+      "schema": "appseskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-08T06:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "azure_app_services",
+          "title": "Azure App Services",
+          "description": "Azure App Service, Functions, and container technologies"
+        },
+        {
+          "key": "development_tools",
+          "title": "Development Tools",
+          "description": "Development frameworks, CI/CD, and debugging tools"
+        },
+        {
+          "key": "customer_engagement",
+          "title": "Customer Engagement",
+          "description": "Customer interaction and solution design skills"
+        },
+        {
+          "key": "business_skills",
+          "title": "Business Skills",
+          "description": "Business acumen and strategic thinking"
+        }
+      ]
+    },
+    "assessmentTypeId": "appseskills",
+    "assessmentTitle": "Apps SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "contributor.user@example.com",
+      "name": "Contributor User",
+      "upn": "contributor.user@example.com"
+    },
+    "created": "2025-09-07T04:25:39.228Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "azure_application_platform_ai_apps": 0,
+      "azure_consumed_revenue": 0,
+      "azure_marketplace_partner_solutions": 0,
+      "devops_platform_engineering": 0,
+      "sales_skills": 0,
+      "business_acumen": 0
+    },
+    "id": "7a5dd01f-09af-4636-a3cc-a9987060d6cb"
   }
 ]
