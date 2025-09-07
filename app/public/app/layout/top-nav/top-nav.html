@@ -79,16 +79,38 @@
                                 </div>
                             </div>
                         </li>
+                        
+                        <!-- Debug Information Section -->
+                        <li class="dropdown-header" style="background-color: #f8f9fa; border: 1px solid #dee2e6; margin: 5px 0; padding: 10px; border-radius: 4px;">
+                            <div class="debug-info">
+                                <div style="font-weight: bold; color: #dc3545; margin-bottom: 8px; font-size: 12px;">
+                                    <i class="fa fa-bug"></i> DEBUG INFO
+                                </div>
+                                <div style="font-size: 12px; line-height: 1.5;">
+                                    <div style="margin-bottom: 3px;"><strong>App Mode:</strong> <span style="background-color: #007bff; color: white; padding: 3px 8px; border-radius: 3px; font-size: 11px;">{{debugInfo.appMode}}</span></div>
+                                    <div style="margin-bottom: 3px;"><strong>Environment:</strong> <span style="background-color: #6c757d; color: white; padding: 3px 8px; border-radius: 3px; font-size: 11px;">{{debugInfo.environment}}</span></div>
+                                    <div style="margin-bottom: 3px;"><strong>Token Source:</strong> <span style="background-color: #ffc107; color: #212529; padding: 3px 8px; border-radius: 3px; font-size: 11px;">{{debugInfo.tokenSource}}</span></div>
+                                    <div style="margin-bottom: 3px;"><strong>Token Roles:</strong> 
+                                        <span ng-repeat="role in debugInfo.tokenRoles" style="background-color: #17a2b8; color: white; padding: 3px 8px; border-radius: 3px; font-size: 11px; margin: 2px;">{{role}}</span>
+                                    </div>
+                                    <div style="margin-bottom: 3px;"><strong>RBAC Roles:</strong> 
+                                        <span ng-repeat="role in debugInfo.userRoles" style="background-color: #28a745; color: white; padding: 3px 8px; border-radius: 3px; font-size: 11px; margin: 2px;">{{role}}</span>
+                                    </div>
+                                    <div><strong>Privilege Level:</strong> <span style="background-color: #343a40; color: white; padding: 3px 8px; border-radius: 3px; font-size: 11px;">{{debugInfo.privilegeLevel}}</span></div>
+                                </div>
+                            </div>
+                        </li>
+                        
                         <li><hr class="dropdown-divider"></li>
                         
                         <!-- Development User Switcher -->
-                        <li class="dropdown-header">
+                        <li class="dropdown-header" ng-if="isDevelopment || debugInfo.appMode === 'development'">
                             <small class="text-info">
                                 <i class="fa fa-code"></i>
                                 Development Mode - Switch User (DEBUG):
                             </small>
                         </li>
-                        <li ng-repeat="user in mockUsers">
+                        <li ng-repeat="user in mockUsers" ng-if="isDevelopment || debugInfo.appMode === 'development'">
                             <a class="dropdown-item modern-dropdown-item" 
                                ng-click="switchMockUser(user.key)"
                                ng-class="{'active': user.isCurrent}">

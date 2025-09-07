@@ -49,6 +49,7 @@ router.get('/:pageKey', async (req, res) => {
     const pageKey = req.params.pageKey;
     
     // In development mode, try local files first
+    //TODO: Can this be cleaned up to be more dynamic?
     if (process.env.NODE_ENV === 'development') {
       // Try config documents first (COECheck)
       const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);

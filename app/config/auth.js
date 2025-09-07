@@ -60,18 +60,22 @@ module.exports = function (app) {
         return;
     }
 
-    console.log('Using Azure AD authentication');
+    console.log('Using Azure AD authentication with OBO flow support');
     
-    // For production, use Azure AD
-    // Load Configuration
+    // For production, use Azure AD Bearer strategy for validating frontend tokens
+    // These tokens will then be used in OBO flow to access downstream APIs
     var config = {
         // The app id from the registration portal
         clientID: ENV.AAD_CLIENT_ID,
         clientSecret: ENV.AAD_CLIENT_SECRET,
         tenantID: ENV.AAD_TENANT_ID,
-        audience: ENV.AAD_CLIENT_ID,
+        audience: `api://${ENV.AAD_CLIENT_ID}`, // Match MSAL token audience: api://client-id
         // Passport will use this URL to fetch the token validation information from Azure AD
-        identityMetadata: `https://login.microsoftonline.com/${ENV.AAD_TENANT_ID}/v2.0/.well-known/openid-configuration`
+        // Use tenant-specific metadata endpoint for better reliability
+        identityMetadata: `https://login.microsoftonline.com/${ENV.AAD_TENANT_ID}/.well-known/openid_configuration`,
+        // OBO flow configuration
+        scope: ['access_as_user'], // The scope that frontend requests for backend access
+        allowMultiAudiencesInToken: false
     };
     
     // Pull in the Azure AD bearer passport strategy
@@ -91,14 +95,56 @@ module.exports = function (app) {
             identityMetadata: config.identityMetadata,
             audience: config.audience,
             clientID: config.clientID,
-            validateIssuer: false,
+            validateIssuer: true, // Enhanced security - validate issuer
             loggingLevel: 'info',
-            passReqToCallback: true
+            passReqToCallback: true,
+            // Enhanced configuration based on test learnings
+            allowMultiAudiencesInToken: false,
+            scope: ['access_as_user']
         }, function (req, token, done) {
-            // You could do additional validation here if needed
-            return done(null, token, null);
+            // Enhanced token processing with role extraction
+            console.log('🔐 Auth: Processing token for user:', token.preferred_username || token.upn);
+            console.log('🔐 Auth: Token structure:', {
+                hasRoles: !!token.roles,
+                hasIdTokenClaims: !!token.idTokenClaims,
+                hasIdTokenClaimsRoles: !!(token.idTokenClaims && token.idTokenClaims.roles),
+                tokenKeys: Object.keys(token)
+            });
+            
+            // Extract roles from token (handle both direct and MSAL structures)
+            let userRoles = [];
+            if (token.roles && Array.isArray(token.roles)) {
+                userRoles = token.roles;
+                console.log('🔐 Auth: Found roles in token.roles:', userRoles);
+            } else if (token.idTokenClaims && token.idTokenClaims.roles && Array.isArray(token.idTokenClaims.roles)) {
+                userRoles = token.idTokenClaims.roles;
+                console.log('🔐 Auth: Found roles in token.idTokenClaims.roles:', userRoles);
+            } else {
+                console.log('🔐 Auth: No roles found in token, using empty array');
+            }
+            
+            // Add role information to user object
+            const user = {
+                ...token,
+                displayName: token.name || token.preferred_username,
+                emails: [{ value: token.email || token.upn || token.preferred_username }],
+                roles: userRoles,
+                _json: { 
+                    oid: token.oid,
+                    roles: userRoles,
+                    ...token
+                }
+            };
+            
+            console.log('🔐 Auth: Created user object with roles:', {
+                displayName: user.displayName,
+                rolesCount: user.roles.length,
+                roles: user.roles
+            });
+            
+            return done(null, user, null);
         }));
-        console.log('Successfully registered oauth-bearer strategy');
+        console.log('Successfully registered oauth-bearer strategy with enhanced configuration');
     } catch (error) {
         console.error('Error initializing OIDCBearerStrategy:', error.message);
         // Provide a mock strategy for development

@@ -2848,5 +2848,718 @@
       "partner_collaboration": 0
     },
     "id": "629ed2a7-142d-4a8f-8eef-15b7cf1f587f"
+  },
+  {
+    "assessment": {
+      "general_purpose_compute_linux": {
+        "value": 300,
+        "description": "Advanced proficiency—can deliver Linux compute solutions independently",
+        "suggestedActions": [
+          "Design scalable Linux compute solutions",
+          "Implement advanced security and compliance",
+          "Lead complex migration projects"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/security/"
+        ]
+      },
+      "general_purpose_compute_windows": {
+        "value": 300,
+        "description": "Advanced proficiency—can deliver Windows compute solutions independently",
+        "suggestedActions": [
+          "Design hybrid Windows environments",
+          "Implement advanced security policies",
+          "Lead Windows migration strategies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/security/fundamentals/"
+        ]
+      },
+      "monitoring": {
+        "value": 200,
+        "description": "Intermediate proficiency—can implement monitoring solutions with guidance",
+        "suggestedActions": [
+          "Implement Log Analytics workspaces strategy",
+          "Configure advanced alerting and automation",
+          "Integrate monitoring with ITSM systems"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/"
+        ]
+      },
+      "infrastructure_services": {
+        "value": 300,
+        "description": "Advanced infrastructure design and enterprise architecture",
+        "suggestedActions": [
+          "Lead infrastructure modernization projects",
+          "Implement zero-trust network architectures",
+          "Design multi-region infrastructure solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/security/zero-trust/"
+        ]
+      },
+      "sap": {
+        "value": 100,
+        "description": "Basic SAP on Azure deployment capabilities",
+        "suggestedActions": [
+          "Practice SAP system deployments",
+          "Learn SAP HANA sizing and configuration",
+          "Understand SAP licensing on Azure"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/sap/workloads/hana-overview-architecture",
+          "https://learn.microsoft.com/en-us/azure/sap/workloads/planning-guide"
+        ]
+      },
+      "azure_virtual_desktop": {
+        "value": 200,
+        "description": "Advanced AVD architecture and optimization",
+        "suggestedActions": [
+          "Implement multi-region AVD deployments",
+          "Configure advanced security and compliance",
+          "Optimize user experience and performance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/security-guide",
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/performance-diagnostics"
+        ]
+      },
+      "artificial_intelligence": {
+        "value": 300,
+        "description": "Expert AI architecture and enterprise AI strategy",
+        "suggestedActions": [
+          "Design enterprise AI platforms",
+          "Lead AI transformation initiatives",
+          "Implement advanced AI governance frameworks"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/",
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/innovate/ai/"
+        ]
+      },
+      "analytics": {
+        "value": 300,
+        "description": "Expert analytics solution design and data strategy",
+        "suggestedActions": [
+          "Lead enterprise data platform modernization",
+          "Design lakehouse architectures",
+          "Implement advanced analytics and BI solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/modern-data-warehouse",
+          "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/data/data-warehouse"
+        ]
+      },
+      "core_databases": {
+        "value": 200,
+        "description": "Advanced database architecture and optimization",
+        "suggestedActions": [
+          "Design high availability database solutions",
+          "Implement database migration strategies",
+          "Configure advanced security and encryption"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-sql/migration-guides/",
+          "https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla"
+        ]
+      },
+      "build_apps": {
+        "value": 100,
+        "description": "Basic application development and deployment",
+        "suggestedActions": [
+          "Implement CI/CD pipelines for applications",
+          "Configure application monitoring and logging",
+          "Build integration solutions with Logic Apps"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/logic-apps/",
+          "https://learn.microsoft.com/en-us/azure/api-management/"
+        ]
+      },
+      "developer_platform": {
+        "value": 100,
+        "description": "Basic development platform setup and usage",
+        "suggestedActions": [
+          "Configure CI/CD pipelines in Azure DevOps",
+          "Set up GitHub repositories and workflows",
+          "Use GitHub Copilot for code assistance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/devops/pipelines/",
+          "https://docs.github.com/en/copilot"
+        ]
+      },
+      "modernize_apps": {
+        "value": 200,
+        "description": "Advanced container orchestration and cloud-native patterns",
+        "suggestedActions": [
+          "Implement service mesh and advanced networking",
+          "Configure GitOps and advanced CI/CD",
+          "Design scalable container architectures"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/aks/servicemesh-istio-about",
+          "https://learn.microsoft.com/en-us/azure/aks/deployment-center-launcher"
+        ]
+      },
+      "network_security": {
+        "value": 300,
+        "description": "Expert network security design and enterprise protection",
+        "suggestedActions": [
+          "Lead network security transformation",
+          "Design enterprise security architectures",
+          "Implement advanced compliance frameworks"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/security/"
+        ]
+      },
+      "security_copilot": {
+        "value": 300,
+        "description": "Expert AI-powered security architecture",
+        "suggestedActions": [
+          "Design enterprise AI security strategies",
+          "Lead AI-assisted security transformations",
+          "Implement advanced security automation"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/security/"
+        ]
+      },
+      "defender_for_cloud": {
+        "value": 100,
+        "description": "Basic cloud security posture management and threat protection",
+        "suggestedActions": [
+          "Configure security policies and recommendations",
+          "Implement threat protection for workloads",
+          "Set up security alerts and notifications"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/security-policy-concept",
+          "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-overview"
+        ]
+      },
+      "sentinel": {
+        "value": 300,
+        "description": "Expert security operations and SOC architecture",
+        "suggestedActions": [
+          "Design enterprise SOC architectures",
+          "Lead security operations transformation",
+          "Implement advanced threat hunting programs"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/sentinel/best-practices"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "azureseskills",
+      "title": "FY26 Azure SE Skills Assessment",
+      "description": "Microsoft FY26 Azure Solutions Engineering Skills Framework assessment covering strategic pillars including compute, infrastructure, specialized workloads, data/AI, application development, and security",
+      "schema": "azureseskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-28T12:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "general_purpose_compute",
+          "title": "General Purpose Compute",
+          "description": "Linux and Windows compute services, virtual machines, and containerization"
+        },
+        {
+          "key": "infrastructure_monitoring",
+          "title": "Infrastructure & Monitoring",
+          "description": "Infrastructure services, monitoring, observability, and operational excellence"
+        },
+        {
+          "key": "specialized_workloads",
+          "title": "Specialized Workloads",
+          "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads"
+        },
+        {
+          "key": "data_ai_services",
+          "title": "Data & AI Services",
+          "description": "Artificial intelligence, analytics platforms, and database services"
+        },
+        {
+          "key": "application_development",
+          "title": "Application Development & Modernization",
+          "description": "App development, developer platform, and application modernization"
+        },
+        {
+          "key": "security_compliance",
+          "title": "Security & Compliance",
+          "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel"
+        }
+      ]
+    },
+    "assessmentTypeId": "azureseskills",
+    "assessmentTitle": "FY26 Azure SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-09-06T22:40:30.626Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "azure_application_platform_ai_apps": 0,
+      "azure_consumed_revenue": 0,
+      "azure_marketplace_partner_solutions": 0,
+      "devops_platform_engineering": 0,
+      "sales_skills": 0,
+      "business_acumen": 0,
+      "general_purpose_compute_linux": 0,
+      "general_purpose_compute_windows": 0,
+      "monitoring": 0,
+      "infrastructure_services": 0,
+      "sap": 0,
+      "azure_virtual_desktop": 0,
+      "artificial_intelligence": 0,
+      "analytics": 0,
+      "core_databases": 0,
+      "build_apps": 0,
+      "developer_platform": 0,
+      "modernize_apps": 0,
+      "network_security": 0,
+      "security_copilot": 0,
+      "defender_for_cloud": 0,
+      "sentinel": 0
+    },
+    "id": "7e92f0dc-5abf-48d9-b01e-1938c947fe31"
+  },
+  {
+    "assessment": {
+      "general_purpose_compute_linux": {
+        "value": 300,
+        "description": "Advanced proficiency—can deliver Linux compute solutions independently",
+        "suggestedActions": [
+          "Design scalable Linux compute solutions",
+          "Implement advanced security and compliance",
+          "Lead complex migration projects"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/security/"
+        ]
+      },
+      "general_purpose_compute_windows": {
+        "value": 200,
+        "description": "Intermediate proficiency—can deploy and manage Windows compute resources with guidance",
+        "suggestedActions": [
+          "Implement Group Policy in Azure environments",
+          "Configure Windows Update management",
+          "Optimize Windows workloads for cloud"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/automation/update-management/",
+          "https://learn.microsoft.com/en-us/azure/governance/"
+        ]
+      },
+      "monitoring": {
+        "value": 300,
+        "description": "Advanced monitoring architecture and optimization",
+        "suggestedActions": [
+          "Design enterprise monitoring strategies",
+          "Implement custom metrics and telemetry",
+          "Optimize monitoring costs and performance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/best-practices",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/usage-estimated-costs"
+        ]
+      },
+      "infrastructure_services": {
+        "value": 300,
+        "description": "Advanced infrastructure design and enterprise architecture",
+        "suggestedActions": [
+          "Lead infrastructure modernization projects",
+          "Implement zero-trust network architectures",
+          "Design multi-region infrastructure solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/security/zero-trust/"
+        ]
+      },
+      "sap": {
+        "value": 400,
+        "description": "SAP on Azure thought leader and strategic advisor",
+        "suggestedActions": [
+          "Define SAP cloud strategy for organizations",
+          "Lead complex SAP transformation projects",
+          "Contribute to SAP on Azure community and standards"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/sap/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/sap/"
+        ]
+      },
+      "azure_virtual_desktop": {
+        "value": 400,
+        "description": "AVD thought leader and strategic digital workspace advisor",
+        "suggestedActions": [
+          "Define organizational digital workspace strategy",
+          "Lead complex AVD implementations",
+          "Contribute to AVD community and best practices"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/scenarios/wvd/",
+          "https://learn.microsoft.com/en-us/azure/well-architected/"
+        ]
+      },
+      "artificial_intelligence": {
+        "value": 300,
+        "description": "Expert AI architecture and enterprise AI strategy",
+        "suggestedActions": [
+          "Design enterprise AI platforms",
+          "Lead AI transformation initiatives",
+          "Implement advanced AI governance frameworks"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/",
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/innovate/ai/"
+        ]
+      },
+      "analytics": {
+        "value": 300,
+        "description": "Expert analytics solution design and data strategy",
+        "suggestedActions": [
+          "Lead enterprise data platform modernization",
+          "Design lakehouse architectures",
+          "Implement advanced analytics and BI solutions"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/modern-data-warehouse",
+          "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/data/data-warehouse"
+        ]
+      },
+      "core_databases": {
+        "value": 200,
+        "description": "Advanced database architecture and optimization",
+        "suggestedActions": [
+          "Design high availability database solutions",
+          "Implement database migration strategies",
+          "Configure advanced security and encryption"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-sql/migration-guides/",
+          "https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla"
+        ]
+      },
+      "build_apps": {
+        "value": 300,
+        "description": "Expert application platform design and cloud-native architecture",
+        "suggestedActions": [
+          "Lead application modernization initiatives",
+          "Design enterprise application platforms",
+          "Implement advanced DevOps and automation"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/"
+        ]
+      },
+      "developer_platform": {
+        "value": 200,
+        "description": "Advanced development workflows and automation",
+        "suggestedActions": [
+          "Implement advanced DevOps practices",
+          "Configure security and compliance pipelines",
+          "Optimize development team productivity"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/devops/learn/",
+          "https://learn.microsoft.com/en-us/azure/dev-box/"
+        ]
+      },
+      "modernize_apps": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "network_security": {
+        "value": 100,
+        "description": "Basic network security implementation and management",
+        "suggestedActions": [
+          "Configure Application Gateway with WAF",
+          "Implement DDoS protection strategies",
+          "Set up basic network monitoring and alerting"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/application-gateway/",
+          "https://learn.microsoft.com/en-us/azure/ddos-protection/"
+        ]
+      },
+      "security_copilot": {
+        "value": 200,
+        "description": "Advanced AI-assisted security operations",
+        "suggestedActions": [
+          "Develop custom security analysis workflows",
+          "Implement automated threat response",
+          "Configure advanced threat intelligence integration"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/security-copilot/integrate-plugins",
+          "https://learn.microsoft.com/en-us/security-copilot/incidents-copilot"
+        ]
+      },
+      "defender_for_cloud": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "sentinel": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      }
+    },
+    "assessmentType": {
+      "id": "azureseskills",
+      "title": "FY26 Azure SE Skills Assessment",
+      "description": "Microsoft FY26 Azure Solutions Engineering Skills Framework assessment covering strategic pillars including compute, infrastructure, specialized workloads, data/AI, application development, and security",
+      "schema": "azureseskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-28T12:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "general_purpose_compute",
+          "title": "General Purpose Compute",
+          "description": "Linux and Windows compute services, virtual machines, and containerization"
+        },
+        {
+          "key": "infrastructure_monitoring",
+          "title": "Infrastructure & Monitoring",
+          "description": "Infrastructure services, monitoring, observability, and operational excellence"
+        },
+        {
+          "key": "specialized_workloads",
+          "title": "Specialized Workloads",
+          "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads"
+        },
+        {
+          "key": "data_ai_services",
+          "title": "Data & AI Services",
+          "description": "Artificial intelligence, analytics platforms, and database services"
+        },
+        {
+          "key": "application_development",
+          "title": "Application Development & Modernization",
+          "description": "App development, developer platform, and application modernization"
+        },
+        {
+          "key": "security_compliance",
+          "title": "Security & Compliance",
+          "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel"
+        }
+      ]
+    },
+    "assessmentTypeId": "azureseskills",
+    "assessmentTitle": "FY26 Azure SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-09-06T22:48:19.586Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "unified_data_platform_analytics": 0,
+      "azure_consumed_revenue": 0,
+      "azure_marketplace_partner_solutions": 0,
+      "azure_ai_integration": 0,
+      "sales_skills": 0,
+      "business_acumen": 0,
+      "general_purpose_compute_linux": 0,
+      "general_purpose_compute_windows": 0,
+      "monitoring": 0,
+      "infrastructure_services": 0,
+      "sap": 0,
+      "azure_virtual_desktop": 0,
+      "artificial_intelligence": 0,
+      "analytics": 0,
+      "core_databases": 0,
+      "build_apps": 0,
+      "developer_platform": 0,
+      "modernize_apps": 0,
+      "network_security": 0,
+      "security_copilot": 0,
+      "defender_for_cloud": 0,
+      "sentinel": 0
+    },
+    "id": "375035a3-3aa6-4131-b48e-5393cd1bd544"
+  },
+  {
+    "assessment": {
+      "team_leadership_talent_development": {
+        "value": 200,
+        "description": "I can conduct regular coaching sessions and identify skills gaps, setting basic development goals for team members",
+        "suggestedActions": [
+          "Implement structured coaching conversations focusing on skill growth",
+          "Conduct team skills assessments and identify development priorities",
+          "Create individual development plans with clear skilling goals"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/manager-coaching",
+          "https://docs.microsoft.com/learn/",
+          "https://aka.ms/FY26-SE-Manager-Skilling"
+        ]
+      },
+      "azure_consumption_pipeline_management": {
+        "value": 300,
+        "description": "I can drive strategic pipeline reviews, implement data-driven consumption optimization strategies, and effectively unblock stalled deals",
+        "suggestedActions": [
+          "Lead joint pipeline reviews with Specialists counterparts",
+          "Develop strategies to accelerate consumption for committed customers",
+          "Implement proactive executive engagement for at-risk opportunities"
+        ],
+        "resources": [
+          "https://aka.ms/DealCoachingPlaybook",
+          "https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/how-to-achieve-100-predictability-in-your-sales-forecast",
+          "https://aka.ms/MSX-Manager-Guide"
+        ]
+      },
+      "partner_cross_org_collaboration": {
+        "value": 200,
+        "description": "I can facilitate basic partner collaborations and coordinate with Account Teams on customer engagements",
+        "suggestedActions": [
+          "Encourage team participation in partner co-selling activities",
+          "Establish regular communication cadence with Account Team counterparts",
+          "Coordinate smooth handoffs between sales and Customer Success"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-US/campaigns/co-sell-guide",
+          "https://aka.ms/IndustrySolutionMap",
+          "https://aka.ms/HandoffChecklist"
+        ]
+      },
+      "strategic_account_planning_execution": {
+        "value": 300,
+        "description": "I can lead comprehensive account planning processes and proactively manage the execution of strategic customer initiatives",
+        "suggestedActions": [
+          "Lead annual/quarterly technical account planning for territory",
+          "Create and present customer-facing technical roadmaps",
+          "Proactively engage with customer executives to ensure initiative success"
+        ],
+        "resources": [
+          "https://aka.ms/AccountPlanTemplate",
+          "https://aka.ms/FY26-Priorities",
+          "https://hbr.org/2011/09/managing-risk-in-an-uncertain-world"
+        ]
+      },
+      "sales_strategy_negotiation": {
+        "value": 200,
+        "description": "I can contribute to deal strategy discussions and help my team understand commercial implications of technical decisions",
+        "suggestedActions": [
+          "Participate in deal strategy sessions for significant opportunities",
+          "Provide technical insights that support commercial objectives",
+          "Coach team members on basic commercial awareness"
+        ],
+        "resources": [
+          "https://aka.ms/CompeteOnValue",
+          "https://aka.ms/AzurePricing101",
+          "https://learn.microsoft.com/azure/architecture/cloud-adoption/calculator"
+        ]
+      },
+      "business_acumen_industry_insight": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      }
+    },
+    "assessmentType": {
+      "id": "semanagerskills",
+      "title": "SE Manager Skills Assessment",
+      "description": "Evaluation of Solutions Engineering Manager leadership, technical oversight, and team management capabilities",
+      "schema": "semanagerskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-08T06:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "leadership_management",
+          "title": "Leadership & Management",
+          "description": "Team leadership and people management skills"
+        },
+        {
+          "key": "technical_oversight",
+          "title": "Technical Oversight",
+          "description": "Technical guidance and solution architecture oversight"
+        },
+        {
+          "key": "business_strategy",
+          "title": "Business Strategy",
+          "description": "Strategic planning and business development"
+        },
+        {
+          "key": "stakeholder_management",
+          "title": "Stakeholder Management",
+          "description": "Customer and internal stakeholder relationship management"
+        }
+      ]
+    },
+    "assessmentTypeId": "semanagerskills",
+    "assessmentTitle": "SE Manager Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "dev.user@example.com",
+      "name": "Development User",
+      "upn": "dev.user@example.com"
+    },
+    "created": "2025-09-06T22:55:46.252Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "github_version_control": 0,
+      "cicd_pipelines": 0,
+      "azure_developer_platform": 0,
+      "devops_practices": 0,
+      "ai_integration": 0,
+      "security_compliance": 0,
+      "marketplace_ecosystem": 0,
+      "customer_engagement": 0,
+      "solution_selling": 0,
+      "business_development": 0,
+      "partner_collaboration": 0,
+      "team_leadership_talent_development": 0,
+      "azure_consumption_pipeline_management": 0,
+      "partner_cross_org_collaboration": 0,
+      "strategic_account_planning_execution": 0,
+      "sales_strategy_negotiation": 0,
+      "business_acumen_industry_insight": 0
+    },
+    "id": "7bdf117e-d712-4b12-8479-d7a591fa060e"
   }
 ]

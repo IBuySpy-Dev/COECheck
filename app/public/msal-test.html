@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple MSAL Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Simple MSAL Authentication Test</h1>
+    
+    <div id="status" class="status info">Loading...</div>
+    
+    <button id="signInBtn" onclick="signIn()" disabled>Sign In</button>
+    <button id="signOutBtn" onclick="signOut()" disabled>Sign Out</button>
+    <button id="getTokenBtn" onclick="getToken()" disabled>Get Token</button>
+    
+    <div id="userInfo"></div>
+    <div id="tokenInfo"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+    <script>
+        const msalConfig = {
+            auth: {
+                clientId: 'REDACTED-CLIENT-ID',
+                authority: 'https://login.microsoftonline.com/REDACTED-TENANT-ID',
+                redirectUri: 'http://localhost:3002/'
+            },
+            cache: {
+                cacheLocation: "sessionStorage"
+            }
+        };
+
+        const loginRequest = {
+            scopes: ['User.Read']
+        };
+
+        let msalInstance;
+        let account = null;
+
+        function updateStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = 'status ' + type;
+        }
+
+        async function initMsal() {
+            try {
+                if (typeof msal === 'undefined') {
+                    throw new Error('MSAL library not loaded');
+                }
+
+                msalInstance = new msal.PublicClientApplication(msalConfig);
+                updateStatus('✅ MSAL initialized successfully', 'success');
+                
+                // Handle redirect response
+                const response = await msalInstance.handleRedirectPromise();
+                if (response) {
+                    account = response.account;
+                    updateUI();
+                } else {
+                    // Check if user is already signed in
+                    const accounts = msalInstance.getAllAccounts();
+                    if (accounts.length > 0) {
+                        account = accounts[0];
+                        updateUI();
+                    } else {
+                        updateStatus('Ready to sign in', 'info');
+                        document.getElementById('signInBtn').disabled = false;
+                    }
+                }
+            } catch (error) {
+                updateStatus('❌ MSAL initialization failed: ' + error.message, 'error');
+            }
+        }
+
+        function updateUI() {
+            if (account) {
+                updateStatus('✅ Signed in as: ' + account.username, 'success');
+                document.getElementById('signInBtn').disabled = true;
+                document.getElementById('signOutBtn').disabled = false;
+                document.getElementById('getTokenBtn').disabled = false;
+                document.getElementById('userInfo').innerHTML = `
+                    <h3>User Info:</h3>
+                    <p><strong>Username:</strong> ${account.username}</p>
+                    <p><strong>Name:</strong> ${account.name || 'N/A'}</p>
+                `;
+            } else {
+                updateStatus('Not signed in', 'info');
+                document.getElementById('signInBtn').disabled = false;
+                document.getElementById('signOutBtn').disabled = true;
+                document.getElementById('getTokenBtn').disabled = true;
+                document.getElementById('userInfo').innerHTML = '';
+                document.getElementById('tokenInfo').innerHTML = '';
+            }
+        }
+
+        async function signIn() {
+            try {
+                updateStatus('Signing in...', 'info');
+                await msalInstance.loginRedirect(loginRequest);
+            } catch (error) {
+                updateStatus('❌ Sign in failed: ' + error.message, 'error');
+            }
+        }
+
+        async function signOut() {
+            try {
+                updateStatus('Signing out...', 'info');
+                await msalInstance.logoutRedirect();
+            } catch (error) {
+                updateStatus('❌ Sign out failed: ' + error.message, 'error');
+            }
+        }
+
+        async function getToken() {
+            try {
+                updateStatus('Getting token...', 'info');
+                const response = await msalInstance.acquireTokenSilent({
+                    ...loginRequest,
+                    account: account
+                });
+                
+                document.getElementById('tokenInfo').innerHTML = `
+                    <h3>Access Token:</h3>
+                    <p><strong>Length:</strong> ${response.accessToken.length} characters</p>
+                    <p><strong>Expires:</strong> ${new Date(response.expiresOn).toLocaleString()}</p>
+                    <textarea style="width: 100%; height: 100px;">${response.accessToken}</textarea>
+                `;
+                
+                updateStatus('✅ Token acquired successfully', 'success');
+                
+                // Test API call
+                testApiCall(response.accessToken);
+                
+            } catch (error) {
+                updateStatus('❌ Token acquisition failed: ' + error.message, 'error');
+            }
+        }
+
+        async function testApiCall(token) {
+            try {
+                const response = await fetch('/api/user', {
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+                
+                const data = await response.text();
+                console.log('API Response:', data);
+                
+                if (response.ok) {
+                    updateStatus('✅ API call successful! Check console for details.', 'success');
+                } else {
+                    updateStatus('❌ API call failed: ' + response.status, 'error');
+                }
+            } catch (error) {
+                updateStatus('❌ API call error: ' + error.message, 'error');
+            }
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', function() {
+            setTimeout(initMsal, 1000);
+        });
+    </script>
+</body>
+</html>

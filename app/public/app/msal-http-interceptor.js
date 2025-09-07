@@ -1,4 +1,4 @@
-// MSAL HTTP Interceptor for adding authentication headers to requests
+// MSAL HTTP Interceptor for adding authentication headers to OBO-enabled backend API requests
 (function () {
     'use strict';
 
@@ -20,13 +20,16 @@
                             
                             // Check if user is authenticated
                             if (msalAuthService.isAuthenticated()) {
-                                // Get access token for API calls
-                                return msalAuthService.getAccessToken().then(function(tokenResponse) {
+                                // Get access token for OBO API calls
+                                return msalAuthService.getAccessToken([
+                                    // Request API scope for OBO flow
+                                    "api://" + (window.environmentConfig?.aad_client_id || "REDACTED-CLIENT-ID") + "/access_as_user" //TODO: This should read from env vars, not hard coded
+                                ]).then(function(tokenResponse) {
                                     var accessToken;
                                     
                                     // Handle different response formats
                                     if (typeof tokenResponse === 'string') {
-                                        // Development mode returns string
+                                        // Development mode or direct token return
                                         accessToken = tokenResponse;
                                     } else if (tokenResponse && tokenResponse.accessToken) {
                                         // Production MSAL returns object with accessToken property
@@ -34,14 +37,14 @@
                                     }
                                     
                                     if (accessToken && accessToken !== 'mock-access-token') {
-                                        // Add Bearer token to Authorization header (production)
+                                        // Add Bearer token to Authorization header for OBO flow
                                         config.headers = config.headers || {};
                                         config.headers.Authorization = 'Bearer ' + accessToken;
-                                        console.log('🔐 HTTP Interceptor: Added Bearer token to request', {
+                                        console.log('🔐 HTTP Interceptor: Added OBO Bearer token to request', {
                                             url: config.url,
                                             method: config.method,
                                             hasAuth: !!config.headers.Authorization,
-                                            tokenLength: accessToken.length
+                                            tokenPrefix: accessToken.substring(0, 20) + '...'
                                         });
                                     } else {
                                         // Development mode - no token needed since backend uses mock auth

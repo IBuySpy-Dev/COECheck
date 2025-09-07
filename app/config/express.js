@@ -53,12 +53,12 @@ module.exports = function (app, express) {
         // Content Security Policy
         const cspPolicy = [
             "default-src 'self'",
-            "script-src 'self' https://code.jquery.com https://cdn.jsdelivr.net https://ajax.googleapis.com https://alcdn.msauth.net",
+            "script-src 'self' https://code.jquery.com https://cdn.jsdelivr.net https://ajax.googleapis.com https://alcdn.msauth.net https://alcdn.msftauth.net",
             "style-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
             "img-src 'self' data: https:",
             // Allow MSAL popup/iframe flows and token refresh frames
-            "frame-src 'self' https://*.microsoftonline.com https://login.microsoftonline.com https://alcdn.msauth.net",
+            "frame-src 'self' https://*.microsoftonline.com https://login.microsoftonline.com https://alcdn.msauth.net https://alcdn.msftauth.net",
             "connect-src 'self' https://dc.services.visualstudio.com https://*.microsoftonline.com https://login.microsoftonline.com",
             "frame-ancestors 'none'",
             "base-uri 'self'"

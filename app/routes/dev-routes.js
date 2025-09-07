@@ -289,6 +289,19 @@ function createAssessment(req, res) {
     try {
         const documentData = req.body;
         
+        console.log('🔐 Dev Routes: Creating assessment in development mode');
+        console.log('🔐 Dev Routes: Current mock user:', currentMockUser);
+        
+        // In development mode, override author information with current mock user data
+        const mockUserInfo = MOCK_USERS[currentMockUser];
+        documentData.author = {
+            userName: mockUserInfo.upn,
+            name: mockUserInfo.displayName,
+            upn: mockUserInfo.upn
+        };
+        
+        console.log('🔐 Dev Routes: Set author to:', documentData.author);
+        
         // Add metadata for the assessment
         documentData.created = new Date().toISOString();
         documentData.deleted = false;
@@ -311,10 +324,11 @@ function createAssessment(req, res) {
         // Write back to file
         fs.writeFileSync(assessmentsPath, JSON.stringify(assessments, null, 2));
         
-        console.log('Successfully created assessment:', documentData.id);
+        console.log('🔐 Dev Routes: Successfully created assessment:', documentData.id);
+        console.log('🔐 Dev Routes: Assessment author:', documentData.author);
         res.json(documentData);
     } catch (error) {
-        console.error('Error creating assessment:', error);
+        console.error('🔐 Dev Routes: Error creating assessment:', error);
         res.status(500).json({ error: 'Error creating assessment: ' + error.message });
     }
 }

@@ -1,0 +1,39 @@
+.debug-section { 
+    margin-bottom: 30px; 
+}
+
+.debug-output { 
+    background: #f8f9fa; 
+    border: 1px solid #dee2e6; 
+    border-radius: 6px; 
+    padding: 15px; 
+    margin-top: 10px;
+    font-family: 'Courier New', monospace;
+    white-space: pre-wrap;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.status-badge { 
+    margin-right: 10px; 
+}
+
+.test-result { 
+    margin: 5px 0; 
+}
+
+.pass { 
+    color: #28a745; 
+}
+
+.fail { 
+    color: #dc3545; 
+}
+
+.warn { 
+    color: #ffc107; 
+}
+
+.info { 
+    color: #17a2b8; 
+}

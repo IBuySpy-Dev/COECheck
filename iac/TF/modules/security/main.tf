@@ -18,13 +18,17 @@ resource "azurerm_user_assigned_identity" "app_identity" {
 }
 
 # Create Azure AD application registration
-# Stable UUIDs for app roles
+# Stable UUIDs for app roles and OAuth2 permission scopes
 resource "random_uuid" "app_role_admin" {}
 resource "random_uuid" "app_role_contributor" {}
 resource "random_uuid" "app_role_reader" {}
+resource "random_uuid" "oauth2_permission_scope_access_as_user" {}
 
 resource "azuread_application" "app_registration" {
   display_name = "app-${var.app_name}"
+  
+  # Set Application ID URI for API exposure (required for OBO flow)
+  identifier_uris = ["api://${azuread_application.app_registration.client_id}"]
 
   web {
     redirect_uris = concat([
@@ -39,6 +43,45 @@ resource "azuread_application" "app_registration" {
   # Add SPA configuration for MSAL.js cross-origin token redemption
   single_page_application {
     redirect_uris = var.spa_redirect_uris
+  }
+
+  # Expose API for MSAL.js + OBO flow
+  api {
+    oauth2_permission_scope {
+      admin_consent_description  = "Allow the application to access COECheck on behalf of the signed-in user"
+      admin_consent_display_name = "Access COECheck as user"
+      enabled                    = true
+      id                         = random_uuid.oauth2_permission_scope_access_as_user.result
+      type                       = "User"
+      user_consent_description   = "Allow the application to access COECheck on behalf of the signed-in user"
+      user_consent_display_name  = "Access COECheck as user"
+      value                      = "access_as_user"
+    }
+  }
+
+  # Required resource access for Microsoft Graph (for OBO flow)
+  required_resource_access {
+    resource_app_id = "00000003-0000-0000-c000-000000000000" # Microsoft Graph
+
+    resource_access {
+      id   = "e1fe6dd8-ba31-4d61-89e7-88639da4683d" # User.Read
+      type = "Scope"
+    }
+
+    resource_access {
+      id   = "64a6cdd6-aab1-4aaf-94b8-3cc8405e90d0" # User.Read.All
+      type = "Scope"
+    }
+
+    resource_access {
+      id   = "37f7f235-527c-4136-accd-4a02d197296e" # openid
+      type = "Scope"
+    }
+
+    resource_access {
+      id   = "14dad69e-099b-42c9-810b-d002981feec1" # profile
+      type = "Scope"
+    }
   }
 
   # Define app roles for role-based access control

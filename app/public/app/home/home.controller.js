@@ -5,9 +5,9 @@
         .module('app')
         .controller('HomeController', HomeController);
 
-    HomeController.$inject = ['$scope', '$http', '$rootScope', '$location', '$filter', 'AssessmentFactory', 'rbacService'];
+    HomeController.$inject = ['$scope', '$http', '$rootScope', '$location', '$filter', 'AssessmentFactory', 'rbacService', 'msalAuthService'];
 
-    function HomeController($scope, $http, $rootScope, $location, $filter, AssessmentFactory, rbacService) {
+    function HomeController($scope, $http, $rootScope, $location, $filter, AssessmentFactory, rbacService, msalAuthService) {
         console.log('🔥 URGENT: HomeController activated - IMMEDIATE CALL');
         console.log('🔥 URGENT: All dependencies injected successfully');
         console.log('🔥 URGENT: $scope available:', !!$scope);
@@ -35,8 +35,13 @@
         function activate() {
             console.log('HomeController - Starting activation');
             
-            // Initialize RBAC first, then load content
-            rbacService.initialize().then(function() {
+            // Wait for authentication to complete first
+            msalAuthService.initialize().then(function() {
+                console.log('🔐 HomeController - Authentication initialized');
+                
+                // Initialize RBAC after auth is ready
+                return rbacService.initialize();
+            }).then(function() {
                 console.log('🔐 HomeController - RBAC initialized');
                 
                 // Expose RBAC permissions to view
@@ -51,13 +56,13 @@
                 
                 console.log('HomeController - RBAC permissions:', $scope.rbac);
                 
-                // Now load content
+                // Now load content after authentication is ready
                 console.log('HomeController - About to call fetchUiDefinition');
                 fetchUiDefinition();
-                console.log('HomeController - About to call loadAssessments');
+                console.log('HomeController - About to call loadAssessments (after auth ready)');
                 loadAssessments();
             }).catch(function(error) {
-                console.error('🔐 HomeController - RBAC initialization failed:', error);
+                console.error('🔐 HomeController - Authentication/RBAC initialization failed:', error);
                 
                 // Set default permissions (read-only)
                 $scope.rbac = {
@@ -69,7 +74,7 @@
                     userRole: 'reader'
                 };
                 
-                // Continue with content loading despite RBAC error
+                // Continue with content loading despite auth error (fallback mode)
                 fetchUiDefinition();
                 loadAssessments();
             });
@@ -117,12 +122,47 @@
 
         function loadAssessments() {
             console.log('HomeController - Loading assessments');
-            // UPN should match development example - using current user or fallback
-            const userUpn = $rootScope.userInfo && $rootScope.userInfo.profile ? $rootScope.userInfo.profile.upn : 'test@example.com';
-            console.log('HomeController - Using UPN:', userUpn);
+            console.log('HomeController - DEBUG: Checking MSAL service state...');
+            
+            // Get actual user info from MSAL service instead of using potentially stale $rootScope
+            var actualUserInfo = msalAuthService.getUserInfo();
+            console.log('HomeController - DEBUG: MSAL getUserInfo() returned:', actualUserInfo);
+            console.log('HomeController - DEBUG: MSAL isAuthenticated():', msalAuthService.isAuthenticated());
+            
+            var userUpn;
+            
+            if (actualUserInfo && actualUserInfo.upn) {
+                userUpn = actualUserInfo.upn;
+                console.log('HomeController - Using actual user UPN from MSAL:', userUpn);
+                
+                // Update $rootScope.userInfo with actual data if needed
+                if (!$rootScope.userInfo || $rootScope.userInfo.profile.upn !== userUpn) {
+                    console.log('HomeController - Updating $rootScope.userInfo with actual user data');
+                    $rootScope.userInfo = {
+                        userName: actualUserInfo.username || actualUserInfo.upn,
+                        profile: {
+                            name: actualUserInfo.name || 'User',
+                            upn: userUpn
+                        }
+                    };
+                }
+            } else {
+                // Fallback - but this should not happen in production_local with proper auth
+                userUpn = $rootScope.userInfo && $rootScope.userInfo.profile ? $rootScope.userInfo.profile.upn : 'test@example.com';
+                console.warn('HomeController - Could not get actual user info, using fallback UPN:', userUpn);
+                console.warn('HomeController - DEBUG: $rootScope.userInfo:', $rootScope.userInfo);
+            }
+            
+            console.log('HomeController - Final UPN for assessment lookup:', userUpn);
             
             AssessmentFactory.getMyAssessments(userUpn)
                 .then(function(assessments) {
+                    // Handle case where assessments might be undefined or not an array
+                    if (!assessments || !Array.isArray(assessments)) {
+                        console.warn('HomeController - Assessments response is not an array:', assessments);
+                        assessments = []; // Default to empty array
+                    }
+                    
                     console.log('HomeController - Assessments loaded:', assessments.length);
                     console.log('HomeController - Assessments data:', assessments);
                     
@@ -137,7 +177,17 @@
                 })
                 .catch(function(error) {
                     console.error('HomeController - Failed to load assessments:', error);
-                    $scope.error = 'Failed to load assessments';
+                    
+                    // Handle 401 specifically (authentication issue)
+                    if (error && error.status === 401) {
+                        console.error('HomeController - Authentication failed, user needs to sign in');
+                        $scope.error = 'Authentication required. Please sign in again.';
+                    } else {
+                        $scope.error = 'Failed to load assessments';
+                    }
+                    
+                    // Set empty assessments array to prevent undefined errors
+                    $scope.assessments = [];
                     $scope.loading = false;
                 });
         }

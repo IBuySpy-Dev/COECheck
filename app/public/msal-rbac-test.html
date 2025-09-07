@@ -456,7 +456,12 @@
                 addLog('info', 'Initiating login test...');
                 
                 var loginRequest = {
-                    scopes: ["openid", "profile", "User.Read"],
+                    scopes: [
+                        "openid", 
+                        "profile", 
+                        "User.Read",
+                        "api://REDACTED-CLIENT-ID/access_as_user"
+                    ],
                     prompt: "select_account"
                 };
                 
@@ -528,48 +533,135 @@
             
             // Refresh RBAC status
             $scope.refreshRBAC = function() {
-                $http.get('/api/test/rbac')
-                    .then(function(response) {
-                        $scope.rbacStatus = {
-                            userRoles: response.data.userRoles || [],
-                            privilegeLevel: response.data.privilegeLevel,
-                            permissions: response.data.permissions || {},
-                            rawData: response.data
+                if (msalInstance && $scope.authStatus.isAuthenticated) {
+                    var account = msalInstance.getActiveAccount();
+                    if (account) {
+                        var tokenRequest = {
+                            scopes: ['api://REDACTED-CLIENT-ID/access_as_user'],
+                            account: account
                         };
-                        addLog('success', `RBAC data loaded: ${response.data.userRoles?.join(', ') || 'No roles'}`);
-                    })
-                    .catch(function(error) {
-                        addLog('error', `Failed to load RBAC data: ${error.message}`);
-                        $scope.rbacStatus = {
-                            userRoles: [],
-                            privilegeLevel: null,
-                            permissions: {},
-                            rawData: null
-                        };
-                    });
+                        
+                        msalInstance.acquireTokenSilent(tokenRequest)
+                            .then(function(tokenResponse) {
+                                $http.get('/api/test/rbac', {
+                                    headers: {
+                                        'Authorization': 'Bearer ' + tokenResponse.accessToken
+                                    }
+                                })
+                                .then(function(response) {
+                                    $scope.rbacStatus = {
+                                        userRoles: response.data.userRoles || [],
+                                        privilegeLevel: response.data.privilegeLevel,
+                                        permissions: response.data.permissions || {},
+                                        rawData: response.data
+                                    };
+                                    addLog('success', `RBAC data loaded: ${response.data.userRoles?.join(', ') || 'No roles'}`);
+                                })
+                                .catch(function(error) {
+                                    addLog('error', `Failed to load RBAC data: ${error.message}`);
+                                    $scope.rbacStatus = {
+                                        userRoles: [],
+                                        privilegeLevel: null,
+                                        permissions: {},
+                                        rawData: null
+                                    };
+                                });
+                            })
+                            .catch(function(tokenError) {
+                                addLog('error', `Token acquisition failed for RBAC: ${tokenError.message}`);
+                            });
+                    }
+                } else {
+                    addLog('warning', 'Cannot load RBAC data: not authenticated');
+                }
             };
             
             // Test API endpoint
             $scope.testAPI = function(endpoint) {
                 addLog('info', `Testing API endpoint: ${endpoint}`);
                 
-                $http.get(endpoint)
-                    .then(function(response) {
-                        $scope.apiResponse = {
-                            endpoint: endpoint,
-                            status: response.status,
-                            data: response.data
+                // Check if we need authentication for this endpoint
+                const authEndpoints = ['/api/user', '/api/test/auth', '/api/test/rbac'];
+                const needsAuth = authEndpoints.some(authEndpoint => endpoint.includes(authEndpoint));
+                
+                if (needsAuth && msalInstance && $scope.authStatus.isAuthenticated) {
+                    // Get access token for authenticated endpoints
+                    var account = msalInstance.getActiveAccount();
+                    if (account) {
+                        var tokenRequest = {
+                            scopes: ['api://REDACTED-CLIENT-ID/access_as_user'],
+                            account: account
                         };
-                        addLog('success', `API test successful: ${endpoint}`);
-                    })
-                    .catch(function(error) {
-                        $scope.apiResponse = {
-                            endpoint: endpoint,
-                            status: error.status,
-                            error: error.data || error.message
-                        };
-                        addLog('error', `API test failed: ${endpoint} - ${error.status}`);
-                    });
+                        
+                        msalInstance.acquireTokenSilent(tokenRequest)
+                            .then(function(tokenResponse) {
+                                // Call API with token
+                                $http.get(endpoint, {
+                                    headers: {
+                                        'Authorization': 'Bearer ' + tokenResponse.accessToken
+                                    }
+                                })
+                                .then(function(response) {
+                                    $scope.apiResponse = {
+                                        endpoint: endpoint,
+                                        status: response.status,
+                                        data: response.data
+                                    };
+                                    addLog('success', `API test successful: ${endpoint}`);
+                                })
+                                .catch(function(error) {
+                                    $scope.apiResponse = {
+                                        endpoint: endpoint,
+                                        status: error.status,
+                                        error: error.data || error.message
+                                    };
+                                    addLog('error', `API test failed: ${endpoint} - ${error.status}`);
+                                });
+                            })
+                            .catch(function(tokenError) {
+                                addLog('error', `Token acquisition failed for ${endpoint}: ${tokenError.message}`);
+                                // Fall back to call without token
+                                $http.get(endpoint)
+                                    .then(function(response) {
+                                        $scope.apiResponse = {
+                                            endpoint: endpoint,
+                                            status: response.status,
+                                            data: response.data
+                                        };
+                                        addLog('success', `API test successful (no auth): ${endpoint}`);
+                                    })
+                                    .catch(function(error) {
+                                        $scope.apiResponse = {
+                                            endpoint: endpoint,
+                                            status: error.status,
+                                            error: error.data || error.message
+                                        };
+                                        addLog('error', `API test failed: ${endpoint} - ${error.status}`);
+                                    });
+                            });
+                    } else {
+                        addLog('error', 'No active account found for token acquisition');
+                    }
+                } else {
+                    // Call API without authentication
+                    $http.get(endpoint)
+                        .then(function(response) {
+                            $scope.apiResponse = {
+                                endpoint: endpoint,
+                                status: response.status,
+                                data: response.data
+                            };
+                            addLog('success', `API test successful: ${endpoint}`);
+                        })
+                        .catch(function(error) {
+                            $scope.apiResponse = {
+                                endpoint: endpoint,
+                                status: error.status,
+                                error: error.data || error.message
+                            };
+                            addLog('error', `API test failed: ${endpoint} - ${error.status}`);
+                        });
+                }
             };
             
             // Clear logs

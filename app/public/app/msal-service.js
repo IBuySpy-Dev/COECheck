@@ -1,4 +1,4 @@
-// MSAL Service for Azure AD authentication with support for both development and production modes
+// MSAL Service for Azure AD authentication with On-Behalf-Of (OBO) flow for backend API calls
 (function () {
     'use strict';
 
@@ -151,12 +151,29 @@
                     auth: {
                         clientId: environmentConfig.aad_client_id,
                         authority: 'https://login.microsoftonline.com/' + environmentConfig.aad_tenant_id,
-                        redirectUri: $window.location.origin,
-                        postLogoutRedirectUri: $window.location.origin
+                        redirectUri: $window.location.origin + '/',
+                        postLogoutRedirectUri: $window.location.origin + '/',
+                        // Optimize for SPA - improved from test learnings
+                        navigateToLoginRequestUrl: false
                     },
                     cache: {
-                        cacheLocation: "sessionStorage",
-                        storeAuthStateInCookie: false
+                        cacheLocation: "localStorage",  // ✅ Changed to localStorage like working config
+                        storeAuthStateInCookie: true    // ✅ Changed to true like working config
+                    },
+                    system: {
+                        loggerOptions: {
+                            loggerCallback: function(level, message, containsPii) {
+                                if (!containsPii) {
+                                    console.log('[MSAL]', message);
+                                }
+                            },
+                            piiLoggingEnabled: false,
+                            logLevel: 'Info'
+                        },
+                        // Optimize interaction timeouts based on test results
+                        windowHashTimeout: 60000,
+                        iframeHashTimeout: 6000,
+                        loadFrameTimeout: 0
                     }
                 };
                 
@@ -177,6 +194,17 @@
                         msalInstance.setActiveAccount(accounts[0]);
                         console.log('🔐 MSAL Service: Set active account:', accounts[0].username);
                     }
+                    
+                    // Handle any redirect results from authentication
+                    msalInstance.handleRedirectPromise().then(function(response) {
+                        if (response) {
+                            console.log('🔐 MSAL Service: Handled redirect response:', response);
+                            msalInstance.setActiveAccount(response.account);
+                        }
+                    }).catch(function(error) {
+                        console.warn('🔐 MSAL Service: Error handling redirect:', error);
+                    });
+                    
                 } catch (error) {
                     console.error('🔐 MSAL Service: Failed to initialize MSAL:', error);
                     isDevelopment = true; // Fallback to development mode
@@ -212,20 +240,74 @@
                             });
                         }
                         
-                        // Production MSAL login
+                        // Production MSAL login - check for interaction in progress first
+                        console.log('🔐 MSAL Service: Checking for existing interaction...');
+                        
+                        // Check if an interaction is already in progress
+                        try {
+                            var inProgress = msalInstance.getActiveAccount() || msalInstance.getAllAccounts().length > 0;
+                            if (inProgress) {
+                                console.log('🔐 MSAL Service: User already authenticated, using existing account');
+                                var existingAccount = msalInstance.getActiveAccount() || msalInstance.getAllAccounts()[0];
+                                return $q.resolve(existingAccount);
+                            }
+                        } catch (e) {
+                            console.log('🔐 MSAL Service: Could not check existing accounts:', e.message);
+                        }
+                        
                         console.log('🔐 MSAL Service: Initiating Azure AD login...');
                         var loginRequest = {
-                            scopes: ["openid", "profile", "User.Read"],
+                            scopes: [
+                                "openid",
+                                "profile", 
+                                "User.Read",
+                                "api://" + environmentConfig.aad_client_id + "/access_as_user"  // ✅ Added backend API scope like working config
+                            ],
                             prompt: "select_account"
                         };
                         
-                        return msalInstance.loginPopup(loginRequest).then(function(response) {
-                            console.log('🔐 MSAL Service: Azure AD login successful:', response);
-                            return response.account;
-                        }).catch(function(error) {
-                            console.error('🔐 MSAL Service: Azure AD login failed:', error);
-                            throw error;
-                        });
+                        // Use a promise wrapper with improved error handling from test learnings
+                        var deferred = $q.defer();
+                        
+                        // Enhanced interaction handling based on test results
+                        var checkAndLogin = function() {
+                            try {
+                                // Check interaction status before attempting login
+                                if (msalInstance.getConfiguration().system.allowNativeBroker !== false) {
+                                    console.log('🔐 MSAL Service: Using popup login flow...');
+                                }
+                                
+                                msalInstance.loginPopup(loginRequest).then(function(response) {
+                                    console.log('🔐 MSAL Service: Azure AD login successful:', response);
+                                    // Ensure active account is set
+                                    if (response.account) {
+                                        msalInstance.setActiveAccount(response.account);
+                                    }
+                                    deferred.resolve(response.account);
+                                }).catch(function(error) {
+                                    console.error('🔐 MSAL Service: Azure AD login failed:', error);
+                                    
+                                    // Enhanced error handling based on test patterns
+                                    if (error.errorCode === 'interaction_in_progress') {
+                                        console.log('🔐 MSAL Service: Interaction in progress, retrying in 2 seconds...');
+                                        setTimeout(function() {
+                                            checkAndLogin();
+                                        }, 2000);
+                                    } else if (error.errorCode === 'popup_window_error' || error.errorCode === 'user_cancelled') {
+                                        console.log('🔐 MSAL Service: User cancelled or popup blocked');
+                                        deferred.reject({ code: 'user_cancelled', message: 'Login was cancelled' });
+                                    } else {
+                                        deferred.reject(error);
+                                    }
+                                });
+                            } catch (error) {
+                                console.error('🔐 MSAL Service: Unexpected error:', error);
+                                deferred.reject(error);
+                            }
+                        };
+                        
+                        checkAndLogin();
+                        return deferred.promise;
                     });
                 },
                 
@@ -396,17 +478,46 @@
                             return $q.resolve('mock-access-token');
                         }
                         
+                        // For OBO flow, we need to request tokens with API scopes
+                        // This token will be sent to backend API which uses OBO to get downstream tokens
                         var request = {
-                            scopes: scopes || ["User.Read"],
+                            scopes: scopes || [
+                                // Default scope for your backend API (replace with your actual API scope)
+                                "api://" + environmentConfig.aad_client_id + "/access_as_user",
+                                // Standard Microsoft Graph scopes that the backend might need via OBO
+                                "https://graph.microsoft.com/User.Read"
+                            ],
                             account: msalInstance.getActiveAccount()
                         };
                         
+                        console.log('🔑 Acquiring token for OBO flow with scopes:', request.scopes);
+                        
                         return msalInstance.acquireTokenSilent(request).catch(function(error) {
-                            if (error instanceof $window.msal.InteractionRequiredAuthError) {
-                                // Fallback to interactive method
+                            console.log('🔄 Silent token acquisition failed, trying popup:', error.message);
+                            
+                            // Enhanced error handling based on test learnings
+                            if (error instanceof $window.msal.InteractionRequiredAuthError || 
+                                error.errorCode === 'interaction_required' ||
+                                error.errorCode === 'consent_required' ||
+                                error.errorCode === 'login_required') {
+                                // Fallback to interactive method with retry logic
+                                console.log('🔄 Falling back to interactive token acquisition...');
                                 return msalInstance.acquireTokenPopup(request);
+                            } else if (error.errorCode === 'interaction_in_progress') {
+                                // Wait and retry silently
+                                console.log('🔄 Interaction in progress, retrying token acquisition...');
+                                return new Promise(function(resolve, reject) {
+                                    setTimeout(function() {
+                                        msalInstance.acquireTokenSilent(request)
+                                            .then(resolve)
+                                            .catch(reject);
+                                    }, 1000);
+                                });
                             }
                             throw error;
+                        }).then(function(response) {
+                            console.log('✅ Token acquired for OBO flow');
+                            return response.accessToken;
                         });
                     });
                 },

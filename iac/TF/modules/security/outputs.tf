@@ -67,3 +67,24 @@ output "app_role_reader_id" {
   value       = local.app_role_reader_id
 }
 
+# API exposure outputs for MSAL.js + OBO flow
+output "app_identifier_uri" {
+  description = "The Application ID URI for API exposure"
+  value       = "api://${azuread_application.app_registration.client_id}"
+}
+
+output "oauth2_permission_scope_access_as_user_id" {
+  description = "ID of the access_as_user OAuth2 permission scope"
+  value       = random_uuid.oauth2_permission_scope_access_as_user.result
+}
+
+output "oauth2_permission_scope_access_as_user_value" {
+  description = "Value of the access_as_user OAuth2 permission scope"
+  value       = "access_as_user"
+}
+
+output "api_scope_full" {
+  description = "Full API scope for MSAL.js token requests"
+  value       = "api://${azuread_application.app_registration.client_id}/access_as_user"
+}
+

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Working MSAL Test - COECheck Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; }
+        .code-block { 
+            background: #f8f9fa; 
+            border: 1px solid #dee2e6; 
+            padding: 10px; 
+            border-radius: 4px; 
+            margin: 10px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Working MSAL Authentication Test</h1>
+    <p><strong>Purpose:</strong> Test authentication flow and role extraction using proven configuration</p>
+    
+    <div id="status" class="status info">Loading...</div>
+    
+    <button id="signInBtn" onclick="signIn()" disabled>Sign In</button>
+    <button id="signOutBtn" onclick="signOut()" disabled>Sign Out</button>
+    <button id="getTokenBtn" onclick="getToken()" disabled>Get Token & Test API</button>
+    <button onclick="debugConfiguration()">🔧 Debug Config</button>
+    <button onclick="debugSession()">🔍 Debug Session</button>
+    <button onclick="testOboFlow()">🔄 Test OBO Flow</button>
+    <button onclick="debugRoles()">👥 Debug Roles</button>
+    <button onclick="clearStorage()">🗑️ Clear Storage</button>
+    
+    <div id="debugInfo"></div>
+    <div id="userInfo"></div>
+    <div id="tokenInfo"></div>
+    <div id="apiResults"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+    <script>
+        const msalConfig = {
+            auth: {
+                clientId: 'REDACTED-CLIENT-ID',
+                authority: 'https://login.microsoftonline.com/REDACTED-TENANT-ID',
+                redirectUri: window.location.origin + '/'  // Use root redirect URI like working version
+            },
+            cache: {
+                cacheLocation: "sessionStorage"
+            },
+            system: {
+                loggerOptions: {
+                    loggerCallback: (level, message, containsPii) => {
+                        if (containsPii) return;
+                        console.log(`[MSAL ${level}] ${message}`);
+                    },
+                    piiLoggingEnabled: false,
+                    logLevel: msal.LogLevel.Verbose
+                }
+            }
+        };
+
+        const loginRequest = {
+            scopes: ['User.Read', 'openid', 'profile', 'email']
+        };
+
+        let msalInstance;
+        let account = null;
+
+        function debugConfiguration() {
+            console.log('=== MSAL Configuration Debug ===');
+            console.log('Current URL:', window.location.href);
+            console.log('Origin:', window.location.origin);
+            console.log('Redirect URI configured:', msalConfig.auth.redirectUri);
+            console.log('Client ID:', msalConfig.auth.clientId);
+            console.log('Authority:', msalConfig.auth.authority);
+            
+            document.getElementById('debugInfo').innerHTML = `
+                <h3>Configuration Debug:</h3>
+                <div class="code-block">
+Current URL: ${window.location.href}
+Origin: ${window.location.origin}
+Redirect URI: ${msalConfig.auth.redirectUri} (✅ Using root path like working version)
+Client ID: ${msalConfig.auth.clientId}
+Authority: ${msalConfig.auth.authority}
+
+Note: This now matches the working msal-obo-test.html configuration
+                </div>
+            `;
+        }
+
+        function updateStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = 'status ' + type;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        async function initMsal() {
+            try {
+                if (typeof msal === 'undefined') {
+                    throw new Error('MSAL library not loaded from CDN');
+                }
+
+                // Show configuration first
+                debugConfiguration();
+
+                msalInstance = new msal.PublicClientApplication(msalConfig);
+                await msalInstance.initialize();
+                updateStatus('✅ MSAL initialized successfully', 'success');
+                
+                // Handle redirect response
+                const response = await msalInstance.handleRedirectPromise();
+                if (response) {
+                    account = response.account;
+                    updateStatus('✅ Sign-in redirect completed', 'success');
+                    updateUI();
+                } else {
+                    // Check if user is already signed in
+                    const accounts = msalInstance.getAllAccounts();
+                    if (accounts.length > 0) {
+                        account = accounts[0];
+                        updateStatus('✅ Found existing session', 'success');
+                        updateUI();
+                    } else {
+                        updateStatus('Ready to sign in', 'info');
+                        document.getElementById('signInBtn').disabled = false;
+                    }
+                }
+            } catch (error) {
+                updateStatus('❌ MSAL initialization failed: ' + error.message, 'error');
+                console.error('MSAL Error:', error);
+            }
+        }
+
+        function updateUI() {
+            if (account) {
+                updateStatus('✅ Signed in as: ' + account.username, 'success');
+                document.getElementById('signInBtn').disabled = true;
+                document.getElementById('signOutBtn').disabled = false;
+                document.getElementById('getTokenBtn').disabled = false;
+                
+                document.getElementById('userInfo').innerHTML = `
+                    <h3>User Info:</h3>
+                    <div class="code-block">
+Username: ${account.username}
+Name: ${account.name || 'N/A'}
+Home Account ID: ${account.homeAccountId}
+Local Account ID: ${account.localAccountId}
+                    </div>
+                `;
+            } else {
+                updateStatus('Not signed in', 'info');
+                document.getElementById('signInBtn').disabled = false;
+                document.getElementById('signOutBtn').disabled = true;
+                document.getElementById('getTokenBtn').disabled = true;
+                document.getElementById('userInfo').innerHTML = '';
+                document.getElementById('tokenInfo').innerHTML = '';
+                document.getElementById('apiResults').innerHTML = '';
+            }
+        }
+
+        async function signIn() {
+            try {
+                updateStatus('Redirecting to sign in...', 'info');
+                await msalInstance.loginRedirect(loginRequest);
+            } catch (error) {
+                updateStatus('❌ Sign in failed: ' + error.message, 'error');
+                console.error('Sign in error:', error);
+            }
+        }
+
+        async function signOut() {
+            try {
+                updateStatus('Signing out...', 'info');
+                await msalInstance.logoutRedirect({
+                    postLogoutRedirectUri: window.location.origin + window.location.pathname
+                });
+            } catch (error) {
+                updateStatus('❌ Sign out failed: ' + error.message, 'error');
+                console.error('Sign out error:', error);
+            }
+        }
+
+        async function getToken() {
+            try {
+                updateStatus('Getting access token...', 'info');
+                
+                const response = await msalInstance.acquireTokenSilent({
+                    ...loginRequest,
+                    account: account
+                });
+                
+                console.log('Token Response:', response);
+                
+                // Display token info
+                document.getElementById('tokenInfo').innerHTML = `
+                    <h3>Access Token Info:</h3>
+                    <div class="code-block">
+Token Length: ${response.accessToken.length} characters
+Expires: ${new Date(response.expiresOn).toLocaleString()}
+Scopes: ${response.scopes.join(', ')}
+
+ID Token Claims:
+${response.idTokenClaims ? JSON.stringify(response.idTokenClaims, null, 2) : 'No ID token claims'}
+
+Raw Access Token:
+${response.accessToken}
+                    </div>
+                `;
+                
+                updateStatus('✅ Token acquired, testing API...', 'success');
+                
+                // Test API call with access token
+                await testApiCall(response.accessToken, response.idTokenClaims);
+                
+                // Also test with ID token
+                await testApiCallWithIdToken(response.idToken, response.idTokenClaims);
+                
+            } catch (error) {
+                updateStatus('❌ Token acquisition failed: ' + error.message, 'error');
+                console.error('Token error:', error);
+                
+                // Try interactive token acquisition
+                try {
+                    updateStatus('Trying interactive token acquisition...', 'info');
+                    const interactiveResponse = await msalInstance.acquireTokenRedirect(loginRequest);
+                } catch (interactiveError) {
+                    updateStatus('❌ Interactive token acquisition failed: ' + interactiveError.message, 'error');
+                }
+            }
+        }
+
+        async function testApiCall(token, idTokenClaims) {
+            try {
+                updateStatus('Testing API call to /api/user...', 'info');
+                
+                const response = await fetch('/api/user', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('API Response Status:', response.status);
+                console.log('API Response Headers:', response.headers);
+                
+                const responseText = await response.text();
+                console.log('API Response Body:', responseText);
+                
+                let apiData;
+                try {
+                    apiData = JSON.parse(responseText);
+                } catch (e) {
+                    apiData = { rawResponse: responseText };
+                }
+                
+                const resultHtml = `
+                    <h3>API Call Results:</h3>
+                    <div class="code-block">
+Status: ${response.status} ${response.ok ? '✅' : '❌'}
+URL: ${response.url}
+
+Response Data:
+${JSON.stringify(apiData, null, 2)}
+
+Expected vs Actual Roles:
+Expected from ID Token: ${idTokenClaims?.roles ? JSON.stringify(idTokenClaims.roles) : 'No roles in ID token'}
+Actual from API: ${apiData?.roles ? JSON.stringify(apiData.roles) : 'No roles in API response'}
+
+Full ID Token Claims:
+${JSON.stringify(idTokenClaims, null, 2)}
+                    </div>
+                `;
+                
+                document.getElementById('apiResults').innerHTML = resultHtml;
+                
+                if (response.ok) {
+                    updateStatus('✅ API call successful! Check results below.', 'success');
+                } else {
+                    updateStatus(`❌ API call failed with status ${response.status}`, 'error');
+                }
+                
+            } catch (error) {
+                updateStatus('❌ API call error: ' + error.message, 'error');
+                console.error('API call error:', error);
+                
+                document.getElementById('apiResults').innerHTML = `
+                    <h3>API Call Error:</h3>
+                    <div class="code-block">
+Error: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Debug Functions
+        function debugSession() {
+            const debugHtml = `
+                <h3>🔍 Session Debug Information:</h3>
+                <div class="code-block">
+Current URL: ${window.location.href}
+MSAL Config Redirect URI: ${msalConfig.auth.redirectUri}
+MSAL Instance: ${msalInstance ? '✅ Initialized' : '❌ Not Initialized'}
+
+Session Storage Contents:
+${Object.keys(sessionStorage).filter(k => k.includes('msal')).map(key => 
+    `${key}: ${sessionStorage.getItem(key)?.substring(0, 100)}...`
+).join('\n') || 'No MSAL keys found'}
+
+All Accounts: ${msalInstance ? JSON.stringify(msalInstance.getAllAccounts(), null, 2) : 'MSAL not initialized'}
+
+Active Account: ${account ? JSON.stringify(account, null, 2) : 'No active account'}
+                </div>
+            `;
+            document.getElementById('debugInfo').innerHTML = debugHtml;
+        }
+
+        function clearStorage() {
+            sessionStorage.clear();
+            localStorage.clear();
+            updateStatus('Storage cleared. Refresh page to restart.', 'info');
+        }
+
+        async function debugRoles() {
+            if (!account) {
+                updateStatus('❌ Must be signed in to debug roles', 'error');
+                return;
+            }
+
+            try {
+                updateStatus('🔍 Debugging roles...', 'info');
+                
+                // Get fresh token
+                const tokenResponse = await msalInstance.acquireTokenSilent({
+                    ...loginRequest,
+                    account: account
+                });
+
+                // Parse JWT manually to see raw claims
+                const idTokenParts = tokenResponse.idToken.split('.');
+                const idTokenPayload = JSON.parse(atob(idTokenParts[1]));
+                
+                const accessTokenParts = tokenResponse.accessToken.split('.');
+                const accessTokenPayload = JSON.parse(atob(accessTokenParts[1]));
+
+                const debugHtml = `
+                    <h3>👥 Role Debug Analysis:</h3>
+                    <div class="code-block">
+ID Token Roles: ${JSON.stringify(idTokenPayload.roles || 'No roles found', null, 2)}
+Access Token Roles: ${JSON.stringify(accessTokenPayload.roles || 'No roles found', null, 2)}
+
+Full ID Token Claims:
+${JSON.stringify(idTokenPayload, null, 2)}
+
+Full Access Token Claims:
+${JSON.stringify(accessTokenPayload, null, 2)}
+
+MSAL Response ID Token Claims:
+${JSON.stringify(tokenResponse.idTokenClaims, null, 2)}
+                    </div>
+                `;
+                
+                document.getElementById('debugInfo').innerHTML = debugHtml;
+                updateStatus('✅ Role debug complete', 'success');
+
+            } catch (error) {
+                updateStatus('❌ Role debug failed: ' + error.message, 'error');
+                console.error('Role debug error:', error);
+            }
+        }
+
+        async function testOboFlow() {
+            if (!account) {
+                updateStatus('❌ Must be signed in to test OBO flow', 'error');
+                return;
+            }
+
+            try {
+                updateStatus('🔄 Testing On-Behalf-Of flow...', 'info');
+                
+                // Get token with API scopes
+                const oboTokenResponse = await msalInstance.acquireTokenSilent({
+                    scopes: ['https://graph.microsoft.com/User.Read', 'openid', 'profile'],
+                    account: account
+                });
+
+                // Test OBO endpoint
+                const oboResponse = await fetch('/api/test-obo', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + oboTokenResponse.accessToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        scope: 'https://graph.microsoft.com/User.Read'
+                    })
+                });
+
+                const oboData = await oboResponse.text();
+                
+                const oboHtml = `
+                    <h3>🔄 OBO Flow Test Results:</h3>
+                    <div class="code-block">
+OBO Response Status: ${oboResponse.status} ${oboResponse.ok ? '✅' : '❌'}
+OBO Response:
+${oboData}
+
+Original Token Scopes: ${oboTokenResponse.scopes.join(', ')}
+                    </div>
+                `;
+                
+                document.getElementById('debugInfo').innerHTML = oboHtml;
+                
+                if (oboResponse.ok) {
+                    updateStatus('✅ OBO flow test successful', 'success');
+                } else {
+                    updateStatus(`❌ OBO flow test failed: ${oboResponse.status}`, 'error');
+                }
+
+            } catch (error) {
+                updateStatus('❌ OBO flow test failed: ' + error.message, 'error');
+                console.error('OBO test error:', error);
+            }
+        }
+
+        // Enhanced API test with detailed debugging
+        async function testApiCall(token, idTokenClaims) {
+            try {
+                updateStatus('Testing API call to /api/user...', 'info');
+                
+                // Log request details
+                console.log('API Request Details:', {
+                    url: '/api/user',
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token.substring(0, 50) + '...',
+                        'Content-Type': 'application/json'
+                    },
+                    tokenLength: token.length
+                });
+                
+                const response = await fetch('/api/user', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json',
+                        'X-Debug-Source': 'msal-working-test'
+                    }
+                });
+                
+                console.log('API Response Status:', response.status);
+                console.log('API Response Headers:', Object.fromEntries(response.headers.entries()));
+                
+                const responseText = await response.text();
+                console.log('API Response Body:', responseText);
+                
+                let apiData;
+                try {
+                    apiData = JSON.parse(responseText);
+                } catch (e) {
+                    apiData = { rawResponse: responseText, parseError: e.message };
+                }
+                
+                // Enhanced result display
+                const resultHtml = `
+                    <h3>API Call Results:</h3>
+                    <div class="code-block">
+Status: ${response.status} ${response.ok ? '✅' : '❌'}
+URL: ${response.url}
+Timestamp: ${new Date().toISOString()}
+
+Request Headers Sent:
+Authorization: Bearer ${token.substring(0, 50)}...
+Content-Type: application/json
+X-Debug-Source: msal-working-test
+
+Response Headers:
+${Object.entries(Object.fromEntries(response.headers.entries())).map(([k,v]) => `${k}: ${v}`).join('\n')}
+
+Response Data:
+${JSON.stringify(apiData, null, 2)}
+
+🔍 Role Analysis:
+Expected from ID Token: ${idTokenClaims?.roles ? JSON.stringify(idTokenClaims.roles) : 'No roles in ID token'}
+Actual from API: ${apiData?.roles ? JSON.stringify(apiData.roles) : 'No roles in API response'}
+User from API: ${apiData?.username || apiData?.email || 'No user info'}
+
+🆔 Full ID Token Claims:
+${JSON.stringify(idTokenClaims, null, 2)}
+
+${response.status === 401 ? `
+🚨 401 Unauthorized Troubleshooting:
+- Token may have expired (check exp claim)
+- Server may not be configured to accept this token
+- Bearer token format may be incorrect
+- Check server logs for authentication middleware errors
+` : ''}
+                    </div>
+                `;
+                
+                document.getElementById('apiResults').innerHTML = resultHtml;
+                
+                if (response.ok) {
+                    updateStatus('✅ API call successful! Check results below.', 'success');
+                } else {
+                    updateStatus(`❌ API call failed with status ${response.status}. Check debug info below.`, 'error');
+                }
+                
+            } catch (error) {
+                updateStatus('❌ API call error: ' + error.message, 'error');
+                console.error('API call error:', error);
+                
+                document.getElementById('apiResults').innerHTML = `
+                    <h3>API Call Error:</h3>
+                    <div class="code-block">
+Error: ${error.message}
+Error Type: ${error.name}
+Stack: ${error.stack}
+                    </div>
+                `;
+            }
+        }
+
+        // Test API with ID Token (which has correct audience and roles)
+        async function testApiCallWithIdToken(idToken, idTokenClaims) {
+            try {
+                updateStatus('Testing API call with ID token...', 'info');
+                
+                const response = await fetch('/api/user', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + idToken,
+                        'Content-Type': 'application/json',
+                        'X-Debug-Source': 'msal-working-test-id-token'
+                    }
+                });
+                
+                console.log('ID Token API Response Status:', response.status);
+                
+                const responseText = await response.text();
+                console.log('ID Token API Response Body:', responseText);
+                
+                let apiData;
+                try {
+                    apiData = JSON.parse(responseText);
+                } catch (e) {
+                    apiData = { rawResponse: responseText, parseError: e.message };
+                }
+                
+                const resultHtml = `
+                    <h3>🆔 ID Token API Call Results:</h3>
+                    <div class="code-block">
+Status: ${response.status} ${response.ok ? '✅' : '❌'}
+URL: ${response.url}
+
+ID Token Used: ${idToken.substring(0, 50)}...
+
+Response Data:
+${JSON.stringify(apiData, null, 2)}
+
+🔍 Role Analysis (ID Token):
+Expected roles: ${idTokenClaims?.roles ? JSON.stringify(idTokenClaims.roles) : 'No roles in ID token'}
+Actual from API: ${apiData?.roles ? JSON.stringify(apiData.roles) : 'No roles in API response'}
+                    </div>
+                `;
+                
+                // Add to existing results rather than replace
+                const existingResults = document.getElementById('apiResults').innerHTML;
+                document.getElementById('apiResults').innerHTML = existingResults + resultHtml;
+                
+                if (response.ok) {
+                    updateStatus('✅ ID Token API call successful!', 'success');
+                } else {
+                    updateStatus(`❌ ID Token API call failed: ${response.status}`, 'error');
+                }
+                
+            } catch (error) {
+                updateStatus('❌ ID Token API call error: ' + error.message, 'error');
+                console.error('ID Token API call error:', error);
+            }
+        }
+
+        // Initialize when page loads - give scripts time to load
+        window.addEventListener('load', function() {
+            setTimeout(initMsal, 1500);
+        });
+    </script>
+</body>
+</html>

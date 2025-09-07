@@ -43,6 +43,7 @@ router.get('/', function (req, res) {
         hasAADTenantId: !!(process.env.AAD_TENANT_ID || process.env.TENANT_ID),
         hasAppInsights: !!process.env.APPINSIGHTS_INSTRUMENTATIONKEY,
         userAgent: req.get('User-Agent'),
+        clientIp: req.ip || req.connection.remoteAddress,
         data: {
             ...data,
             aad_client_id: data.aad_client_id ? 'Present' : 'Missing',
@@ -50,8 +51,18 @@ router.get('/', function (req, res) {
         }
     });
 
+    // Enhanced response with additional metadata for frontend
+    const enhancedData = {
+        ...data,
+        timestamp: new Date().toISOString(),
+        // Add MSAL configuration hints for frontend
+        msal_ready: !!(data.aad_client_id && data.aad_tenant_id),
+        //TODO: This should include production and production_local. Can this mode lookup be made cleaner?
+        auth_method: process.env.NODE_ENV === 'development' ? 'mock' : 'azure_ad'
+    };
+
     // Return data 
-    res.json(data);
+    res.json(enhancedData);
     
 });
 

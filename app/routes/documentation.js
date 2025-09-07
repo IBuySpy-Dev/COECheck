@@ -8,6 +8,7 @@ const axios = require('axios');
 router.get('/help', function (req, res) {
 
     // Check if DOCUMENTATION_URL environment variable is set
+    //TODO: Make this more dynamic and pull help ui from the ui framework. Common help should be provided and other assessment types can plug in specific help
     const url = process.env.DOCUMENTATION_URL;
     
     if (!url) {

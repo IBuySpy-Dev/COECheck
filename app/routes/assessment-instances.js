@@ -92,6 +92,7 @@ router.get('/', authenticate, async (req, res) => {
         const userUPN = req.user?.emails?.[0]?.value || 'anonymous';
         const { status, assessmentType, limit = 50, offset = 0 } = req.query;
         
+        //TODO: Is this key correct? is it userid or upn?
         let query = 'SELECT * FROM c WHERE c.userId = @userId AND (c.deleted != true OR IS_NULL(c.deleted))';
         const parameters = [{ name: '@userId', value: userUPN }];
         
@@ -164,6 +165,7 @@ router.post('/', authenticate, async (req, res) => {
         
         // Get assessment type to validate and get latest version
         const typeQuery = {
+            //TODO: Move queries to a query library to centralize and make it easier to debug
             query: assessmentVersion 
                 ? 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.version = @version'
                 : 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.isLatestVersion = true',

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSAL Auth Debug - COECheck</title>
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
+    <script>
+        // Check if MSAL loaded after script loads
+        function checkMsalLoaded() {
+            if (typeof msal !== 'undefined') {
+                console.log('MSAL library loaded successfully');
+                return true;
+            } else {
+                console.error('MSAL library failed to load');
+                return false;
+            }
+        }
+        
+        // Wait for DOM and script to load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Give scripts time to load, then initialize
+            setTimeout(function() {
+                checkMsalLoaded();
+                initializeMsal();
+            }, 2000);
+        });
+    </script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { border: 1px solid #ccc; margin: 10px 0; padding: 15px; }
+        .success { background-color: #d4edda; }
+        .error { background-color: #f8d7da; }
+        .info { background-color: #d1ecf1; }
+        button { margin: 5px; padding: 10px; }
+        pre { background-color: #f8f9fa; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>MSAL Authentication Debug Tool</h1>
+    
+    <div class="section">
+        <h3>Current Authentication Status</h3>
+        <div id="auth-status">Checking...</div>
+    </div>
+    
+    <div class="section">
+        <h3>Actions</h3>
+        <button onclick="signIn()">Sign In</button>
+        <button onclick="signOut()">Sign Out</button>
+        <button onclick="getAccessToken()">Get Access Token</button>
+        <button onclick="testApiCall()">Test API Call (/api/user)</button>
+        <button onclick="refreshStatus()">Refresh Status</button>
+    </div>
+    
+    <div class="section">
+        <h3>Account Details</h3>
+        <div id="account-details">No account information</div>
+    </div>
+    
+    <div class="section">
+        <h3>Token Details</h3>
+        <div id="token-details">No token information</div>
+    </div>
+    
+    <div class="section">
+        <h3>API Test Results</h3>
+        <div id="api-results">No API test results</div>
+    </div>
+    
+    <div class="section">
+        <h3>Debug Logs</h3>
+        <div id="debug-logs"></div>
+    </div>
+
+    <script>
+        let msalInstance;
+        let logs = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            logs.push({ timestamp, message, type });
+            updateDebugLogs();
+            console.log(`[${timestamp}] ${message}`);
+        }
+        
+        function updateDebugLogs() {
+            const logsDiv = document.getElementById('debug-logs');
+            logsDiv.innerHTML = logs.map(l => 
+                `<div class="${l.type}"><strong>${l.timestamp}</strong>: ${l.message}</div>`
+            ).join('');
+        }
+        
+        // MSAL Configuration
+        const msalConfig = {
+            auth: {
+                clientId: "REDACTED-CLIENT-ID",
+                authority: "https://login.microsoftonline.com/REDACTED-TENANT-ID",
+                redirectUri: window.location.origin + window.location.pathname
+            },
+            cache: {
+                cacheLocation: "localStorage",
+                storeAuthStateInCookie: false
+            }
+        };
+        
+        // Initialize MSAL
+        async function initializeMsal() {
+            try {
+                // Check if MSAL is loaded with detailed diagnostics
+                if (typeof msal === 'undefined') {
+                    log("MSAL library check failed. Attempting diagnostics...", "error");
+                    
+                    // Try to access the global object
+                    if (typeof window.msal === 'undefined') {
+                        log("window.msal is also undefined", "error");
+                    }
+                    
+                    // Check if script tag exists
+                    const scriptTags = document.querySelectorAll('script[src*="msal-browser"]');
+                    log(`Found ${scriptTags.length} MSAL script tag(s)`, "info");
+                    
+                    throw new Error('MSAL library not loaded. Check network connection, corporate firewall, or try refreshing the page. If behind a corporate proxy, MSAL CDN may be blocked.');
+                }
+                
+                log("MSAL library found, creating instance...", "info");
+                msalInstance = new msal.PublicClientApplication(msalConfig);
+                await msalInstance.initialize();
+                log("MSAL initialized successfully", "success");
+                
+                // Handle redirect response
+                const response = await msalInstance.handleRedirectPromise();
+                if (response) {
+                    log("Sign-in redirect handled successfully", "success");
+                    if (response.account) {
+                        msalInstance.setActiveAccount(response.account);
+                        log("Active account set from redirect response", "success");
+                    }
+                }
+                
+                refreshStatus();
+            } catch (error) {
+                log("MSAL initialization failed: " + error.message, "error");
+                document.getElementById('auth-status').innerHTML = '<span class="error">MSAL initialization failed: ' + error.message + '</span>';
+            }
+        }
+        
+        function refreshStatus() {
+            if (!msalInstance) {
+                document.getElementById('auth-status').innerHTML = '<span class="error">MSAL not initialized</span>';
+                return;
+            }
+            
+            const accounts = msalInstance.getAllAccounts();
+            const activeAccount = msalInstance.getActiveAccount();
+            
+            let statusHtml = '';
+            if (accounts.length === 0) {
+                statusHtml = '<span class="error">Not signed in</span>';
+            } else {
+                statusHtml = '<span class="success">Signed in</span>';
+                statusHtml += `<br>Accounts: ${accounts.length}`;
+                statusHtml += `<br>Active account: ${activeAccount ? activeAccount.username : 'None'}`;
+            }
+            
+            document.getElementById('auth-status').innerHTML = statusHtml;
+            
+            // Update account details
+            if (activeAccount) {
+                const accountHtml = `
+                    <strong>Username:</strong> ${activeAccount.username}<br>
+                    <strong>Name:</strong> ${activeAccount.name}<br>
+                    <strong>Local Account ID:</strong> ${activeAccount.localAccountId}<br>
+                    <strong>Home Account ID:</strong> ${activeAccount.homeAccountId}<br>
+                    <strong>Environment:</strong> ${activeAccount.environment}<br>
+                    <h4>ID Token Claims:</h4>
+                    <pre>${JSON.stringify(activeAccount.idTokenClaims, null, 2)}</pre>
+                `;
+                document.getElementById('account-details').innerHTML = accountHtml;
+                
+                // Check for roles in token claims
+                if (activeAccount.idTokenClaims && activeAccount.idTokenClaims.roles) {
+                    log(`Found roles in token: ${activeAccount.idTokenClaims.roles.join(', ')}`, "success");
+                } else {
+                    log("No roles found in token claims", "error");
+                }
+            } else {
+                document.getElementById('account-details').innerHTML = "No account information";
+            }
+        }
+        
+        async function signIn() {
+            if (!msalInstance) {
+                log("MSAL not initialized", "error");
+                return;
+            }
+            
+            try {
+                log("Starting sign-in process...", "info");
+                const loginRequest = {
+                    scopes: ["openid", "profile", "email"],
+                    prompt: "select_account"
+                };
+                
+                await msalInstance.loginRedirect(loginRequest);
+            } catch (error) {
+                log("Sign-in failed: " + error.message, "error");
+            }
+        }
+        
+        async function signOut() {
+            if (!msalInstance) {
+                log("MSAL not initialized", "error");
+                return;
+            }
+            
+            try {
+                log("Signing out...", "info");
+                await msalInstance.logoutRedirect();
+            } catch (error) {
+                log("Sign-out failed: " + error.message, "error");
+            }
+        }
+        
+        async function getAccessToken() {
+            if (!msalInstance) {
+                log("MSAL not initialized", "error");
+                return;
+            }
+            
+            const activeAccount = msalInstance.getActiveAccount();
+            if (!activeAccount) {
+                log("No active account found", "error");
+                return;
+            }
+            
+            try {
+                log("Requesting access token...", "info");
+                const tokenRequest = {
+                    scopes: [`api://REDACTED-CLIENT-ID/access_as_user`],
+                    account: activeAccount
+                };
+                
+                const response = await msalInstance.acquireTokenSilent(tokenRequest);
+                log("Access token acquired successfully", "success");
+                
+                const tokenHtml = `
+                    <strong>Access Token (first 50 chars):</strong> ${response.accessToken.substring(0, 50)}...<br>
+                    <strong>Expires On:</strong> ${response.expiresOn}<br>
+                    <strong>Scopes:</strong> ${response.scopes.join(', ')}<br>
+                    <h4>Full Token Response:</h4>
+                    <pre>${JSON.stringify(response, null, 2)}</pre>
+                `;
+                document.getElementById('token-details').innerHTML = tokenHtml;
+                
+                return response.accessToken;
+            } catch (error) {
+                log("Failed to get access token: " + error.message, "error");
+                
+                // Try interactive token acquisition
+                try {
+                    log("Trying interactive token acquisition...", "info");
+                    const tokenRequest = {
+                        scopes: [`api://REDACTED-CLIENT-ID/access_as_user`],
+                        account: activeAccount
+                    };
+                    
+                    const response = await msalInstance.acquireTokenRedirect(tokenRequest);
+                } catch (interactiveError) {
+                    log("Interactive token acquisition failed: " + interactiveError.message, "error");
+                }
+            }
+        }
+        
+        async function testApiCall() {
+            log("Testing API call to /api/user...", "info");
+            
+            const token = await getAccessToken();
+            if (!token) {
+                log("Cannot test API call - no access token", "error");
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/user', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log("API call successful", "success");
+                    const resultHtml = `
+                        <h4>API Response (Status: ${response.status}):</h4>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                    document.getElementById('api-results').innerHTML = resultHtml;
+                } else {
+                    log(`API call failed with status ${response.status}`, "error");
+                    document.getElementById('api-results').innerHTML = `
+                        <h4>API Error (Status: ${response.status}):</h4>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                log("API call error: " + error.message, "error");
+                document.getElementById('api-results').innerHTML = `
+                    <h4>API Call Error:</h4>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+        
+        // Note: Initialization handled by DOMContentLoaded event above
+    </script>
+</body>
+</html>

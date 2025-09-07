@@ -2,6 +2,7 @@
     'use strict';
 
     console.log('🔥 TOPNAV CONTROLLER IIFE EXECUTING - ' + new Date().toISOString());
+    
     angular
         .module('app')
         .controller('TopNavController', TopNavController);
@@ -17,6 +18,32 @@
         console.log('🚀 TopNavController: INITIALIZED SUCCESSFULLY (MINIMAL VERSION)');
         console.log('🚀 TopNavController: $scope available:', !!$scope);
         console.log('🚀 TopNavController LOADED - No alert, checking loadMockUsers call');
+
+        // Debug functionality for troubleshooting RBAC
+        $scope.openDebugConsole = function() {
+            console.log('🐛 Opening RBAC Debug Console');
+            $window.open('/debug-rbac', '_blank');
+        };
+        
+        $scope.showDebugInfo = function() {
+            console.log('🐛 Current Debug Info:', {
+                userInfo: $scope.userInfo,
+                rbac: $scope.rbac,
+                msalStatus: msalAuthService.getUserInfo(),
+                privilegeLevel: rbacService.getUserPrivilegeLevel(),
+                userRoles: rbacService.getUserRoles()
+            });
+            
+            // Also show in UI alert for production debugging
+            var debugSummary = 'RBAC Debug Summary:\n';
+            debugSummary += 'User: ' + ($scope.userInfo.profile.name || 'Unknown') + '\n';
+            debugSummary += 'Privilege Level: ' + ($scope.rbac.privilegeLevel || 'unknown') + '\n';
+            debugSummary += 'Roles: ' + ($scope.rbac.userRoles ? $scope.rbac.userRoles.join(', ') : 'none') + '\n';
+            debugSummary += 'Can Manage Users: ' + ($scope.rbac.canManageUsers || false) + '\n';
+            debugSummary += 'Can Delete Assessments: ' + ($scope.rbac.canDeleteAssessment || false);
+            
+            alert(debugSummary);
+        };
         
         // TEST: Basic user info and functions for debugging
         $scope.userInfo = {
@@ -71,6 +98,8 @@
                     $scope.$apply(function() {
                         $scope.userInfo = userData;
                         $scope.currentMockUser = userData.currentMockUser;
+                        // Refresh debug info when user info changes
+                        loadDebugInfo();
                     });
                 })
                 .catch(function(error) {
@@ -89,6 +118,16 @@
         $scope.isDevelopment = false;
         $scope.mockUsers = [];
         $scope.currentMockUser = null;
+        
+        // Debug information for the user picker
+        $scope.debugInfo = {
+            appMode: 'unknown',
+            environment: 'unknown',
+            tokenRoles: [],
+            userRoles: [],
+            privilegeLevel: 'unknown',
+            tokenSource: 'unknown'
+        };
 
         activate();
 
@@ -97,6 +136,7 @@
             fetchUiDefinition();
             // Setup the navigation actions
             initNav();
+            loadDebugInfo();
             
             console.log('🚀 About to call checkDevelopmentMode');
             // Check if we're in development mode and load mock users
@@ -317,6 +357,79 @@
             }).catch(function(error) {
                 console.log('🔐 TopNav Controller: Could not determine environment:', error);
             });
+        }
+        
+        function loadDebugInfo() {
+            console.log('🔍 Loading debug information...');
+            
+            // Get environment info
+            $http.get('/api/environment').then(function(response) {
+                console.log('🔍 Environment response:', response.data);
+                $scope.debugInfo.environment = response.data.env || 'unknown';
+                $scope.debugInfo.appMode = response.data.env === 'development' ? 'development' : 
+                                         response.data.env === 'production_local' ? 'production_local' : 'production';
+            }).catch(function(error) {
+                console.error('🔍 Error loading environment info:', error);
+                $scope.debugInfo.environment = 'error';
+                $scope.debugInfo.appMode = 'error';
+            });
+            
+            // Get user info and roles from MSAL service
+            try {
+                var userInfo = msalAuthService.getUserInfo();
+                if (userInfo) {
+                    console.log('🔍 MSAL User Info:', userInfo);
+                    console.log('🔍 ID Token Claims:', userInfo.idTokenClaims);
+                    $scope.debugInfo.tokenSource = msalAuthService.isAuthenticated() ? 'msal_authenticated' : 'msal_not_authenticated';
+                    
+                    // Extract roles from token if available
+                    if (userInfo.idTokenClaims && userInfo.idTokenClaims.roles) {
+                        $scope.debugInfo.tokenRoles = userInfo.idTokenClaims.roles;
+                        console.log('🔍 Token Roles from idTokenClaims.roles:', userInfo.idTokenClaims.roles);
+                    } else if (userInfo.roles) {
+                        $scope.debugInfo.tokenRoles = userInfo.roles;
+                        console.log('🔍 Token Roles from userInfo.roles:', userInfo.roles);
+                    } else {
+                        $scope.debugInfo.tokenRoles = ['no_roles_in_token'];
+                        console.log('🔍 No roles found in token');
+                    }
+                    
+                    // Also check for app roles in different locations
+                    if (userInfo.idTokenClaims && userInfo.idTokenClaims.app_roles) {
+                        console.log('🔍 App Roles from idTokenClaims.app_roles:', userInfo.idTokenClaims.app_roles);
+                    }
+                } else {
+                    $scope.debugInfo.tokenSource = 'no_msal_user';
+                    $scope.debugInfo.tokenRoles = ['no_user_info'];
+                }
+            } catch (error) {
+                console.error('🔍 Error getting MSAL user info:', error);
+                $scope.debugInfo.tokenSource = 'msal_error';
+                $scope.debugInfo.tokenRoles = ['error'];
+            }
+            
+            // Get RBAC info
+            try {
+                if (rbacService) {
+                    $scope.debugInfo.userRoles = rbacService.getUserRoles() || ['no_rbac_roles'];
+                    $scope.debugInfo.privilegeLevel = rbacService.getUserPrivilegeLevel() || 'no_privilege';
+                    console.log('🔍 RBAC Info:', {
+                        userRoles: $scope.debugInfo.userRoles,
+                        privilegeLevel: $scope.debugInfo.privilegeLevel,
+                        canCreateAssessment: rbacService.canCreateAssessment(),
+                        canDeleteAssessment: rbacService.canDeleteAssessment()
+                    });
+                } else {
+                    $scope.debugInfo.userRoles = ['no_rbac_service'];
+                    $scope.debugInfo.privilegeLevel = 'no_rbac_service';
+                }
+            } catch (error) {
+                console.error('🔍 Error getting RBAC info:', error);
+                $scope.debugInfo.userRoles = ['rbac_error'];
+                $scope.debugInfo.privilegeLevel = 'rbac_error';
+            }
+            
+            console.log('🔍 Debug info loaded:', $scope.debugInfo);
         }
         
         function loadMockUsers() {

@@ -1,5 +1,7 @@
 /**
- * Cosmos DB Connection Helper with Managed Identity Support
+ * Cosmos        this.database = process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'coecheck';
+        this.useManagedIdentity = process.env.USE_MANAGED_IDENTITY === 'true';
+        this.allowKeyFallbackInDev = process.env.ALLOW_COSMOS_KEY_FALLBACK === 'true'; Connection Helper with Managed Identity Support
  * Provides enhanced error handling and connection management
  */
 
@@ -13,8 +15,8 @@ class CosmosConnectionManager {
         this.host = process.env.COSMOS_DB_ENDPOINT || process.env.DOCUMENTDB_ENDPOINT;
         this.masterKey = process.env.COSMOS_DB_KEY || process.env.DOCUMENTDB_PRIMARY_KEY;
         this.database = process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'coecheck';
-    this.useManagedIdentity = process.env.USE_MANAGED_IDENTITY === 'true' || process.env.NODE_ENV === 'production';
-    this.allowKeyFallbackInDev = process.env.ALLOW_COSMOS_KEY_FALLBACK === 'true' && process.env.NODE_ENV === 'development';
+        this.useManagedIdentity = process.env.USE_MANAGED_IDENTITY === 'true';
+        this.allowKeyFallbackInDev = process.env.ALLOW_COSMOS_KEY_FALLBACK === 'true';
         this.azureClientId = process.env.AZURE_CLIENT_ID;
     }
 

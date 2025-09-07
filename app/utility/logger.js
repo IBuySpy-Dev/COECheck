@@ -1,6 +1,8 @@
 const { createLogger, format, transports } = require('winston');
 const { v4: uuidv4 } = require('uuid');
 
+//TODO: Where is app insights?
+
 // Correlation ID middleware for Express
 function requestIdMiddleware(req, res, next) {
     const hdrId = req.headers['x-request-id'] || req.headers['x-correlation-id'];

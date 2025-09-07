@@ -1,6 +1,7 @@
 module.exports = function (app) {
 
     // In development mode, use the simplified routes without authentication
+    // Use production_local to test MSAL authentication locally
     if (process.env.NODE_ENV === 'development') {
         console.log('Using development routes');
         // Use dev-routes.js which has simplified routes without authentication
@@ -28,37 +29,56 @@ module.exports = function (app) {
         app.get('/api/documentation/help', devRoutes.getHelp);  
         app.get('/api/user', devRoutes.getUserInfo);  // Override user info for development
         
+        // OBO test routes for development
+        app.use('/api/user-obo', require('../routes/user-obo'));
         // CDN diagnostics
         app.use('/api/cdn', require('../routes/cdn-test'));
         // Test routes for MSAL and RBAC testing
         app.use('/api/test', require('../routes/test'));
+        // Debug routes for troubleshooting authentication and RBAC
+        app.use('/api/debug', require('../routes/debug'));
         
         // Serve the MSAL test page
         app.get('/test/msal-rbac', function(req, res) {
             res.sendFile(require('path').join(__dirname, '../public/msal-rbac-test.html'));
         });
         
+        // Serve the RBAC debug console
+        app.get('/debug-rbac', function(req, res) {
+            res.sendFile(require('path').join(__dirname, '../public/debug-rbac.html'));
+        });
+        
         // These middleware routes won't override the specific routes above
         app.use('/api/assessment-instances', require('../routes/assessment-instances'));
     } else {
         // In production, use the regular routes with authentication
-        console.log('Using production routes');
+        console.log('Using production routes with OBO flow');
         // Custom routes
         app.use('/api/assessments', require('../routes/assessments'));
         app.use('/api/schema', require('../routes/schema'));
         app.use('/api/environment', require('../routes/environment'));
         app.use('/api/documentation', require('../routes/documentation'));
         app.use('/api/ui', require('../routes/ui'));
-        // User information route (for RBAC)
-        app.use('/api/user', require('../routes/user'));
+        // User information route (for RBAC) - requires authentication
+        const authenticate = require('../middleware/authenticate');
+        app.use('/api/user', authenticate, require('../routes/user'));
+        // OBO-enabled user routes for Microsoft Graph integration
+        app.use('/api/user-obo', require('../routes/user-obo'));
         // CDN diagnostics
         app.use('/api/cdn', require('../routes/cdn-test'));
         // Test routes for MSAL and RBAC testing
         app.use('/api/test', require('../routes/test'));
+        // Debug routes for troubleshooting authentication and RBAC
+        app.use('/api/debug', require('../routes/debug'));
         
         // Serve the MSAL test page
         app.get('/test/msal-rbac', function(req, res) {
             res.sendFile(require('path').join(__dirname, '../public/msal-rbac-test.html'));
+        });
+        
+        // Serve the RBAC debug console  
+        app.get('/debug-rbac', function(req, res) {
+            res.sendFile(require('path').join(__dirname, '../public/debug-rbac.html'));
         });
         
         // Multi-assessment system routes

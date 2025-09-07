@@ -44,6 +44,7 @@ require('./config/express')(app, express);
 require('./config/auth')(app);
 
 // Add health check endpoint early so it isn't shadowed by 404 handlers in routes
+//TODO: Add more checks on the health check, like AAD config, cosmosdb check and other dependencies
 app.get('/health', function(req, res) {
     res.status(200).json({
         status: 'OK',

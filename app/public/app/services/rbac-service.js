@@ -54,18 +54,35 @@
              * Load user roles from the backend or MSAL token
              */
             function loadUserRoles() {
+                console.log('🔐 RBAC Service: Starting role loading process...');
+                
                 // First try to get roles from the backend /api/user endpoint
                 return $http.get('/api/user').then(function(response) {
-                    console.log('🔐 RBAC Service: User data from backend:', response.data);
+                    console.log('🔐 RBAC Service: Backend /api/user SUCCESS:', {
+                        status: response.status,
+                        data: response.data,
+                        hasRoles: !!(response.data && response.data.roles),
+                        roleCount: response.data && response.data.roles ? response.data.roles.length : 0,
+                        roles: response.data && response.data.roles ? response.data.roles : 'none'
+                    });
                     
-                    if (response.data && response.data.roles) {
+                    if (response.data && response.data.roles && response.data.roles.length > 0) {
+                        console.log('🔐 RBAC Service: Using backend roles:', response.data.roles);
                         return response.data.roles;
                     }
                     
+                    console.log('🔐 RBAC Service: No valid roles from backend, trying MSAL token...');
                     // If no roles from backend, try to extract from MSAL token
                     return extractRolesFromMSAL();
                 }).catch(function(error) {
-                    console.warn('🔐 RBAC Service: Backend user endpoint failed, trying MSAL:', error);
+                    console.warn('🔐 RBAC Service: Backend /api/user FAILED:', {
+                        status: error.status,
+                        statusText: error.statusText,
+                        data: error.data,
+                        message: error.message,
+                        fallbackToMSAL: true
+                    });
+                    console.log('🔐 RBAC Service: Falling back to MSAL token extraction...');
                     return extractRolesFromMSAL();
                 });
             }
@@ -78,30 +95,30 @@
                 
                 // In development mode, assign default roles
                 if (!userInfo || userInfo.upn === 'dev.user@example.com') {
-            console.log('🔐 RBAC Service: Development mode fallback - assigning READER role');
-            // Be conservative by default in development; backend /api/user will provide real roles
-            return [APP_ROLES.READER];
+                    console.log('🔐 RBAC Service: Development mode fallback - assigning READER role');
+                    // Be conservative by default in development; backend /api/user will provide real roles
+                    return [APP_ROLES.READER];
                 }
                 
-                // Try to get roles from the access token
-                if ($window.msal && $window.msal.PublicClientApplication) {
-                    try {
-                        var msalInstance = new $window.msal.PublicClientApplication({
-                            auth: { clientId: msalAuthService.getClientId() }
-                        });
-                        
-                        var account = msalInstance.getActiveAccount();
-                        if (account && account.idTokenClaims && account.idTokenClaims.roles) {
-                            console.log('🔐 RBAC Service: Roles found in MSAL token:', account.idTokenClaims.roles);
-                            return account.idTokenClaims.roles;
-                        }
-                    } catch (error) {
-                        console.warn('🔐 RBAC Service: Error extracting roles from MSAL:', error);
-                    }
+                console.log('🔐 RBAC Service: Extracting roles from MSAL user info:', userInfo);
+                
+                // Extract roles from token claims - same logic as debug info
+                if (userInfo.idTokenClaims && userInfo.idTokenClaims.roles) {
+                    console.log('🔐 RBAC Service: Roles found in idTokenClaims.roles:', userInfo.idTokenClaims.roles);
+                    return userInfo.idTokenClaims.roles;
+                } else if (userInfo.roles) {
+                    console.log('🔐 RBAC Service: Roles found in userInfo.roles:', userInfo.roles);
+                    return userInfo.roles;
+                }
+                
+                // Also check for app roles in different locations
+                if (userInfo.idTokenClaims && userInfo.idTokenClaims.app_roles) {
+                    console.log('🔐 RBAC Service: Roles found in idTokenClaims.app_roles:', userInfo.idTokenClaims.app_roles);
+                    return userInfo.idTokenClaims.app_roles;
                 }
                 
                 // Default to reader role if no roles found
-                console.log('🔐 RBAC Service: No roles found, defaulting to reader');
+                console.log('🔐 RBAC Service: No roles found in token, defaulting to reader');
                 return [APP_ROLES.READER];
             }
             
@@ -110,10 +127,22 @@
              */
             function hasRole(role) {
                 if (!isInitialized) {
-                    console.warn('🔐 RBAC Service: Not initialized, checking role:', role);
+                    console.warn('🔐 RBAC Service: hasRole() called before initialization!', {
+                        requestedRole: role,
+                        isInitialized: isInitialized,
+                        userRoles: userRoles
+                    });
                     return false;
                 }
-                return userRoles.includes(role);
+                
+                var hasRoleResult = userRoles.includes(role);
+                console.log('🔐 RBAC Service: Role check:', {
+                    requestedRole: role,
+                    userRoles: userRoles,
+                    hasRole: hasRoleResult
+                });
+                
+                return hasRoleResult;
             }
             
             /**
@@ -121,22 +150,67 @@
              */
             function hasAnyRole(roles) {
                 if (!isInitialized) {
+                    console.warn('🔐 RBAC Service: hasAnyRole() called before initialization!', {
+                        requestedRoles: roles,
+                        isInitialized: isInitialized,
+                        userRoles: userRoles
+                    });
                     return false;
                 }
-                return roles.some(role => userRoles.includes(role));
+                
+                if (!roles || !Array.isArray(roles)) {
+                    console.warn('🔐 RBAC Service: hasAnyRole() called with invalid roles:', roles);
+                    return false;
+                }
+                
+                var hasAnyResult = roles.some(function(role) {
+                    return userRoles.includes(role);
+                });
+                
+                console.log('🔐 RBAC Service: Any role check:', {
+                    requestedRoles: roles,
+                    userRoles: userRoles,
+                    hasAnyRole: hasAnyResult
+                });
+                
+                return hasAnyResult;
             }
             
             /**
              * Get user's highest privilege level
              */
             function getUserPrivilegeLevel() {
-                if (hasRole(APP_ROLES.ADMIN)) {
+                console.log('🔐 RBAC Service: Calculating privilege level...', {
+                    userRoles: userRoles,
+                    isInitialized: isInitialized,
+                    roleConstants: {
+                        ADMIN: APP_ROLES.ADMIN,
+                        CONTRIBUTOR: APP_ROLES.CONTRIBUTOR,
+                        READER: APP_ROLES.READER
+                    }
+                });
+                
+                var hasAdmin = hasRole(APP_ROLES.ADMIN);
+                var hasContributor = hasRole(APP_ROLES.CONTRIBUTOR);
+                var hasReader = hasRole(APP_ROLES.READER);
+                
+                console.log('🔐 RBAC Service: Role checks:', {
+                    hasAdmin: hasAdmin,
+                    hasContributor: hasContributor,
+                    hasReader: hasReader
+                });
+                
+                if (hasAdmin) {
+                    console.log('🔐 RBAC Service: Privilege level = ADMIN');
                     return 'admin';
-                } else if (hasRole(APP_ROLES.CONTRIBUTOR)) {
+                } else if (hasContributor) {
+                    console.log('🔐 RBAC Service: Privilege level = CONTRIBUTOR');
                     return 'contributor';
-                } else if (hasRole(APP_ROLES.READER)) {
+                } else if (hasReader) {
+                    console.log('🔐 RBAC Service: Privilege level = READER');
                     return 'reader';
                 } else {
+                    console.log('🔐 RBAC Service: Privilege level = NONE (no matching roles)');
                     return 'none';
                 }
             }

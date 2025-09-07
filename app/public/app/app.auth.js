@@ -17,8 +17,29 @@
                 }
             };
 
-            // Simple initialization - no complex promise chains
-            msalAuthService.initialize();
+            // Initialize and update user info when auth completes
+            msalAuthService.initialize().then(function() {
+                console.log('🔐 App Auth: MSAL service initialization completed');
+                
+                // Update userInfo with actual authenticated user
+                var actualUserInfo = msalAuthService.getUserInfo();
+                if (actualUserInfo) {
+                    console.log('🔐 App Auth: Updating rootScope with real user info:', actualUserInfo);
+                    $rootScope.userInfo = {
+                        userName: actualUserInfo.username || actualUserInfo.upn,
+                        profile: {
+                            name: actualUserInfo.name || 'User',
+                            upn: actualUserInfo.upn || actualUserInfo.username
+                        }
+                    };
+                    
+                    // Trigger digest to update UI
+                    $rootScope.$apply();
+                }
+            }).catch(function(error) {
+                console.error('🔐 App Auth: MSAL initialization failed:', error);
+            });
+
             console.log('MSAL service initialization started');
 
             // Listen for route changes to check authentication and authorization
