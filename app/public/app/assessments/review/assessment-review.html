@@ -19,7 +19,7 @@
     <!-- Interaction Buttons-->
     <div class="btn-group btn-group-lg float-end d-print-none" role="group" aria-label="...">
 
-        <a class="btn btn-default" ng-click="sendEmail(getAssessmentTypeDisplay(assessment), shareUrl)">
+        <a class="btn btn-default" ng-click="sendEmail(getAssessmentTypeDisplay(assessment), shareUrl)" ng-if="rbac.canExport">
             <i class="glyphicon glyphicon-envelope"></i> {{ (ui.actions && ui.actions.email && ui.actions.email.text) || 'Email' }}
         </a>
 
@@ -29,7 +29,7 @@
             <i class="glyphicon glyphicon-print"></i> {{ (ui.actions && ui.actions.print && ui.actions.print.text) || 'Print' }}
         </button>
 
-        <button type="button" class="btn btn-danger" ng-click="deleteAssessment(assessment.id)">
+        <button type="button" class="btn btn-danger" ng-click="deleteAssessment(assessment.id)" ng-if="rbac.canDelete">
             <i class="fa fa-trash"></i> {{ (ui.actions && ui.actions.delete && ui.actions.delete.text) || 'Delete' }}
         </button>
 

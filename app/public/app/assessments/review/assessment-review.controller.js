@@ -5,8 +5,8 @@
         .module('app')
         .controller('AssessmentReviewController', AssessmentReviewController);
 
-    AssessmentReviewController.$inject = ['$scope', '$http', '$log', '$routeParams', '$window', '$location', '$filter', 'SchemaFactory', 'AssessmentFactory'];
-    function AssessmentReviewController($scope, $http, $log, $routeParams, $window, $location, $filter, SchemaFactory, AssessmentFactory) {
+    AssessmentReviewController.$inject = ['$scope', '$http', '$log', '$routeParams', '$window', '$location', '$filter', 'SchemaFactory', 'AssessmentFactory', 'rbacService'];
+    function AssessmentReviewController($scope, $http, $log, $routeParams, $window, $location, $filter, SchemaFactory, AssessmentFactory, rbacService) {
         console.log('AssessmentReviewController activated');
         
         $scope.ui = {};
@@ -25,9 +25,42 @@
             
             $log.info('AssessmentReviewController activated');
 
-            getData();
-            sharePage();
-            setupDebugMode();
+            // Initialize RBAC and set permissions
+            rbacService.initialize().then(function() {
+                console.log('🔐 AssessmentReviewController - RBAC initialized');
+                
+                // Set up RBAC permissions for the view
+                $scope.rbac = {
+                    canView: rbacService.canViewAssessment(),
+                    canDelete: rbacService.canDeleteAssessment(),
+                    canExport: rbacService.canExportData(),
+                    userRole: rbacService.getUserPrivilegeLevel()
+                };
+                
+                console.log('AssessmentReviewController - RBAC permissions:', $scope.rbac);
+                
+                // Proceed with data loading
+                getData();
+                sharePage();
+                setupDebugMode();
+            }).catch(function(error) {
+                console.error('🔐 AssessmentReviewController - RBAC initialization failed:', error);
+                
+                // Set default permissions (read-only) as fallback
+                $scope.rbac = {
+                    canView: true, // Allow viewing by default for graceful degradation
+                    canDelete: false,
+                    canExport: false,
+                    userRole: 'reader'
+                };
+                
+                console.log('AssessmentReviewController - Using fallback RBAC permissions:', $scope.rbac);
+                
+                // Continue with data loading even if RBAC fails
+                getData();
+                sharePage();
+                setupDebugMode();
+            });
         }
 
         function fetchUiDefinition() {
@@ -113,6 +146,13 @@
         };
 
         $scope.sendEmail = function(nameOrType, url) {
+            // Check RBAC permission for data export/sharing
+            if (!rbacService.canExportData()) {
+                console.warn('🔐 AssessmentReviewController - Email action denied: insufficient permissions');
+                alert('You do not have permission to share assessment data.');
+                return;
+            }
+            
             var subject = 'Assessment for ' + (nameOrType || 'Group');
             var link = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent('Assessment is available at ' + url);
             $window.location.href = link;
@@ -124,6 +164,12 @@
         };
 
         $scope.deleteAssessment = function(id) {
+            // Check RBAC permission before allowing delete
+            if (!rbacService.canDeleteAssessment()) {
+                console.warn('🔐 AssessmentReviewController - Delete action denied: insufficient permissions');
+                alert('You do not have permission to delete assessments.');
+                return;
+            }
 
             if (confirm("Are you sure you would like to delete this assessment?") === true) {
 
