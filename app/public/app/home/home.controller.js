@@ -99,23 +99,28 @@
                     
                     // Fallback UI data
                     $scope.ui = {
-                        title: 'Assessment Center',
-                        description: 'Welcome to the Multi-Assessment Platform',
-                        instructions: 'Choose from multiple assessment types including COE, GitHub Skills, and DevOps assessments',
-                        table: {
-                            title: 'Your Assessments',
-                            columns: [
-                                { key: 'assessmentType', label: 'Assessment Type' },
-                                { key: 'created', label: 'Assessment Date' },
-                                { key: 'author', label: 'Performed By' },
-                                { key: 'score', label: 'Score' }
-                            ],
-                            emptyText: 'No assessments found. Create your first assessment!'
+                      title: "Assessment Center",
+                      description: "Welcome to the Multi-Assessment Platform",
+                      instructions:
+                        "Choose from multiple assessment types including COE, GitHub Skills, and DevOps assessments",
+                      table: {
+                        title: "Your Assessments",
+                        columns: [
+                          { key: "assessmentTitle", label: "Assessment Type" },
+                          { key: "created", label: "Assessment Date" },
+                          { key: "author", label: "Performed By" },
+                          { key: "score", label: "Score" },
+                        ],
+                        emptyText:
+                          "No assessments found. Create your first assessment!",
+                      },
+                      actions: {
+                        newAssessmentLink: {
+                          text: "Create a new assessment",
+                          route: "#/assessments/new",
                         },
-                        actions: {
-                            newAssessmentLink: { text: 'Create a new assessment', route: '#/assessments/new' }
-                        },
-                        loading: { text: 'Loading assessment data' }
+                      },
+                      loading: { text: "Loading assessment data" },
                     };
                 });
         }
@@ -312,9 +317,9 @@
             }).length;
         };
 
-        // Get icon for assessment type (fallback icons until UI framework provides them)
+        // Get icon for assessment type (static mapping - could be enhanced with dynamic UI framework)
         $scope.getAssessmentTypeIcon = function(type) {
-            // TODO: Eventually load from UI framework once icon mapping is available
+            // Icon mapping - future enhancement: load from UI framework API
             const iconMap = {
                 'GitHub Skills Assessment': 'fa-github',
                 'COE Readiness Assessment': 'fa-chart-line',
@@ -328,9 +333,9 @@
             return iconMap[type] || 'fa-clipboard-list';
         };
 
-        // Get description for assessment type (fallback descriptions until UI framework provides them)
+        // Get description for assessment type (static mapping - could be enhanced with dynamic UI framework)
         $scope.getAssessmentTypeDescription = function(type) {
-            // TODO: Eventually load from UI framework once descriptions are available
+            // Description mapping - future enhancement: load from UI framework API
             const descriptionMap = {
                 'GitHub Skills Assessment': 'Evaluate GitHub and DevOps capabilities',
                 'COE Readiness Assessment': 'Assess Center of Excellence maturity',

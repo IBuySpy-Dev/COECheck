@@ -22,6 +22,7 @@ module.exports = function (app) {
         app.get('/api/assessments/:id', devRoutes.getAssessment);  
         app.post('/api/assessments/my', devRoutes.getMyAssessments);  
         app.post('/api/assessments', devRoutes.createAssessment);  
+        app.delete('/api/assessments/:id', devRoutes.deleteAssessment);  
         app.get('/api/assessment-types', devRoutes.getAssessmentTypes);
         app.get('/api/assessment-types/available', devRoutes.getAvailableAssessmentTypes);
         app.get('/api/assessment-types/default', devRoutes.getDefaultAssessmentType);

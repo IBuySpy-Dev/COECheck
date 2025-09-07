@@ -163,6 +163,11 @@
                     class="assessment-row"
                   >
                     <td ng-repeat="col in ui.table.columns">
+                     <span
+                        ng-if="col.key === 'assessmentType'"
+                        class="assessment-type"
+                        >{{assessment[col.key].title}}</span
+                      >
                       <span
                         ng-if="col.key === 'created'"
                         class="assessment-date"
