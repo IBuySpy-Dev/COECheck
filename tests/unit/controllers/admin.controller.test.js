@@ -215,7 +215,10 @@ describe('AdminController', () => {
       }));
 
       // Create new controller instance  
-      controller = global.AdminController($scope, $log, $uibModal, GroupFactory, AssessmentFactory);
+      controller = global.AdminController($scope, $log, $location, $uibModal, GroupFactory, AssessmentFactory, rbacService);
+      
+      // Wait for RBAC initialization
+      await new Promise(resolve => setTimeout(resolve, 0));
       
       // Check that loading indicators are true before promises resolve
       expect($scope.loadingGroups).toBe(true);
@@ -471,6 +474,9 @@ describe('AdminController', () => {
     });
 
     test('should deny access when user lacks admin permissions', async () => {
+      // Clear previous mock calls from beforeEach
+      jest.clearAllMocks();
+      
       // Setup non-admin user
       rbacService.canManageUsers.mockReturnValue(false);
       

@@ -130,10 +130,9 @@ angular.module('debugApp', [])
         if (accounts.length > 0) {
             const account = accounts[0];
 
-            // Try to get a token silently
-            //TODO: Get this from config, must back what is deployed using TF
+            // Try to get a token silently - using environment config for client ID
             const silentRequest = {
-                scopes: ['api://REDACTED-CLIENT-ID/access_as_user'],
+                scopes: ['api://' + (window.environmentConfig?.aad_client_id || 'REDACTED-CLIENT-ID') + '/access_as_user'],
                 account: account
             };
 
