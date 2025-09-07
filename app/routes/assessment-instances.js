@@ -3,6 +3,7 @@ const router = express.Router();
 const authenticate = require('../middleware/authenticate');
 const CosmosConnectionManager = require('../config/cosmos-connection-manager');
 const { v4: uuidv4 } = require('uuid');
+const { AssessmentInstanceQueries, AssessmentTypeQueries } = require('../utility/assessment-queries');
 
 const cosmosManager = new CosmosConnectionManager();
 
@@ -92,27 +93,26 @@ router.get('/', authenticate, async (req, res) => {
         const userUPN = req.user?.emails?.[0]?.value || 'anonymous';
         const { status, assessmentType, limit = 50, offset = 0 } = req.query;
         
-        //TODO: Is this key correct? is it userid or upn?
-        let query = 'SELECT * FROM c WHERE c.userId = @userId AND (c.deleted != true OR IS_NULL(c.deleted))';
-        const parameters = [{ name: '@userId', value: userUPN }];
+        // Note: userId field contains UPN (email address) - see line 185 where userId: userUPN is set
+        // Use centralized query library for better maintainability
+        let queryObj = AssessmentInstanceQueries.getByUserId(userUPN);
         
         // Filter by status
         if (status) {
-            query += ' AND c.status = @status';
-            parameters.push({ name: '@status', value: status });
+            queryObj.query += ' AND c.status = @status';
+            queryObj.parameters.push({ name: '@status', value: status });
         }
         
         // Filter by assessment type
         if (assessmentType) {
-            query += ' AND c.assessmentTypeKey = @assessmentType';
-            parameters.push({ name: '@assessmentType', value: assessmentType });
+            queryObj.query += ' AND c.assessmentTypeKey = @assessmentType';
+            queryObj.parameters.push({ name: '@assessmentType', value: assessmentType });
         }
         
-        query += ' ORDER BY c.lastSavedDate DESC';
-        query += ` OFFSET ${parseInt(offset)} LIMIT ${parseInt(limit)}`;
+        queryObj.query += ' ORDER BY c.lastSavedDate DESC';
+        queryObj.query += ` OFFSET ${parseInt(offset)} LIMIT ${parseInt(limit)}`;
         
-        const querySpec = { query, parameters };
-        const instances = await cosmosManager.queryDocuments(ASSESSMENT_INSTANCES_COLLECTION, querySpec);
+        const instances = await cosmosManager.queryDocuments(ASSESSMENT_INSTANCES_COLLECTION, queryObj);
         
         res.json(instances);
     } catch (error) {
@@ -164,16 +164,8 @@ router.post('/', authenticate, async (req, res) => {
         const now = new Date().toISOString();
         
         // Get assessment type to validate and get latest version
-        const typeQuery = {
-            //TODO: Move queries to a query library to centralize and make it easier to debug
-            query: assessmentVersion 
-                ? 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.version = @version'
-                : 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.isLatestVersion = true',
-            parameters: [
-                { name: '@typeKey', value: assessmentTypeKey },
-                ...(assessmentVersion ? [{ name: '@version', value: assessmentVersion }] : [])
-            ]
-        };
+        // Using centralized query library for better maintainability and debugging
+        const typeQuery = AssessmentTypeQueries.getByKeyAndVersion(assessmentTypeKey, assessmentVersion);
         
         const assessmentTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, typeQuery);
         
@@ -253,13 +245,8 @@ router.put('/:id', authenticate, async (req, res) => {
         }
         
         // Get assessment type for schema definition
-        const typeQuery = {
-            query: 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.version = @version',
-            parameters: [
-                { name: '@typeKey', value: current.assessmentTypeKey },
-                { name: '@version', value: current.assessmentVersion }
-            ]
-        };
+        // Using centralized query library
+        const typeQuery = AssessmentTypeQueries.getByKeyAndVersion(current.assessmentTypeKey, current.assessmentVersion);
         
         const assessmentTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, typeQuery);
         const assessmentType = assessmentTypes[0];

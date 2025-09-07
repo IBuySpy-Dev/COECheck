@@ -1,6 +1,29 @@
 var express = require('express');
 var router = express.Router();
 
+// Centralized environment mode detection
+function getEnvironmentMode() {
+    const nodeEnv = process.env.NODE_ENV || 'development';
+    
+    // Development modes use mock authentication
+    if (nodeEnv === 'development') {
+        return 'mock';
+    }
+    
+    // Production modes (production, production_local) use Azure AD
+    if (nodeEnv.startsWith('production')) {
+        return 'azure_ad';
+    }
+    
+    // Test mode
+    if (nodeEnv === 'test') {
+        return 'test';
+    }
+    
+    // Default to Azure AD for unknown environments
+    return 'azure_ad';
+}
+
 /* GET environment configuration */
 // Anonymous route, since the AzureAD ClientID is necessary to establish ADAL
 router.get('/', function (req, res) {
@@ -57,8 +80,7 @@ router.get('/', function (req, res) {
         timestamp: new Date().toISOString(),
         // Add MSAL configuration hints for frontend
         msal_ready: !!(data.aad_client_id && data.aad_tenant_id),
-        //TODO: This should include production and production_local. Can this mode lookup be made cleaner?
-        auth_method: process.env.NODE_ENV === 'development' ? 'mock' : 'azure_ad'
+        auth_method: getEnvironmentMode() // Clean environment mode detection
     };
 
     // Return data 
