@@ -1,17 +1,201 @@
- .table-column-skinny {
-     width: 10%;
- }
- 
- .recommendations {
-     td {
-         width: 20%;
-        
-        &:first-child{
-            width: 5%;
-        }
-        
-        &:last-child {
-            word-break: break-all;
-        }
-     }
- }
+// Table component styles
+// Enhanced table styling with modern design patterns
+
+/*#region Table Layout Utilities */
+.table-column-skinny {
+  width: 10%;
+  min-width: 60px; // Ensure minimum usability
+}
+
+.table-column-narrow {
+  width: 15%;
+  min-width: 80px;
+}
+
+.table-column-medium {
+  width: 25%;
+  min-width: 120px;
+}
+
+.table-column-wide {
+  width: 40%;
+  min-width: 200px;
+}
+/*#endregion*/
+
+/*#region Recommendations Table */
+.recommendations {
+  // Enhanced table styling for better readability
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: var(--spacing-lg);
+  
+  th {
+    background-color: var(--light-color);
+    font-weight: var(--font-weight-semibold);
+    padding: var(--spacing-md);
+    border-bottom: 2px solid var(--primary-color);
+    text-align: left;
+    
+    &:first-child {
+      width: 5%;
+      text-align: center;
+    }
+  }
+  
+  td {
+    width: 20%;
+    padding: var(--spacing-md);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    vertical-align: top;
+    
+    &:first-child {
+      width: 5%;
+      text-align: center;
+      font-weight: var(--font-weight-medium);
+    }
+    
+    &:last-child {
+      word-break: break-word; // Better than break-all for readability
+      overflow-wrap: anywhere;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+    }
+  }
+  
+  // Enhanced row hover effects
+  tbody tr {
+    transition: background-color var(--transition-fast);
+    
+    &:hover {
+      background-color: rgba(0, 120, 215, 0.05);
+    }
+    
+    &:nth-child(even) {
+      background-color: rgba(0, 0, 0, 0.02);
+    }
+  }
+}
+/*#endregion*/
+
+/*#region Table Responsive Enhancements */
+.table-responsive-enhanced {
+  overflow-x: auto;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: var(--border-radius);
+  
+  table {
+    margin-bottom: 0;
+    
+    th, td {
+      white-space: nowrap;
+      
+      &.text-wrap {
+        white-space: normal;
+        min-width: 150px;
+      }
+    }
+  }
+}
+
+// Mobile-specific table adjustments
+@media (max-width: 768px) {
+  .recommendations {
+    th, td {
+      padding: var(--spacing-sm);
+      font-size: 0.9rem;
+    }
+    
+    td:last-child {
+      word-break: break-word;
+      max-width: 200px;
+    }
+  }
+  
+  .table-column-skinny,
+  .table-column-narrow {
+    width: auto;
+    min-width: 50px;
+  }
+}
+
+@media (max-width: 576px) {
+  .recommendations {
+    th, td {
+      padding: var(--spacing-xs);
+      font-size: 0.85rem;
+    }
+    
+    // Stack table on very small screens
+    thead {
+      display: none;
+    }
+    
+    tbody tr {
+      display: block;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: var(--border-radius);
+      margin-bottom: var(--spacing-md);
+      padding: var(--spacing-md);
+    }
+    
+    tbody td {
+      display: block;
+      width: 100% !important;
+      text-align: left !important;
+      border-bottom: none;
+      padding: var(--spacing-xs) 0;
+      
+      &:before {
+        content: attr(data-label) ': ';
+        font-weight: var(--font-weight-semibold);
+        color: var(--primary-color);
+      }
+      
+      &:first-child:before {
+        content: 'Priority: ';
+      }
+      
+      &:last-child {
+        word-break: normal;
+        max-width: none;
+      }
+    }
+  }
+}
+/*#endregion*/
+
+/*#region Table Actions */
+.table-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+  justify-content: flex-end;
+  
+  .btn {
+    font-size: 0.875rem;
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+}
+
+.table-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+  
+  &--success { color: var(--success-color); }
+  &--warning { color: var(--warning-color); }
+  &--danger { color: var(--danger-color); }
+  &--info { color: var(--info-color); }
+}
+/*#endregion*/
