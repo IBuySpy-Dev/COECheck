@@ -141,7 +141,9 @@
                   ng-class="getAssessmentTypeClass(assessment)"
                   title="{{getAssessmentType(assessment)}}"
                 >
-                  <i class="fa {{getAssessmentTypeIcon(getAssessmentType(assessment))}}"></i>
+                  <i
+                    class="fa {{getAssessmentTypeIcon(getAssessmentType(assessment))}}"
+                  ></i>
                 </span>
               </td>
               <td class="date-cell">{{formatDate(assessment.created)}}</td>

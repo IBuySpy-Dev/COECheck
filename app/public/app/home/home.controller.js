@@ -441,22 +441,28 @@
       };
 
       // Normalize the type for better matching
-      const normalizedType = type ? type.trim() : '';
-      
+      const normalizedType = type ? type.trim() : "";
+
       // Direct match first
       if (iconMap[normalizedType]) {
         return iconMap[normalizedType];
       }
-      
+
       // Partial matching for flexible cases
       const typeLower = normalizedType.toLowerCase();
-      if (typeLower.includes('github')) return 'fa-github';
-      if (typeLower.includes('azure') || typeLower.includes('cloud')) return 'fa-cloud';
-      if (typeLower.includes('apps') || typeLower.includes('mobile')) return 'fa-mobile-alt';
-      if (typeLower.includes('data') || typeLower.includes('database')) return 'fa-database';
-      if (typeLower.includes('infra') || typeLower.includes('server')) return 'fa-server';
-      if (typeLower.includes('manager') || typeLower.includes('users')) return 'fa-users';
-      if (typeLower.includes('coe') || typeLower.includes('readiness')) return 'fa-chart-line';
+      if (typeLower.includes("github")) return "fa-github";
+      if (typeLower.includes("azure") || typeLower.includes("cloud"))
+        return "fa-cloud";
+      if (typeLower.includes("apps") || typeLower.includes("mobile"))
+        return "fa-mobile-alt";
+      if (typeLower.includes("data") || typeLower.includes("database"))
+        return "fa-database";
+      if (typeLower.includes("infra") || typeLower.includes("server"))
+        return "fa-server";
+      if (typeLower.includes("manager") || typeLower.includes("users"))
+        return "fa-users";
+      if (typeLower.includes("coe") || typeLower.includes("readiness"))
+        return "fa-chart-line";
 
       return "fa-clipboard-list"; // Default icon
     };
@@ -561,7 +567,7 @@
       if (!assessment) {
         return "Unknown Assessment";
       }
-      
+
       // First try standard title/name fields
       if (assessment.title && assessment.title.trim()) {
         return assessment.title.trim();
@@ -569,11 +575,14 @@
       if (assessment.name && assessment.name.trim()) {
         return assessment.name.trim();
       }
-      
+
       // Generate a meaningful name based on assessment type only (no GUID)
       var assessmentType = $scope.getAssessmentType(assessment);
-      var shortType = assessmentType.replace(/ Assessment$/, '').replace(/Skills$/, '').trim();
-      
+      var shortType = assessmentType
+        .replace(/ Assessment$/, "")
+        .replace(/Skills$/, "")
+        .trim();
+
       return shortType;
     };
 
@@ -609,9 +618,12 @@
       if (type.includes("coe") || type.includes("readiness")) return "type-coe";
       if (type.includes("azure") || type.includes("cloud")) return "type-azure";
       if (type.includes("apps") || type.includes("mobile")) return "type-apps";
-      if (type.includes("infrastructure") || type.includes("infra")) return "type-infrastructure";
-      if (type.includes("data") || type.includes("database")) return "type-data";
-      if (type.includes("manager") || type.includes("users")) return "type-manager";
+      if (type.includes("infrastructure") || type.includes("infra"))
+        return "type-infrastructure";
+      if (type.includes("data") || type.includes("database"))
+        return "type-data";
+      if (type.includes("manager") || type.includes("users"))
+        return "type-manager";
       return "type-default"; // default
     };
 
@@ -758,7 +770,7 @@
 
       var oldSlidesPerView = $scope.slidesPerView;
       var oldShowCarouselControls = $scope.showCarouselControls;
-      
+
       var assessmentTypesCount = $scope.getUniqueAssessmentTypes().length;
 
       if (width < 576) {

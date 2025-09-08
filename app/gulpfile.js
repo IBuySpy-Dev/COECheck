@@ -1,110 +1,114 @@
-﻿const gulp = require('gulp');
-const concat = require('gulp-concat');
-const sass = require('gulp-sass')(require('sass'));
-const sourcemaps = require('gulp-sourcemaps');
-const terser = require('gulp-terser');
-const jshint = require('gulp-jshint');
-const del = require('del');
-const fs = require('fs');
-const minimist = require('minimist');
-const path = require('path');
+﻿const gulp = require("gulp");
+const concat = require("gulp-concat");
+const sass = require("gulp-sass")(require("sass"));
+const sourcemaps = require("gulp-sourcemaps");
+const terser = require("gulp-terser");
+const jshint = require("gulp-jshint");
+const del = require("del");
+const fs = require("fs");
+const minimist = require("minimist");
+const path = require("path");
 
 const paths = {
-    scripts: [
-        './node_modules/angular-applicationinsights/build/angular-applicationinsights.min.js',
-        './public/app/app.js',
-        './public/app/app.routes.js',
-        './public/app/app.auth.js',
-        './public/app/app.settings.js',
-        './public/app/services/**/*.js',
-        './public/app/**/*.js'
+  scripts: [
+    "./node_modules/angular-applicationinsights/build/angular-applicationinsights.min.js",
+    "./public/app/app.js",
+    "./public/app/app.routes.js",
+    "./public/app/app.auth.js",
+    "./public/app/app.settings.js",
+    "./public/app/services/**/*.js",
+    "./public/app/**/*.js",
+  ],
+  vendor: {
+    js: [
+      "./node_modules/angular/angular.min.js",
+      "./node_modules/angular-route/angular-route.min.js",
+      "./node_modules/angular-animate/angular-animate.min.js",
+      "./node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.min.js",
+      "./node_modules/angular-ui-router/release/angular-ui-router.min.js",
+      "./node_modules/jquery/dist/jquery.min.js",
+      "./node_modules/bootstrap-sass/assets/javascripts/bootstrap.min.js",
+      "./node_modules/lodash/lodash.min.js",
+      "./node_modules/moment/min/moment.min.js",
     ],
-    vendor: {
-        js: [
-            './node_modules/angular/angular.min.js',
-            './node_modules/angular-route/angular-route.min.js',
-            './node_modules/angular-animate/angular-animate.min.js',
-            './node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.min.js',
-            './node_modules/angular-ui-router/release/angular-ui-router.min.js',
-            './node_modules/jquery/dist/jquery.min.js',
-            './node_modules/bootstrap-sass/assets/javascripts/bootstrap.min.js',
-            './node_modules/lodash/lodash.min.js',
-            './node_modules/moment/min/moment.min.js'
-        ],
-        css: [
-            './node_modules/bootstrap-sass/assets/stylesheets/_bootstrap.scss',
-            './node_modules/font-awesome/css/font-awesome.min.css',
-            './node_modules/animate.css/animate.min.css'
-        ]
-    },
-    stylesheets: './public/stylesheets/**/*',
-    images: './public/images/**/*'
+    css: [
+      "./node_modules/bootstrap-sass/assets/stylesheets/_bootstrap.scss",
+      "./node_modules/font-awesome/css/font-awesome.min.css",
+      "./node_modules/animate.css/animate.min.css",
+    ],
+  },
+  stylesheets: "./public/stylesheets/**/*",
+  images: "./public/images/**/*",
 };
 
 // Files to lint (exclude node_modules/vendor files)
-const lintFiles = [
-    './public/app/**/*.js',
-    './public/app/*.js'
-];
+const lintFiles = ["./public/app/**/*.js", "./public/app/*.js"];
 
 // Lint task - fail on errors
 function lint() {
-    return gulp.src(lintFiles)
-        .pipe(jshint({ esversion: 9, moz: true, loopfunc: true }))
-        .pipe(jshint.reporter('default'))
-        .pipe(jshint.reporter('fail'));
+  return gulp
+    .src(lintFiles)
+    .pipe(jshint({ esversion: 9, moz: true, loopfunc: true }))
+    .pipe(jshint.reporter("default"))
+    .pipe(jshint.reporter("fail"));
 }
 
 // Build JS (minify using terser which supports ES6+)
 function buildJS() {
-    // allowEmpty: true makes missing optional vendor files safe in CI
-    return gulp.src(paths.scripts, { allowEmpty: true })
-        .pipe(sourcemaps.init())
-        .pipe(terser())
-        .pipe(concat('app.js'))
-        .pipe(sourcemaps.write('.'))
-        .pipe(gulp.dest('./public/lib/js'));
+  // allowEmpty: true makes missing optional vendor files safe in CI
+  return gulp
+    .src(paths.scripts, { allowEmpty: true })
+    .pipe(sourcemaps.init())
+    .pipe(terser())
+    .pipe(concat("app.js"))
+    .pipe(sourcemaps.write("."))
+    .pipe(gulp.dest("./public/lib/js"));
 }
 
 // Sass
 function sassTask() {
-    return gulp.src('./public/stylesheets/main.scss')
-        .pipe(sass({ outputStyle: 'compressed' }).on('error', sass.logError))
-        .pipe(gulp.dest('./public/lib/css'));
+  return gulp
+    .src("./public/stylesheets/main.scss")
+    .pipe(sass({ outputStyle: "expanded" }).on("error", sass.logError))
+    .pipe(gulp.dest("./public/lib/css"));
 }
 
 // Copy images (no optimization to avoid vulnerable dependencies)
 function copyImages() {
-    const imgDst = './public/images';
+  const imgDst = "./public/images";
 
-    return gulp.src(paths.images)
-        .pipe(gulp.dest(imgDst));
+  return gulp.src(paths.images).pipe(gulp.dest(imgDst));
 }
 
 // Build vendor JS files
 function buildVendorJS() {
-    return gulp.src(paths.vendor.js, { allowEmpty: true })
-        .pipe(concat('vendor.js'))
-        .pipe(gulp.dest('./public/lib/js'));
+  return gulp
+    .src(paths.vendor.js, { allowEmpty: true })
+    .pipe(concat("vendor.js"))
+    .pipe(gulp.dest("./public/lib/js"));
 }
 
 // Copy vendor CSS files
 function buildVendorCSS() {
-    return gulp.src(paths.vendor.css, { allowEmpty: true })
-        .pipe(gulp.dest('./public/lib/css'));
+  return gulp
+    .src(paths.vendor.css, { allowEmpty: true })
+    .pipe(gulp.dest("./public/lib/css"));
 }
 
 // Watch
 function watchFiles() {
-    gulp.watch(paths.scripts, gulp.series(lint, buildJS));
-    gulp.watch(paths.stylesheets, sassTask);
+  gulp.watch(paths.scripts, gulp.series(lint, buildJS));
+  gulp.watch(paths.stylesheets, sassTask);
 }
 
 // Zip the files into a web deployment package
 const knownOptions = {
-    string: 'packageName',
-    string: 'packagePath',
-    default: { packageName: "Package.zip", packagePath: path.join(__dirname, '_package') }
+  string: "packageName",
+  string: "packagePath",
+  default: {
+    packageName: "Package.zip",
+    packagePath: path.join(__dirname, "_package"),
+  },
 };
 
 const options = minimist(process.argv.slice(2), knownOptions);
@@ -112,7 +116,9 @@ const options = minimist(process.argv.slice(2), knownOptions);
 //Default Task
 const scripts = buildJS; // Remove lint from default build
 const vendors = gulp.parallel(buildVendorJS, buildVendorCSS);
-const build = gulp.series(gulp.parallel(copyImages, sassTask, scripts, vendors));
+const build = gulp.series(
+  gulp.parallel(copyImages, sassTask, scripts, vendors)
+);
 
 exports.scripts = scripts;
 exports.vendors = vendors;

@@ -1,0 +1,535 @@
+// Home page styles - extracted from inline styles for better maintainability
+
+.hero-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 80px 0;
+  margin-bottom: 40px;
+}
+
+.hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+
+.hero-description {
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+.hero-actions .btn {
+  padding: 12px 30px;
+  font-size: 1.1rem;
+  border-radius: 30px;
+  transition: all 0.3s ease;
+}
+
+.hero-actions .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.stats-section {
+  background: #f8f9fa;
+  padding: 60px 0;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 10px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease;
+  margin-bottom: 20px;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+}
+
+.stat-icon {
+  font-size: 3rem;
+  color: #667eea;
+  margin-bottom: 20px;
+}
+
+.stat-content h3 {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.stat-content p {
+  color: #666;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.assessment-types-section {
+  padding: 60px 0;
+  margin-bottom: 40px;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: #333;
+  margin-bottom: 50px;
+}
+
+.assessment-type-card {
+  background: white;
+  border-radius: 10px;
+  padding: 30px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  margin-bottom: 30px;
+  border-left: 4px solid #667eea;
+}
+
+.assessment-type-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.type-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.type-icon {
+  font-size: 2rem;
+  color: #667eea;
+  margin-right: 15px;
+}
+
+.type-header h4 {
+  margin: 0;
+  color: #333;
+  font-weight: 600;
+}
+
+.type-count {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #667eea;
+  margin-bottom: 10px;
+}
+
+.type-description {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.recent-assessments-section {
+  padding: 60px 0;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.section-subtitle {
+  font-size: 1.1rem;
+  color: #666;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.table-modern {
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.table-modern thead th {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 20px;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+}
+
+.table-modern tbody tr {
+  transition: all 0.3s ease;
+}
+
+.table-modern tbody tr:hover {
+  background: #f8f9fa;
+  transform: scale(1.02);
+}
+
+.table-modern tbody td {
+  padding: 20px;
+  border: none;
+  vertical-align: middle;
+}
+
+.assessment-type-badge .badge {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  border-radius: 20px;
+}
+
+.assessment-score .badge {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  border-radius: 20px;
+}
+
+.actions-column {
+  text-align: center;
+}
+
+.actions-column .btn {
+  margin: 0 2px;
+}
+
+/*#region Assessment Type Carousel */
+.carousel-container {
+  position: relative;
+  margin: 40px 0;
+}
+
+.carousel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  position: relative;
+}
+
+.carousel-controls {
+  display: flex;
+  gap: 10px;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+}
+
+.carousel-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--primary-color);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow);
+  
+  &:hover:not(:disabled) {
+    background: var(--primary-dark);
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+  }
+  
+  &:disabled {
+    background: var(--secondary-color);
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  
+  i {
+    font-size: 14px;
+  }
+}
+
+.carousel-wrapper {
+  overflow: hidden;
+  position: relative;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.3s ease-in-out;
+  gap: 20px;
+}
+
+.assessment-type-card-carousel {
+  flex: 0 0 calc(25% - 15px);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: var(--border-radius-lg);
+  padding: 30px 20px;
+  color: white;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+  }
+  
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+  }
+}
+
+.type-icon-wrapper {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: var(--border-radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.type-icon {
+  font-size: 24px;
+  color: white;
+}
+
+.type-name-carousel {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: var(--font-weight-semibold);
+  color: white;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.type-description-carousel {
+  display: block;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 0.9;
+  margin-bottom: 20px;
+  line-height: 1.4;
+  min-height: 3em;
+}
+
+.type-footer-carousel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.type-count-badge-carousel {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6px 12px;
+  border-radius: var(--border-radius-lg);
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-medium);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.btn-primary-carousel {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 8px 12px;
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: scale(1.05);
+  }
+}
+
+// Responsive design for carousel
+@media (max-width: 1200px) {
+  .assessment-type-card-carousel {
+    flex: 0 0 calc(33.333% - 14px);
+  }
+}
+
+@media (max-width: 992px) {
+  .assessment-type-card-carousel {
+    flex: 0 0 calc(50% - 10px);
+  }
+}
+
+@media (max-width: 768px) {
+  .assessment-type-card-carousel {
+    flex: 0 0 calc(50% - 10px);
+  }
+  
+  .carousel-track {
+    gap: 15px;
+  }
+  
+  .carousel-controls {
+    position: static;
+    transform: none;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  
+  .carousel-header {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 576px) {
+  .assessment-type-card-carousel {
+    flex: 0 0 100%;
+  }
+  
+  .carousel-track {
+    gap: 10px;
+  }
+  
+  .carousel-controls {
+    display: none; // Hide on mobile as controls aren't needed for single card view
+  }
+}
+/*#endregion*/
+
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.empty-state-content {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.empty-state h3 {
+  color: #666;
+  margin: 30px 0 20px;
+}
+
+.empty-state p {
+  color: #999;
+  margin-bottom: 40px;
+}
+
+.loading-state {
+  padding: 80px 20px;
+}
+
+.loading-state p {
+  color: #666;
+  font-size: 1.1rem;
+}
+
+// Recent Assessments Table Enhancements
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  
+  i {
+    margin-right: 6px;
+    font-size: 0.9em;
+  }
+}
+
+// Assessment type specific colors
+.type-badge.type-github {
+  background-color: #333;
+  color: white;
+}
+
+.type-badge.type-azure {
+  background-color: #0078d4;
+  color: white;
+}
+
+.type-badge.type-apps {
+  background-color: #107c10;
+  color: white;
+}
+
+.type-badge.type-data {
+  background-color: #881798;
+  color: white;
+}
+
+.type-badge.type-infrastructure {
+  background-color: #d13438;
+  color: white;
+}
+
+.type-badge.type-manager {
+  background-color: #ff8c00;
+  color: white;
+}
+
+.type-badge.type-coe {
+  background-color: #5c2d91;
+  color: white;
+}
+
+.type-badge.type-default {
+  background-color: #6c757d;
+  color: white;
+}
+
+// Enhanced assessment info
+.assessment-info-enhanced {
+  .assessment-title {
+    font-size: 1rem;
+    margin-bottom: 4px;
+    color: #333;
+  }
+  
+  .assessment-author {
+    color: #6c757d;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2.5rem;
+  }
+
+  .stat-card {
+    margin-bottom: 20px;
+  }
+
+  .assessment-type-card {
+    margin-bottom: 20px;
+  }
+}
