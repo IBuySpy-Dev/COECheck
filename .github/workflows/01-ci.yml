@@ -110,7 +110,7 @@ jobs:
             SKIP_LOCAL="${{ github.event.inputs.skip_local_server }}"
           else
             TEST_ENV="local"
-            CUSTOM_PORT="3004"
+            CUSTOM_PORT="3001"  # Default port for local testing
             SKIP_LOCAL="false"
           fi
           
