@@ -63,65 +63,67 @@
       var dependenciesLoaded = 0;
       var dependenciesRequired = 9; // jQuery, Bootstrap, Day.js, Lodash, Angular + 3 modules, MSAL
       var fallbackTimer;
-      
+
       function checkDependencies() {
         dependenciesLoaded++;
         if (dependenciesLoaded >= dependenciesRequired) {
           clearTimeout(fallbackTimer);
-          console.log('All dependencies loaded successfully');
+          console.log("All dependencies loaded successfully");
         }
       }
-      
+
       function showFallbackRedirect() {
-        var notice = document.createElement('div');
-        notice.style.cssText = `
-          position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
-          background: rgba(0,0,0,0.8); z-index: 99999; 
-          display: flex; align-items: center; justify-content: center;
-          font-family: sans-serif; color: white; text-align: center;
-        `;
+        var notice = document.createElement("div");
+        notice.className = "fallback-notice";
         notice.innerHTML = `
-          <div style="background: white; color: black; padding: 30px; border-radius: 8px; max-width: 500px;">
-            <h3 style="margin-top: 0;">External Dependencies Unavailable</h3>
+          <div class="fallback-content">
+            <h3 class="fallback-title">External Dependencies Unavailable</h3>
             <p>The application cannot load external CDN resources. Redirecting to offline mode...</p>
-            <div style="margin: 20px 0;">
-              <div style="width: 100%; height: 4px; background: #eee; border-radius: 2px;">
-                <div style="width: 0%; height: 100%; background: #0066cc; border-radius: 2px; animation: loading 3s ease-in-out forwards;"></div>
+            <div class="fallback-progress">
+              <div class="fallback-progress-bar">
+                <div class="fallback-progress-fill"></div>
               </div>
             </div>
-            <p style="margin-bottom: 0; font-size: 0.9em; color: #666;">Automatically redirecting in 3 seconds...</p>
+            <p class="fallback-text">Automatically redirecting in 3 seconds...</p>
           </div>
-          <style>
-            @keyframes loading {
-              to { width: 100%; }
-            }
-          </style>
         `;
         document.body.appendChild(notice);
-        
-        setTimeout(function() {
-          window.location.href = '/offline-fallback.html';
+
+        setTimeout(function () {
+          window.location.href = "/offline-fallback.html";
         }, 3000);
       }
-      
+
       // Set a timer to check if dependencies load within 60 seconds (very generous for production)
-      fallbackTimer = setTimeout(function() {
+      fallbackTimer = setTimeout(function () {
         if (dependenciesLoaded < dependenciesRequired) {
-          console.warn('Dependencies failed to load after 60 seconds. Loaded:', dependenciesLoaded, 'Required:', dependenciesRequired);
-          console.warn('This might indicate a CDN issue. Proceeding anyway...');
-          
+          console.warn(
+            "Dependencies failed to load after 60 seconds. Loaded:",
+            dependenciesLoaded,
+            "Required:",
+            dependenciesRequired
+          );
+          console.warn("This might indicate a CDN issue. Proceeding anyway...");
+
           // Don't redirect in any environment - just log and continue
           // The fallback is too aggressive for normal operation
-          console.log('Skipping offline redirect - allowing application to continue');
+          console.log(
+            "Skipping offline redirect - allowing application to continue"
+          );
           return;
-          
+
           // showFallbackRedirect(); // Disabled - too aggressive
         } else {
-          console.log('All dependencies loaded successfully:', dependenciesLoaded, '/', dependenciesRequired);
+          console.log(
+            "All dependencies loaded successfully:",
+            dependenciesLoaded,
+            "/",
+            dependenciesRequired
+          );
         }
       }, 60000); // Increased to 60 seconds and disabled redirect
     </script>
-    
+
     <script
       src="https://code.jquery.com/jquery-3.7.1.min.js"
       integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
@@ -212,7 +214,7 @@
     <script src="app/app.routes.js"></script>
     <script src="app/app.auth.js"></script>
     <script src="app/app.settings.js"></script>
-    
+
     <!-- Services and Factories -->
     <script src="app/services/modal.service.js"></script>
     <script src="app/services/scoring.service.js"></script>
@@ -221,11 +223,11 @@
     <script src="app/data/assessment-type.factory.js"></script>
     <script src="app/data/documentation.factory.js"></script>
     <script src="app/data/schema.factory.js"></script>
-    
+
     <!-- Filters -->
     <script src="app/filters/capitalize.filter.js"></script>
     <script src="app/filters/transform-score.filter.js"></script>
-    
+
     <!-- Controllers -->
     <script src="app/home/home.controller.js"></script>
     <script src="app/login/login.controller.js"></script>
@@ -238,9 +240,57 @@
     <script src="app/assessments/print/assessment-print.controller.js"></script>
     <script src="app/layout/top-nav/topnav.controller.js"></script>
     <script src="app/layout/top-nav/topnav-minimal.controller.js"></script>
-    
-  <!-- MSAL Services (required for auth + interceptor; safe in dev without MSAL library) -->
-  <script src="app/msal-service.js"></script>
-  <script src="app/msal-http-interceptor.js"></script>
+
+    <!-- MSAL Services (required for auth + interceptor; safe in dev without MSAL library) -->
+    <script src="app/msal-service.js"></script>
+    <script src="app/msal-http-interceptor.js"></script>
+
+    <!-- Bootstrap Navbar Toggle Fix -->
+    <script>
+      function toggleNavbar() {
+        console.log("toggleNavbar called");
+        var navbarNav = document.getElementById("navbarNav");
+        if (navbarNav) {
+          console.log("Found navbarNav element");
+          if (navbarNav.classList.contains("show")) {
+            navbarNav.classList.remove("show");
+            console.log("Removed show class");
+          } else {
+            navbarNav.classList.add("show");
+            console.log("Added show class");
+          }
+        } else {
+          console.log("navbarNav element not found");
+        }
+      }
+
+      // Initialize Bootstrap tooltips and ensure proper functionality
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log(
+          "DOM loaded, Bootstrap version:",
+          typeof bootstrap !== "undefined"
+            ? bootstrap.Tooltip.VERSION
+            : "Bootstrap not found"
+        );
+
+        // Ensure Bootstrap JS is working with navbar collapse
+        if (typeof bootstrap !== "undefined") {
+          var navbarToggler = document.querySelector(".navbar-toggler");
+          var navbarCollapse = document.querySelector(".navbar-collapse");
+
+          if (navbarToggler && navbarCollapse) {
+            console.log("Setting up Bootstrap navbar collapse");
+            var collapse = new bootstrap.Collapse(navbarCollapse, {
+              toggle: false,
+            });
+
+            navbarToggler.addEventListener("click", function () {
+              console.log("Bootstrap navbar toggler clicked");
+              collapse.toggle();
+            });
+          }
+        }
+      });
+    </script>
   </body>
 </html>
