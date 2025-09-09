@@ -59,10 +59,20 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Security audit
+        run: npm audit --audit-level=high
       - name: Build frontend assets
         run: npm run build
-      - name: Run unit tests
-        run: npm test --silent
+      - name: Run unit tests with coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: app/coverage/
+          retention-days: 7
 
   e2e-tests:
     runs-on: ubuntu-latest
@@ -93,6 +103,8 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Security audit
+        run: npm audit --audit-level=high
       - name: Build frontend assets
         run: npm run build
       - name: Install Playwright (Chromium only)
@@ -173,8 +185,8 @@ jobs:
         run: |
           echo "🧪 Running E2E tests against: ${{ steps.test-env.outputs.base_url }}"
           echo "📊 Test Environment: ${{ steps.test-env.outputs.test_environment }}"
-          # Run Playwright with a global timeout to prevent hanging indefinitely
-          npx playwright test --timeout=30000 --retries=1
+          # Use npm script for consistency with instructions
+          npm run test:e2e -- --timeout=30000 --retries=1
 
       - name: Stop local server
         if: always() && steps.test-env.outputs.skip_local_server == 'false'
