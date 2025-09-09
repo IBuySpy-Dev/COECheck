@@ -12,7 +12,8 @@ Write-Host "🧹 Quick COECheck Cleanup - Safe Files Only" -ForegroundColor Cyan
 
 if ($WhatIf) {
     Write-Host "🔍 WHATIF MODE: Showing what would be removed" -ForegroundColor Yellow
-} else {
+}
+else {
     Write-Host "⚠️  This will remove obvious test/debug files. Continue? (Y/n): " -ForegroundColor Yellow -NoNewline
     $response = Read-Host
     if ($response -eq 'n' -or $response -eq 'N') {
@@ -40,11 +41,12 @@ foreach ($file in $SafeToRemove) {
     $fullPath = Join-Path $RepoRoot $file
     if (Test-Path $fullPath) {
         $size = (Get-Item $fullPath).Length
-        $sizeStr = if ($size -gt 1KB) { "{0:F1} KB" -f ($size/1KB) } else { "$size bytes" }
+        $sizeStr = if ($size -gt 1KB) { "{0:F1} KB" -f ($size / 1KB) } else { "$size bytes" }
         
         if ($WhatIf) {
             Write-Host "  Would remove: $file ($sizeStr)" -ForegroundColor Yellow
-        } else {
+        }
+        else {
             Remove-Item $fullPath -Force
             Write-Host "  ✅ Removed: $file ($sizeStr)" -ForegroundColor Green
             $totalRemoved++
@@ -58,14 +60,15 @@ $tempPath = Join-Path $RepoRoot ".temp"
 if (Test-Path $tempPath) {
     if ($WhatIf) {
         Write-Host "  Would remove: .temp directory" -ForegroundColor Yellow
-    } else {
+    }
+    else {
         Remove-Item $tempPath -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "  ✅ Cleaned .temp directory" -ForegroundColor Green
     }
 }
 
 if (-not $WhatIf) {
-    $sizeStr = if ($totalSize -gt 1KB) { "{0:F1} KB" -f ($totalSize/1KB) } else { "$totalSize bytes" }
+    $sizeStr = if ($totalSize -gt 1KB) { "{0:F1} KB" -f ($totalSize / 1KB) } else { "$totalSize bytes" }
     Write-Host "`n🎉 Removed $totalRemoved files, freed $sizeStr" -ForegroundColor Green
     Write-Host "💡 Run the full cleanup script for more thorough cleaning" -ForegroundColor Cyan
 }

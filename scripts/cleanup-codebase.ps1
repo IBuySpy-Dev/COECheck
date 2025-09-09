@@ -43,36 +43,43 @@ function Remove-FilesSafely {
             $fileInfo = Get-Item $fullPath
             $size = if ($fileInfo.PSIsContainer) { 
                 (Get-ChildItem $fullPath -Recurse | Measure-Object -Property Length -Sum).Sum 
-            } else { 
+            }
+            else { 
                 $fileInfo.Length 
             }
             
             $sizeStr = if ($size -gt 1MB) { 
                 "{0:F1} MB" -f ($size / 1MB) 
-            } elseif ($size -gt 1KB) { 
+            }
+            elseif ($size -gt 1KB) { 
                 "{0:F1} KB" -f ($size / 1KB) 
-            } else { 
+            }
+            else { 
                 "$size bytes" 
             }
             
             if ($WhatIf) {
                 Write-Host "  Would remove: $filePath ($sizeStr)" -ForegroundColor Yellow
-            } else {
+            }
+            else {
                 try {
                     if ($fileInfo.PSIsContainer) {
                         Remove-Item $fullPath -Recurse -Force
                         Write-Host "  ✅ Removed directory: $filePath ($sizeStr)" -ForegroundColor Green
-                    } else {
+                    }
+                    else {
                         Remove-Item $fullPath -Force
                         Write-Host "  ✅ Removed file: $filePath ($sizeStr)" -ForegroundColor Green
                     }
                     $removedCount++
                     $totalSize += $size
-                } catch {
+                }
+                catch {
                     Write-Host "  ❌ Failed to remove: $filePath - $($_.Exception.Message)" -ForegroundColor Red
                 }
             }
-        } else {
+        }
+        else {
             Write-Verbose "  ⚠️  File not found: $filePath"
         }
     }
@@ -80,9 +87,11 @@ function Remove-FilesSafely {
     if (-not $WhatIf -and $removedCount -gt 0) {
         $totalSizeStr = if ($totalSize -gt 1MB) { 
             "{0:F1} MB" -f ($totalSize / 1MB) 
-        } elseif ($totalSize -gt 1KB) { 
+        }
+        elseif ($totalSize -gt 1KB) { 
             "{0:F1} KB" -f ($totalSize / 1KB) 
-        } else { 
+        }
+        else { 
             "$totalSize bytes" 
         }
         Write-Host "  📊 Removed $removedCount items, freed $totalSizeStr" -ForegroundColor Magenta
@@ -160,19 +169,23 @@ if ($TempDirectories.Count -gt 0) {
             $size = (Get-ChildItem $fullPath -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
             $sizeStr = if ($size -gt 1MB) { 
                 "{0:F1} MB" -f ($size / 1MB) 
-            } elseif ($size -gt 1KB) { 
+            }
+            elseif ($size -gt 1KB) { 
                 "{0:F1} KB" -f ($size / 1KB) 
-            } else { 
+            }
+            else { 
                 "$size bytes" 
             }
             
             if ($WhatIf) {
                 Write-Host "  Would remove: $tempDir ($sizeStr)" -ForegroundColor Yellow
-            } else {
+            }
+            else {
                 try {
                     Remove-Item $fullPath -Recurse -Force
                     Write-Host "  ✅ Removed directory: $tempDir ($sizeStr)" -ForegroundColor Green
-                } catch {
+                }
+                catch {
                     Write-Host "  ❌ Failed to remove: $tempDir - $($_.Exception.Message)" -ForegroundColor Red
                 }
             }
@@ -209,7 +222,8 @@ if (-not $WhatIf) {
         if ($newEntries.Count -gt 0) {
             Add-Content $GitIgnorePath $newEntries
             Write-Host "  ✅ Added $($newEntries.Count) patterns to .gitignore" -ForegroundColor Green
-        } else {
+        }
+        else {
             Write-Host "  ℹ️  .gitignore already contains these patterns" -ForegroundColor Blue
         }
     }
@@ -220,7 +234,8 @@ Write-Host "`n🎉 Cleanup completed!" -ForegroundColor Green
 
 if ($WhatIf) {
     Write-Host "📋 This was a dry run. Use -Force to actually perform the cleanup." -ForegroundColor Yellow
-} else {
+}
+else {
     Write-Host "📋 Summary:" -ForegroundColor Cyan
     Write-Host "  - Removed test and debug files from app root and public directory" -ForegroundColor White
     Write-Host "  - Cleaned up redundant configuration files" -ForegroundColor White

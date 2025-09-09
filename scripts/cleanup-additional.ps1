@@ -42,7 +42,8 @@ foreach ($file in $filesToRemove) {
         $size = (Get-Item $fullPath).Length
         $totalSize += $size
         Write-Host "   ✓ $file ($([math]::Round($size/1KB, 1))KB)" -ForegroundColor White
-    } else {
+    }
+    else {
         Write-Host "   - $file (not found)" -ForegroundColor Gray
     }
 }
@@ -82,10 +83,12 @@ foreach ($file in $filesToRemove) {
                 Remove-Item $fullPath -Force
                 Write-Host "   ✅ Removed: $file" -ForegroundColor Green
                 $removedCount++
-            } catch {
+            }
+            catch {
                 Write-Host "   ❌ Failed to remove: $file - $($_.Exception.Message)" -ForegroundColor Red
             }
-        } else {
+        }
+        else {
             Write-Host "   🔍 Would remove: $file" -ForegroundColor Yellow
             $removedCount++
         }
@@ -106,10 +109,12 @@ if ($FixPaths -and $scriptsToFix.Count -gt 0) {
                     $newContent = $content -replace 'f:\\Git\\COECheck', $repoRoot.Replace('\', '\\')
                     Set-Content $fullPath $newContent -NoNewline
                     Write-Host "   ✅ Fixed paths in: $script" -ForegroundColor Green
-                } catch {
+                }
+                catch {
                     Write-Host "   ❌ Failed to fix: $script - $($_.Exception.Message)" -ForegroundColor Red
                 }
-            } else {
+            }
+            else {
                 Write-Host "   🔍 Would fix paths in: $script" -ForegroundColor Yellow
             }
         }
