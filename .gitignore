@@ -630,3 +630,14 @@ app/public/node_modules/
 artifacts*.json
 *_job_logs.zip
 deployment_error.log
+# Test and debug files (added by cleanup script)
+*test*.html
+*debug*.html
+app/test-*.js
+app/*test.js
+app/proxy-test.js
+app/simple-e2e-test.js
+public/msal-*.html
+public/debug-*.html
+public/get-token.html
+public/js/debug-*.js
