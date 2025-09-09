@@ -6,15 +6,18 @@
 > **Authentication**: Azure AD (production) / Mock auth (development)
 
 ## 📋 Architecture Overview
+
 COECheck is a **dual-environment Angular.js/Node.js assessment tool** with a **Dynamic UI pattern** that enables runtime content management. The app runs in development mode (mock auth, simplified routes) or production mode (Azure AD auth, full middleware).
 
 ### Core Components
+
 - **Frontend**: Angular 1.8.3 SPA with Bootstrap UI components and custom modal service
 - **Backend**: Express.js API with environment-aware routing (`dev-routes.js` vs authenticated routes)
 - **Data Layer**: Azure Cosmos DB with connection manager + local JSON fallbacks
 - **Dynamic UI System**: JSON-driven content definitions with API endpoints and fallback mechanisms
 
 ## 🚨 CRITICAL: Working Directory
+
 **ALL development commands must be run from the `app/` directory, not the repository root.**
 
 ```bash
@@ -24,9 +27,11 @@ cd /path/to/COECheck/app/  # ← Always work from here
 ## 🔐 CRITICAL SECURITY RULES
 
 ### SECRET PROTECTION (MANDATORY)
+
 **🚨 NEVER COMMIT SECRETS TO THE REPOSITORY**
 
 #### Pre-Commit Checklist:
+
 - [ ] `.gitignore` is updated with secret patterns
 - [ ] No `.env` files are staged
 - [ ] No connection strings in code
@@ -35,6 +40,7 @@ cd /path/to/COECheck/app/  # ← Always work from here
 - [ ] Search for secrets: `grep -r "password\|secret\|key\|token" . --exclude-dir=node_modules`
 
 #### Required .gitignore Patterns:
+
 ```gitignore
 # Environment files
 .env
@@ -59,15 +65,17 @@ publish/
 ```
 
 ### Workspace Organization
+
 **All temporary files, deployment packages, logs, and test artifacts should be organized in the `.temp/` directory:**
 
 - **`.temp/deployments/`** - Deployment packages (ZIP, TAR.GZ files)
-- **`.temp/logs/`** - Azure App Service logs and diagnostic files  
+- **`.temp/logs/`** - Azure App Service logs and diagnostic files
 - **`.temp/artifacts/`** - Test results, screenshots, and temporary files
 
 **Never scatter temporary files in the repository root.** Always use the organized `.temp/` structure.
 
 ### Development Port Management
+
 **Always kill conflicting processes before starting development:**
 
 ```bash
@@ -87,6 +95,7 @@ Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Proc
 ## ⚡ Quick Start
 
 ### Development Setup
+
 ```bash
 cd app/                    # ALWAYS work from app/ directory
 npm ci                     # Install dependencies (preferred over npm install)
@@ -94,6 +103,7 @@ node server.js            # Start development server (NOT npm start)
 ```
 
 ### Verify Setup
+
 ```bash
 # In separate terminal
 curl http://localhost:3001/health  # Should return server status
@@ -101,20 +111,22 @@ npm test                           # Run unit tests (187 tests should pass)
 ```
 
 ## 🔄 Dynamic UI Pattern (Critical)
+
 **Every page controller** implements this standardized pattern:
 
 ```javascript
 function fetchUiDefinition() {
-    $http.get('/api/ui/page-key')
-        .then(function(response) {
-            $scope.ui = response.data;
-            $scope.loading = false;
-        })
-        .catch(function(error) {
-            // REQUIRED: Comprehensive fallback data
-            $scope.ui = { title: 'Default Title', /* full structure */ };
-            $scope.loading = false;
-        });
+  $http
+    .get("/api/ui/page-key")
+    .then(function (response) {
+      $scope.ui = response.data;
+      $scope.loading = false;
+    })
+    .catch(function (error) {
+      // REQUIRED: Comprehensive fallback data
+      $scope.ui = { title: "Default Title" /* full structure */ };
+      $scope.loading = false;
+    });
 }
 ```
 
@@ -123,8 +135,9 @@ function fetchUiDefinition() {
 ## 🛠️ Development Workflow
 
 ### Environment Setup
+
 ```bash
-cd app/                    # ALWAYS work from app/ directory  
+cd app/                    # ALWAYS work from app/ directory
 npm ci                     # Install dependencies
 node server.js            # Start server (NOT npm start - doesn't work)
 ```
@@ -134,29 +147,32 @@ node server.js            # Start server (NOT npm start - doesn't work)
 > **⚠️ CRITICAL**: Follow this exact sequence to prevent secrets from being committed
 
 1. **Create a feature branch:**
+
    ```bash
    git checkout -b feature/your-feature-name
    ```
 
 2. **⚠️ CRITICAL: Before making ANY commits:**
+
    ```bash
    # Kill conflicting processes first
    # Node.js (port 3000, 3004)
    netstat -ano | findstr :3000 | findstr LISTENING
    netstat -ano | findstr :3004 | findstr LISTENING
    # Kill any processes found: taskkill /F /PID <process_id>
-   
+
    # Update .gitignore to prevent secret commits
    # Ensure these patterns are in .gitignore:
    # .env, .env.*, *.key, *.pem, secrets/, config/secrets/
    ```
 
 3. **🔒 SECRET PROTECTION - DO NOT COMMIT SECRETS:**
+
    ```bash
    # ALWAYS check for secrets before committing
    git diff --cached  # Review staged changes
    grep -r "password\|secret\|key\|token" . --exclude-dir=node_modules
-   
+
    # Verify .gitignore is updated
    git status  # Ensure no secret files are staged
    ```
@@ -174,9 +190,11 @@ node server.js            # Start server (NOT npm start - doesn't work)
 > **🚨 CRITICAL**: Never edit compiled CSS files directly. Always edit SCSS source files.
 
 #### CSS Build Process
+
 COECheck uses **Gulp + SCSS** for CSS compilation:
 
 **Source Files** (edit these):
+
 - `app/public/stylesheets/main.scss` - Main SCSS entry point
 - `app/public/stylesheets/*.scss` - Component-specific styles
   - `bootstrap-overrides.scss` - Bootstrap customizations
@@ -186,9 +204,11 @@ COECheck uses **Gulp + SCSS** for CSS compilation:
   - `table.scss`, `options.scss`, etc.
 
 **Compiled Output** (DO NOT EDIT):
+
 - `app/public/lib/css/main.css` - **Auto-generated, gitignored**
 
 #### Making CSS Changes
+
 1. **Edit SCSS source files** in `app/public/stylesheets/`
 2. **Build CSS**: `npm run build` (compiles SCSS → CSS)
 3. **Test locally**: Start server and verify changes
@@ -205,11 +225,13 @@ git commit -m "style: improve home page layout"
 ```
 
 #### Build Commands
+
 - `npm run build` - Full build (JS + CSS + assets)
 - `gulp sass` - CSS compilation only
 - `gulp watch` - Watch mode for development
 
 #### CSS Architecture
+
 - **Bootstrap 5** base framework with custom overrides
 - **Component-based** SCSS organization
 - **CSS custom properties** for theming
@@ -218,6 +240,7 @@ git commit -m "style: improve home page layout"
 **⚠️ Remember**: The build process runs in CI/CD, so SCSS changes automatically compile in production.
 
 ### 🧪 Testing Strategy
+
 - **Unit Tests**: Jest for controllers/factories (`npm test` - 187 tests should pass)
 - **E2E Tests**: Playwright for UI interactions (`npm run test:e2e` - requires running server)
 - **Dynamic UI Tests**: `tests/e2e/dynamic-ui.spec.js` validates API integration
@@ -237,7 +260,7 @@ git commit -m "style: improve home page layout"
 ```
 app/
 ├── public/app/[module]/[page].controller.js    # Controllers
-├── public/app/[module]/[page].html             # Templates  
+├── public/app/[module]/[page].html             # Templates
 ├── config/documents/[page]-ui.json             # UI definitions
 ├── routes/[module].js                          # API routes
 ├── tests/controllers/[page].test.js            # Unit tests
@@ -247,25 +270,29 @@ app/
 ## 🔌 Critical Integration Points
 
 ### Authentication Flow
+
 - **Development**: Mock service returns hardcoded user data
 - **Production**: Azure AD via MSAL with JWT validation middleware
 - **Check**: `userInfo.profile.upn` for user identity
 
 ### Database Access
+
 - **Primary**: Cosmos DB via `CosmosConnectionManager`
 - **Fallback**: Local JSON files in `config/documents/`
 - **Pattern**: Always implement dual-source data retrieval
 
 ### Angular Dependency Injection
+
 Standard controller signature:
+
 ```javascript
-Controller.$inject = ['$scope', '$http', '$log', '$routeParams', 'FactoryName'];
+Controller.$inject = ["$scope", "$http", "$log", "$routeParams", "FactoryName"];
 ```
 
 ## ⚠️ Common Gotchas
 
 1. **Working Directory**: Commands must run from `app/` not root
-2. **NPM Start**: Broken - use `node server.js` directly  
+2. **NPM Start**: Broken - use `node server.js` directly
 3. **Module Loading**: Controllers auto-register via `public/index.html` script tags
 4. **Mock Data**: Development mode uses `dev-routes.js` with hardcoded responses
 5. **UI Fallbacks**: Essential for offline/API failure scenarios - never skip fallback data
@@ -277,11 +304,12 @@ Controller.$inject = ['$scope', '$http', '$log', '$routeParams', 'FactoryName'];
    # Remove secrets, update .gitignore, then re-commit
    ```
 8. **Port Already in Use:**
+
    ```bash
    # Find and kill process using port 3004
    netstat -ano | findstr :3004
    taskkill /F /PID <process_id>
-   
+
    # PowerShell alternative
    Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force
    ```
@@ -313,7 +341,7 @@ npm run build             # Build frontend assets with Gulp
 npm run test:coverage     # Run tests with coverage report
 npm audit                 # Check for security vulnerabilities
 
-# Azure Deployment  
+# Azure Deployment
 azd init && azd up         # Deploy to Azure with azd
 ```
 
@@ -322,6 +350,7 @@ azd init && azd up         # Deploy to Azure with azd
 This codebase prioritizes **content management flexibility** through the Dynamic UI system while maintaining **backward compatibility** via comprehensive fallback mechanisms. **Security-first development** prevents common credential leaks and port conflicts.
 
 ### Key Principles:
+
 - 🔐 **Security First**: Never commit secrets, always check before committing
 - 📁 **Work from app/**: All commands run from the app directory
 - 🔄 **Dynamic UI**: Every page implements the UI definition pattern with fallbacks

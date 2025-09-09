@@ -5,13 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       artifact_name:
-        description: 'Name for the output artifact'
+        description: "Name for the output artifact"
         required: false
-        default: 'app-zip'
+        default: "app-zip"
       reason:
-        description: 'Reason for manual build'
+        description: "Reason for manual build"
         required: false
-        default: 'Manual build for deployment'
+        default: "Manual build for deployment"
 
 permissions:
   contents: read
@@ -29,8 +29,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: "20"
+          cache: "npm"
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
         run: npm ci
