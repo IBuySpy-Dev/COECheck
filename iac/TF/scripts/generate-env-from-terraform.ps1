@@ -21,7 +21,7 @@ Explicit path for the .env file (default: <AppDir>\ .env).
 PS> ./generate-env-from-terraform.ps1
 
 .EXAMPLE
-PS> ./generate-env-from-terraform.ps1 -TerraformDir f:\Git\COECheck\iac\TF -AppDir f:\Git\COECheck\app
+PS> ./generate-env-from-terraform.ps1 -TerraformDir C:\\git\\COECheck\iac\TF -AppDir C:\\git\\COECheck\app
 !#>
 [CmdletBinding()]
 param(
