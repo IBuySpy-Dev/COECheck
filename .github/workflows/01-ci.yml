@@ -1,22 +1,22 @@
 name: 01 - CI (Build and Test)
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: "20"
 
 on:
   push:
-    branches: [ "**" ]
+    branches: ["**"]
     paths-ignore:
-      - 'iac/**'
-      - '.github/workflows/10-*.yml'
-      - '.github/workflows/11-*.yml'
+      - "iac/**"
+      - ".github/workflows/10-*.yml"
+      - ".github/workflows/11-*.yml"
   pull_request:
-    branches: [ "**" ]
+    branches: ["**"]
   workflow_dispatch:
     inputs:
       test_environment:
-        description: 'Test environment to run E2E tests against'
+        description: "Test environment to run E2E tests against"
         required: true
-        default: 'local'
+        default: "local"
         type: choice
         options:
           - local
@@ -26,13 +26,13 @@ on:
       custom_url:
         description: 'Custom URL for testing (only used when test_environment is "custom")'
         required: false
-        default: 'http://localhost:3004'
+        default: "http://localhost:3004"
       custom_port:
-        description: 'Custom port for local testing (only used for local/custom)'
+        description: "Custom port for local testing (only used for local/custom)"
         required: false
-        default: '3004'
+        default: "3004"
       skip_local_server:
-        description: 'Skip starting local server (use when testing external URL)'
+        description: "Skip starting local server (use when testing external URL)"
         required: false
         default: false
         type: boolean
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
         run: npm ci
@@ -89,7 +89,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          cache: "npm"
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
         run: npm ci
@@ -98,7 +98,7 @@ jobs:
       - name: Install Playwright (Chromium only)
         run: |
           npx playwright install --with-deps chromium
-      
+
       - name: Set test environment variables
         id: test-env
         run: |
@@ -113,7 +113,7 @@ jobs:
             CUSTOM_PORT="3001"  # Default port for local testing
             SKIP_LOCAL="false"
           fi
-          
+
           case $TEST_ENV in
             "production")
               BASE_URL="${{ secrets.APP_SERVICE_URL }}"
@@ -132,16 +132,16 @@ jobs:
               SKIP_LOCAL="false"
               ;;
           esac
-          
+
           echo "test_environment=$TEST_ENV" >> $GITHUB_OUTPUT
           echo "base_url=$BASE_URL" >> $GITHUB_OUTPUT
           echo "skip_local_server=$SKIP_LOCAL" >> $GITHUB_OUTPUT
           echo "port=$CUSTOM_PORT" >> $GITHUB_OUTPUT
-          
+
           echo "🎯 Test Environment: $TEST_ENV"
           echo "🌐 Base URL: $BASE_URL"
           echo "🚀 Skip Local Server: $SKIP_LOCAL"
-      
+
       - name: Start local server
         if: steps.test-env.outputs.skip_local_server == 'false'
         run: |
@@ -152,7 +152,7 @@ jobs:
           echo "✅ Local server started on ${{ steps.test-env.outputs.base_url }}"
           # Flag for Playwright config to skip spawning another server
           echo "MANUAL_SERVER=true" >> $GITHUB_ENV
-      
+
       - name: Verify external URL accessibility
         if: steps.test-env.outputs.skip_local_server == 'true'
         run: |
@@ -166,7 +166,7 @@ jobs:
             curl -v --max-time 30 "${{ steps.test-env.outputs.base_url }}" || true
             exit 1
           fi
-      
+
       - name: Run E2E tests
         env:
           PLAYWRIGHT_BASE_URL: ${{ steps.test-env.outputs.base_url }}
@@ -175,7 +175,7 @@ jobs:
           echo "📊 Test Environment: ${{ steps.test-env.outputs.test_environment }}"
           # Run Playwright with a global timeout to prevent hanging indefinitely
           npx playwright test --timeout=30000 --retries=1
-      
+
       - name: Stop local server
         if: always() && steps.test-env.outputs.skip_local_server == 'false'
         run: |
@@ -184,7 +184,7 @@ jobs:
             rm server.pid
             echo "🛑 Local server stopped"
           fi
-      
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
