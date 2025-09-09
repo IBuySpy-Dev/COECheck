@@ -169,6 +169,54 @@ node server.js            # Start server (NOT npm start - doesn't work)
    git commit -m "feat: add new assessment feature"
    ```
 
+### 🎨 CSS/SCSS Development Workflow
+
+> **🚨 CRITICAL**: Never edit compiled CSS files directly. Always edit SCSS source files.
+
+#### CSS Build Process
+COECheck uses **Gulp + SCSS** for CSS compilation:
+
+**Source Files** (edit these):
+- `app/public/stylesheets/main.scss` - Main SCSS entry point
+- `app/public/stylesheets/*.scss` - Component-specific styles
+  - `bootstrap-overrides.scss` - Bootstrap customizations
+  - `globals.scss` - Global variables and styles
+  - `assessment.scss` - Assessment-specific styles
+  - `home.scss` - Home page styles
+  - `table.scss`, `options.scss`, etc.
+
+**Compiled Output** (DO NOT EDIT):
+- `app/public/lib/css/main.css` - **Auto-generated, gitignored**
+
+#### Making CSS Changes
+1. **Edit SCSS source files** in `app/public/stylesheets/`
+2. **Build CSS**: `npm run build` (compiles SCSS → CSS)
+3. **Test locally**: Start server and verify changes
+4. **Commit source files only** (compiled CSS is gitignored)
+
+```bash
+# Example workflow
+cd app/
+# Edit app/public/stylesheets/home.scss
+npm run build              # Compiles SCSS to CSS
+node server.js             # Test changes
+git add public/stylesheets/  # Only commit source files
+git commit -m "style: improve home page layout"
+```
+
+#### Build Commands
+- `npm run build` - Full build (JS + CSS + assets)
+- `gulp sass` - CSS compilation only
+- `gulp watch` - Watch mode for development
+
+#### CSS Architecture
+- **Bootstrap 5** base framework with custom overrides
+- **Component-based** SCSS organization
+- **CSS custom properties** for theming
+- **Responsive design** with mobile-first approach
+
+**⚠️ Remember**: The build process runs in CI/CD, so SCSS changes automatically compile in production.
+
 ### 🧪 Testing Strategy
 - **Unit Tests**: Jest for controllers/factories (`npm test` - 187 tests should pass)
 - **E2E Tests**: Playwright for UI interactions (`npm run test:e2e` - requires running server)
@@ -182,6 +230,7 @@ node server.js            # Start server (NOT npm start - doesn't work)
 3. **Modal System**: Use `BootstrapModal.open()` service, NOT native Bootstrap modals
 4. **Loading States**: Always implement `$scope.loading` and error handling
 5. **Route Parameters**: Controllers use `$routeParams` for URL parameters
+6. **CSS Development**: Always edit SCSS files in `public/stylesheets/`, never edit compiled CSS in `public/lib/css/`
 
 ## 📁 File Organization Conventions
 
@@ -220,13 +269,14 @@ Controller.$inject = ['$scope', '$http', '$log', '$routeParams', 'FactoryName'];
 3. **Module Loading**: Controllers auto-register via `public/index.html` script tags
 4. **Mock Data**: Development mode uses `dev-routes.js` with hardcoded responses
 5. **UI Fallbacks**: Essential for offline/API failure scenarios - never skip fallback data
-6. **🚨 SECRETS ACCIDENTALLY COMMITTED:**
+6. **🎨 CSS Editing**: Never edit `public/lib/css/main.css` - it's auto-generated. Edit SCSS files in `public/stylesheets/` instead
+7. **🚨 SECRETS ACCIDENTALLY COMMITTED:**
    ```bash
    # If you accidentally commit secrets, DO NOT PUSH
    git reset --soft HEAD~1  # Undo last commit, keep changes
    # Remove secrets, update .gitignore, then re-commit
    ```
-7. **Port Already in Use:**
+8. **Port Already in Use:**
    ```bash
    # Find and kill process using port 3004
    netstat -ano | findstr :3004

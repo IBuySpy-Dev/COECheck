@@ -57,19 +57,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/package-lock.json
-      - name: Debug environment
-        run: |
-          echo "Node version: $(node --version)"
-          echo "NPM version: $(npm --version)"
-          echo "Working directory: $(pwd)"
-          echo "Package.json exists: $(test -f package.json && echo 'yes' || echo 'no')"
-          echo "Gulpfile exists: $(test -f gulpfile.js && echo 'yes' || echo 'no')"
       - name: Install dependencies
         run: npm ci
-      - name: Debug dependencies
-        run: |
-          echo "Del version: $(npm list del --depth=0 || echo 'not found')"
-          echo "Gulp version: $(npm list gulp --depth=0 || echo 'not found')"
       - name: Build frontend assets
         run: npm run build
       - name: Run unit tests
