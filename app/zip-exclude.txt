@@ -2,16 +2,40 @@
 # This file is used by multiple workflows to maintain consistent exclusion patterns
 # when creating deployment zip archives
 
-# Test directories and files
+# === CRITICAL: Azure App Service Best Practices ===
+# Exclude node_modules - Azure will run 'npm install --production' during deployment
+node_modules/*
+
+# Development and testing files
 tests/*
+*.test.js
+*.spec.js
+coverage/*
+.nyc_output/*
+
+# Git and CI/CD files
+.git/*
+.github/*
+.gitignore
+.gitattributes
 
 # Source map files
 *.map
 
-# Node modules cache and test directories  
-node_modules/.cache/*
-node_modules/*/test/*
-node_modules/*/tests/*
+# Environment and config files that shouldn't be deployed
+.env*
+*.local
+.vscode/*
+.idea/*
+
+# Build artifacts and cache
+.cache/*
+dist/*
+build/*
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
 # Temporary debug/test HTML pages (exclude from deployment)
 public/angular-bootstrap-debug.html

@@ -31,9 +31,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
       
-      - name: Create deployment package
+      - name: Build application (if needed)
         run: |
-          zip -r ../app-deployment.zip . -x@zip-exclude.txt
+          if [ -f "gulpfile.js" ]; then
+            npm run build
+          fi
+      
+      - name: Create deployment package (excluding node_modules)
+        run: |
+          # Create deployment package excluding node_modules and dev files
+          # Azure App Service will run 'npm install --production' during deployment
+          zip -r ../app-deployment.zip . \
+            -x "node_modules/*" \
+            -x "tests/*" \
+            -x "*.test.js" \
+            -x "*.spec.js" \
+            -x ".git/*" \
+            -x ".github/*" \
+            -x "*.map" \
+            -x@zip-exclude.txt
       
       - name: Azure login (OIDC)
         uses: azure/login@v2
