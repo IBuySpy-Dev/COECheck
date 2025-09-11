@@ -1,5 +1,9 @@
 name: 32 - Release Container App
 
+# This workflow deploys a container image to Azure Container Apps (ACA).
+# IMPORTANT: The container image must exist in ACR before running this workflow.
+# Run '30 - Build Container (ACR)' workflow first to build the image, or use 'latest' tag.
+
 on:
   workflow_dispatch:
     inputs:
@@ -39,6 +43,79 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Verify container image exists
+        id: image_check
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            IMAGE_REGISTRY="${{ secrets.ACR_NAME }}.azurecr.io"
+            IMAGE_NAME="${{ env.IMAGE_NAME }}"
+            IMAGE_TAG="${{ env.IMAGE_TAG }}"
+            FULL_IMAGE="${IMAGE_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}"
+            
+            echo "🔍 Checking if container image exists: ${FULL_IMAGE}"
+            
+            # Check if the specific image tag exists
+            if az acr repository show-tags --name "${{ secrets.ACR_NAME }}" --repository "${IMAGE_NAME}" --output tsv | grep -q "^${IMAGE_TAG}$"; then
+              echo "✅ Image found: ${FULL_IMAGE}"
+              echo "image_exists=true" >> $GITHUB_OUTPUT
+              echo "verified_image=${FULL_IMAGE}" >> $GITHUB_OUTPUT
+            else
+              echo "❌ Image NOT found: ${FULL_IMAGE}"
+              echo "image_exists=false" >> $GITHUB_OUTPUT
+              
+              # Check if :latest exists as fallback
+              if az acr repository show-tags --name "${{ secrets.ACR_NAME }}" --repository "${IMAGE_NAME}" --output tsv | grep -q "^latest$"; then
+                echo "📦 Fallback image available: ${IMAGE_REGISTRY}/${IMAGE_NAME}:latest"
+                echo "fallback_available=true" >> $GITHUB_OUTPUT
+                echo "fallback_image=${IMAGE_REGISTRY}/${IMAGE_NAME}:latest" >> $GITHUB_OUTPUT
+              else
+                echo "📦 No fallback image available"
+                echo "fallback_available=false" >> $GITHUB_OUTPUT
+              fi
+              
+              # Show available tags for debugging
+              echo "📋 Available tags for ${IMAGE_NAME}:"
+              az acr repository show-tags --name "${{ secrets.ACR_NAME }}" --repository "${IMAGE_NAME}" --output table || echo "No tags found"
+              
+              # Provide clear error message and guidance
+              echo "::error title=Container Image Missing::Container image '${FULL_IMAGE}' does not exist in ACR. You need to build the container image first using the '30 - Build Container (ACR)' workflow, or use the fallback option below."
+              exit 1
+            fi
+      - name: Handle missing image
+        if: steps.image_check.outputs.image_exists == 'false'
+        run: |
+          echo "## ❌ Container Image Missing" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Problem:** The container image \`${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}\` does not exist in the Azure Container Registry." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 🔧 How to fix this:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Option 1: Build the missing image**" >> $GITHUB_STEP_SUMMARY
+          echo "1. Go to [Actions](https://github.com/${{ github.repository }}/actions/workflows/30-build-container.yml)" >> $GITHUB_STEP_SUMMARY
+          echo "2. Click \"Run workflow\"" >> $GITHUB_STEP_SUMMARY
+          echo "3. Select environment: \`${{ github.event.inputs.environment }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "4. Set image tag: \`${{ env.IMAGE_TAG }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "5. Wait for build to complete, then re-run this deployment" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [[ "${{ steps.image_check.outputs.fallback_available }}" == "true" ]]; then
+            echo "**Option 2: Deploy with :latest tag**" >> $GITHUB_STEP_SUMMARY
+            echo "1. Go to [Actions](https://github.com/${{ github.repository }}/actions/workflows/32-release-aca-container.yml)" >> $GITHUB_STEP_SUMMARY
+            echo "2. Click \"Run workflow\"" >> $GITHUB_STEP_SUMMARY
+            echo "3. Select environment: \`${{ github.event.inputs.environment }}\`" >> $GITHUB_STEP_SUMMARY
+            echo "4. Set image tag: \`latest\`" >> $GITHUB_STEP_SUMMARY
+            echo "5. This will deploy: \`${{ steps.image_check.outputs.fallback_image }}\`" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "**No fallback available:** The \`:latest\` tag also doesn't exist. You must build a container image first." >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📚 For future deployments:" >> $GITHUB_STEP_SUMMARY
+          echo "Consider using the automated deployment workflow that builds first, then deploys:" >> $GITHUB_STEP_SUMMARY
+          echo "1. Enable the auto-deploy workflow by renaming \`.github/workflows/35-auto-deploy.yml.disabled\` to \`.github/workflows/35-auto-deploy.yml\`" >> $GITHUB_STEP_SUMMARY
+          echo "2. This will automatically build → deploy when code is pushed to main branches" >> $GITHUB_STEP_SUMMARY
+          
+          exit 1
       - name: Update ACA image
         uses: azure/cli@v2
         with:
@@ -63,7 +140,7 @@ jobs:
                 exit 1
               fi
             fi
-            IMAGE="${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
+            IMAGE="${{ steps.image_check.outputs.verified_image }}"
             echo "Updating ACA app '$APP_NAME' in RG '$RG' to image '$IMAGE'..."
             az containerapp update \
               --name "$APP_NAME" \
@@ -91,7 +168,22 @@ jobs:
               fi
             fi
             echo "Latest revision FQDN for '$APP_NAME':"
-            az containerapp revision list \
+            FQDN=$(az containerapp revision list \
               --name "$APP_NAME" \
               --resource-group "$RG" \
-              --query "[0].fqdn" -o tsv
+              --query "[0].fqdn" -o tsv)
+            echo "$FQDN"
+            
+            # Show deployment success summary
+            echo "## ✅ Container App Deployment Successful" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**Container App:** \`$APP_NAME\`" >> $GITHUB_STEP_SUMMARY
+            echo "**Resource Group:** \`$RG\`" >> $GITHUB_STEP_SUMMARY
+            echo "**Image Deployed:** \`${{ steps.image_check.outputs.verified_image }}\`" >> $GITHUB_STEP_SUMMARY
+            echo "**Application URL:** https://$FQDN" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### 🔍 Revision Details" >> $GITHUB_STEP_SUMMARY
+            echo "The latest revision is now active and serving traffic." >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### 🧪 Testing" >> $GITHUB_STEP_SUMMARY
+            echo "You can test the deployment by visiting: https://$FQDN" >> $GITHUB_STEP_SUMMARY
