@@ -1,0 +1,219 @@
+name: Build Azure Web App Deployment Package
+
+# Builds a clean deployment ZIP for Azure Web App
+# Excludes node_modules, tests, and development files
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_name:
+        description: "Name for the deployment artifact"
+        required: false
+        default: "azure-webapp-deployment"
+      reason:
+        description: "Reason for manual build"
+        required: false
+        default: "Manual deployment package build"
+  push:
+    branches: [main, master]
+    paths:
+      - 'app/**'
+      - '.github/workflows/build-azure-deployment.yml'
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 22
+  ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'azure-webapp-deployment' }}
+
+jobs:
+  build-deployment:
+    runs-on: ubuntu-latest
+    
+    defaults:
+      run:
+        working-directory: app
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+      
+      - name: Install dependencies
+        run: npm ci --production=false
+      
+      - name: Security audit (non-blocking)
+        run: npm audit --audit-level=high || echo "Security audit completed with warnings"
+      
+      - name: Build frontend assets
+        run: npm run build
+      
+      - name: Verify build output
+        run: |
+          echo "🔍 Verifying build artifacts..."
+          
+          # Check for built CSS
+          if [ -d "public/lib/css" ]; then
+            echo "✅ CSS files built:"
+            ls -la public/lib/css/
+          else
+            echo "❌ CSS build directory missing"
+            exit 1
+          fi
+          
+          # Check for built JS
+          if [ -d "public/lib/js" ]; then
+            echo "✅ JavaScript files built:"
+            ls -la public/lib/js/
+          else
+            echo "❌ JavaScript build directory missing"
+            exit 1
+          fi
+          
+          # Check for images (optional)
+          if [ -d "public/images" ] || [ -d "public/lib/img" ]; then
+            echo "✅ Images directory found"
+          else
+            echo "ℹ️ No images directory found (optional)"
+          fi
+          
+          echo "✅ Build verification complete"
+      
+      - name: Create deployment package
+        run: |
+          echo "📦 Creating Azure Web App deployment package..."
+          
+          # Create staging directory
+          STAGING_DIR="azure-deployment-staging"
+          rm -rf "$STAGING_DIR"
+          mkdir "$STAGING_DIR"
+          
+          echo "📁 Copying core application files..."
+          
+          # Core application files
+          CORE_FILES=("server.js" "package.json" "package-lock.json")
+          for file in "${CORE_FILES[@]}"; do
+            if [ -f "$file" ]; then
+              cp "$file" "$STAGING_DIR/"
+              echo "✅ Copied: $file"
+            else
+              echo "❌ Missing required file: $file"
+              exit 1
+            fi
+          done
+          
+          # Optional configuration files
+          OPTIONAL_FILES=("web.config" ".deployment")
+          for file in "${OPTIONAL_FILES[@]}"; do
+            if [ -f "$file" ]; then
+              cp "$file" "$STAGING_DIR/"
+              echo "✅ Copied: $file"
+            fi
+          done
+          
+          # Core directories
+          CORE_DIRS=("public" "config" "routes" "middleware")
+          for dir in "${CORE_DIRS[@]}"; do
+            if [ -d "$dir" ]; then
+              cp -r "$dir" "$STAGING_DIR/"
+              echo "✅ Copied directory: $dir"
+            else
+              echo "❌ Missing required directory: $dir"
+              exit 1
+            fi
+          done
+          
+          # Optional directories
+          OPTIONAL_DIRS=("utility" "scripts")
+          for dir in "${OPTIONAL_DIRS[@]}"; do
+            if [ -d "$dir" ]; then
+              cp -r "$dir" "$STAGING_DIR/"
+              echo "✅ Copied directory: $dir"
+            fi
+          done
+          
+          echo "🧹 Cleaning development files from package..."
+          
+          # Remove development and test files from staging
+          find "$STAGING_DIR" -type f \( \
+            -name "*.test.js" -o \
+            -name "*.spec.js" -o \
+            -name "jest.config.js" -o \
+            -name "playwright*.config.js" -o \
+            -name "gulpfile.js" -o \
+            -name "*.log" -o \
+            -name "*.md" -o \
+            -name ".env*" -o \
+            -name "docker*" -o \
+            -name "Dockerfile*" -o \
+            -name "*.ps1" -o \
+            -name "*.sh" -o \
+            -name "diagnostic.js" -o \
+            -name "deploy.cmd" \
+          \) -delete
+          
+          # Remove test directories
+          find "$STAGING_DIR" -type d \( \
+            -name "tests" -o \
+            -name "test-results" -o \
+            -name "playwright-report" -o \
+            -name "__tests__" -o \
+            -name "coverage" \
+          \) -exec rm -rf {} + 2>/dev/null || true
+          
+          # Remove development HTML files (keep only production index.html)
+          find "$STAGING_DIR/public" -name "*.html" -not -name "index.html" -delete 2>/dev/null || true
+          
+          echo "📋 Staging directory contents:"
+          find "$STAGING_DIR" -type f | sort | sed 's/^/  /'
+          
+          echo "📦 Creating ZIP package..."
+          cd "$STAGING_DIR"
+          zip -r "../${{ env.ARTIFACT_NAME }}.zip" . -x "node_modules/*" "*/node_modules/*"
+          cd ..
+          
+          # Verify no node_modules in package
+          if unzip -l "${{ env.ARTIFACT_NAME }}.zip" | grep -q "node_modules"; then
+            echo "❌ ERROR: node_modules found in deployment package!"
+            exit 1
+          fi
+          
+          # Show package summary
+          echo "📊 Deployment package summary:"
+          unzip -l "${{ env.ARTIFACT_NAME }}.zip" | head -n 50
+          
+          # Show package size
+          PACKAGE_SIZE=$(du -h "${{ env.ARTIFACT_NAME }}.zip" | cut -f1)
+          echo "📦 Package size: $PACKAGE_SIZE"
+          
+          # Cleanup staging
+          rm -rf "$STAGING_DIR"
+          
+          echo "✅ Azure Web App deployment package created successfully!"
+      
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: app/${{ env.ARTIFACT_NAME }}.zip
+          retention-days: 30
+          compression-level: 6
+      
+      - name: Output deployment info
+        run: |
+          echo "🎉 Deployment package ready!"
+          echo "📦 Artifact name: ${{ env.ARTIFACT_NAME }}"
+          echo "📁 File: ${{ env.ARTIFACT_NAME }}.zip"
+          echo ""
+          echo "🚀 Next steps:"
+          echo "1. Download the artifact from GitHub Actions"
+          echo "2. Deploy to Azure Web App using Azure portal, CLI, or CI/CD"
+          echo "3. Ensure Azure Web App has Node.js ${{ env.NODE_VERSION }} runtime"
+          echo "4. Set environment variables in Azure App Service Configuration"
