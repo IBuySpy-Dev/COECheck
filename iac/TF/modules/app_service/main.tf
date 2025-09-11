@@ -1,12 +1,12 @@
-resource "azurerm_windows_web_app" "coecheck_app" {
+resource "azurerm_linux_web_app" "coecheck_app" {
   name                = var.app_service_name
   location            = var.location
   resource_group_name = var.resource_group_name
   service_plan_id     = var.app_service_plan_id
 
   app_settings = merge({
-    # Node.js Runtime Configuration
-    "WEBSITE_NODE_DEFAULT_VERSION"        = "~18"
+    # Node.js Runtime Configuration for Linux
+    "WEBSITE_NODE_DEFAULT_VERSION"        = "18-lts"
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
     "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
@@ -53,11 +53,9 @@ resource "azurerm_windows_web_app" "coecheck_app" {
     ftps_state         = "Disabled"
     websockets_enabled = true
     
-    # Set the default document to handle SPA routing
-    default_documents = ["server.js", "index.html"]
-
+    # Linux-specific application stack configuration
     application_stack {
-      node_version = "~18"
+      node_version = "18-lts"
     }
 
     cors {
