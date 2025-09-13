@@ -7,6 +7,9 @@
 // Global styles and variables
 @use "globals";
 
+// Layout components
+@use "sidebar";
+
 // Component-specific styles
 @use "assessment";
 @use "options";
