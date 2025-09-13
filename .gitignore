@@ -620,11 +620,23 @@ temp-*
 *.env.*
 !.env.example
 
+# Backup files
+*.backup
+*.bak
+
+# Terraform files
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
+terraform.tfvars.json
+
 # Prevent frontend dependencies in public folder
 public/node_modules/
 app/public/node_modules/
 
 # Temporary deployment and test artifacts (root level)
+.temp/
 .temp_*.json
 .tmp_*.json
 artifacts*.json

@@ -124,12 +124,28 @@
         $scope.getOverallScoreLabel = function() {
             if (!$scope.assessment) return 'No Score';
             var overall = null;
-            // Support both current (score) and legacy (scores) shapes
-            if ($scope.assessment.score && $scope.assessment.score.overall !== undefined) {
+            
+            // Support both current (score) and legacy (scores) shapes, but treat 0 as "not calculated"
+            if ($scope.assessment.score && $scope.assessment.score.overall !== undefined && $scope.assessment.score.overall !== null && $scope.assessment.score.overall !== 0) {
                 overall = $scope.assessment.score.overall;
-            } else if ($scope.assessment.scores && $scope.assessment.scores.overall !== undefined) {
+            } else if ($scope.assessment.scores && $scope.assessment.scores.overall !== undefined && $scope.assessment.scores.overall !== null && $scope.assessment.scores.overall !== 0) {
                 overall = $scope.assessment.scores.overall;
+            } else if ($scope.assessment.assessment) {
+                // Calculate overall score from assessment values if stored score is 0/null
+                var values = [];
+                Object.keys($scope.assessment.assessment).forEach(function(sectionName) {
+                    var sectionData = $scope.assessment.assessment[sectionName];
+                    if (sectionData && sectionData.value !== undefined && sectionData.value !== null) {
+                        values.push(sectionData.value);
+                    }
+                });
+                if (values.length > 0) {
+                    overall = values.reduce(function(sum, val) { return sum + val; }, 0) / values.length;
+                }
             }
+            
+            if (overall === null || overall === undefined) return 'No Score';
+            
             try {
                 return $filter('transformScore')(overall);
             } catch (e) {
@@ -140,8 +156,18 @@
         $scope.getSectionScoreLabel = function(sectionName) {
             if (!$scope.assessment) return 'No Score';
             var scores = $scope.assessment.score || $scope.assessment.scores;
-            if (!scores) return 'No Score';
-            var v = scores[sectionName];
+            var v = null;
+            
+            // First try to get from calculated scores, but treat 0 as "not calculated"
+            if (scores && scores[sectionName] !== null && scores[sectionName] !== undefined && scores[sectionName] !== 0) {
+                v = scores[sectionName];
+            } else if ($scope.assessment.assessment && $scope.assessment.assessment[sectionName] && $scope.assessment.assessment[sectionName].value !== undefined) {
+                // Fall back to raw assessment value if calculated score is 0/null/missing
+                v = $scope.assessment.assessment[sectionName].value;
+            }
+            
+            if (v === null || v === undefined) return 'No Score';
+            
             try { return $filter('transformScore')(v); } catch (e) { return 'No Score'; }
         };
 
@@ -220,12 +246,31 @@
         }
 
         function toggleScores() {
-            // Check if there are section-level scores. Support both score and scores shapes.
+            // Check if there are section-level scores or assessment data
             var hasSectionScores = false;
             if ($scope.assessment) {
                 var scores = $scope.assessment.score || $scope.assessment.scores;
+                // Check calculated scores first, but ignore 0 values
                 if (scores && _.size(scores) > 1) {
-                    hasSectionScores = true;
+                    // Check if any scores are not null/undefined/0
+                    var hasValidScores = Object.keys(scores).some(function(key) {
+                        return key !== 'overall' && scores[key] !== null && scores[key] !== undefined && scores[key] !== 0;
+                    });
+                    if (hasValidScores) {
+                        hasSectionScores = true;
+                    }
+                }
+                
+                // If no valid calculated scores, check for raw assessment data
+                if (!hasSectionScores && $scope.assessment.assessment && _.size($scope.assessment.assessment) > 0) {
+                    // Check if any assessment sections have values
+                    var hasAssessmentData = Object.keys($scope.assessment.assessment).some(function(sectionName) {
+                        var sectionData = $scope.assessment.assessment[sectionName];
+                        return sectionData && sectionData.value !== undefined && sectionData.value !== null;
+                    });
+                    if (hasAssessmentData) {
+                        hasSectionScores = true;
+                    }
                 }
             }
             $scope.sectionScores = hasSectionScores ? true : undefined;

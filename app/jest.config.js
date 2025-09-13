@@ -14,7 +14,7 @@ module.exports = {
     '!public/app/**/*.min.js',
     '!public/lib/**/*.js'
   ],
-  coverageDirectory: '../.temp/artifacts/coverage',
+  coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov', 'html'],
   globals: {
     'angular': {},

@@ -45,7 +45,9 @@ class CosmosConnectionManager {
         console.log('Use Managed Identity:', this.useManagedIdentity);
         console.log('Azure Client ID:', this.azureClientId || 'Not specified');
 
-    if (this.useManagedIdentity) {
+        // Force AAD authentication for production-local mode since local auth is disabled
+        if (process.env.NODE_ENV === 'production-local' || this.useManagedIdentity) {
+            console.log('Using AAD authentication (required for production Cosmos DB)');
             return await this.createManagedIdentityClient();
         } else {
             return this.createKeyBasedClient();
@@ -58,7 +60,7 @@ class CosmosConnectionManager {
         try {
             let credential;
             
-            if (process.env.NODE_ENV === 'development') {
+            if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'production-local') {
                 // In local development, use Azure CLI credentials
                 console.log('Using Azure CLI credentials for local development');
                 credential = new AzureCliCredential();
@@ -164,6 +166,18 @@ class CosmosConnectionManager {
             if (error.code === 404) {
                 return { success: true }; // Already deleted
             }
+            throw error;
+        }
+    }
+
+    async queryDocuments(collection, querySpec) {
+        try {
+            const client = await this.getClient();
+            const container = client.database(this.database).container(collection);
+            const { resources: items } = await container.items.query(querySpec).fetchAll();
+            return items;
+        } catch (error) {
+            console.error(`Failed to query documents from ${collection}:`, error);
             throw error;
         }
     }

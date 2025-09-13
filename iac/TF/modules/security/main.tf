@@ -28,7 +28,12 @@ resource "azuread_application" "app_registration" {
   display_name = "app-${var.app_name}"
   
   # Set Application ID URI for API exposure (required for OBO flow)
-  identifier_uris = ["api://${azuread_application.app_registration.client_id}"]
+  # Note: Uses lifecycle to avoid self-reference - will be set after creation
+  identifier_uris = []
+
+  lifecycle {
+    ignore_changes = [identifier_uris]
+  }
 
   web {
     redirect_uris = concat([

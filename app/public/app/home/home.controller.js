@@ -29,7 +29,12 @@
     console.log("🔥 URGENT: $scope available:", !!$scope);
     console.log("🔥 URGENT: $http available:", !!$http);
 
-    $scope.ui = {};
+    // Initialize with fallback UI data IMMEDIATELY
+    $scope.ui = {
+      title: "Assessment Center",
+      description: "Welcome to the Multi-Assessment Platform",
+      loading: { text: "Loading assessment data..." }
+    };
     $scope.loading = true;
     $scope.error = null;
     $scope.assessments = [];

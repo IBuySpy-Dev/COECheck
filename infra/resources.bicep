@@ -128,6 +128,43 @@ resource cosmosDb 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2024-05-15
   }
 }
 
+// Cosmos DB Containers
+var containers = [
+  'Assessments'
+  'Groups' 
+  'Schema'
+  'ui_definitions'
+  'AssessmentTypes'
+  'AssessmentVersions'
+  'AssessmentInstances'
+  'AssessmentAnalytics'
+]
+
+resource cosmosContainers 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2024-05-15' = [for container in containers: {
+  parent: cosmosDb
+  name: container
+  properties: {
+    resource: {
+      id: container
+      partitionKey: {
+        paths: ['/id']
+        kind: 'Hash'
+      }
+    }
+  }
+}]
+
+// Role assignment: Cosmos DB Built-in Data Contributor to managed identity
+resource cosmosDataContributorRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: cosmosDbAccount
+  name: guid(cosmosDbAccount.id, managedIdentity.id, '00000000-0000-0000-0000-000000000002')
+  properties: {
+    roleDefinitionId: '${cosmosDbAccount.id}/sqlRoleDefinitions/00000000-0000-0000-0000-000000000002'
+    principalId: managedIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 // Container Registry
 resource containerRegistry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
   name: 'az${resourcePrefix}acr${resourceToken}'

@@ -33,6 +33,78 @@
 }
 /*#endregion*/
 
+/* Modal Responsiveness Fixes */
+@media (max-width: 768px) {
+    .modal-dialog {
+        width: 95% !important;
+        margin: 10px auto !important;
+    }
+    
+    .modal-content {
+        border-radius: 8px;
+    }
+    
+    .modal-header {
+        padding: 15px 20px;
+    }
+    
+    .modal-body {
+        padding: 20px;
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+    }
+    
+    .modal-footer {
+        padding: 15px 20px;
+    }
+    
+    /* Assessment Review Modal specific fixes */
+    .modal-body .table-responsive {
+        margin-bottom: 15px;
+    }
+    
+    .modal-body .row {
+        margin-left: -10px;
+        margin-right: -10px;
+    }
+    
+    .modal-body .row [class*="col-"] {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-dialog {
+        width: 98% !important;
+        margin: 5px auto !important;
+    }
+    
+    .modal-body {
+        padding: 15px;
+        font-size: 14px;
+    }
+    
+    .modal-header {
+        padding: 10px 15px;
+    }
+    
+    .modal-footer {
+        padding: 10px 15px;
+    }
+    
+    /* Make buttons stack vertically on very small screens */
+    .modal-footer .btn {
+        display: block;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .modal-footer .btn:last-child {
+        margin-bottom: 0;
+    }
+}
+
 /* UI Bootstrap resets */
 .nav, .pagination, .carousel, .panel-title a {
     cursor: pointer;

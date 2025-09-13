@@ -23,7 +23,7 @@
     text-align: center;
     color: #0078d7;
     font-weight: 600;
-    font-size: 18px;
+    font-size: 20px;
     margin-bottom: 20px;
     padding: 10px 5px;
     background-color: #f8f9fa;
@@ -39,7 +39,7 @@
 /* Improve the option heading alignment and spacing */
 .option-heading h3 {
     margin-top: 15px;
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.3;
 }
 
@@ -106,13 +106,13 @@
             }
             
             .option-title {
-                font-size: 14px;
+                font-size: 16px;
                 display: block;
                 margin-bottom: 5px;
             }
             
             small {
-                font-size: 12px;
+                font-size: 14px;
             }
         }
     }
@@ -162,16 +162,16 @@
         .panel.option {
             .panel-body {
                 padding: 12px 8px;
-                font-size: 13px;
+                font-size: 15px;
             }
             
             .option-title {
-                font-size: 13px;
+                font-size: 15px;
             }
         }
         
         .col-sm-2 h3 {
-            font-size: 14px;
+            font-size: 16px;
             padding: 8px 4px;
         }
     }
@@ -251,9 +251,66 @@
 
 /* Assessment Review Page Responsive Fixes */
 @media (max-width: 768px) {
-    /* Make tables horizontally scrollable on mobile */
+    /* Assessment Review Page Layout */
+    .container-fluid {
+        padding: 10px;
+    }
+    
+    /* Page title */
+    h1 {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+    
+    /* Action buttons for assessment review - float-end on mobile */
+    .btn-group.btn-group-lg.float-end,
+    .btn-group.btn-group-lg.d-print-none {
+        float: none !important;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        margin-bottom: 20px;
+        
+        .btn {
+            margin-bottom: 8px;
+            border-radius: 4px !important;
+            font-size: 14px;
+            padding: 12px 16px;
+        }
+        
+        .btn:last-child {
+            margin-bottom: 0;
+        }
+    }
+    
+    /* Stack assessment details vertically */
+    .row .col-sm-6 {
+        margin-bottom: 20px;
+    }
+    
+    /* Make assessment details table more mobile friendly */
+    .table-wrapper .table {
+        font-size: 14px;
+        
+        th {
+            width: 35%;
+            padding: 10px 6px;
+            font-size: 13px;
+            font-weight: 600;
+            background-color: #f8f9fa;
+        }
+        
+        td {
+            width: 65%;
+            padding: 10px 6px;
+            word-break: break-word;
+        }
+    }
+    
+    /* General table responsiveness */
     .table-responsive {
         border: none;
+        margin-bottom: 15px;
     }
     
     .table {
@@ -271,21 +328,52 @@
         }
     }
     
-    /* Stack assessment details vertically */
-    .row .col-sm-6 {
-        margin-bottom: 20px;
-    }
-    
-    /* Improve button group layout on mobile */
-    .btn-group.btn-group-lg {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        margin-bottom: 20px;
+    /* Assessment Section Scores Table - Critical for mobile */
+    .assessment-section-scores,
+    .score {
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+        }
         
-        .btn {
-            margin-bottom: 5px;
-            border-radius: 4px !important;
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+        }
+        
+        .table {
+            min-width: 600px; /* Ensure minimum width for all columns */
+            margin-bottom: 0;
+            font-size: 10px;
+            
+            th {
+                font-size: 9px;
+                padding: 8px 4px;
+                text-align: center;
+                vertical-align: middle;
+                background-color: #f1f3f4;
+                border: 1px solid #dee2e6;
+                white-space: normal; /* Allow text wrapping in headers */
+                line-height: 1.1;
+                max-width: 90px;
+                min-width: 70px;
+            }
+            
+            td {
+                font-size: 9px;
+                padding: 8px 4px;
+                text-align: center;
+                vertical-align: middle;
+                border: 1px solid #dee2e6;
+                white-space: normal;
+                line-height: 1.1;
+                max-width: 90px;
+                min-width: 70px;
+            }
         }
     }
     
@@ -304,6 +392,58 @@
     .table {
         margin-bottom: 0;
         min-width: 600px; /* Minimum width to prevent crushing */
+    }
+}
+
+/* Assessment Section Scores Table - Desktop styles */
+.assessment-section-scores,
+.score {
+    .table-responsive {
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+    
+    .table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+    
+    .table {
+        margin-bottom: 0;
+        font-size: 13px;
+        
+        th {
+            font-size: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            vertical-align: middle;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: normal;
+            max-width: 120px;
+        }
+        
+        td {
+            font-size: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid #dee2e6;
+            line-height: 1.3;
+            white-space: normal;
+            max-width: 120px;
+        }
+        
+        /* Progress indicators in score cells */
+        .progress {
+            height: 20px;
+            margin-bottom: 0;
+        }
     }
 }
 
@@ -393,3 +533,670 @@
     }
 }
 /*#endregion*/
+
+/* Assessment Review Page Typography - Enhanced Mobile Scaling */
+.assessment-review {
+    /* Main heading */
+    h1 {
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 24px;
+        
+        @media (max-width: 767px) {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 480px) {
+            font-size: 22px;
+            margin-bottom: 16px;
+        }
+    }
+
+    /* Section headings */
+    h2, .section-heading {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        margin-top: 32px;
+        
+        @media (max-width: 767px) {
+            font-size: 20px;
+            margin-bottom: 16px;
+            margin-top: 24px;
+        }
+        
+        @media (max-width: 480px) {
+            font-size: 18px;
+            margin-bottom: 14px;
+            margin-top: 20px;
+        }
+    }
+
+    /* Assessment details table */
+    .table th {
+        font-size: 16px;
+        font-weight: 600;
+        padding: 12px 8px;
+        
+        @media (max-width: 767px) {
+            font-size: 15px;
+            padding: 10px 6px;
+        }
+        
+        @media (max-width: 480px) {
+            font-size: 14px;
+            padding: 8px 4px;
+        }
+    }
+
+    .table td {
+        font-size: 15px;
+        padding: 12px 8px;
+        line-height: 1.5;
+        
+        @media (max-width: 767px) {
+            font-size: 14px;
+            padding: 10px 6px;
+        }
+        
+        @media (max-width: 480px) {
+            font-size: 13px;
+            padding: 8px 4px;
+        }
+    }
+
+    /* Action buttons */
+    .btn {
+        font-size: 15px;
+        padding: 8px 16px;
+        
+        @media (max-width: 767px) {
+            font-size: 14px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 480px) {
+            font-size: 13px;
+            padding: 6px 10px;
+            width: 100%;
+            margin-bottom: 6px;
+        }
+    }
+
+    /* Button group stacking on mobile */
+    .btn-group {
+        @media (max-width: 767px) {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+    }
+}
+
+/* Assessment Activity Details - Enhanced Text Scaling */
+.assessment-activity-details {
+    /* Activity titles */
+    .assessment-activity-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        
+        @media (max-width: 767px) {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 480px) {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+    }
+
+    /* Response text */
+    .selected-response {
+        font-size: 15px;
+        line-height: 1.5;
+        margin-bottom: 8px;
+        
+        @media (max-width: 767px) {
+            font-size: 14px;
+        }
+        
+        @media (max-width: 480px) {
+            font-size: 13px;
+        }
+    }
+
+    /* Maturity level badges */
+    .maturity-level {
+        font-size: 14px;
+        font-weight: 500;
+        padding: 6px 12px;
+        
+        @media (max-width: 767px) {
+            font-size: 13px;
+            padding: 5px 10px;
+        }
+        
+        @media (max-width: 480px) {
+            font-size: 12px;
+            padding: 4px 8px;
+        }
+    }
+
+    /* Recommended steps and resources */
+    .recommended-steps, .supporting-resources {
+        font-size: 14px;
+        line-height: 1.5;
+        
+        @media (max-width: 767px) {
+            font-size: 13px;
+        }
+        
+        @media (max-width: 480px) {
+            font-size: 12px;
+        }
+    }
+}
+
+/* Section Scores Table - Enhanced Spacing and Layout */
+.section-scores-table {
+    .table-wrapper {
+        margin-bottom: 40px; // Increased from 32px
+        padding: 16px; // Increased padding around the table
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        
+        @media (max-width: 767px) {
+            padding: 12px;
+            margin-bottom: 32px;
+        }
+        
+        @media (max-width: 480px) {
+            padding: 8px;
+            margin-bottom: 24px;
+        }
+    }
+
+    .table {
+        width: 100%;
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0 12px; // Increased vertical spacing between rows
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            font-size: 15px; // Increased from 14px
+            padding: 20px 16px; // Significantly increased padding
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid #dee2e6;
+            border-bottom: 3px solid #0078d7;
+            border-radius: 4px 4px 0 0;
+            white-space: normal; // Allow text wrapping
+            word-wrap: break-word;
+            min-height: 80px; // Minimum height for header cells
+            
+            @media (max-width: 767px) {
+                font-size: 14px;
+                padding: 16px 12px;
+                min-height: 70px;
+            }
+            
+            @media (max-width: 480px) {
+                font-size: 13px;
+                padding: 12px 8px;
+                min-height: 60px;
+            }
+        }
+        
+        td {
+            font-size: 14px; // Increased from 13px
+            padding: 24px 16px; // Significantly increased padding
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid #dee2e6;
+            background-color: #fff;
+            line-height: 1.5; // Improved line height
+            word-wrap: break-word;
+            white-space: normal; // Allow text wrapping
+            min-height: 120px; // Minimum height for data cells
+            
+            @media (max-width: 767px) {
+                font-size: 13px;
+                padding: 20px 12px;
+                min-height: 100px;
+            }
+            
+            @media (max-width: 480px) {
+                font-size: 12px;
+                padding: 16px 8px;
+                min-height: 80px;
+            }
+        }
+    }
+}
+
+/* Assessment Review Page Layout Improvements */
+.assessment-review-container {
+    max-width: 1400px; // Increased from 1200px for more space
+    margin: 0 auto;
+    padding: 32px 24px; // Increased padding
+    
+    @media (max-width: 767px) {
+        padding: 24px 16px;
+    }
+    
+    @media (max-width: 480px) {
+        padding: 20px 12px;
+    }
+}
+
+/* Assessment Details Table - Better Spacing */
+.assessment-details {
+    .table {
+        margin-bottom: 40px; // Increased from 32px
+        
+        th {
+            font-weight: 600;
+            font-size: 16px; // Increased from 15px
+            padding: 14px 16px; // Reduced from 18px 20px
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #0078d7; // Reduced from 3px
+            
+            @media (max-width: 767px) {
+                font-size: 15px;
+                padding: 12px 14px; // Reduced
+            }
+            
+            @media (max-width: 480px) {
+                font-size: 14px;
+                padding: 10px 12px; // Reduced
+            }
+        }
+        
+        td {
+            font-size: 16px; // Increased from 15px
+            padding: 14px 16px; // Reduced from 18px 20px
+            line-height: 1.5; // Reduced from 1.6
+            
+            @media (max-width: 767px) {
+                font-size: 15px;
+                padding: 12px 14px; // Reduced
+            }
+            
+            @media (max-width: 480px) {
+                font-size: 14px;
+                padding: 10px 12px; // Reduced
+            }
+        }
+    }
+}
+
+/* Section Headings - More compressed */
+.section-heading {
+    margin-top: 20px !important; // Further reduced from 32px
+    margin-bottom: 12px !important; // Further reduced from 20px
+    padding-bottom: 6px; // Reduced from 8px
+    border-bottom: 2px solid #0078d7;
+    font-size: 20px; // Reduced from 22px
+    font-weight: 600;
+    
+    @media (max-width: 767px) {
+        margin-top: 16px !important; // Reduced from 28px
+        margin-bottom: 10px !important; // Reduced from 18px
+        font-size: 18px; // Reduced from 20px
+    }
+    
+    @media (max-width: 480px) {
+        margin-top: 14px !important; // Reduced from 24px
+        margin-bottom: 8px !important; // Reduced from 16px
+        font-size: 16px; // Reduced from 18px
+    }
+}
+
+/* Button Group - Better Spacing */
+.btn-group {
+    margin-bottom: 40px; // Increased from 32px
+    
+    .btn {
+        margin-right: 12px; // Increased from 8px
+        margin-bottom: 12px; // Increased from 8px
+        padding: 12px 20px; // Increased padding
+        font-size: 15px;
+        
+        @media (max-width: 767px) {
+            margin-right: 0;
+            margin-bottom: 16px;
+            width: 100%;
+            padding: 14px 20px;
+        }
+    }
+}
+
+/* Assessment Activity Details - Better Spacing */
+.assessment-activity-section {
+    margin-bottom: 48px; // Increased from 40px
+    
+    .table-wrapper {
+        margin-top: 24px; // Increased from 20px
+        
+        .table {
+            th, td {
+                padding: 20px 16px; // Increased from 16px 12px
+                
+                @media (max-width: 767px) {
+                    padding: 16px 12px;
+                }
+                
+                @media (max-width: 480px) {
+                    padding: 14px 10px;
+                }
+            }
+        }
+    }
+}
+@media (max-width: 767px) {
+    /* General paragraph and list text */
+    p, li, span {
+        font-size: 14px !important;
+        line-height: 1.5;
+    }
+    
+    /* Table text improvements */
+    .table {
+        font-size: 14px;
+    }
+    
+    /* Assessment section titles */
+    .section-heading {
+        font-size: 20px !important;
+    }
+    
+    /* Assessment details */
+    .assessment-details th {
+        font-size: 15px !important;
+    }
+    
+    .assessment-details td {
+        font-size: 14px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Smaller mobile devices - further scaling */
+    p, li, span {
+        font-size: 13px !important;
+        line-height: 1.5; // Improved line height
+    }
+    
+    .table {
+        font-size: 13px;
+    }
+    
+    .section-heading {
+        font-size: 18px !important;
+    }
+    
+    .assessment-details th {
+        font-size: 14px !important;
+    }
+    
+    .assessment-details td {
+        font-size: 13px !important;
+    }
+    
+    /* Button text scaling */
+    .btn {
+        font-size: 13px !important;
+    }
+}
+
+/* Overall Page Container - Better Spacing */
+.container-fluid {
+    padding-left: 32px; // Increased from 24px
+    padding-right: 32px;
+    padding-top: 24px; // Added top padding
+    padding-bottom: 24px; // Added bottom padding
+    
+    @media (max-width: 1200px) {
+        padding-left: 28px;
+        padding-right: 28px;
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+    
+    @media (max-width: 767px) {
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+    
+    @media (max-width: 480px) {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+}
+
+/* Row spacing improvements */
+.row {
+    margin-bottom: 32px; // Increased from 24px
+    
+    @media (max-width: 767px) {
+        margin-bottom: 28px;
+    }
+    
+    @media (max-width: 480px) {
+        margin-bottom: 24px;
+    }
+}
+
+/* HR spacing improvements - More compressed */
+hr {
+    margin: 16px 0; // Further reduced from 24px
+    border-top: 1px solid #e9ecef;
+    
+    @media (max-width: 767px) {
+        margin: 14px 0; // Reduced from 20px
+    }
+    
+    @media (max-width: 480px) {
+        margin: 12px 0; // Reduced from 16px
+    }
+}
+
+/* Table wrapper improvements */
+.table-wrapper {
+    overflow-x: auto;
+    margin: 24px 0; // Increased from 16px
+    border: 1px solid #dee2e6;
+    border-radius: 8px; // Increased border radius
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1); // Added subtle shadow
+    background-color: #ffffff;
+    
+    @media (max-width: 767px) {
+        margin: 20px 0;
+        border-radius: 6px;
+    }
+    
+    @media (max-width: 480px) {
+        margin: 16px 0;
+        border-radius: 4px;
+    }
+}
+
+/* Section Scores with Card Layout - More compressed */
+.section-scores-section {
+  margin-bottom: 16px;
+
+  .section-heading {
+    margin-bottom: 12px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #2c3e50;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 6px;
+  }
+
+  .section-scores-wrapper {
+    padding: 8px 0;
+  }
+
+  .section-scores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+
+  .section-score-card {
+    background: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+    
+    &:hover {
+      border-color: #3498db;
+      box-shadow: 0 2px 6px rgba(52, 152, 219, 0.1);
+      transform: translateY(-1px);
+    }
+  }
+
+  .section-score-header {
+    margin-bottom: 6px;
+    
+    .section-name {
+      font-size: 1.0rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin: 0;
+      text-transform: capitalize;
+    }
+  }
+
+  .section-score-body {
+    .section-score-value {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #34495e;
+      line-height: 1.3;
+      padding: 6px 8px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f8f9fa;
+      border-radius: 3px;
+      border-left: 3px solid #3498db;
+    }
+  }
+}
+
+/* Enhanced Summary Section - Grid layout without table */
+.assessment-summary-section {
+  margin-bottom: 16px;
+
+  .section-heading {
+    margin-bottom: 12px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #2c3e50;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 6px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+    padding: 16px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 12px;
+    }
+  }
+
+  .summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    
+    .summary-label {
+      font-weight: 600;
+      color: #495057;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .summary-value {
+      font-weight: 500;
+      color: #212529;
+      font-size: 1rem;
+      
+      &.overall-score {
+        font-weight: 600;
+        color: #27ae60;
+        font-size: 1.1rem;
+      }
+      
+      a {
+        color: #007bff;
+        text-decoration: none;
+        
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+}
+
+/* Action Buttons Row - Right aligned and compressed */
+.action-buttons-row {
+  margin: 12px 0;
+  
+  .btn {
+    padding: 6px 12px;
+    font-size: 14px;
+    
+    &.me-2 {
+      margin-right: 8px !important;
+    }
+    
+    @media (max-width: 767px) {
+      margin-right: 0 !important;
+      margin-bottom: 6px;
+      width: 100%;
+      padding: 8px 12px;
+    }
+  }
+  
+  .d-flex {
+    gap: 0;
+    
+    @media (max-width: 767px) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

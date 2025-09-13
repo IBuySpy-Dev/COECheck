@@ -20,129 +20,108 @@
   <h1>{{ ui.title || 'Assessment' }}</h1>
   <hr />
 
-  <!-- Interaction Buttons-->
-  <div
-    class="btn-group btn-group-lg float-end d-print-none"
-    role="group"
-    aria-label="..."
-  >
-    <a
-      class="btn btn-default"
-      ng-click="sendEmail(getAssessmentTypeDisplay(assessment), shareUrl)"
-      ng-if="rbac.canExport"
-    >
-      <i class="glyphicon glyphicon-envelope"></i> {{ (ui.actions &&
-      ui.actions.email && ui.actions.email.text) || 'Email' }}
-    </a>
+  <!-- Action Buttons Row - Moved to right -->
+  <div class="row action-buttons-row d-print-none">
+    <div class="col-12">
+      <div class="d-flex justify-content-end">
+        <a
+          class="btn btn-default me-2"
+          ng-click="sendEmail(getAssessmentTypeDisplay(assessment), shareUrl)"
+          ng-if="rbac.canExport"
+        >
+          <i class="glyphicon glyphicon-envelope"></i> {{ (ui.actions &&
+          ui.actions.email && ui.actions.email.text) || 'Email' }}
+        </a>
 
-    <!--<button type="button" class="btn btn-default">Edit</button>-->
+        <button type="button" class="btn btn-default me-2" ng-click="printPage()">
+          <i class="glyphicon glyphicon-print"></i> {{ (ui.actions &&
+          ui.actions.print && ui.actions.print.text) || 'Print' }}
+        </button>
 
-    <button type="button" class="btn btn-default" ng-click="printPage()">
-      <i class="glyphicon glyphicon-print"></i> {{ (ui.actions &&
-      ui.actions.print && ui.actions.print.text) || 'Print' }}
-    </button>
-
-    <button
-      type="button"
-      class="btn btn-danger"
-      ng-click="deleteAssessment(assessment.id)"
-      ng-if="rbac.canDelete"
-    >
-      <i class="fa fa-trash"></i> {{ (ui.actions && ui.actions.delete &&
-      ui.actions.delete.text) || 'Delete' }}
-    </button>
-  </div>
-
-  <div class="row">
-    <div class="col-sm-6">
-      <div class="table-wrapper">
-        <table class="table table-striped">
-          <tbody>
-            <tr>
-              <th>
-                {{ (ui.sections && ui.sections.details &&
-                ui.sections.details.createdLabel) || 'Created' }}
-              </th>
-              <td>{{formatDate(assessment.created)}}</td>
-            </tr>
-            <tr>
-              <th>
-                {{ (ui.sections && ui.sections.details &&
-                ui.sections.details.authorLabel) || 'Author' }}
-              </th>
-              <td>
-                <a ng-href="mailto:{{assessment.author.userName}}"
-                  >{{assessment.author.name}}</a
-                >
-              </td>
-            </tr>
-            <tr>
-              <th>Assessment Type</th>
-              <td>{{ getAssessmentTypeDisplay(assessment) }}</td>
-            </tr>
-            <tr>
-              <th>
-                {{ (ui.sections && ui.sections.details &&
-                ui.sections.details.scoreLabel) || 'Overall Score' }}
-              </th>
-              <td>{{ getOverallScoreLabel() }}</td>
-            </tr>
-            <tr ng-if="assessment.comment">
-              <th>
-                {{ (ui.sections && ui.sections.details &&
-                ui.sections.details.commentLabel) || 'Comment' }}
-              </th>
-              <td>{{assessment.comment}}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="col-sm-6">
-      <div class="text-center" ng-if="loading">
-        <i class="fa fa-2x fa-refresh fa-spin"></i>&nbsp;&nbsp;{{ (ui.loading &&
-        ui.loading.text) || 'Loading assessment data' }}
+        <button
+          type="button"
+          class="btn btn-danger"
+          ng-click="deleteAssessment(assessment.id)"
+          ng-if="rbac.canDelete"
+        >
+          <i class="fa fa-trash"></i> {{ (ui.actions && ui.actions.delete &&
+          ui.actions.delete.text) || 'Delete' }}
+        </button>
       </div>
     </div>
   </div>
-  <!--/.row-->
+
+  <!-- Assessment Summary Section - Grid layout without table -->
+  <div class="row assessment-summary-section">
+    <div class="col-12">
+      <h2 class="section-heading">Assessment Summary</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-label">
+            {{ (ui.sections && ui.sections.details &&
+            ui.sections.details.createdLabel) || 'Date Created' }}
+          </span>
+          <span class="summary-value">{{formatDate(assessment.created)}}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">
+            {{ (ui.sections && ui.sections.details &&
+            ui.sections.details.authorLabel) || 'Assessment Author' }}
+          </span>
+          <span class="summary-value">
+            <a ng-href="mailto:{{assessment.author.userName}}"
+              >{{assessment.author.name}}</a
+            >
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Assessment Type</span>
+          <span class="summary-value">{{ getAssessmentTypeDisplay(assessment) }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">
+            {{ (ui.sections && ui.sections.details &&
+            ui.sections.details.scoreLabel) || 'Overall Maturity Score' }}
+          </span>
+          <span class="summary-value overall-score">{{ getOverallScoreLabel() }}</span>
+        </div>
+        <div class="summary-item" ng-if="assessment.comment">
+          <span class="summary-label">
+            {{ (ui.sections && ui.sections.details &&
+            ui.sections.details.commentLabel) || 'Comment' }}
+          </span>
+          <span class="summary-value">{{assessment.comment}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <hr ng-if="sectionScores" />
 
-  <!-- Score -->
-  <section class="score" ng-if="sectionScores">
+  <!-- Section Scores - Reformatted for better display -->
+  <section class="section-scores-section" ng-if="sectionScores">
     <h2 class="section-heading">
-      {{ (ui.sections && ui.sections.scoreTitle) || 'Section Scores' }}
+      {{ (ui.sections && ui.sections.scoreTitle) || 'Assessment Section Scores' }}
     </h2>
 
     <div class="row">
-      <div class="col-md-6">
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th
-                  ng-repeat="(sectionName, sectionValues) in assessment.assessment"
-                >
-                  {{sectionName | capitalize}}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td
-                  ng-repeat="(sectionName, sectionValues) in assessment.assessment"
-                  ng-class="{ danger: getSectionScoreLabel(sectionName) == 'Basic', 
-                                                warning: getSectionScoreLabel(sectionName) == 'Standardized', 
-                                                info: getSectionScoreLabel(sectionName) == 'Advanced', 
-                                                success: getSectionScoreLabel(sectionName) == 'Dynamic' }"
-                >
+      <div class="col-12">
+        <div class="section-scores-wrapper">
+          <div class="section-scores-grid">
+            <div 
+              class="section-score-card" 
+              ng-repeat="(sectionName, sectionValues) in assessment.assessment"
+            >
+              <div class="section-score-header">
+                <h4 class="section-name">{{sectionName | capitalize}}</h4>
+              </div>
+              <div class="section-score-body">
+                <div class="section-score-value">
                   {{ getSectionScoreLabel(sectionName) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

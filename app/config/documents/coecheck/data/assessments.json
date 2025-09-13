@@ -3701,5 +3701,369 @@
       "business_acumen": 0
     },
     "id": "7a5dd01f-09af-4636-a3cc-a9987060d6cb"
+  },
+  {
+    "assessment": {
+      "general_purpose_compute_linux": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "general_purpose_compute_windows": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "monitoring": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "infrastructure_services": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "sap": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "azure_virtual_desktop": {
+        "value": 100,
+        "description": "Basic AVD deployment and management",
+        "suggestedActions": [
+          "Configure user profiles and app publishing",
+          "Implement FSLogix profile management",
+          "Set up basic monitoring and troubleshooting"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/fslogix-overview",
+          "https://learn.microsoft.com/en-us/azure/virtual-desktop/publish-apps"
+        ]
+      },
+      "artificial_intelligence": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "analytics": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "core_databases": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "build_apps": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "developer_platform": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "modernize_apps": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "network_security": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "security_copilot": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "defender_for_cloud": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "sentinel": {
+        "name": {},
+        "description": {},
+        "level_0": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      }
+    },
+    "assessmentType": {
+      "id": "azureseskills",
+      "title": "FY26 Azure SE Skills Assessment",
+      "description": "Microsoft FY26 Azure Solutions Engineering Skills Framework assessment covering strategic pillars including compute, infrastructure, specialized workloads, data/AI, application development, and security",
+      "schema": "azureseskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-28T12:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "general_purpose_compute",
+          "title": "General Purpose Compute",
+          "description": "Linux and Windows compute services, virtual machines, and containerization"
+        },
+        {
+          "key": "infrastructure_monitoring",
+          "title": "Infrastructure & Monitoring",
+          "description": "Infrastructure services, monitoring, observability, and operational excellence"
+        },
+        {
+          "key": "specialized_workloads",
+          "title": "Specialized Workloads",
+          "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads"
+        },
+        {
+          "key": "data_ai_services",
+          "title": "Data & AI Services",
+          "description": "Artificial intelligence, analytics platforms, and database services"
+        },
+        {
+          "key": "application_development",
+          "title": "Application Development & Modernization",
+          "description": "App development, developer platform, and application modernization"
+        },
+        {
+          "key": "security_compliance",
+          "title": "Security & Compliance",
+          "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel"
+        }
+      ]
+    },
+    "assessmentTypeId": "azureseskills",
+    "assessmentTitle": "FY26 Azure SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2025-09-12T22:22:51.652Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "general_purpose_compute_linux": 0,
+      "general_purpose_compute_windows": 0,
+      "monitoring": 0,
+      "infrastructure_services": 0,
+      "sap": 0,
+      "azure_virtual_desktop": 0,
+      "artificial_intelligence": 0,
+      "analytics": 0,
+      "core_databases": 0,
+      "build_apps": 0,
+      "developer_platform": 0,
+      "modernize_apps": 0,
+      "network_security": 0,
+      "security_copilot": 0,
+      "defender_for_cloud": 0,
+      "sentinel": 0
+    },
+    "id": "d0e7b90d-713c-435d-b204-cfd70154d79c"
+  },
+  {
+    "assessment": {
+      "azure_application_platform_ai_apps": {
+        "value": 200,
+        "description": "I have hands-on experience building basic applications on Azure App Service and can implement simple Azure Functions with basic AI features",
+        "suggestedActions": [
+          "Build and deploy web apps on Azure App Service",
+          "Create basic Azure Functions for serverless scenarios",
+          "Integrate Azure OpenAI into simple applications"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/app-service/quickstart-dotnetcore",
+          "https://learn.microsoft.com/azure/cognitive-services/openai/chatgpt-quickstart",
+          "https://learn.microsoft.com/azure/architecture/patterns/"
+        ]
+      },
+      "azure_consumed_revenue": {
+        "value": 300,
+        "description": "I can provide customers with detailed cost breakdowns and recommend optimization strategies to increase Azure consumption",
+        "suggestedActions": [
+          "Analyze customer environments for modernization opportunities",
+          "Propose moving legacy applications to Azure PaaS services",
+          "Demonstrate ROI and cost benefits of Azure migration"
+        ],
+        "resources": [
+          "https://customers.microsoft.com/en-us/story/app-modernization-business-value",
+          "https://learn.microsoft.com/devops/plan/modernization-guide",
+          "https://azure.microsoft.com/migration/"
+        ]
+      },
+      "azure_marketplace_partner_solutions": {
+        "value": 200,
+        "description": "I can integrate third-party services from Azure Marketplace into customer applications",
+        "suggestedActions": [
+          "Deploy and configure marketplace solutions like Auth0 or Twilio",
+          "Integrate third-party APIs with Azure Functions and App Services",
+          "Understand marketplace billing and procurement processes"
+        ],
+        "resources": [
+          "https://auth0.com/docs/integrations/azure-marketplace",
+          "https://azure.microsoft.com/features/api-management/partners/",
+          "https://docs.microsoft.com/azure/marketplace/purchase-software-on-appsource"
+        ]
+      },
+      "devops_platform_engineering": {
+        "value": 300,
+        "description": "I can implement comprehensive DevOps solutions for customers and demonstrate advanced pipeline capabilities with AI-assisted development",
+        "suggestedActions": [
+          "Design and implement end-to-end DevOps solutions for customers",
+          "Demonstrate automated deployment processes and IaC benefits",
+          "Show developer productivity improvements using AI tools"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/solutions/devops/",
+          "https://learn.microsoft.com/azure/architecture/example-scenario/devops/devops-dotnet-webapp",
+          "https://azure.microsoft.com/blog/ai-assisting-development-azure"
+        ]
+      },
+      "sales_skills": {
+        "value": 100,
+        "description": "I understand basic sales principles and can communicate technical concepts to business stakeholders",
+        "suggestedActions": [
+          "Learn storytelling techniques for technical sales",
+          "Study Azure pricing models and cost structures",
+          "Practice explaining technical benefits in business terms"
+        ],
+        "resources": [
+          "https://www.youtube.com/watch?v=9M3Rfy7Zdko",
+          "https://azure.microsoft.com/pricing/calculator/",
+          "https://docs.microsoft.com/learn/modules/plan-manage-azure-costs/"
+        ]
+      },
+      "business_acumen": {
+        "value": 100,
+        "description": "I understand basic business concepts and can identify how technology relates to business outcomes",
+        "suggestedActions": [
+          "Study industry cloud adoption trends and use cases",
+          "Learn to identify business pain points suitable for tech solutions",
+          "Understand how different business functions operate"
+        ],
+        "resources": [
+          "https://cloudblogs.microsoft.com/industry-blog/",
+          "https://www.infoworld.com/article/3271978/how-to-identify-business-use-cases-for-new-applications.html",
+          "https://azure.microsoft.com/industries/"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "appseskills",
+      "title": "Apps SE Skills Assessment",
+      "description": "Comprehensive evaluation of App Solutions Engineer skills including Azure services, development practices, and customer engagement capabilities",
+      "schema": "appseskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-08T06:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "azure_app_services",
+          "title": "Azure App Services",
+          "description": "Azure App Service, Functions, and container technologies"
+        },
+        {
+          "key": "development_tools",
+          "title": "Development Tools",
+          "description": "Development frameworks, CI/CD, and debugging tools"
+        },
+        {
+          "key": "customer_engagement",
+          "title": "Customer Engagement",
+          "description": "Customer interaction and solution design skills"
+        },
+        {
+          "key": "business_skills",
+          "title": "Business Skills",
+          "description": "Business acumen and strategic thinking"
+        }
+      ]
+    },
+    "assessmentTypeId": "appseskills",
+    "assessmentTitle": "Apps SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2025-09-12T22:48:18.731Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "azure_application_platform_ai_apps": 0,
+      "azure_consumed_revenue": 0,
+      "azure_marketplace_partner_solutions": 0,
+      "devops_platform_engineering": 0,
+      "sales_skills": 0,
+      "business_acumen": 0
+    },
+    "id": "19b825f3-6584-4731-aa65-cf72bf7e3341"
   }
 ]

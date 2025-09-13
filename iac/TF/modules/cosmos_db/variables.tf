@@ -22,7 +22,16 @@ variable "database_name" {
 variable "containers" {
   description = "List of container names to create"
   type        = list(string)
-  default     = ["Assessments", "Groups", "Schema"]
+  default     = [
+    "Assessments",
+    "Groups", 
+    "Schema",
+    "ui_definitions",
+    "AssessmentTypes",
+    "AssessmentVersions", 
+    "AssessmentInstances",
+    "AssessmentAnalytics"
+  ]
 }
 
 variable "app_managed_identity_principal_id" {

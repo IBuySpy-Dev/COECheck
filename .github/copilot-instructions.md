@@ -20,8 +20,28 @@ COECheck is a **dual-environment Angular.js/Node.js assessment tool** with a **D
 
 **ALL development commands must be run from the `app/` directory, not the repository root.**
 
+**🔥 ABSOLUTE RULE: NEVER launch node server.js from the workspace root!**
+
 ```bash
 cd /path/to/COECheck/app/  # ← Always work from here
+# CORRECT ✅
+node server.js
+
+# WRONG ❌ - Will fail with "Cannot find module" error
+cd /path/to/COECheck/
+node server.js  # This will fail - server.js is in app/ directory
+```
+
+**PowerShell Commands:**
+```powershell
+# ALWAYS use this pattern for server startup:
+Set-Location F:\Git\COECheck\app  # Change to app directory FIRST
+$env:NODE_ENV="production-local"; $env:PORT="3001"; node server.js
+
+# OR use full path specification:
+Push-Location F:\Git\COECheck\app
+$env:NODE_ENV="production-local"; $env:PORT="3001"; node server.js
+Pop-Location
 ```
 
 ## 🔐 CRITICAL SECURITY RULES
@@ -96,10 +116,18 @@ Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Proc
 
 ### Development Setup
 
+**🔥 CRITICAL: Always launch from app/ directory**
+
 ```bash
 cd app/                    # ALWAYS work from app/ directory
 npm ci                     # Install dependencies (preferred over npm install)
 node server.js            # Start development server (NOT npm start)
+```
+
+**PowerShell Example:**
+```powershell
+Set-Location F:\Git\COECheck\app  # CRITICAL: Change to app directory first
+$env:NODE_ENV="production-local"; $env:PORT="3001"; node server.js
 ```
 
 ### Verify Setup
@@ -291,7 +319,7 @@ Controller.$inject = ["$scope", "$http", "$log", "$routeParams", "FactoryName"];
 
 ## ⚠️ Common Gotchas
 
-1. **Working Directory**: Commands must run from `app/` not root
+1. **🔥 CRITICAL - Working Directory**: Commands must run from `app/` not root - **ALWAYS verify directory before launching server**
 2. **NPM Start**: Broken - use `node server.js` directly
 3. **Module Loading**: Controllers auto-register via `public/index.html` script tags
 4. **Mock Data**: Development mode uses `dev-routes.js` with hardcoded responses
@@ -303,7 +331,19 @@ Controller.$inject = ["$scope", "$http", "$log", "$routeParams", "FactoryName"];
    git reset --soft HEAD~1  # Undo last commit, keep changes
    # Remove secrets, update .gitignore, then re-commit
    ```
-8. **Port Already in Use:**
+8. **🔥 DIRECTORY ERROR - "Cannot find module" means wrong directory:**
+
+   ```bash
+   # ❌ WRONG - This will always fail:
+   cd /path/to/COECheck/     # Root directory
+   node server.js            # ERROR: Cannot find module
+
+   # ✅ CORRECT - Always do this:
+   cd /path/to/COECheck/app/ # App directory  
+   node server.js            # Works correctly
+   ```
+
+9. **Port Already in Use:**
 
    ```bash
    # Find and kill process using port 3004
@@ -324,8 +364,8 @@ Controller.$inject = ["$scope", "$http", "$log", "$routeParams", "FactoryName"];
 ## 📚 Useful Commands
 
 ```bash
-# Development (run from app/ directory)
-cd app/ && node server.js  # Start development server
+# Development (🔥 ALWAYS run from app/ directory)
+cd app/ && node server.js  # Start development server - NEVER from root!
 npm test                   # Run all tests (187 tests should pass)
 npm run test:e2e          # Run E2E tests with Playwright (requires server)
 
@@ -343,6 +383,11 @@ npm audit                 # Check for security vulnerabilities
 
 # Azure Deployment
 azd init && azd up         # Deploy to Azure with azd
+
+# 🔥 DIRECTORY DEBUGGING - If you see "Cannot find module" error:
+pwd                       # Check current directory
+cd F:\Git\COECheck\app    # Change to correct directory
+node server.js            # Try again from app/ directory
 ```
 
 ## 🎯 Summary

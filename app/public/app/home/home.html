@@ -1,21 +1,37 @@
 <!-- IMPROVED HOME PAGE LAYOUT -->
 <div class="container-fluid">
-  <!-- Compact Hero Section -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="hero-section-compact">
-        <h1 class="h2 mb-2">{{ui.title}}</h1>
-        <p class="text-muted mb-3">{{ui.description}}</p>
-        <a
-          href="#/assessments/new"
-          class="btn btn-primary"
-          ng-if="rbac.canCreate"
-        >
-          <i class="fa fa-plus me-2"></i> Create New Assessment
-        </a>
+
+  <!-- Loading State -->
+  <div ng-if="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2">{{ ui.loading && ui.loading.text || 'Loading assessment data...' }}</p>
+  </div>
+
+  <!-- Error State -->
+  <div ng-if="error && !loading" class="alert alert-warning">
+    <i class="fa fa-exclamation-triangle"></i> {{ error }}
+  </div>
+
+  <!-- Main Content -->
+  <div ng-if="!loading">
+    <!-- Compact Hero Section -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="hero-section-compact">
+          <h1 class="h2 mb-2">{{ ui.title || 'Assessment Center' }}</h1>
+          <p class="text-muted mb-3">{{ ui.description || 'Welcome to the Multi-Assessment Platform' }}</p>
+          <a
+            href="#/assessments/new"
+            class="btn btn-primary"
+            ng-if="rbac.canCreate"
+          >
+            <i class="fa fa-plus me-2"></i> Create New Assessment
+          </a>
+        </div>
       </div>
     </div>
-  </div>
 
   <!-- Condensed Stats Row - Improved Balance -->
   <div class="row mb-4" ng-if="assessments.length > 0">
@@ -204,6 +220,8 @@
         <p class="text-muted">{{ui.loading.text}}</p>
       </div>
     </div>
+  </div>
+  <!-- End Main Content -->
   </div>
 </div>
 

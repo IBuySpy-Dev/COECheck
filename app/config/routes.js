@@ -41,8 +41,6 @@ module.exports = function (app) {
     app.use("/api/cdn", require("../routes/cdn-test"));
     // Test routes for MSAL and RBAC testing
     app.use("/api/test", require("../routes/test"));
-    // Debug routes for troubleshooting authentication and RBAC
-    app.use("/api/debug", require("../routes/debug"));
 
     // Serve the MSAL test page
     app.get("/test/msal-rbac", function (req, res) {
@@ -98,8 +96,6 @@ module.exports = function (app) {
     app.use("/api/cdn", require("../routes/cdn-test"));
     // Test routes for MSAL and RBAC testing
     app.use("/api/test", require("../routes/test"));
-    // Debug routes for troubleshooting authentication and RBAC
-    app.use("/api/debug", require("../routes/debug"));
 
     // Serve the MSAL test page
     app.get("/test/msal-rbac", function (req, res) {

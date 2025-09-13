@@ -1,21 +1,27 @@
-// Load Environment Variables from .env file
+// Load Environment Variables from .env file based on NODE_ENV
 const path = require('path');
 const fs = require('fs');
 
-// Check if .env file exists
-const envPath = path.resolve(__dirname, '.env');
+// Determine which .env file to load based on NODE_ENV
+const nodeEnv = process.env.NODE_ENV || 'development';
+let envFileName = '.env';
+if (nodeEnv !== 'development') {
+    envFileName = `.env.${nodeEnv}`;
+}
+
+// Check if environment-specific .env file exists
+const envPath = path.resolve(__dirname, envFileName);
 if (fs.existsSync(envPath)) {
     console.log(`Loading environment variables from ${envPath}`);
     require('dotenv').config({ path: envPath });
 } else {
-    console.warn(`Warning: .env file not found at ${envPath}`);
-    // Try to load from parent directory
-    const parentEnvPath = path.resolve(__dirname, '../.env');
-    if (fs.existsSync(parentEnvPath)) {
-        console.log(`Loading environment variables from ${parentEnvPath}`);
-        require('dotenv').config({ path: parentEnvPath });
+    // Fallback to generic .env
+    const fallbackEnvPath = path.resolve(__dirname, '.env');
+    if (fs.existsSync(fallbackEnvPath)) {
+        console.log(`Fallback: Loading environment variables from ${fallbackEnvPath}`);
+        require('dotenv').config({ path: fallbackEnvPath });
     } else {
-        console.warn(`Warning: .env file not found at ${parentEnvPath} either`);
+        console.warn(`Warning: No .env file found (tried ${envPath} and ${fallbackEnvPath})`);
     }
 }
 
