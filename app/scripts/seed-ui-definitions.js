@@ -15,11 +15,11 @@ async function seedUIDefinitions() {
             },
             {
                 id: 'topnav',
-                filePath: '../config/documents/topnav-ui.json'
+                filePath: '../config/documents/fallback-ui/topnav-ui.json'
             },
             {
                 id: 'new-assessment',
-                filePath: '../config/documents/new-assessment-ui.json'
+                filePath: '../config/documents/fallback-ui/new-assessment-ui.json'
             }
         ];
 

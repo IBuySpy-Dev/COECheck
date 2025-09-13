@@ -84,7 +84,7 @@ function getDynamicUIPaths(pageKey) {
   // Add common/shared UI files
   basePaths.push(
     path.join(__dirname, 'assessment-common/ui'),
-    path.join(__dirname, 'documents'), // For backwards compatibility
+    path.join(__dirname, 'documents/fallback-ui'), // Organized fallback UI definitions
     path.join(__dirname, '../public/app', pageKey) // Legacy support
   );
 
