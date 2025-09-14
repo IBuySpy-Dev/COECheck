@@ -29,12 +29,12 @@
           ng-click="sendEmail(getAssessmentTypeDisplay(assessment), shareUrl)"
           ng-if="rbac.canExport"
         >
-          <i class="glyphicon glyphicon-envelope"></i> {{ (ui.actions &&
+          <i class="fa fa-envelope"></i> {{ (ui.actions &&
           ui.actions.email && ui.actions.email.text) || 'Email' }}
         </a>
 
         <button type="button" class="btn btn-default me-2" ng-click="printPage()">
-          <i class="glyphicon glyphicon-print"></i> {{ (ui.actions &&
+          <i class="fa fa-print"></i> {{ (ui.actions &&
           ui.actions.print && ui.actions.print.text) || 'Print' }}
         </button>
 

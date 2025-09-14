@@ -32,6 +32,7 @@
 
 // Glyphicons mapped to Font Awesome 6 (subset actually used)
 .glyphicon { font-family: "Font Awesome 6 Free"; font-weight: 900; line-height: 1; }
+// (All glyphicons migrated to Font Awesome classes; retain definitions temporarily in case of cached markup.)
 .glyphicon-envelope:before { content: "\f0e0"; }
 .glyphicon-print:before { content: "\f02f"; }
 .glyphicon-info-sign:before { content: "\f05a"; }

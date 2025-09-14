@@ -26,14 +26,14 @@
         <!-- Available Assessments Section -->
         <div class="row">
             <div class="col-md-12">
-                <div class="panel panel-primary">
-                    <div class="panel-heading">
-                        <h3 class="panel-title">
-                            <i class="fa fa-clipboard-list"></i> 
+                <div class="card card-section card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fa fa-clipboard-list"></i>
                             {{ ui.sections.available.title || 'Available Assessments' }}
                         </h3>
                     </div>
-                    <div class="panel-body">
+                    <div class="card-body">
                         <p>{{ ui.sections.available.description || 'Start a new assessment to evaluate different aspects of your organization' }}</p>
                         
                         <div ng-show="availableAssessments.length === 0" class="text-center text-muted">
@@ -91,14 +91,14 @@
         <!-- In Progress Assessments -->
         <div class="row" ng-show="inProgressAssessments.length > 0">
             <div class="col-md-12">
-                <div class="panel panel-warning">
-                    <div class="panel-heading">
-                        <h3 class="panel-title">
-                            <i class="fa fa-clock-o"></i> 
+                <div class="card card-section card-warning" ng-show="inProgressAssessments.length > 0">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fa fa-clock-o"></i>
                             {{ ui.sections.inProgress.title || 'In Progress' }}
                         </h3>
                     </div>
-                    <div class="panel-body">
+                    <div class="card-body">
                         <p>{{ ui.sections.inProgress.description || 'Continue working on assessments you\'ve started' }}</p>
                         
                         <div class="table-responsive">
@@ -151,14 +151,14 @@
         <!-- Completed Assessments -->
         <div class="row" ng-show="completedAssessments.length > 0">
             <div class="col-md-12">
-                <div class="panel panel-success">
-                    <div class="panel-heading">
-                        <h3 class="panel-title">
-                            <i class="fa fa-check-circle"></i> 
+                <div class="card card-section card-success" ng-show="completedAssessments.length > 0">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fa fa-check-circle"></i>
                             {{ ui.sections.completed.title || 'Completed Assessments' }}
                         </h3>
                     </div>
-                    <div class="panel-body">
+                    <div class="card-body">
                         <p>{{ ui.sections.completed.description || 'Review your completed assessments and track progress over time' }}</p>
                         
                         <div class="table-responsive">
@@ -210,100 +210,4 @@
     </div>
 </div>
 
-<style>
-.assessment-card {
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    background: white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    transition: transform 0.2s ease;
-}
-
-.assessment-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-}
-
-.assessment-header {
-    padding: 15px;
-    border-left: 4px solid #007cba;
-    display: flex;
-    align-items: center;
-}
-
-.assessment-icon {
-    margin-right: 15px;
-    font-size: 24px;
-    color: #007cba;
-}
-
-.assessment-info h4 {
-    margin: 0;
-    color: #333;
-}
-
-.assessment-category {
-    font-size: 12px;
-    color: #666;
-    font-weight: bold;
-}
-
-.assessment-body {
-    padding: 15px;
-}
-
-.assessment-meta {
-    margin: 10px 0;
-}
-
-.meta-item {
-    display: inline-block;
-    margin-right: 15px;
-    color: #666;
-    font-size: 14px;
-}
-
-.meta-item i {
-    margin-right: 5px;
-}
-
-.assessment-tags {
-    margin: 10px 0;
-}
-
-.tag {
-    display: inline-block;
-    background: #f5f5f5;
-    color: #666;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 12px;
-    margin-right: 5px;
-    margin-bottom: 5px;
-}
-
-.assessment-footer {
-    padding: 15px;
-    border-top: 1px solid #eee;
-}
-
-.score-bar {
-    width: 100px;
-    height: 8px;
-    background: #f5f5f5;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-top: 5px;
-}
-
-.score-fill {
-    height: 100%;
-    background: linear-gradient(to right, #d9534f, #f0ad4e, #5cb85c);
-    transition: width 0.3s ease;
-}
-
-.btn-group .btn {
-    margin-right: 2px;
-}
-</style>
+<!-- Styles moved to SCSS (dashboard.scss) -->
