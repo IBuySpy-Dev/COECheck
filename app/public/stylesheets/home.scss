@@ -1,8 +1,8 @@
 // Home page styles - extracted from inline styles for better maintainability
 
 .hero-section {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: var(--primary-color);
+  color: #fff;
   padding: 80px 0;
   margin-bottom: 40px;
 }
@@ -57,11 +57,7 @@
   transform: translateY(-5px);
 }
 
-.stat-icon {
-  font-size: 3rem;
-  color: #667eea;
-  margin-bottom: 20px;
-}
+.stat-icon { font-size: 3rem; color: var(--primary-color); margin-bottom: 20px; }
 
 .stat-content h3 {
   font-size: 2.5rem;
@@ -90,13 +86,13 @@
 }
 
 .assessment-type-card {
-  background: white;
+  background: #fff;
   border-radius: 10px;
   padding: 30px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
   margin-bottom: 30px;
-  border-left: 4px solid #667eea;
+  border-left: 4px solid var(--primary-color);
 }
 
 .assessment-type-card:hover {
@@ -110,11 +106,7 @@
   margin-bottom: 20px;
 }
 
-.type-icon {
-  font-size: 2rem;
-  color: #667eea;
-  margin-right: 15px;
-}
+.type-icon { font-size: 2rem; color: var(--primary-color); margin-right: 15px; }
 
 .type-header h4 {
   margin: 0;
@@ -125,7 +117,7 @@
 .type-count {
   font-size: 1.2rem;
   font-weight: bold;
-  color: #667eea;
+  color: var(--primary-color);
   margin-bottom: 10px;
 }
 
@@ -271,7 +263,7 @@
 
 .assessment-type-card-carousel {
   flex: 0 0 calc(25% - 15px);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-color);
   border-radius: var(--border-radius-lg);
   padding: 30px 20px;
   color: white;

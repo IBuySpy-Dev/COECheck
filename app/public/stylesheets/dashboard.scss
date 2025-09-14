@@ -1,31 +1,32 @@
 // Assessment Dashboard specific styles (migrated from inline <style>)
 .assessment-card {
-  border: 1px solid var(--color-border-light, #ddd);
+  border: 1px solid var(--color-border-light);
   border-radius: 8px;
   margin-bottom: 20px;
   background: #ffffff;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.06);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  &:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+  &:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
 }
 .assessment-header {
   padding: 15px;
-  border-left: 4px solid var(--color-light-blue, #007cba);
+  border-left: 4px solid var(--primary-color);
   display: flex;
   align-items: center;
+  background: var(--light-color);
 }
-.assessment-icon { margin-right: 15px; font-size: 24px; color: var(--color-light-blue, #007cba); }
-.assessment-info h4 { margin: 0; color: var(--color-text-strong, #333); }
-.assessment-category { font-size: 12px; color: var(--color-text-muted, #666); font-weight: 600; }
+.assessment-icon { margin-right: 15px; font-size: 24px; color: var(--primary-color); }
+.assessment-info h4 { margin: 0; color: var(--color-text-strong); }
+.assessment-category { font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
 .assessment-body { padding: 15px; }
 .assessment-meta { margin: 10px 0; }
-.meta-item { display: inline-block; margin-right: 15px; color: var(--color-text-muted, #666); font-size: 14px; }
+.meta-item { display: inline-block; margin-right: 15px; color: var(--color-text-muted); font-size: 14px; }
 .meta-item i { margin-right: 5px; }
 .assessment-tags { margin: 10px 0; }
-.tag { display: inline-block; background: #f5f5f5; color: #666; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin: 0 5px 5px 0; }
-.assessment-footer { padding: 15px; border-top: 1px solid #eee; }
-.score-bar { width: 100px; height: 8px; background: #f5f5f5; border-radius: 4px; overflow: hidden; margin-top: 5px; }
-.score-fill { height: 100%; background: linear-gradient(to right, #d9534f, #f0ad4e, #5cb85c); transition: width 0.3s ease; }
+.tag { display: inline-block; background: var(--color-neutral-50); color: var(--color-text-muted); padding: 2px 8px; border-radius: 12px; font-size: 12px; margin: 0 5px 5px 0; }
+.assessment-footer { padding: 15px; border-top: 1px solid var(--color-border-light); }
+.score-bar { width: 100px; height: 8px; background: var(--color-neutral-50); border-radius: 4px; overflow: hidden; margin-top: 5px; }
+.score-fill { height: 100%; background: linear-gradient(to right, var(--danger-color), var(--warning-color), var(--success-color)); transition: width 0.3s ease; }
 
 // Card section variants replacing panel-* colors
 .card-section { margin-bottom: 1.5rem; }

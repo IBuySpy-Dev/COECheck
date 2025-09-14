@@ -6,7 +6,7 @@
   left: 0;
   height: 100vh;
   width: 280px;
-  background: linear-gradient(180deg, var(--color-deep-red) 0%, var(--color-warm-brown) 100%);
+  background: var(--primary-dark);
   color: #ffffff;
   z-index: 1050;
   overflow-y: auto;
@@ -354,14 +354,14 @@
 
 .sidebar-login {
   .btn-primary {
-    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  background: var(--primary-color);
     border: none;
     padding: 0.75rem 1rem;
     font-weight: 500;
     transition: all 0.2s ease;
     
     &:hover {
-      background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+  background: var(--primary-dark);
       transform: translateY(-1px);
       box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
     }
