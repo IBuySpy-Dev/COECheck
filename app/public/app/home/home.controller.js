@@ -40,6 +40,7 @@
     $scope.loading = true;
     $scope.error = null;
     $scope.assessments = [];
+  $scope.availableAssessments = [];
     $scope.rbac = {}; // Expose RBAC info to view
 
     // Carousel control variables
@@ -126,6 +127,7 @@
             "HomeController - About to call loadAssessments (after auth ready)"
           );
           loadAssessments();
+          loadAvailableAssessmentTypes();
         })
         .catch(function (error) {
           console.error(
@@ -146,6 +148,7 @@
           // Continue with content loading despite auth error (fallback mode)
           fetchUiDefinition();
           loadAssessments();
+          loadAvailableAssessmentTypes();
         });
     }
 
@@ -263,6 +266,18 @@
         });
     }
 
+    // Load published assessment types (moved from dashboard)
+    function loadAvailableAssessmentTypes() {
+      $http.get('/api/assessment-types?status=published')
+        .then(function(response){
+          $scope.availableAssessments = response.data;
+          console.log('HomeController: available assessment types loaded', $scope.availableAssessments);
+        })
+        .catch(function(err){
+          console.error('HomeController: failed loading available assessment types', err);
+        });
+    }
+
     function loadAssessments() {
       console.log("HomeController - Loading assessments");
       console.log("HomeController - DEBUG: Checking MSAL service state...");
@@ -374,6 +389,85 @@
       } else {
         $location.path("/assessments/" + assessmentId);
       }
+    };
+
+    // Start a new assessment instance from Available Assessments (moved from dashboard)
+    // Added after relocating Available Assessments section to Home page – replicates and hardens logic from assessment-dashboard.controller.js
+    $scope.startAssessment = function (assessmentType) {
+      if (!assessmentType) {
+        console.error("HomeController.startAssessment: no assessmentType provided");
+        alert("Unable to start assessment: missing assessment type");
+        return;
+      }
+
+      if ($scope.rbac && $scope.rbac.canCreate === false) {
+        alert("You do not have permission to create assessments.");
+        return;
+      }
+
+      // Support multiple possible field names to be resilient across dev/prod payload shapes
+      var key =
+        assessmentType.assessmentTypeKey ||
+        assessmentType.typeKey ||
+        assessmentType.key ||
+        assessmentType.id;
+      var version =
+        assessmentType.assessmentVersion || assessmentType.version || null;
+
+      if (!key) {
+        console.error(
+          "HomeController.startAssessment: could not resolve assessment type key from object",
+          assessmentType
+        );
+        alert(
+          ($scope.ui &&
+            $scope.ui.messages &&
+            $scope.ui.messages.alerts &&
+            $scope.ui.messages.alerts.errors &&
+            $scope.ui.messages.alerts.errors.start_assessment_failed) ||
+            "Failed to start assessment. Please try again."
+        );
+        return;
+      }
+
+      var requestData = { assessmentTypeKey: key };
+      if (version) requestData.assessmentVersion = version;
+
+      console.log("HomeController.startAssessment: creating instance", requestData);
+
+      $http
+        .post("/api/assessment-instances", requestData)
+        .then(function (response) {
+          var instance = (response.data && response.data.instance) || response.data;
+          if (!instance || !instance.id) {
+            console.error(
+              "HomeController.startAssessment: unexpected response shape",
+              response.data
+            );
+            alert(
+              ($scope.ui &&
+                $scope.ui.messages &&
+                $scope.ui.messages.alerts &&
+                $scope.ui.messages.alerts.errors &&
+                $scope.ui.messages.alerts.errors.start_assessment_failed) ||
+                "Failed to start assessment. Please try again."
+            );
+            return;
+          }
+          console.log("HomeController.startAssessment: navigating to instance", instance.id);
+          $location.path("/assessments/" + instance.id);
+        })
+        .catch(function (error) {
+          console.error("HomeController.startAssessment: error creating instance", error);
+          alert(
+            ($scope.ui &&
+              $scope.ui.messages &&
+              $scope.ui.messages.alerts &&
+              $scope.ui.messages.alerts.errors &&
+              $scope.ui.messages.alerts.errors.start_assessment_failed) ||
+              "Failed to start assessment. Please try again."
+          );
+        });
     };
 
     // Date formatting function

@@ -41,7 +41,7 @@
             function fetchUiDefinition() {
                 console.log('NewAssessmentController - Fetching UI definition from API');
                 $scope.loading = true;
-                
+                //TODO: Should not use fetch
                 Promise.all([
                     fetch("/api/ui/messages-common").then(response => response.json()),
                     fetch("/api/ui/branding-common").then(response => response.json()),
@@ -57,6 +57,7 @@
                         pageHeader: responses[3],
                         newAssessment: responses[4]
                     };
+                    // Removed legacy fallback level headers injection (canonical UI now defines these)                    
                     $scope.loading = false;
                     $scope.error = null;
                     $scope.$apply();
@@ -65,37 +66,7 @@
                     console.error('NewAssessmentController - Failed to fetch UI definition:', error);
                     $scope.error = 'Failed to load content';
                     $scope.loading = false;
-                    
-                    // Comprehensive fallback data
-                    $scope.ui = {
-                        messages: {
-                            alerts: {
-                                info: { coming_soon: "Coming Soon" }
-                            }
-                        },
-                        branding: { title: "COECheck" },
-                        table: { headers: { actions: "Actions" } },
-                        pageHeader: { title: "New Assessment" },
-                        newAssessment: {
-                            title: 'Create a New Assessment',
-                            titleWithGroup: 'Creating a New Assessment for {group}',
-                            description: 'Complete this assessment to evaluate your organization\'s readiness',
-                            groupSelection: {
-                                title: 'Select a Group',
-                                placeholder: 'Type to search for groups...',
-                                helpText: 'Choose the group this assessment is for'
-                            },
-                            navigation: {
-                                backText: 'Back',
-                                nextText: 'Next',
-                                submitText: 'Submit Assessment'
-                            },
-                            loading: {
-                                groups: 'Loading groups...',
-                                schema: 'Loading assessment schema...'
-                            }
-                        }
-                    };
+                    // Removed comprehensive fallback UI assignment; rely on canonical config/documents definitions only
                     $scope.$apply();
                 });
             }
@@ -271,6 +242,11 @@
 
             $scope.selectAssessmentType = function (assessmentType) {
                 console.log('selectAssessmentType called with:', assessmentType);
+                // If already selected, allow toggle collapse/expand without reloading
+                if($scope.newAssessment.assessmentType && $scope.newAssessment.assessmentType.id === assessmentType.id){
+                    $scope.assessmentTypeGridCollapsed = true; // collapse after confirming selection
+                    return; // no change
+                }
                 
                 // Check if user has already made selections and warn before switching
                 if ($scope.newAssessment.assessmentType && 
@@ -313,6 +289,8 @@
                 $scope.newAssessment.assessmentType = assessmentType;
                 $scope.newAssessment.assessmentTypeId = assessmentType.id;
                 $scope.newAssessment.assessmentTitle = assessmentType.title;
+                // Collapse grid after selection for cleaner workspace
+                $scope.assessmentTypeGridCollapsed = true;
                 
                 // Reset assessment data when switching types
                 $scope.newAssessment.assessment = {};
@@ -359,7 +337,7 @@
                 }
                 return false;
             };
-
+            //TODO: Remove groups
             $scope.selectGroup = function (group) {
                 // Backward compatibility - redirect to assessment type selection
                 console.log('selectGroup called (deprecated) with:', group);
@@ -375,12 +353,17 @@
                 alert(comingSoonMessage);
             };
 
+            // Reopen assessment type grid to switch type
+            $scope.reopenAssessmentTypeGrid = function(){
+                $scope.assessmentTypeGridCollapsed = false;
+            };
+
             $scope.$watch('groupTypeahead', function (val) {
                 if (val === "") {
                     setupNewAssessmentObject();
                 }
             });
-
+            //TODO: remove gprups
             $scope.openNewGroupModal = function () {
 
                 var modalInstance = BootstrapModal.open({

@@ -133,6 +133,7 @@
                     $log.info('New assessment instance created:', instance);
                     
                     // Navigate to assessment
+                    //TODO: This is not correct. It should open a new assessment
                     $location.path('/assessments/' + instance.id);
                 })
                 .catch(function(error) {

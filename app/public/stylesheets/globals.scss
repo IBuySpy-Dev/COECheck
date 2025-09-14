@@ -9,7 +9,9 @@
   --color-primary-300: #6bb6cd; // previous primary-dark
   --color-primary-500: #1892c3; // new base primary
   --color-primary-600: #127aa3;
-  --color-primary-700: #0d5f7d;
+    --color-primary-700: #0d5f7d; // existing primary-dark
+    /* Unified gradient token so navbar & sidebar remain in sync */
+    --brand-gradient: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
   --color-accent: #ffb347; // unified warm accent (replaces warm-brown + warning)
   --color-accent-dark: #e2942d;
   --color-success: #30b28a; // unified success
@@ -75,9 +77,9 @@
 /*#region Modern Navigation Styling */
 /* Modern Navigation Bar */
 .modern-navbar {
-  background: var(--primary-color);
-  box-shadow: var(--shadow-lg);
-  padding: 0.75rem 0;
+  background: var(--brand-gradient);
+  box-shadow: var(--shadow-md);
+  padding: 0.6rem 0; // slightly tighter vertical rhythm to align with sidebar header
   border: none;
   position: sticky;
   top: 0;
@@ -86,11 +88,25 @@
 
 /* Navigation Layout Fix - Include Space for Sidebar Toggle */
 .modern-navbar .container-fluid {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: flex-end; // push all nav items to right
+  gap: 0.75rem;
+  padding: 0 1rem 0 0.75rem; // slight extra right padding for balance
+  max-width: 100%; // ensure full-bleed width
 }
+
+// Ensure collapse wrapper stretches and content snaps right
+.modern-navbar .navbar-collapse {
+  display: flex !important;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: 1.25rem;
+}
+
+// Refine spacing between help/admin and user menu cluster
+.modern-navbar .navbar-nav-wrapper { gap: 1.5rem; }
 
 /* Enhanced Brand - Flexible Layout */
 .modern-brand {
@@ -132,43 +148,7 @@
   font-weight: var(--font-weight-normal);
 }
 
-/* Sidebar Open Button - Hamburger Menu in Top Nav */
-.sidebar-open-btn {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border: 2px solid rgba(255, 255, 255, 0.2) !important;
-  color: #ffffff !important;
-  font-size: 1.4rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: var(--border-radius);
-  transition: all var(--transition-fast);
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px; // Ensure minimum touch target
-  min-height: 44px;
-  
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.2) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.4) !important;
-    transform: scale(1.05);
-  }
-  
-  &:focus {
-    box-shadow: 0 0 0 0.3rem rgba(255, 255, 255, 0.3) !important;
-    outline: 0 !important;
-    border-color: white !important;
-  }
-
-  &:active {
-    background-color: rgba(255, 255, 255, 0.3) !important;
-    transform: scale(0.95);
-  }
-
-  i {
-    font-size: 1.2rem;
-  }
-}
+/* Sidebar hamburger removed; styles deleted to prevent accidental reappearance */
 
 /* Modern Toggle Button */
 .modern-toggler {
@@ -192,17 +172,9 @@
 }
 
 /* Navigation Layout Wrappers */
-.navbar-nav-wrapper {
-  display: flex;
-  align-items: center;
-  justify-self: center;
-}
+.navbar-nav-wrapper { display: flex; align-items: center; }
 
-.navbar-user-wrapper {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-}
+.navbar-user-wrapper { display: flex; align-items: center; }
 
 /* Navigation Links */
 .main-nav,
@@ -247,19 +219,19 @@
 }
 
 .user-profile-link {
-  color: white !important;
-  padding: 0.5rem 1rem !important;
+  color: #fff !important;
+  padding: 0.45rem 0.95rem !important;
   border-radius: 2rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   display: flex !important;
   align-items: center;
   text-decoration: none;
   transition: all 0.3s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: white !important;
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff !important;
     transform: translateY(-1px);
   }
 }
@@ -516,6 +488,15 @@ ol {
 }
 /*#endregion*/
 
+/* Dashboard Assessment Card Utilities */
+.assessment-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.assessment-card .assessment-body { flex-grow: 1; }
+.assessment-card .assessment-header.has-primary-border { border-left: 4px solid var(--primary-color); }
+
 /*#region Section Styles */
 .section-heading {
   text-transform: capitalize;
@@ -695,11 +676,7 @@ ol {
 
 // Modern navbar styling
 .modern-navbar {
-  background: linear-gradient(
-    135deg,
-    var(--primary-color) 0%,
-    var(--primary-dark) 100%
-  );
+  background: var(--brand-gradient);
   box-shadow: var(--shadow-md);
   border: none;
 
@@ -720,7 +697,13 @@ ol {
 
       &:hover,
       &:focus {
-        color: white;
+        color: #fff;
+      }
+
+      &.active {
+        color: #fff;
+        font-weight: var(--font-weight-semibold);
+        position: relative;
       }
     }
   }
@@ -928,7 +911,7 @@ ol {
     var(--color-light-blue) 0%,
     var(--color-mint-green) 100%
   );
-  color: white;
+  color: gray;
   padding: 32px;
   border-radius: 12px;
   margin-bottom: 32px;
