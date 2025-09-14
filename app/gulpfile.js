@@ -38,7 +38,6 @@ const paths = {
     ],
   },
   stylesheets: "./public/stylesheets/**/*",
-  images: "./public/images/**/*",
 };
 
 // Legacy CSS artifacts to purge (were removed from source control)
@@ -95,12 +94,9 @@ function cleanLegacyCss(done) {
   done();
 }
 
-// Copy images (no optimization to avoid vulnerable dependencies)
-function copyImages() {
-  const imgDst = "./public/images";
-
-  return gulp.src(paths.images).pipe(gulp.dest(imgDst));
-}
+// (Removed) Image copy task was redundant (source == destination). Images live directly under public/images.
+// If in future you introduce an optimization or a different source folder (e.g., public/assets-images),
+// reintroduce a dedicated task that writes to public/images.
 
 // Build vendor JS files
 function buildVendorJS() {
@@ -140,13 +136,13 @@ const scripts = buildJS; // Remove lint from default build
 const vendors = gulp.parallel(buildVendorJS, buildVendorCSS);
 const build = gulp.series(
   cleanLegacyCss,
-  gulp.parallel(copyImages, sassTask, scripts, vendors)
+  gulp.parallel(sassTask, scripts, vendors)
 );
 
 exports.scripts = scripts;
 exports.vendors = vendors;
 exports.sass = sassTask;
 exports.cleanCss = cleanLegacyCss;
-exports.images = copyImages;
+// images task intentionally omitted (see note above)
 exports.watch = watchFiles;
 exports.default = build;
