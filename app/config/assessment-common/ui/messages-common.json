@@ -1,0 +1,88 @@
+{
+  "alerts": {
+    "permission_denied": {
+      "share_data": "You do not have permission to share assessment data.",
+      "delete_assessment": "You do not have permission to delete assessments.",
+      "access_denied": "Access denied. You do not have the required permissions to access this page. Please contact your administrator.",
+      "admin_required": "This action requires administrator privileges."
+    },
+    "errors": {
+      "delete_failed": "Failed to delete assessment.",
+      "load_failed": "Failed to load data. Please refresh the page.",
+      "save_failed": "Failed to save changes. Please try again.",
+      "network_error": "Network error. Please check your connection and try again.",
+      "server_error": "Server error. Please try again later.",
+      "validation_error": "Please check your input and try again.",
+      "publish_failed": "Failed to publish assessment type",
+      "start_assessment_failed": "Failed to start assessment. Please try again.",
+      "user_switch_failed": "❌ Failed to switch user: {error}",
+      "admin_permission_denied": "You do not have permission to access the admin panel. Admin role required.",
+      "security_init_failed": "Failed to initialize security. Please try again."
+    },
+    "success": {
+      "delete_success": "Item deleted successfully.",
+      "save_success": "Changes saved successfully.",
+      "publish_success": "Published successfully.",
+      "published": "Assessment type published successfully",
+      "archive_success": "Archived successfully.",
+      "user_switch_success": "✅ Switched to {userType} user successfully!"
+    },
+    "info": {
+      "already_published": "Assessment type is already published",
+      "coming_soon": "Coming Soon"
+    }
+  },
+  "confirmations": {
+    "delete_assessment": "Delete this assessment? This cannot be undone.",
+    "delete_assessment_dashboard": "Are you sure you want to delete this assessment?",
+    "delete_item": "Are you sure you would like to delete this item?",
+    "unsaved_changes": "You have unsaved changes. Are you sure you want to leave?",
+    "publish_item": "Are you sure you want to publish this item?",
+    "publish_assessment_type": "Are you sure you want to publish this assessment type? Once published, it will be available to all users.",
+    "archive_item": "Are you sure you want to archive this item?"
+  },
+  "loading": {
+    "default": "Loading...",
+    "assessments": "Loading assessments...",
+    "admin_data": "Loading administration data...",
+    "saving": "Saving...",
+    "deleting": "Deleting...",
+    "publishing": "Publishing...",
+    "processing": "Processing..."
+  },
+  "placeholders": {
+    "search": "Search...",
+    "name": "Enter your name",
+    "email": "Enter your email address",
+    "select": "Please select an option"
+  },
+  "buttons": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "create": "Create",
+    "publish": "Publish",
+    "archive": "Archive",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "login": "Login",
+    "logout": "Logout",
+    "help": "Help"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "published": "Published",
+    "draft": "Draft",
+    "archived": "Archived",
+    "completed": "Completed",
+    "in_progress": "In Progress",
+    "not_started": "Not Started"
+  },
+  "debug": {
+    "rbac_summary_title": "🔍 RBAC Debug Summary:"
+  }
+}

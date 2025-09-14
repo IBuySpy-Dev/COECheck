@@ -197,9 +197,16 @@
     "archiveConfirm": "Are you sure you want to archive this assessment type? It will no longer be available to users.",
     "deleteConfirm": "Are you sure you want to delete this assessment type? This action cannot be undone.",
     "publishSuccess": "Assessment type published successfully",
-    "archiveSuccess": "Assessment type archived successfully",
+    "archiveSuccess": "Assessment type archived successfully", 
     "deleteSuccess": "Assessment type deleted successfully",
-    "duplicateSuccess": "Assessment type duplicated successfully"
+    "duplicateSuccess": "Assessment type duplicated successfully",
+    "alreadyPublished": "Assessment type is already published",
+    "publishFailed": "Failed to publish assessment type",
+    "archiveFailed": "Failed to archive assessment type",
+    "deleteFailed": "Failed to delete assessment type",
+    "loadFailed": "Failed to load assessment types",
+    "saveFailed": "Failed to save changes",
+    "validationError": "Please correct the errors and try again"
   },
   "help": {
     "title": "Assessment Types Management Help",

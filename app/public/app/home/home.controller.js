@@ -151,14 +151,19 @@
       console.log("HomeController - Making HTTP GET request to /api/ui/home");
       $scope.loading = true;
 
-      $http
-        .get("/api/ui/home")
-        .then(function (response) {
-          console.log(
-            "HomeController - UI API response received:",
-            response.data
-          );
-          $scope.ui = response.data;
+      // Load multiple UI definition files including common ones
+      Promise.all([
+        $http.get("/api/ui/home"),
+        $http.get("/api/ui/messages-common"),
+        $http.get("/api/ui/branding-common"),
+        $http.get("/api/ui/table-common")
+      ])
+        .then(function (responses) {
+          console.log("HomeController - UI API responses received");
+          $scope.ui = responses[0].data;
+          $scope.ui.messages = responses[1].data;
+          $scope.ui.branding = responses[2].data;
+          $scope.ui.table = responses[3].data;
           $scope.loading = false;
           $scope.error = null;
         })
@@ -170,12 +175,39 @@
           $scope.error = "Failed to load content";
           $scope.loading = false;
 
-          // Fallback UI data
+          // Comprehensive fallback UI data including common messages
           $scope.ui = {
             title: "Assessment Center",
             description: "Welcome to the Multi-Assessment Platform",
             instructions:
               "Choose from multiple assessment types including COE, GitHub Skills, and DevOps assessments",
+            messages: {
+              alerts: {
+                errors: {
+                  delete_failed: "Failed to delete assessment.",
+                  load_failed: "Failed to load data. Please refresh the page."
+                }
+              },
+              confirmations: {
+                delete_assessment: "Delete this assessment? This cannot be undone."
+              },
+              loading: {
+                default: "Loading...",
+                assessments: "Loading assessments..."
+              }
+            },
+            branding: {
+              page_titles: {
+                home: "Assessment Center"
+              },
+              table_headers: {
+                assessment: "Assessment",
+                type: "Type",
+                date: "Date",
+                score: "Score",
+                actions: "Actions"
+              }
+            },
             table: {
               title: "Your Assessments",
               columns: [
@@ -543,7 +575,12 @@
     $scope.deleteAssessment = function (assessment) {
       // RBAC is checked in template and here for defense in depth
       if (!assessment || !assessment.id) return;
-      if (confirm("Delete this assessment? This cannot be undone.")) {
+      
+      var confirmMessage = ($scope.ui.messages && $scope.ui.messages.confirmations) 
+        ? $scope.ui.messages.confirmations.delete_assessment
+        : "Delete this assessment? This cannot be undone.";
+        
+      if (confirm(confirmMessage)) {
         AssessmentFactory.deleteAssessment(assessment.id)
           .then(function () {
             // remove locally
@@ -553,7 +590,10 @@
           })
           .catch(function (err) {
             console.error("Failed to delete assessment", err);
-            alert("Failed to delete assessment.");
+            var errorMessage = ($scope.ui.messages && $scope.ui.messages.alerts && $scope.ui.messages.alerts.errors) 
+              ? $scope.ui.messages.alerts.errors.delete_failed
+              : "Failed to delete assessment.";
+            alert(errorMessage);
           });
       }
     };

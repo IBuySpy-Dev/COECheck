@@ -1,5 +1,5 @@
 {
-  "extends": ["common/ui/page-header.json"],
+  "extends": ["common/ui/page-header-common.json"],
   "title": "Assessment Dashboard",
   "description": "Discover and take assessments to evaluate your organization's maturity",
   
@@ -117,7 +117,14 @@
     "deleteSuccess": "Assessment deleted successfully",
     "deleteError": "Failed to delete assessment. Please try again.",
     "loadError": "Failed to load assessments. Please refresh the page.",
-    "startError": "Failed to start assessment. Please try again."
+    "startError": "Failed to start assessment. Please try again.",
+    "permissionDenied": "You do not have permission to perform this action.",
+    "accessDenied": "Access denied. Please contact your administrator.",
+    "networkError": "Network error. Please check your connection and try again.",
+    "serverError": "Server error. Please try again later.",
+    "noAssessments": "No assessments found. Create your first assessment to get started.",
+    "loadingAssessments": "Loading assessments...",
+    "processingRequest": "Processing your request..."
   },
   
   "formatting": {

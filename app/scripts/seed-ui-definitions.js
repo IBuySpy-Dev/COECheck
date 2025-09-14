@@ -11,15 +11,15 @@ async function seedUIDefinitions() {
         const uiDefinitions = [
             {
                 id: 'home',
-                filePath: '../config/assessments/coecheck/ui/home-ui.json'
+                filePath: '../config/assessment-types/coecheck/ui/home-ui.json'
             },
             {
                 id: 'topnav',
-                filePath: '../config/documents/fallback-ui/topnav-ui.json'
+                filePath: '../config/dev-fallback/fallback-ui/topnav-ui.json'
             },
             {
                 id: 'new-assessment',
-                filePath: '../config/documents/fallback-ui/new-assessment-ui.json'
+                filePath: '../config/dev-fallback/fallback-ui/new-assessment-ui.json'
             }
         ];
 

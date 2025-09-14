@@ -27,7 +27,7 @@ Every assessment must follow this exact directory structure:
 
 ### Step 1: Create Assessment Directory Structure
 
-1. Navigate to `app/config/assessments/`
+1. Navigate to `app/config/assessment-types/`
 2. Create your assessment directory: `{assessment-name}/`
 3. Create the three required subdirectories:
    ```bash

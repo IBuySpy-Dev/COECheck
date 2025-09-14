@@ -67,22 +67,73 @@
             console.log('AssessmentReviewController - Fetching UI definition from API');
             $scope.loading = true;
             
-            $http.get('/api/ui/assessment-review')
-                .then(function(response) {
-                    console.log('AssessmentReviewController - UI API response received:', response.data);
-                    $scope.ui = response.data;
+            // Load multiple UI definition files including all common ones
+            Promise.all([
+                fetch("/api/ui/messages-common").then(response => response.json()),
+                fetch("/api/ui/branding-common").then(response => response.json()),
+                fetch("/api/ui/table-common").then(response => response.json()),
+                fetch("/api/ui/page-header-common").then(response => response.json()),
+                fetch("/api/ui/assessment-types-ui").then(response => response.json()),
+                $http.get('/api/ui/assessment-review')
+            ])
+                .then(function(responses) {
+                    console.log('AssessmentReviewController - UI API responses received');
+                    // Responses: [messages, branding, table, pageHeader, assessmentTypes, assessmentReview]
+                    $scope.ui = responses[5].data; // assessment-review specific data
+                    $scope.ui.messages = responses[0];
+                    $scope.ui.branding = responses[1];
+                    $scope.ui.table = responses[2];
+                    $scope.ui.pageHeader = responses[3];
+                    $scope.ui.assessmentTypes = responses[4];
                     $scope.loading = false;
                     $scope.error = null;
+                    $scope.$apply(); // Ensure Angular digest cycle runs
                 })
                 .catch(function(error) {
                     console.error('AssessmentReviewController - Failed to fetch UI definition:', error);
-                    $scope.error = 'Failed to load content';
+                    $scope.error = $scope.ui?.messages?.alerts?.errors?.load_failed || 'Failed to load content';
                     $scope.loading = false;
                     
-                    // Fallback UI data
+                    // Comprehensive fallback UI data including all common files structure
                     $scope.ui = {
                         title: 'Assessment Review',
                         description: 'Review the completed assessment results and recommendations',
+                        messages: {
+                            alerts: {
+                                permission_denied: {
+                                    share_data: 'You do not have permission to share assessment data.',
+                                    delete_assessment: 'You do not have permission to delete assessments.',
+                                    access_denied: 'Access denied. You do not have the required permissions to access this page.',
+                                    admin_required: 'This action requires administrator privileges.'
+                                },
+                                errors: {
+                                    delete_failed: 'Failed to delete assessment.',
+                                    load_failed: 'Failed to load data. Please refresh the page.',
+                                    save_failed: 'Failed to save changes. Please try again.',
+                                    admin_permission_denied: 'You do not have permission to access the admin panel. Admin role required.',
+                                    security_init_failed: 'Failed to initialize security. Please try again.'
+                                }
+                            },
+                            confirmations: {
+                                delete_assessment: 'Are you sure you would like to delete this assessment?'
+                            }
+                        },
+                        branding: {
+                            appName: 'COECheck',
+                            tagline: 'Azure Center of Excellence Assessment Tool',
+                            companyName: 'Microsoft'
+                        },
+                        table: {
+                            headers: { name: 'Name', actions: 'Actions' },
+                            emptyState: 'No data available'
+                        },
+                        pageHeader: {
+                            defaultTitle: 'Assessment Review',
+                            navigation: { home: 'Home', dashboard: 'Dashboard' }
+                        },
+                        assessmentTypes: {
+                            default: 'General Assessment'
+                        },
                         actions: {
                             print: {
                                 text: 'Print',
@@ -106,6 +157,7 @@
                             text: 'Loading assessment data...'
                         }
                     };
+                    $scope.$apply(); // Ensure Angular digest cycle runs
                 });
         }
 
@@ -175,7 +227,10 @@
             // Check RBAC permission for data export/sharing
             if (!rbacService.canExportData()) {
                 console.warn('🔐 AssessmentReviewController - Email action denied: insufficient permissions');
-                alert('You do not have permission to share assessment data.');
+                var message = ($scope.ui.messages && $scope.ui.messages.alerts && $scope.ui.messages.alerts.permission_denied) 
+                    ? $scope.ui.messages.alerts.permission_denied.share_data
+                    : 'You do not have permission to share assessment data.';
+                alert(message);
                 return;
             }
             
@@ -193,11 +248,18 @@
             // Check RBAC permission before allowing delete
             if (!rbacService.canDeleteAssessment()) {
                 console.warn('🔐 AssessmentReviewController - Delete action denied: insufficient permissions');
-                alert('You do not have permission to delete assessments.');
+                var message = ($scope.ui.messages && $scope.ui.messages.alerts && $scope.ui.messages.alerts.permission_denied) 
+                    ? $scope.ui.messages.alerts.permission_denied.delete_assessment
+                    : 'You do not have permission to delete assessments.';
+                alert(message);
                 return;
             }
 
-            if (confirm("Are you sure you would like to delete this assessment?") === true) {
+            var confirmMessage = ($scope.ui.messages && $scope.ui.messages.confirmations) 
+                ? $scope.ui.messages.confirmations.delete_assessment
+                : "Are you sure you would like to delete this assessment?";
+            
+            if (confirm(confirmMessage) === true) {
 
                 AssessmentFactory.deleteAssessment(id).then(function() {
 

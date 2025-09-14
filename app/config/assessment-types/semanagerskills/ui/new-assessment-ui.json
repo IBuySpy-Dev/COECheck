@@ -1,92 +1,101 @@
 {
   "title": "New SE Manager Skills Assessment",
-  "subtitle": "Start your solutions engineering management skills evaluation",
-  "description": "Begin a new SE Manager Skills Assessment to evaluate your expertise in team leadership, technical strategy, customer relationship management, and business development. Receive personalized development recommendations based on your current skill level.",
+  "description": "Set up a new assessment for Solutions Engineering Manager skills",
   "form": {
-    "title": "Assessment Information",
-    "description": "Please provide the following information to begin your SE Manager skills assessment.",
     "fields": [
       {
-        "id": "userName",
-        "label": "Full Name",
+        "key": "participantName",
+        "label": "Participant Name",
         "type": "text",
         "required": true,
-        "placeholder": "Enter your full name"
+        "validation": {
+          "pattern": "^[A-Za-z\\s]{2,50}$",
+          "message": "Name must be 2-50 characters, letters and spaces only"
+        }
       },
       {
-        "id": "userEmail", 
+        "key": "participantEmail",
         "label": "Email Address",
         "type": "email",
         "required": true,
-        "placeholder": "Enter your email address"
+        "validation": {
+          "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+          "message": "Please enter a valid email address"
+        }
       },
       {
-        "id": "userRole",
+        "key": "region",
+        "label": "Region",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "north_america", "label": "North America"},
+          {"value": "europe", "label": "Europe"},
+          {"value": "asia_pacific", "label": "Asia Pacific"},
+          {"value": "latin_america", "label": "Latin America"},
+          {"value": "middle_east_africa", "label": "Middle East & Africa"}
+        ]
+      },
+      {
+        "key": "role",
         "label": "Current Role",
         "type": "select",
         "required": true,
         "options": [
-          { "value": "", "text": "Select your role" },
-          { "value": "se-manager", "text": "SE Manager" },
-          { "value": "senior-se-manager", "text": "Senior SE Manager" },
-          { "value": "se-director", "text": "SE Director" },
-          { "value": "tech-lead", "text": "Technical Lead" },
-          { "value": "practice-lead", "text": "Practice Lead" },
-          { "value": "principal-se", "text": "Principal SE" },
-          { "value": "solution-architect", "text": "Solution Architect" },
-          { "value": "other", "text": "Other" }
+          {"value": "se_manager", "label": "Solutions Engineering Manager"},
+          {"value": "technical_manager", "label": "Technical Manager"},
+          {"value": "solution_area_lead", "label": "Solution Area Lead"},
+          {"value": "practice_lead", "label": "Practice Lead"},
+          {"value": "senior_manager", "label": "Senior Manager"},
+          {"value": "other", "label": "Other"}
         ]
       },
       {
-        "id": "experience",
+        "key": "teamSize",
+        "label": "Team Size",
+        "type": "select",
+        "required": true,
+        "options": [
+          {"value": "1-5", "label": "1-5 team members"},
+          {"value": "6-10", "label": "6-10 team members"},
+          {"value": "11-20", "label": "11-20 team members"},
+          {"value": "21-50", "label": "21-50 team members"},
+          {"value": "50+", "label": "50+ team members"}
+        ]
+      },
+      {
+        "key": "managementExperience",
         "label": "Years of Management Experience",
         "type": "select",
         "required": true,
         "options": [
-          { "value": "", "text": "Select experience level" },
-          { "value": "0-1", "text": "0-1 years" },
-          { "value": "1-3", "text": "1-3 years" },
-          { "value": "3-5", "text": "3-5 years" },
-          { "value": "5-10", "text": "5-10 years" },
-          { "value": "10+", "text": "10+ years" }
+          {"value": "0-1", "label": "0-1 years"},
+          {"value": "2-3", "label": "2-3 years"},
+          {"value": "4-6", "label": "4-6 years"},
+          {"value": "7-10", "label": "7-10 years"},
+          {"value": "10+", "label": "10+ years"}
         ]
       },
       {
-        "id": "focusAreas",
-        "label": "Primary Focus Areas",
-        "type": "multiselect",
-        "required": false,
-        "description": "Select the areas you focus on most as a manager",
+        "key": "primaryFocus",
+        "label": "Primary Management Focus Area",
+        "type": "select",
+        "required": true,
         "options": [
-          { "value": "team-development", "text": "Team Development & Coaching" },
-          { "value": "technical-strategy", "text": "Technical Strategy" },
-          { "value": "customer-relationships", "text": "Customer Relationship Management" },
-          { "value": "sales-support", "text": "Sales Process & Support" },
-          { "value": "business-development", "text": "Business Development" },
-          { "value": "process-improvement", "text": "Process Improvement" },
-          { "value": "partner-management", "text": "Partner Management" },
-          { "value": "cross-functional", "text": "Cross-functional Collaboration" }
+          {"value": "team_development", "label": "Team Development & Coaching"},
+          {"value": "revenue_growth", "label": "Revenue Growth & Pipeline Management"},
+          {"value": "strategic_accounts", "label": "Strategic Account Management"},
+          {"value": "partner_ecosystem", "label": "Partner Ecosystem & Collaboration"},
+          {"value": "business_strategy", "label": "Business Strategy & Industry Focus"},
+          {"value": "operational_excellence", "label": "Operational Excellence"}
         ]
       }
     ]
   },
-  "instructions": {
-    "title": "Assessment Instructions",
-    "content": [
-      "This assessment covers 6 key skill areas for SE Managers:",
-      "• **Team Leadership & Development** - Coaching, mentoring, and performance management",
-      "• **Technical Strategy & Innovation** - Technology roadmap and strategic planning",
-      "• **Customer Relationship Management** - Account management and customer success",
-      "• **Business Development & Growth** - Revenue growth and market expansion",
-      "• **Sales Process & Methodology** - Sales support and process optimization",
-      "• **Cross-functional Collaboration** - Working across teams and stakeholders"
-    ],
-    "estimatedTime": "15-20 minutes"
-  },
-  "levels": {
-    "level_100": "Beginner",
-    "level_200": "Intermediate", 
-    "level_300": "Advanced",
-    "level_400": "Expert"
+  "submitAction": {
+    "method": "POST",
+    "endpoint": "/api/assessments/semanagerskills/create",
+    "successMessage": "SE Manager Skills assessment created successfully",
+    "errorMessage": "Failed to create assessment. Please try again."
   }
 }

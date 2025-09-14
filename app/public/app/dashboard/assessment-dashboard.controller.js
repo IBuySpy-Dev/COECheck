@@ -28,16 +28,43 @@
         }
 
         function fetchUiDefinition() {
-            $http.get('/api/ui/assessment-dashboard')
-                .then(function(response) {
-                    $scope.ui = response.data;
+            // Load multiple UI definition files including common ones
+            Promise.all([
+                $http.get('/api/ui/assessment-dashboard'),
+                $http.get('/api/ui/messages-common'),
+                $http.get('/api/ui/branding-common'),
+                $http.get('/api/ui/table-common')
+            ])
+                .then(function(responses) {
+                    console.log('AssessmentDashboardController - UI API responses received');
+                    $scope.ui = responses[0].data;
+                    $scope.ui.messages = responses[1].data;
+                    $scope.ui.branding = responses[2].data;
+                    $scope.ui.table = responses[3].data;
                     $scope.loading = false;
                 })
                 .catch(function(error) {
                     console.error('Failed to fetch UI definition:', error);
+                    // Comprehensive fallback UI data including common messages
                     $scope.ui = {
                         title: 'Assessment Dashboard',
                         description: 'Discover and take assessments to evaluate your organization\'s maturity',
+                        messages: {
+                            alerts: {
+                                errors: {
+                                    start_assessment_failed: 'Failed to start assessment. Please try again.',
+                                    delete_failed: 'Failed to delete assessment'
+                                }
+                            },
+                            confirmations: {
+                                delete_assessment_dashboard: 'Are you sure you want to delete this assessment?'
+                            }
+                        },
+                        branding: {
+                            page_titles: {
+                                dashboard: 'Assessment Dashboard'
+                            }
+                        },
                         subtitle: 'Choose from available assessments below',
                         sections: {
                             available: {
@@ -110,7 +137,7 @@
                 })
                 .catch(function(error) {
                     console.error('Error creating assessment instance:', error);
-                    alert('Failed to start assessment. Please try again.');
+                    alert($scope.ui.messages.alerts.errors.start_assessment_failed || 'Failed to start assessment. Please try again.');
                 });
         };
 
@@ -123,7 +150,8 @@
         };
 
         $scope.deleteAssessment = function(assessment) {
-            if (confirm('Are you sure you want to delete this assessment?')) {
+            const confirmMessage = $scope.ui.messages.confirmations.delete_assessment_dashboard || 'Are you sure you want to delete this assessment?';
+            if (confirm(confirmMessage)) {
                 $http.delete('/api/assessment-instances/' + assessment.id)
                     .then(function() {
                         // Remove from local arrays
@@ -135,7 +163,7 @@
                     })
                     .catch(function(error) {
                         console.error('Error deleting assessment:', error);
-                        alert('Failed to delete assessment');
+                        alert($scope.ui.messages.alerts.errors.delete_failed || 'Failed to delete assessment');
                     });
             }
         };

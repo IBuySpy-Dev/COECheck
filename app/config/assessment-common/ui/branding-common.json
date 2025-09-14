@@ -1,0 +1,75 @@
+{
+  "application": {
+    "name": "COECheck",
+    "full_name": "Center of Excellence Assessment Tool",
+    "short_description": "Assessment Tool",
+    "long_description": "Azure Center of Excellence Assessment Tool for measuring organizational maturity",
+    "tagline": "Transform Your Organization with Data-Driven Insights",
+    "version": "1.0.0"
+  },
+  "page_titles": {
+    "home": "Assessment Center",
+    "dashboard": "COECheck Dashboard", 
+    "assessments": "My Assessments",
+    "new_assessment": "New Assessment",
+    "assessment_review": "Assessment Review",
+    "assessment_types": "Assessment Types",
+    "admin": "Admin",
+    "admin_panel": "Administration Panel",
+    "help": "Help & Resources",
+    "profile": "Profile",
+    "login": "Sign In"
+  },
+  "page_subtitles": {
+    "home": "Center of Excellence Assessment Platform",
+    "dashboard": "Welcome to your assessment dashboard",
+    "admin": "System Administration",
+    "assessment_types": "Assessment Type Management",
+    "login": "Sign in with your Microsoft Organizational Account"
+  },
+  "headers": {
+    "assessment_summary": "Assessment Summary",
+    "assessment_scores": "Assessment Scores", 
+    "assessment_details": "Assessment Details",
+    "recommendations": "Recommendations",
+    "recent_assessments": "Recent Assessments",
+    "assessment_types": "Assessment Types",
+    "quick_actions": "Quick Actions",
+    "user_management": "User Management",
+    "system_settings": "System Settings"
+  },
+  "navigation": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "assessments": "Assessments",
+    "reports": "Reports",
+    "admin": "Admin",
+    "help": "Help",
+    "profile": "Profile"
+  },
+  "table_headers": {
+    "assessment": "Assessment",
+    "type": "Type", 
+    "date": "Date",
+    "score": "Score",
+    "actions": "Actions",
+    "title": "Title",
+    "author": "Author",
+    "created": "Created",
+    "status": "Status",
+    "group": "Group"
+  },
+  "empty_states": {
+    "no_assessments": "No Assessments Yet",
+    "no_data": "No data available",
+    "no_results": "No results found",
+    "empty_dashboard": "Welcome! Create your first assessment to get started."
+  },
+  "development": {
+    "mode_indicator": "Development Mode",
+    "switch_user": "Switch User",
+    "offline_mode": "Offline Mode",
+    "external_dependencies_unavailable": "External Dependencies Unavailable",
+    "fallback_mode": "This is a simplified version of the application"
+  }
+}

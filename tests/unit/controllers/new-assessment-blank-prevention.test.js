@@ -7,6 +7,16 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
   let $scope, $http, $rootScope, $window, $location, $log, AssessmentTypeFactory, SchemaFactory, AssessmentFactory, BootstrapModal, ScoringService, controller;
 
   beforeEach(() => {
+    // Mock global fetch for UI API calls
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        json: () => Promise.resolve({
+          title: 'Test',
+          messages: { alerts: { info: { coming_soon: 'Coming Soon' } } }
+        })
+      })
+    );
+
     // Mock dependencies
     $scope = {
       userInfo: {

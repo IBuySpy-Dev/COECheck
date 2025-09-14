@@ -42,20 +42,41 @@
                 console.log('NewAssessmentController - Fetching UI definition from API');
                 $scope.loading = true;
                 
-                $http.get('/api/ui/new-assessment')
-                    .then(function(response) {
-                        console.log('NewAssessmentController - UI API response received:', response.data);
-                        $scope.ui = response.data;
-                        $scope.loading = false;
-                        $scope.error = null;
-                    })
-                    .catch(function(error) {
-                        console.error('NewAssessmentController - Failed to fetch UI definition:', error);
-                        $scope.error = 'Failed to load content';
-                        $scope.loading = false;
-                        
-                        // Fallback UI data
-                        $scope.ui = {
+                Promise.all([
+                    fetch("/api/ui/messages-common").then(response => response.json()),
+                    fetch("/api/ui/branding-common").then(response => response.json()),
+                    fetch("/api/ui/table-common").then(response => response.json()),
+                    fetch("/api/ui/page-header-common").then(response => response.json()),
+                    fetch("/api/ui/new-assessment").then(response => response.json())
+                ])
+                .then(function(responses) {
+                    $scope.ui = {
+                        messages: responses[0],
+                        branding: responses[1], 
+                        table: responses[2],
+                        pageHeader: responses[3],
+                        newAssessment: responses[4]
+                    };
+                    $scope.loading = false;
+                    $scope.error = null;
+                    $scope.$apply();
+                })
+                .catch(function(error) {
+                    console.error('NewAssessmentController - Failed to fetch UI definition:', error);
+                    $scope.error = 'Failed to load content';
+                    $scope.loading = false;
+                    
+                    // Comprehensive fallback data
+                    $scope.ui = {
+                        messages: {
+                            alerts: {
+                                info: { coming_soon: "Coming Soon" }
+                            }
+                        },
+                        branding: { title: "COECheck" },
+                        table: { headers: { actions: "Actions" } },
+                        pageHeader: { title: "New Assessment" },
+                        newAssessment: {
                             title: 'Create a New Assessment',
                             titleWithGroup: 'Creating a New Assessment for {group}',
                             description: 'Complete this assessment to evaluate your organization\'s readiness',
@@ -73,8 +94,10 @@
                                 groups: 'Loading groups...',
                                 schema: 'Loading assessment schema...'
                             }
-                        };
-                    });
+                        }
+                    };
+                    $scope.$apply();
+                });
             }
 
             $scope.answer = function (section, group, answer) {
@@ -348,7 +371,8 @@
             };
 
             $scope.selectGroupNew = function () {
-                alert('Coming Soon');
+                var comingSoonMessage = ($scope.ui && $scope.ui.messages && $scope.ui.messages.alerts && $scope.ui.messages.alerts.info && $scope.ui.messages.alerts.info.coming_soon) || "Coming Soon";
+                alert(comingSoonMessage);
             };
 
             $scope.$watch('groupTypeahead', function (val) {

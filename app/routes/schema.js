@@ -52,13 +52,13 @@ module.exports = router;
 // Helper: serve local schema file with coecheck fallback
 function serveLocalSchema(res, assessmentType) {
     try {
-        var schemaPath = path.join(__dirname, `../config/assessments/${assessmentType}/schemas/schema.json`);
+        var schemaPath = path.join(__dirname, `../config/assessment-types/${assessmentType}/schemas/schema.json`);
         if (fs.existsSync(schemaPath)) {
             var schemaData = fs.readFileSync(schemaPath, 'utf8');
             return res.json(JSON.parse(schemaData));
         }
         // Fallback to coecheck schema
-        var fallbackPath = path.join(__dirname, '../config/assessments/coecheck/schemas/schema.json');
+        var fallbackPath = path.join(__dirname, '../config/assessment-types/coecheck/schemas/schema.json');
         if (fs.existsSync(fallbackPath)) {
             var fallbackData = fs.readFileSync(fallbackPath, 'utf8');
             return res.json(JSON.parse(fallbackData));

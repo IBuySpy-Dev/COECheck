@@ -1,0 +1,78 @@
+{
+  "pageKey": "home",
+  "title": "{ASSESSMENT_NAME} Dashboard",
+  "description": "Your {SKILL_AREA} assessment hub - track progress, create assessments, and view results",
+  "welcome": {
+    "title": "Welcome to {ASSESSMENT_NAME}",
+    "subtitle": "Evaluate and improve your {SKILL_AREA} capabilities",
+    "description": "Complete assessments to identify your skill level and get personalized recommendations for professional development.",
+    "ctaButton": {
+      "text": "Create New Assessment",
+      "route": "#/assessments/new",
+      "icon": "fa-plus"
+    }
+  },
+  "features": [
+    {
+      "title": "Skill Assessment",
+      "description": "Evaluate your current {SKILL_AREA} capabilities across multiple domains",
+      "icon": "fa-clipboard-check",
+      "route": "#/assessments/new"
+    },
+    {
+      "title": "Progress Tracking",
+      "description": "Monitor your skill development over time with detailed analytics",
+      "icon": "fa-chart-line",
+      "route": "#/assessments/my"
+    },
+    {
+      "title": "Personalized Recommendations",
+      "description": "Get tailored learning resources and development suggestions",
+      "icon": "fa-lightbulb",
+      "route": "#/help"
+    },
+    {
+      "title": "Team Insights",
+      "description": "View aggregated team results and identify skill gaps",
+      "icon": "fa-users",
+      "route": "#/admin",
+      "adminOnly": true
+    }
+  ],
+  "dashboard": {
+    "recentAssessments": {
+      "title": "Your Recent Assessments",
+      "emptyText": "No assessments found. Create your first assessment to get started!",
+      "viewAllLink": "View All Assessments",
+      "createNewButton": "Create New Assessment"
+    },
+    "skillProgress": {
+      "title": "Skill Progress Overview",
+      "emptyText": "Complete an assessment to see your skill progress",
+      "viewDetailsLink": "View Detailed Results"
+    }
+  },
+  "quickActions": [
+    {
+      "title": "New Assessment",
+      "description": "Start a new {SKILL_AREA} assessment",
+      "icon": "fa-plus-circle",
+      "route": "#/assessments/new",
+      "buttonText": "Start Assessment"
+    },
+    {
+      "title": "View Results",
+      "description": "Review your previous assessment results",
+      "icon": "fa-chart-bar",
+      "route": "#/assessments/my",
+      "buttonText": "View Results"
+    },
+    {
+      "title": "Help & Support",
+      "description": "Get help with assessments and understanding results",
+      "icon": "fa-question-circle",
+      "route": "#/help",
+      "buttonText": "Get Help"
+    }
+  ]
+}

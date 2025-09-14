@@ -1,0 +1,113 @@
+{
+  "pageKey": "help",
+  "title": "Help & Support - {ASSESSMENT_NAME}",
+  "description": "Help documentation and support resources for {SKILL_AREA} assessments",
+  "sections": [
+    {
+      "id": "getting-started",
+      "title": "Getting Started",
+      "icon": "fa-play-circle",
+      "content": [
+        {
+          "type": "text",
+          "content": "Welcome to the {ASSESSMENT_NAME} assessment. This guide will help you understand how to take the assessment and interpret your results."
+        },
+        {
+          "type": "steps",
+          "title": "How to Take the Assessment",
+          "steps": [
+            "Select your assessment type and group",
+            "Enter assessment details and description",
+            "Answer questions honestly based on your current skill level",
+            "Review your results and recommended actions",
+            "Create a development plan based on recommendations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Frequently Asked Questions",
+      "icon": "fa-question-circle",
+      "content": [
+        {
+          "type": "accordion",
+          "items": [
+            {
+              "question": "How long does the assessment take?",
+              "answer": "The assessment typically takes 15-20 minutes to complete. Take your time to consider each question carefully."
+            },
+            {
+              "question": "Can I save my progress and return later?",
+              "answer": "Yes, your progress is automatically saved. You can return to complete the assessment at any time."
+            },
+            {
+              "question": "How are the results calculated?",
+              "answer": "Results are based on your self-assessment across different skill areas, with personalized recommendations for improvement."
+            },
+            {
+              "question": "Who can see my assessment results?",
+              "answer": "Only you and authorized administrators can view your individual results. Group aggregated data may be shared for organizational insights."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scoring-guide",
+      "title": "Understanding Your Scores",
+      "icon": "fa-chart-line",
+      "content": [
+        {
+          "type": "text",
+          "content": "Your assessment results are organized into skill levels to help you understand your current capabilities and plan your development journey."
+        },
+        {
+          "type": "skill-levels",
+          "levels": [
+            {
+              "level": 100,
+              "title": "Foundational",
+              "description": "Basic awareness and understanding of fundamental concepts",
+              "color": "#E3F2FD"
+            },
+            {
+              "level": 200,
+              "title": "Developing",
+              "description": "Functional knowledge with ability to implement with guidance",
+              "color": "#F3E5F5"
+            },
+            {
+              "level": 300,
+              "title": "Proficient",
+              "description": "Independent implementation and customer-facing capabilities",
+              "color": "#E8F5E8"
+            },
+            {
+              "level": 400,
+              "title": "Expert",
+              "description": "Advanced expertise with ability to mentor and teach others",
+              "color": "#FFF3E0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "support": {
+    "title": "Need Additional Help?",
+    "contactInfo": "For technical support or questions about your assessment results, please contact your administrator or IT support team.",
+    "resources": [
+      {
+        "title": "Documentation",
+        "url": "#/documentation",
+        "description": "Comprehensive guides and technical documentation"
+      },
+      {
+        "title": "Learning Resources",
+        "url": "https://docs.microsoft.com/learn",
+        "description": "Microsoft Learn training modules and certification paths"
+      }
+    ]
+  }
+}

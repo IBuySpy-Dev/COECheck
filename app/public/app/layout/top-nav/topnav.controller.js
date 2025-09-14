@@ -39,6 +39,46 @@
 
     // Initialize navbar collapse state
     $scope.isNavCollapsed = true;
+    $scope.loading = true;
+
+    // Fetch UI definitions from common files
+    function fetchUiDefinition() {
+      Promise.all([
+        fetch("/api/ui/messages-common").then(response => response.json()),
+        fetch("/api/ui/branding-common").then(response => response.json()),
+        fetch("/api/ui/table-common").then(response => response.json()),
+        fetch("/api/ui/page-header-common").then(response => response.json())
+      ])
+      .then(function(responses) {
+        $scope.ui = {
+          messages: responses[0],
+          branding: responses[1], 
+          table: responses[2],
+          pageHeader: responses[3]
+        };
+        $scope.loading = false;
+      })
+      .catch(function(error) {
+        console.log("Failed to load UI definitions, using fallbacks:", error);
+        // Comprehensive fallback data
+        $scope.ui = {
+          messages: {
+            alerts: {
+              success: { user_switch_success: "✅ Switched to {userType} user successfully!" },
+              errors: { user_switch_failed: "❌ Failed to switch user: {error}" }
+            },
+            debug: { rbac_summary_title: "🔍 RBAC Debug Summary:" }
+          },
+          branding: { title: "COECheck" },
+          table: { headers: { actions: "Actions" } },
+          pageHeader: { title: "Navigation" }
+        };
+        $scope.loading = false;
+      });
+    }
+
+    // Initialize UI definitions
+    fetchUiDefinition();
 
     // Function to collapse navbar when nav item is clicked (mobile)
     $scope.collapseNavbar = function () {
@@ -88,7 +128,8 @@
       });
 
       // Also show in UI alert for production debugging
-      var debugSummary = "RBAC Debug Summary:\n";
+      var debugSummary = ($scope.ui && $scope.ui.messages && $scope.ui.messages.debug && $scope.ui.messages.debug.rbac_summary_title) || "🔍 RBAC Debug Summary:";
+      debugSummary += "\n";
       debugSummary +=
         "User: " + ($scope.userInfo.profile.name || "Unknown") + "\n";
       debugSummary +=
@@ -135,11 +176,13 @@
           // Reload user info after successful switch
           loadUserInfo();
           // Show success message
-          alert("✅ Switched to " + userType + " user successfully!");
+          var successMessage = ($scope.ui && $scope.ui.messages && $scope.ui.messages.alerts && $scope.ui.messages.alerts.success && $scope.ui.messages.alerts.success.user_switch_success) || "✅ Switched to {userType} user successfully!";
+          alert(successMessage.replace("{userType}", userType));
         })
         .catch(function (error) {
           console.error("❌ Error switching user:", error);
-          alert("❌ Failed to switch user: " + error.message);
+          var errorMessage = ($scope.ui && $scope.ui.messages && $scope.ui.messages.alerts && $scope.ui.messages.alerts.errors && $scope.ui.messages.alerts.errors.user_switch_failed) || "❌ Failed to switch user: {error}";
+          alert(errorMessage.replace("{error}", error.message));
         });
     };
 

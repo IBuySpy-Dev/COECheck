@@ -22,7 +22,7 @@ function getDocumentationSources() {
   const assessmentTypes = ["coecheck", "ghskills"];
 
   assessmentTypes.forEach((type) => {
-    const docPath = path.join(__dirname, `../config/assessments/${type}/docs`);
+    const docPath = path.join(__dirname, `../config/assessment-types/${type}/docs`);
     if (fs.existsSync(docPath)) {
       sources.push({
         type: type,
@@ -35,7 +35,7 @@ function getDocumentationSources() {
   // Common documentation fallback
   const commonDocPath = path.join(
     __dirname,
-    "../config/assessments/common/docs"
+    "../config/assessment-common/docs"
   );
   if (fs.existsSync(commonDocPath)) {
     sources.push({

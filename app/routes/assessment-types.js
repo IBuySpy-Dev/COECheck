@@ -14,7 +14,7 @@ const ASSESSMENT_VERSIONS_COLLECTION = 'AssessmentVersions';
 const ASSESSMENT_ANALYTICS_COLLECTION = 'AssessmentAnalytics';
 
 // Path to assessment types data file for development
-const assessmentTypesPath = path.join(__dirname, '../config/documents/coecheck/data/assessment-types.json');
+const assessmentTypesPath = path.join(__dirname, '../config/dev-fallback/coecheck/data/assessment-types.json');
 
 // Helper function to read assessment types from file (development mode)
 function readAssessmentTypesFromFile() {

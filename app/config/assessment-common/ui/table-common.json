@@ -1,0 +1,116 @@
+{
+  "table_headers": {
+    "common": {
+      "assessment": "Assessment",
+      "type": "Type",
+      "date": "Date", 
+      "score": "Score",
+      "actions": "Actions",
+      "title": "Title",
+      "author": "Author",
+      "created": "Created",
+      "status": "Status",
+      "group": "Group",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "last_login": "Last Login",
+      "permissions": "Permissions"
+    },
+    "assessments": {
+      "assessment_col": "Assessment",
+      "type_col": "Type",
+      "date_col": "Date", 
+      "score_col": "Score",
+      "actions_col": "Actions"
+    },
+    "admin": {
+      "user_management": ["Name", "Email", "Role", "Last Login", "Actions"],
+      "assessment_management": ["Title", "Author", "Created", "Group", "Delete"],
+      "group_management": ["Group Name", "Members", "Created", "Actions"]
+    }
+  },
+  "form_labels": {
+    "common": {
+      "name": "Name",
+      "full_name": "Full Name",
+      "email": "Email Address",
+      "password": "Password",
+      "confirm_password": "Confirm Password",
+      "department": "Department",
+      "role": "Role",
+      "title": "Title",
+      "description": "Description",
+      "notes": "Notes",
+      "comments": "Comments"
+    },
+    "assessment": {
+      "assessment_title": "Assessment Title",
+      "assessment_type": "Assessment Type",
+      "participant_name": "Participant Name",
+      "participant_email": "Participant Email",
+      "start_date": "Start Date",
+      "completion_date": "Completion Date",
+      "score": "Score",
+      "feedback": "Feedback"
+    },
+    "user_profile": {
+      "display_name": "Display Name",
+      "job_title": "Job Title",
+      "department": "Department/Team",
+      "manager": "Manager",
+      "location": "Location",
+      "phone": "Phone Number"
+    }
+  },
+  "form_placeholders": {
+    "common": {
+      "enter_name": "Enter your name",
+      "enter_email": "Enter your email address",
+      "enter_title": "Enter a title",
+      "enter_description": "Enter a description",
+      "select_option": "Please select an option",
+      "search": "Search...",
+      "filter": "Filter results..."
+    },
+    "assessment": {
+      "assessment_name": "Enter assessment name",
+      "participant_name": "Enter participant's full name",
+      "participant_email": "Enter participant's email",
+      "additional_notes": "Add any additional notes or comments"
+    }
+  },
+  "summary_labels": {
+    "assessment": {
+      "summary_label": "Assessment Type",
+      "participant_label": "Participant",
+      "date_label": "Date Completed",
+      "score_label": "Overall Score",
+      "status_label": "Status"
+    },
+    "statistics": {
+      "total_assessments": "Total Assessments", 
+      "assessment_types": "Assessment Types",
+      "last_assessment": "Last Assessment",
+      "completion_rate": "Completion Rate",
+      "average_score": "Average Score",
+      "active_users": "Active Users"
+    }
+  },
+  "accessibility": {
+    "screen_reader": {
+      "loading": "Loading content, please wait",
+      "table_description": "Data table with sortable columns",
+      "form_required": "Required field",
+      "error_message": "Error message",
+      "success_message": "Success message"
+    },
+    "aria_labels": {
+      "close_button": "Close dialog",
+      "edit_button": "Edit item",
+      "delete_button": "Delete item",
+      "sort_ascending": "Sort ascending",
+      "sort_descending": "Sort descending"
+    }
+  }
+}

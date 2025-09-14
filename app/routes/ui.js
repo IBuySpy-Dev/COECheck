@@ -24,7 +24,7 @@ function loadUIWithExtends(filePath) {
       
       // Process each extends path
       for (const extendsItem of extendsArray) {
-        const extendsPath = extendsItem.replace('/common/ui/', '../config/assessments/common/ui/');
+        const extendsPath = extendsItem.replace('/common/ui/', '../config/assessment-common/ui/');
         const commonPath = path.join(__dirname, extendsPath);
         
         if (fs.existsSync(commonPath)) {
@@ -59,6 +59,17 @@ function getUIPaths(pageKey) {
 router.get('/:pageKey', async (req, res) => {
   try {
     const pageKey = req.params.pageKey;
+    
+    // Handle common UI file requests
+    if (pageKey.endsWith('-common')) {
+      const commonFilePath = path.join(__dirname, '../config/assessment-common/ui', `${pageKey}.json`);
+      if (fs.existsSync(commonFilePath)) {
+        const commonData = fs.readFileSync(commonFilePath, 'utf8');
+        return res.json(JSON.parse(commonData));
+      } else {
+        return res.status(404).json({ error: `Common UI file not found: ${pageKey}` });
+      }
+    }
 
     // In development mode, try local files first using dynamic path resolution
     if (process.env.NODE_ENV === "development") {

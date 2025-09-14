@@ -1,0 +1,33 @@
+{
+  "pageKey": "login-refactored",
+  "title": "Sign In - COECheck",
+  "description": "Streamlined authentication for COECheck assessments",
+  "extends": [
+    "/common/ui/login-common.json"
+  ],
+  "authentication": {
+    "title": "Welcome to COECheck",
+    "subtitle": "Sign in to access your assessment dashboard",
+    "description": "Evaluate your organizational capabilities and accelerate your professional development.",
+    "loginButton": {
+      "text": "Sign in with Microsoft",
+      "loadingText": "Signing in...",
+      "icon": "fab fa-microsoft"
+    }
+  },
+  "branding": {
+    "logo": "/assets/images/coecheck-logo.png",
+    "primaryColor": "#0078d4",
+    "accentColor": "#106ebe"
+  },
+  "customization": {
+    "backgroundImage": "/assets/images/coecheck-background.jpg",
+    "welcomeMessage": "Start your skills assessment journey today",
+    "features": [
+      "Comprehensive organizational assessment",
+      "Skills gap analysis and recommendations", 
+      "Progress tracking and analytics",
+      "Team insights and reporting"
+    ]
+  }
+}

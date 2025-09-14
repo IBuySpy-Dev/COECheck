@@ -23,14 +23,14 @@ async function seedUIDefinitions() {
         const container = database.container('ui_definitions');
         
         // UI definitions directory
-        const uiDefDir = path.join(__dirname, 'config', 'documents', 'fallback-ui');
+        const uiDefDir = path.join(__dirname, 'config', 'dev-fallback', 'fallback-ui');
         
         // List of UI definition files to seed
         const uiFiles = [
             { file: 'config/assessment-types/coecheck/ui/home-ui.json', id: 'home' },
-            { file: 'config/documents/fallback-ui/new-assessment-ui.json', id: 'new-assessment' },
-            { file: 'config/documents/fallback-ui/topnav-ui.json', id: 'topnav' },
-            { file: 'config/documents/fallback-ui/assessment-dashboard-ui.json', id: 'assessment-dashboard' }
+            { file: 'config/dev-fallback/fallback-ui/new-assessment-ui.json', id: 'new-assessment' },
+            { file: 'config/dev-fallback/fallback-ui/topnav-ui.json', id: 'topnav' },
+            { file: 'config/dev-fallback/fallback-ui/assessment-dashboard-ui.json', id: 'assessment-dashboard' }
         ];
         
         for (const uiFile of uiFiles) {

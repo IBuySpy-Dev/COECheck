@@ -47,10 +47,19 @@
             console.log('AssessmentTypesController - Fetching UI definition from API');
             $scope.loading = true;
             
-            $http.get('/api/ui/assessment-types')
-                .then(function(response) {
-                    console.log('AssessmentTypesController - UI API response received:', response.data);
-                    $scope.ui = response.data;
+            // Load multiple UI definition files including common ones
+            Promise.all([
+                $http.get('/api/ui/assessment-types'),
+                $http.get('/api/ui/messages-common'),
+                $http.get('/api/ui/branding-common'),
+                $http.get('/api/ui/table-common')
+            ])
+                .then(function(responses) {
+                    console.log('AssessmentTypesController - UI API responses received');
+                    $scope.ui = responses[0].data;
+                    $scope.ui.messages = responses[1].data;
+                    $scope.ui.branding = responses[2].data;
+                    $scope.ui.table = responses[3].data;
                     $scope.loading = false;
                     $scope.error = null;
                 })
@@ -59,11 +68,32 @@
                     $scope.error = 'Failed to load content';
                     $scope.loading = false;
                     
-                    // Fallback UI data
+                    // Comprehensive fallback UI data including common messages
                     $scope.ui = {
                         title: 'Assessment Types Management',
                         description: 'Create, edit, and manage different types of assessments',
                         subtitle: 'Assessment Type Administration',
+                        messages: {
+                            alerts: {
+                                errors: {
+                                    publish_failed: 'Failed to publish assessment type'
+                                },
+                                info: {
+                                    already_published: 'Assessment type is already published'
+                                },
+                                success: {
+                                    published: 'Assessment type published successfully'
+                                }
+                            },
+                            confirmations: {
+                                publish_assessment_type: 'Are you sure you want to publish this assessment type? Once published, it will be available to all users.'
+                            }
+                        },
+                        branding: {
+                            page_titles: {
+                                assessment_types: 'Assessment Types Management'
+                            }
+                        },
                         actions: {
                             createNew: {
                                 text: 'Create New Assessment Type',
@@ -157,21 +187,22 @@
 
         $scope.publishAssessmentType = function(assessmentType) {
             if (assessmentType.status === 'published') {
-                alert('Assessment type is already published');
+                alert($scope.ui.messages.alerts.info.already_published || 'Assessment type is already published');
                 return;
             }
 
-            if (confirm('Are you sure you want to publish this assessment type? Once published, it will be available to all users.')) {
+            const confirmMessage = $scope.ui.messages.confirmations.publish_assessment_type || 'Are you sure you want to publish this assessment type? Once published, it will be available to all users.';
+            if (confirm(confirmMessage)) {
                 $http.post('/api/assessment-types/' + assessmentType.typeKey + '/publish')
                     .then(function(response) {
                         assessmentType.status = 'published';
                         assessmentType.publishedDate = new Date().toISOString();
-                        alert('Assessment type published successfully');
+                        alert($scope.ui.messages.alerts.success.published || 'Assessment type published successfully');
                         $log.info('Assessment type published:', response.data);
                     })
                     .catch(function(error) {
                         console.error('Error publishing assessment type:', error);
-                        alert('Failed to publish assessment type');
+                        alert($scope.ui.messages.alerts.errors.publish_failed || 'Failed to publish assessment type');
                     });
             }
         };

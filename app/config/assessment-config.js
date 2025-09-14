@@ -84,7 +84,7 @@ function getDynamicUIPaths(pageKey) {
   // Add common/shared UI files
   basePaths.push(
     path.join(__dirname, 'assessment-common/ui'),
-    path.join(__dirname, 'documents/fallback-ui'), // Organized fallback UI definitions
+    path.join(__dirname, 'dev-fallback/fallback-ui'), // Development fallback UI definitions
     path.join(__dirname, '../public/app', pageKey) // Legacy support
   );
 
@@ -94,7 +94,7 @@ function getDynamicUIPaths(pageKey) {
       // Legacy pattern: /public/app/pageKey/pageKey-ui.json
       return path.join(basePath, `${pageKey}-ui.json`);
     } else {
-      // New pattern: /config/assessments/type/ui/pageKey-ui.json
+      // New pattern: /config/assessment-types/type/ui/pageKey-ui.json
       return path.join(basePath, `${pageKey}-ui.json`);
     }
   });

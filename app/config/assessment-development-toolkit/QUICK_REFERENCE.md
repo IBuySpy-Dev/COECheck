@@ -8,7 +8,9 @@ Before starting, gather:
 - [ ] Target audience and skill levels
 - [ ] Learning resources and documentation links
 
-## 📁 Required Directory Structure
+## 📁 Complete Template Structure (Updated 2025-09-13)
+
+The `NEW_ASSESSMENT_TEMPLATE` now includes ALL 12 required UI files:
 
 ```
 {assessment-name}/
@@ -17,13 +19,39 @@ Before starting, gather:
 │   └── README.md (optional)
 ├── schemas/
 │   └── schema.json ⭐ REQUIRED
-└── ui/
-    ├── new-assessment-ui.json ⭐ REQUIRED
-    ├── assessment-ui.json ⭐ REQUIRED
-    ├── results-ui.json ⭐ REQUIRED
-    ├── assessment-review-ui.json ⭐ REQUIRED
-    └── assessment-print-ui.json ⭐ REQUIRED
+└── ui/                      ⭐ 12 REQUIRED UI FILES
+    ├── admin-ui.json                   # Administrative dashboard
+    ├── assessment-print-ui.json        # Print-friendly results
+    ├── assessment-review-ui.json       # Review/retake interface
+    ├── assessment-ui.json              # Main assessment interface
+    ├── help-ui.json                    # Help documentation
+    ├── home-ui.json                    # Dashboard/landing page
+    ├── login-ui.json                   # Authentication interface
+    ├── login-ui-refactored.json        # Streamlined login
+    ├── new-assessment-ui.json          # Assessment creation form
+    ├── results-ui.json                 # Results display
+    ├── topnav-ui.json                  # Top navigation
+    └── ui_definitions.json             # Page definitions
 ```
+
+## 🚀 Quick Start Instructions
+
+1. **Copy Template:**
+   ```bash
+   cd app/config/assessment-development-toolkit/
+   cp -r NEW_ASSESSMENT_TEMPLATE ../assessment-types/myskills
+   ```
+
+2. **Customize Template:**
+   - Replace `{ASSESSMENT_NAME}` with your assessment name
+   - Replace `{SKILL_AREA}` with your skill area description
+   - Update all 12 UI files with your specific content
+   - Edit `schemas/schema.json` with your skill categories
+
+3. **Test & Deploy:**
+   - Test thoroughly in development mode
+   - Run `npm test` to ensure no regressions
+   - Deploy to production when ready
 
 ## 🔧 Required Files Template
 
