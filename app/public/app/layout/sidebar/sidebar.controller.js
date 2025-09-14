@@ -9,6 +9,7 @@
     '$scope',
     '$rootScope', 
     '$http',
+    '$q',
     '$location',
     '$window',
     'rbacService',
@@ -19,6 +20,7 @@
     $scope,
     $rootScope,
     $http,
+    $q,
     $location,
     $window,
     rbacService,
@@ -33,7 +35,7 @@
     $scope.rbac = {};
     $scope.isDevelopment = false;
     $scope.mockUsers = [];
-    $scope.sidebarOpen = false;
+    $scope.sidebarOpen = $window.localStorage.getItem('sidebarOpen') !== 'false'; // Persist state
     $scope.isReportsView = false;
 
     // Initialize controller
@@ -41,6 +43,10 @@
 
     function activate() {
       console.log('🚀 SidebarController: Activating...');
+      console.log('🚀 SidebarController: Initial sidebar state:', $scope.sidebarOpen);
+      
+      // Broadcast initial state to sync all controllers
+      $rootScope.$broadcast('sidebarStateChanged', $scope.sidebarOpen);
       
       fetchUiDefinition();
       checkDevelopmentMode();
@@ -82,38 +88,70 @@
     // Mobile sidebar controls
     $scope.openSidebar = function() {
       $scope.sidebarOpen = true;
+      // Persist state in localStorage
+      $window.localStorage.setItem('sidebarOpen', 'true');
+      $rootScope.$broadcast('sidebarStateChanged', true);
     };
 
     $scope.closeSidebar = function() {
       $scope.sidebarOpen = false;
+      // Persist state in localStorage
+      $window.localStorage.setItem('sidebarOpen', 'false');
+      $rootScope.$broadcast('sidebarStateChanged', false);
     };
 
-    // Listen for route changes to close mobile sidebar
+    // Toggle sidebar function
+    $scope.toggleSidebar = function() {
+      $scope.sidebarOpen = !$scope.sidebarOpen;
+      // Persist state in localStorage
+      $window.localStorage.setItem('sidebarOpen', $scope.sidebarOpen.toString());
+      $rootScope.$broadcast('sidebarStateChanged', $scope.sidebarOpen);
+    };
+
+    // Listen for toggle sidebar event from top nav
+    $rootScope.$on('toggleSidebar', function() {
+      $scope.toggleSidebar();
+    });
+
+    // Listen for open sidebar event from top nav
+    $rootScope.$on('openSidebar', function() {
+      $scope.openSidebar();
+    });
+
+    // Listen for sidebar state changes from other controllers
+    $rootScope.$on('sidebarStateChanged', function(event, isOpen) {
+      $scope.sidebarOpen = isOpen;
+      console.log('🚪 Sidebar: State synchronized to:', isOpen);
+    });
+
+    // Listen for route changes to close mobile sidebar (but preserve desktop state)
     $rootScope.$on('$routeChangeStart', function() {
-      $scope.closeSidebar();
+      // Only close sidebar on mobile
+      if ($window.innerWidth <= 768) {
+        $scope.closeSidebar();
+      }
     });
 
     // UI Definition loading
     function fetchUiDefinition() {
       $scope.loading = true;
 
-      Promise.all([
-        fetch("/api/ui/messages-common").then(response => response.json()),
-        fetch("/api/ui/branding-common").then(response => response.json()),
-        fetch("/api/ui/table-common").then(response => response.json()),
-        fetch("/api/ui/page-header-common").then(response => response.json()),
-        fetch("/api/ui/sidebar").then(response => response.json())
+      $q.all([
+        $http.get("/api/ui/messages-common"),
+        $http.get("/api/ui/branding-common"),
+        $http.get("/api/ui/table-common"),
+        $http.get("/api/ui/page-header-common"),
+        $http.get("/api/ui/sidebar")
       ])
       .then(function(responses) {
         $scope.ui = {
-          messages: responses[0],
-          branding: responses[1], 
-          table: responses[2],
-          pageHeader: responses[3],
-          sidebar: responses[4]
+          messages: responses[0].data,
+          branding: responses[1].data, 
+          table: responses[2].data,
+          pageHeader: responses[3].data,
+          sidebar: responses[4].data
         };
         $scope.loading = false;
-        $scope.$apply();
       })
       .catch(function(error) {
         console.error('SidebarController - UI API failed, using fallback:', error);
@@ -148,7 +186,6 @@
         };
         $scope.loading = false;
         $scope.error = 'Unable to load navigation content. Using default content.';
-        $scope.$apply();
       });
     }
 

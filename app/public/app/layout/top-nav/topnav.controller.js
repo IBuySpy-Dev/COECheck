@@ -12,6 +12,7 @@
     "$scope",
     "$rootScope",
     "$http",
+    "$q",
     "$window",
     "rbacService",
     "msalAuthService",
@@ -21,6 +22,7 @@
     $scope,
     $rootScope,
     $http,
+    $q,
     $window,
     rbacService,
     msalAuthService
@@ -40,21 +42,33 @@
     // Initialize navbar collapse state
     $scope.isNavCollapsed = true;
     $scope.loading = true;
+    
+    // Initialize sidebar state from localStorage to match other controllers
+    var savedSidebarState = $window.localStorage.getItem('sidebarOpen');
+    $scope.sidebarOpen = savedSidebarState !== null ? savedSidebarState === 'true' : true;
+    
+    console.log('🍔 TopNav: Initial sidebar state from localStorage:', $scope.sidebarOpen);
+
+    // Listen for sidebar state changes
+    $rootScope.$on('sidebarStateChanged', function(event, isOpen) {
+      $scope.sidebarOpen = isOpen;
+      console.log('🍔 TopNav: Sidebar state changed to:', isOpen);
+    });
 
     // Fetch UI definitions from common files
     function fetchUiDefinition() {
-      Promise.all([
-        fetch("/api/ui/messages-common").then(response => response.json()),
-        fetch("/api/ui/branding-common").then(response => response.json()),
-        fetch("/api/ui/table-common").then(response => response.json()),
-        fetch("/api/ui/page-header-common").then(response => response.json())
+      $q.all([
+        $http.get("/api/ui/messages-common"),
+        $http.get("/api/ui/branding-common"),
+        $http.get("/api/ui/table-common"),
+        $http.get("/api/ui/page-header-common")
       ])
       .then(function(responses) {
         $scope.ui = {
-          messages: responses[0],
-          branding: responses[1], 
-          table: responses[2],
-          pageHeader: responses[3]
+          messages: responses[0].data,
+          branding: responses[1].data,
+          table: responses[2].data,
+          pageHeader: responses[3].data
         };
         $scope.loading = false;
       })
@@ -92,6 +106,16 @@
           bsCollapse.hide();
         }
       }
+    };
+
+    // Function to toggle sidebar
+    $scope.toggleSidebar = function () {
+      $rootScope.$broadcast('toggleSidebar');
+    };
+
+    // Function to open sidebar
+    $scope.openSidebar = function () {
+      $rootScope.$broadcast('openSidebar');
     };
 
     // Listen for Bootstrap collapse events to sync with Angular state

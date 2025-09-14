@@ -5,10 +5,21 @@
     <div class="sidebar-brand">
       <i class="fa fa-chart-bar brand-icon"></i>
       <span class="brand-text">
-        <div class="brand-title">{{ui.brand.title || 'COECheck'}}</div>
-        <div class="brand-subtitle">{{ui.brand.subtitle || 'Assessment Tool'}}</div>
+        <div class="brand-title">{{ui.branding.title || 'COECheck'}}</div>
+        <div class="brand-subtitle">{{ui.branding.subtitle || 'Assessment Tool'}}</div>
       </span>
     </div>
+    
+    <!-- Sidebar Close Button (only shown when sidebar is open) -->
+    <button
+      class="btn btn-link sidebar-toggle-btn"
+      type="button"
+      ng-click="closeSidebar()"
+      ng-show="sidebarOpen"
+      title="Close sidebar"
+    >
+      <i class="fa fa-times"></i>
+    </button>
   </div>
 
   <!-- Navigation Menu -->
@@ -131,5 +142,4 @@
   </div>
 </nav>
 
-<!-- Mobile Sidebar Backdrop -->
-<div class="sidebar-backdrop" ng-class="{'show': sidebarOpen}" ng-click="closeSidebar()"></div>
+<!-- Backdrop removed - Sneat template design has no dimming overlay -->

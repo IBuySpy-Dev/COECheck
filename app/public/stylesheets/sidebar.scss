@@ -1,58 +1,126 @@
-// Sidebar Navigation Styles - Bootstrap Dashboard Theme
+// Sidebar Navigation Styles - Modern Design with Custom Palette
 .sidebar {
   position: fixed;
   top: 0;
   left: 0;
   height: 100vh;
   width: 280px;
-  background: linear-gradient(180deg, #212529 0%, #343a40 100%);
+  // Use your custom color palette for sidebar
+  background: linear-gradient(180deg, var(--color-deep-red) 0%, var(--color-warm-brown) 100%);
   color: #ffffff;
   z-index: 1050;
   overflow-y: auto;
   overflow-x: hidden;
   transition: transform 0.3s ease;
-  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+  border-right: 2px solid var(--color-neutral-gray);
   
-  // Mobile: hidden by default
+  // Default behavior: visible on desktop, hidden on mobile
+  transform: translateX(-280px); // Hidden by default
+  
+  // Mobile: Show when .show class is applied
   @media (max-width: 768px) {
-    transform: translateX(-100%);
+    &.show {
+      transform: translateX(0);
+    }
   }
   
-  // Show sidebar on mobile when class is applied
-  &.show {
-    @media (max-width: 768px) {
+  // Desktop: Show when .show class is applied 
+  @media (min-width: 769px) {
+    &.show {
       transform: translateX(0);
     }
   }
 }
 
-// Sidebar Header
+// DEBUG: Test rule to verify compilation
+.sidebar-debug-test {
+  background-color: red !important;
+}
+
+// Sidebar Toggle Button - Enhanced visibility
+.sidebar-toggle-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 2px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-size: 1.3rem;
+  padding: 0.6rem 0.8rem;
+  margin-right: 1rem;
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+  
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    transform: scale(1.05);
+  }
+  
+  &:focus {
+    box-shadow: 0 0 0 0.3rem rgba(255, 255, 255, 0.3) !important;
+    outline: 0 !important;
+    border-color: white !important;
+  }
+}
+
+// Content area adjustment when sidebar is visible - Fixed approach
+.page-wrapper {
+  transition: padding-left 0.3s ease;
+  
+  @media (min-width: 769px) {
+    // Default state: sidebar is visible, so add left padding
+    padding-left: 280px;
+    
+    // When sidebar is hidden (collapsed), remove the padding
+    &.sidebar-collapsed {
+      padding-left: 0;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    padding-left: 0; // No padding on mobile
+  }
+}
+
+// Sidebar Header - Updated with custom palette
 .sidebar-header {
   padding: 1.5rem 1rem;
-  border-bottom: 1px solid #495057;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0, 0, 0, 0.1);
   
   .sidebar-brand {
     display: flex;
     align-items: center;
     text-decoration: none;
     color: #ffffff;
+    flex: 1;
+    min-width: 0;
+    
+    &:hover {
+      color: var(--color-neutral-gray);
+      text-decoration: none;
+    }
     
     .brand-icon {
       font-size: 2rem;
       margin-right: 0.75rem;
-      color: #0d6efd;
+      color: var(--color-light-blue);
       flex-shrink: 0;
     }
     
     .brand-text {
       flex: 1;
       min-width: 0;
+      font-weight: var(--font-weight-semibold);
       
       .brand-title {
         font-size: 1.25rem;
-        font-weight: 700;
-        line-height: 1.2;
+        font-weight: var(--font-weight-bold);
         margin: 0;
+        line-height: 1.2;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -60,18 +128,43 @@
       
       .brand-subtitle {
         font-size: 0.875rem;
-        color: #adb5bd;
+        opacity: 0.8;
         margin: 0;
-        font-weight: 400;
+        line-height: 1.2;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
     }
   }
+  
+  // Sidebar Toggle Button (in sidebar header)
+  .sidebar-toggle-btn {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 2px solid rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    font-size: 1.2rem;
+    padding: 0.5rem;
+    border-radius: var(--border-radius);
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+    margin-left: 1rem;
+    
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.2) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.4) !important;
+    }
+    
+    &:focus {
+      box-shadow: 0 0 0 0.3rem rgba(255, 255, 255, 0.3) !important;
+      outline: 0 !important;
+      border-color: white !important;
+    }
+  }
 }
 
-// Sidebar Menu
+// Sidebar Menu - Updated with custom palette
 .sidebar-menu {
   padding: 1rem 0;
   flex: 1;
@@ -89,29 +182,33 @@
       display: flex;
       align-items: center;
       padding: 0.75rem 1.5rem;
-      color: #adb5bd;
+      color: rgba(255, 255, 255, 0.8);
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: all var(--transition-fast);
       position: relative;
+      border-left: 3px solid transparent;
       
       &:hover {
         color: #ffffff;
-        background-color: rgba(255, 255, 255, 0.1);
+        background-color: rgba(255, 255, 255, 0.15);
+        border-left-color: var(--color-light-blue);
+        text-decoration: none;
       }
       
       &.active {
         color: #ffffff;
-        background-color: #0d6efd;
-        font-weight: 500;
+        background-color: var(--color-light-blue);
+        font-weight: var(--font-weight-medium);
+        border-left-color: var(--color-neutral-gray);
         
         &::before {
           content: '';
           position: absolute;
-          left: 0;
+          right: 0;
           top: 0;
           bottom: 0;
           width: 3px;
-          background-color: #ffffff;
+          background-color: var(--color-neutral-gray);
         }
       }
       
@@ -121,6 +218,7 @@
         width: 1.5rem;
         text-align: center;
         flex-shrink: 0;
+        color: var(--color-mint-green);
       }
       
       .nav-text {
@@ -177,19 +275,21 @@
   }
 }
 
-// Sidebar Footer
+// Sidebar Footer - Updated with custom palette
 .sidebar-footer {
   padding: 1rem;
-  border-top: 1px solid #495057;
+  border-top: 2px solid rgba(255, 255, 255, 0.15);
   margin-top: auto;
+  background: rgba(0, 0, 0, 0.1);
 }
 
 .sidebar-user {
   display: flex;
   align-items: center;
   padding: 0.75rem;
-  background-color: rgba(255, 255, 255, 0.05);
-  border-radius: 0.5rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: var(--border-radius);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   
   .user-avatar {
     margin-right: 0.75rem;
@@ -197,7 +297,7 @@
     
     .fa {
       font-size: 2rem;
-      color: #0d6efd;
+      color: var(--color-light-blue);
     }
   }
   
@@ -207,7 +307,7 @@
     
     .user-name {
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: var(--font-weight-semibold);
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
@@ -217,9 +317,11 @@
     
     .user-role {
       font-size: 0.8rem;
-      color: #adb5bd;
+      color: var(--color-neutral-gray);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       margin: 0;
-      text-transform: capitalize;
     }
   }
   
@@ -229,10 +331,10 @@
     .user-menu-toggle {
       background: none;
       border: none;
-      color: #adb5bd;
+      color: rgba(255, 255, 255, 0.7);
       padding: 0.25rem;
       font-size: 1rem;
-      transition: color 0.2s ease;
+      transition: color var(--transition-fast);
       
       &:hover {
         color: #ffffff;
@@ -404,6 +506,40 @@
 
 .sidebar.hide {
   animation: slideOutLeft 0.3s ease;
+}
+
+// Mobile Sidebar Backdrop
+.sidebar-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-normal);
+  
+  &.show {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  @media (min-width: 769px) {
+    display: none;
+  }
+}
+
+// Enhanced mobile responsiveness
+@media (max-width: 768px) {
+  .sidebar {
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.3);
+  }
+  
+  .content-wrapper.sidebar-open {
+    margin-left: 0; // Don't push content on mobile
+  }
 }
 
 // Filter utility for capitalize

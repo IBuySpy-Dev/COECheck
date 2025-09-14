@@ -37,13 +37,17 @@
     />
     -->
     <link rel="stylesheet" href="lib/css/main.css" />
+    <link rel="stylesheet" href="lib/css/page-wrapper.css" />
   </head>
 
-  <body>
-    <div class="page-wrapper">
+  <body ng-controller="LayoutController">
+    <div class="page-wrapper" ng-class="{'sidebar-collapsed': !sidebarOpen}">
       <div class="wrapper">
         <!-- Top Nav -->
         <div ng-include="'app/layout/top-nav/top-nav.html'"></div>
+        
+        <!-- Sidebar Navigation -->
+        <div ng-include="'app/layout/sidebar/sidebar.html'"></div>
 
         <!-- Route Insertion -->
         <div class="ng-view-container">
@@ -238,6 +242,7 @@
     <script src="app/assessments/new/new-assessment.controller.js"></script>
     <script src="app/assessments/review/assessment-review.controller.js"></script>
     <script src="app/assessments/print/assessment-print.controller.js"></script>
+    <script src="app/layout/layout.controller.js"></script>
     <script src="app/layout/top-nav/topnav.controller.js"></script>
     <script src="app/layout/top-nav/topnav-minimal.controller.js"></script>
     <script src="app/layout/sidebar/sidebar.controller.js"></script>

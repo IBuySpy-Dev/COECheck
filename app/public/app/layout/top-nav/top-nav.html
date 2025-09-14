@@ -4,18 +4,19 @@
   ng-controller="TopNavController"
 >
   <div class="container-fluid">
-    <!-- Enhanced Brand Section -->
-    <a class="navbar-brand modern-brand" ng-href="#/">
-      <i class="fa {{ui.brand.logo || 'fa-chart-bar'}} brand-icon"></i>
-      <span class="brand-text">
-        <span class="brand-title"
-          >{{ui.brand.title || 'Assessment Center'}}</span
-        >
-        <span class="brand-subtitle"
-          >{{ui.brand.subtitle || 'Professional Assessment Platform'}}</span
-        >
-      </span>
-    </a>
+    <!-- Sidebar Open Button (only shown when sidebar is collapsed) -->
+    <button
+      class="btn btn-link sidebar-open-btn"
+      type="button"
+      ng-click="openSidebar()"
+      ng-show="!sidebarOpen"
+      title="Open sidebar"
+    >
+      <i class="fa fa-bars"></i>
+    </button>
+    
+    <!-- Spacer for proper layout when no brand is shown -->
+    <div class="navbar-spacer"></div>
 
     <!-- Mobile Toggle Button -->
     <button
@@ -35,51 +36,12 @@
 
     <!-- Collapsible Navigation Content -->
     <div class="collapse navbar-collapse" id="navbarNav">
-      <!-- Navigation Content - Fixed Layout to Prevent Logo Shift -->
+      <!-- Navigation Content - Only essential top-level items -->
       <div class="navbar-nav-wrapper">
-        <!-- Main Navigation -->
-        <ul
-          class="navbar-nav main-nav"
-          ng-if="userInfo && userInfo.profile && userInfo.profile.name"
-        >
-          <li class="nav-item">
-            <a
-              class="nav-link modern-nav-link"
-              ng-href="#/"
-              ng-click="collapseNavbar()"
-              title="{{ui.navigation.home.tooltip || 'Go to main dashboard'}}"
-            >
-              <i class="fa {{ui.navigation.home.icon || 'fa-home'}}"></i>
-              <span class="nav-text"
-                >{{ui.navigation.home.label || 'Dashboard'}}</span
-              >
-            </a>
-          </li>
-          <li class="nav-item" ng-if="rbac.canCreateAssessment">
-            <a
-              class="nav-link modern-nav-link"
-              ng-href="#/assessments/new"
-              ng-click="collapseNavbar()"
-              title="{{ui.navigation.assessments.tooltip || 'Create a new assessment'}}"
-            >
-              <i
-                class="fa {{ui.navigation.assessments.icon || 'fa-plus-circle'}}"
-              ></i>
-              <span class="nav-text"
-                >{{ui.navigation.assessments.label || 'New Assessment'}}</span
-              >
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <div class="navbar-user-wrapper">
-        <!-- User Actions -->
-        <ul
-          class="navbar-nav user-nav"
-          ng-if="userInfo && userInfo.profile && userInfo.profile.name"
-        >
-          <li class="nav-item">
+        <!-- Reduced Main Navigation - Only non-sidebar items -->
+        <ul class="navbar-nav main-nav ms-auto">
+          <!-- User Actions moved to right side -->
+          <li class="nav-item" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
             <a
               class="nav-link modern-nav-link"
               ng-href="#/help"
@@ -94,7 +56,7 @@
               >
             </a>
           </li>
-          <li class="nav-item" ng-if="rbac.canManageUsers">
+          <li class="nav-item" ng-if="rbac.canManageUsers && userInfo && userInfo.profile && userInfo.profile.name">
             <a
               class="nav-link modern-nav-link"
               ng-href="#/admin"
@@ -107,15 +69,15 @@
               >
             </a>
           </li>
+        </ul>
+      </div>
 
-          <!-- User Profile Dropdown -->
-          <li
-            class="nav-item dropdown user-dropdown"
-            uib-dropdown
-            on-toggle="toggled(open)"
-          >
+      <div class="navbar-user-wrapper">
+        <!-- User Profile Dropdown -->
+        <ul class="navbar-nav user-nav" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
+          <li class="nav-item dropdown user-dropdown" uib-dropdown>
             <a
-              class="nav-link dropdown-toggle user-profile-link"
+              class="nav-link user-profile-link dropdown-toggle"
               href="#"
               id="userDropdown"
               role="button"
@@ -285,321 +247,3 @@
     <!-- End of navbar-collapse -->
   </div>
 </nav>
-
-<!-- Navigation Styles -->
-<style>
-  /* Modern Navigation Styling */
-  .modern-navbar {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
-    padding: 0.75rem 0;
-    border: none;
-    position: sticky;
-    top: 0;
-    z-index: 1030;
-  }
-
-  /* Navigation Layout Fix - Prevent Logo Shifting */
-  .modern-navbar .container-fluid {
-    display: grid;
-    grid-template-columns: 300px 1fr auto;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  /* Enhanced Brand - Fixed Position */
-  .modern-brand {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    color: white !important;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    width: 100%;
-    justify-self: start;
-  }
-
-  .modern-brand:hover {
-    color: #f8f9fa !important;
-    transform: translateY(-1px);
-  }
-
-  .brand-icon {
-    font-size: 2rem;
-    margin-right: 0.75rem;
-    color: #ffd700;
-  }
-
-  .brand-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.2;
-  }
-
-  .brand-title {
-    font-size: 1.4rem;
-    font-weight: 700;
-  }
-
-  .brand-subtitle {
-    font-size: 0.8rem;
-    opacity: 0.9;
-    font-weight: 400;
-  }
-
-  /* Modern Toggle Button */
-  .modern-toggler {
-    border: none;
-    padding: 0.25rem 0.5rem;
-    background: transparent;
-  }
-
-  .modern-toggler:focus {
-    box-shadow: none;
-  }
-
-  .toggler-line {
-    display: block;
-    width: 22px;
-    height: 2px;
-    background-color: white;
-    margin: 3px 0;
-    transition: 0.3s;
-    border-radius: 1px;
-  }
-
-  /* Navigation Layout Wrappers */
-  .navbar-nav-wrapper {
-    display: flex;
-    align-items: center;
-    justify-self: center;
-  }
-
-  .navbar-user-wrapper {
-    display: flex;
-    align-items: center;
-    justify-self: end;
-  }
-
-  /* Navigation Links */
-  .main-nav,
-  .user-nav,
-  .login-nav {
-    align-items: center;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-  }
-
-  .modern-nav-link {
-    color: rgba(255, 255, 255, 0.9) !important;
-    padding: 0.75rem 1rem !important;
-    border-radius: 0.5rem;
-    transition: all 0.3s ease;
-    margin: 0 0.25rem;
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-  }
-
-  .modern-nav-link:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white !important;
-    transform: translateY(-1px);
-  }
-
-  .modern-nav-link i {
-    margin-right: 0.5rem;
-    font-size: 1.1rem;
-  }
-
-  .nav-text {
-    font-weight: 500;
-  }
-
-  /* User Profile Section */
-  .user-dropdown {
-    margin-left: 1rem;
-  }
-
-  .user-profile-link {
-    color: white !important;
-    padding: 0.5rem 1rem !important;
-    border-radius: 2rem;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    display: flex !important;
-    align-items: center;
-    text-decoration: none;
-    transition: all 0.3s ease;
-  }
-
-  .user-profile-link:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: white !important;
-    transform: translateY(-1px);
-  }
-
-  .user-avatar {
-    margin-right: 0.5rem;
-  }
-
-  .user-avatar i {
-    font-size: 1.5rem;
-    color: #ffd700;
-  }
-
-  .user-greeting {
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    margin-right: 0.5rem;
-  }
-
-  .greeting-text {
-    font-size: 0.75rem;
-    opacity: 0.8;
-  }
-
-  .user-name {
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  .dropdown-arrow {
-    font-size: 0.8rem;
-    opacity: 0.7;
-    transition: transform 0.3s ease;
-  }
-
-  .show .dropdown-arrow {
-    transform: rotate(180deg);
-  }
-
-  /* Modern Dropdown */
-  .modern-dropdown {
-    border: none;
-    border-radius: 0.75rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-    padding: 0.5rem 0;
-    min-width: 250px;
-    margin-top: 0.5rem;
-  }
-
-  .dropdown-header {
-    padding: 1rem 1.25rem 0.5rem;
-    border-bottom: none;
-  }
-
-  .user-info {
-    text-align: center;
-  }
-
-  .user-name-header {
-    font-weight: 600;
-    color: #333;
-    font-size: 1rem;
-  }
-
-  .user-email {
-    font-size: 0.85rem;
-    color: #666;
-    margin-top: 0.25rem;
-  }
-
-  .modern-dropdown-item {
-    padding: 0.75rem 1.25rem;
-    color: #333;
-    display: flex;
-    align-items: center;
-    transition: all 0.3s ease;
-  }
-
-  .modern-dropdown-item:hover {
-    background-color: #f8f9fa;
-    color: #667eea;
-  }
-
-  .dropdown-icon {
-    margin-right: 0.75rem;
-    width: 1rem;
-    text-align: center;
-  }
-
-  /* Login Link */
-  .login-link {
-    color: white !important;
-    padding: 0.5rem 1.5rem !important;
-    border-radius: 2rem;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    transition: all 0.3s ease;
-    text-decoration: none;
-    font-weight: 500;
-  }
-
-  .login-link:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: white !important;
-    transform: translateY(-1px);
-  }
-
-  .login-link i {
-    margin-right: 0.5rem;
-  }
-
-  /* Responsive Design */
-  @media (max-width: 991.98px) {
-    .modern-navbar .container-fluid {
-      grid-template-columns: 1fr auto;
-      grid-template-rows: auto auto;
-    }
-
-    .modern-brand {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .navbar-nav-wrapper {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-self: start;
-      margin-top: 0.5rem;
-    }
-
-    .navbar-user-wrapper {
-      grid-column: 2;
-      grid-row: 1;
-      justify-self: end;
-    }
-
-    .brand-subtitle {
-      display: none;
-    }
-
-    .user-greeting {
-      display: none;
-    }
-
-    .modern-nav-link {
-      margin: 0.25rem 0;
-    }
-
-    .user-dropdown {
-      margin-left: 0;
-      margin-top: 0.5rem;
-    }
-  }
-
-  @media (max-width: 767.98px) {
-    .brand-title {
-      font-size: 1.2rem;
-    }
-
-    .brand-icon {
-      font-size: 1.5rem;
-      margin-right: 0.5rem;
-    }
-  }
-</style>
