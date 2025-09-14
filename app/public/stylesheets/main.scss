@@ -1,5 +1,6 @@
 // Main SCSS entry point
 // NOTE: Orphan compiled file page-wrapper.css removed; all related styles merged into sidebar/globals.
+@import "compat"; // legacy bootstrap 3 class shims (panels, glyphicons subset)
 // Imports all stylesheets in proper order for the COECheck application
 
 // Core framework and overrides

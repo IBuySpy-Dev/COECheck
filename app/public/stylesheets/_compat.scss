@@ -1,0 +1,37 @@
+// Minimal legacy Bootstrap 3 compatibility layer
+// Only includes classes actually referenced in templates to reduce payload.
+
+// Panels -> cards approximation
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border: 1px solid rgba(0,0,0,.125);
+  border-radius: .375rem;
+  margin-bottom: 1rem;
+}
+.panel-heading {
+  padding: .5rem 1rem;
+  background-color: rgba(0,0,0,.03);
+  border-bottom: 1px solid rgba(0,0,0,.125);
+  font-weight: 600;
+}
+.panel-body { padding: 1rem 1rem; }
+.panel-footer {
+  padding: .5rem 1rem;
+  background-color: rgba(0,0,0,.03);
+  border-top: 1px solid rgba(0,0,0,.125);
+}
+
+// Contextual panel variants (map to border + subtle header tint)
+.panel-primary { border-color: var(--primary-color, #0d6efd); }
+.panel-warning { border-color: var(--warning-color, #ffc107); }
+.panel-success { border-color: var(--success-color, #198754); }
+.panel-default { border-color: #dee2e6; }
+
+// Glyphicons mapped to Font Awesome 6 (subset actually used)
+.glyphicon { font-family: "Font Awesome 6 Free"; font-weight: 900; line-height: 1; }
+.glyphicon-envelope:before { content: "\f0e0"; }
+.glyphicon-print:before { content: "\f02f"; }
+.glyphicon-info-sign:before { content: "\f05a"; }
