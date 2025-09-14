@@ -7,14 +7,15 @@
   left: 0;
   height: 100vh;
   width: 280px;
-  background: var(--primary-dark);
+  /* Visual alignment with modern navbar gradient */
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
   color: #ffffff;
   z-index: 1050;
   overflow-y: auto;
   overflow-x: hidden;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, background 0.3s ease;
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
-  border-right: 2px solid var(--color-neutral-gray);
+  border-right: 1px solid rgba(255,255,255,0.08);
   transform: translateX(0);
 
   &.collapsed { transform: translateX(-100%); }
@@ -94,12 +95,12 @@
 
 // Sidebar Header - Updated with custom palette
 .sidebar-header {
-  padding: 1.5rem 1rem;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+  padding: 1.25rem 1rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(0, 0, 0, 0.1);
+  background: transparent;
   
   .sidebar-brand {
     display: flex;
@@ -149,27 +150,30 @@
   }
   
   // Sidebar Toggle Button (in sidebar header)
+  /* Internal sidebar close button: hidden on desktop (top-nav button used), visible on mobile */
   .sidebar-toggle-btn {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border: 2px solid rgba(255, 255, 255, 0.2) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
     color: #ffffff !important;
-    font-size: 1.2rem;
-    padding: 0.5rem;
-    border-radius: var(--border-radius);
+    font-size: 1.05rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--border-radius-sm);
     transition: all var(--transition-fast);
     flex-shrink: 0;
-    margin-left: 1rem;
-    
+    margin-left: 0.75rem;
+    display: none;
+
+    @media (max-width: 768px) { display: inline-flex; }
+
     &:hover {
-      background-color: rgba(255, 255, 255, 0.2) !important;
-      color: #ffffff !important;
-      border-color: rgba(255, 255, 255, 0.4) !important;
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.45) !important;
     }
-    
+
     &:focus {
-      box-shadow: 0 0 0 0.3rem rgba(255, 255, 255, 0.3) !important;
+      box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.25) !important;
       outline: 0 !important;
-      border-color: white !important;
+      border-color: #fff !important;
     }
   }
 }

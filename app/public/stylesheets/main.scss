@@ -12,7 +12,7 @@
 @import "globals";
 
 // Layout components
-@import "sidebar-test";
+@import "sidebar"; // replaced temporary sidebar-test with full implementation
 
 // Component-specific styles
 @import "assessment";
