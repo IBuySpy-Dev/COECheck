@@ -120,26 +120,19 @@
         }
 
         // Scope functions
-        $scope.startAssessment = function(assessmentType) {
-            // Create new assessment instance
-            const requestData = {
-                assessmentTypeKey: assessmentType.typeKey,
-                assessmentVersion: assessmentType.version
-            };
-            
-            $http.post('/api/assessment-instances', requestData)
-                .then(function(response) {
-                    const instance = response.data.instance;
-                    $log.info('New assessment instance created:', instance);
-                    
-                    // Navigate to assessment
-                    //TODO: This is not correct. It should open a new assessment
-                    $location.path('/assessments/' + instance.id);
-                })
-                .catch(function(error) {
-                    console.error('Error creating assessment instance:', error);
-                    alert($scope.ui.messages.alerts.errors.start_assessment_failed || 'Failed to start assessment. Please try again.');
-                });
+        // Deep link to new-assessment flow with pre-selected type (id/slug)
+        $scope.goToNewAssessment = function(assessmentType) {
+            if(!assessmentType){
+                console.error('AssessmentDashboardController.goToNewAssessment: no assessmentType provided');
+                return;
+            }
+            var key = assessmentType.typeKey || assessmentType.key || assessmentType.id;
+            if(!key){
+                console.error('AssessmentDashboardController.goToNewAssessment: could not resolve key from object', assessmentType);
+                return;
+            }
+            $log.info('Navigating to deep link new assessment for key', key);
+            $location.path('/assessments/new/' + key);
         };
 
         $scope.continueAssessment = function(assessment) {

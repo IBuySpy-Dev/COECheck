@@ -56,7 +56,10 @@
                                             <p class="small mb-3">{{ assessment.description }}</p>
                                         </div>
                                         <div class="assessment-footer mt-auto pt-2">
-                                            <button type="button" class="btn btn-primary w-100" ng-click="startAssessment(assessment)">
+                                            <button type="button"
+                                                    class="btn btn-primary w-100"
+                                                    ng-click="goToNewAssessment(assessment)"
+                                                    title="Start a new {{assessment.title || assessment.name}} assessment">
                                                 <i class="fa fa-play"></i> Start Assessment
                                             </button>
                                         </div>
