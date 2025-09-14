@@ -156,7 +156,9 @@
         $http.get("/api/ui/home"),
         $http.get("/api/ui/messages-common"),
         $http.get("/api/ui/branding-common"),
-        $http.get("/api/ui/table-common")
+        $http.get("/api/ui/table-common"),
+        $http.get("/api/ui/page-header-common"),
+        $http.get("/api/ui/assessment-types")
       ])
         .then(function (responses) {
           console.log("HomeController - UI API responses received");
@@ -164,8 +166,11 @@
           $scope.ui.messages = responses[1].data;
           $scope.ui.branding = responses[2].data;
           $scope.ui.table = responses[3].data;
+          $scope.ui.pageHeader = responses[4].data;
+          $scope.ui.assessmentTypes = responses[5].data;
           $scope.loading = false;
           $scope.error = null;
+          $scope.$apply(); // Ensure Angular digest cycle runs
         })
         .catch(function (error) {
           console.error(
@@ -218,6 +223,32 @@
               ],
               emptyText: "No assessments found. Create your first assessment!",
             },
+            pageHeader: {
+              title: "Assessment Center",
+              subtitle: "Multi-Assessment Platform",
+              navigation: {
+                home: "Home",
+                assessments: "Assessments",
+                admin: "Admin"
+              }
+            },
+            assessmentTypes: {
+              coe: {
+                name: "Center of Excellence",
+                description: "Assess organizational excellence maturity",
+                icon: "fas fa-award"
+              },
+              github: {
+                name: "GitHub Skills",
+                description: "Evaluate development team capabilities",
+                icon: "fab fa-github"
+              },
+              devops: {
+                name: "DevOps Assessment",
+                description: "Measure DevOps practice adoption",
+                icon: "fas fa-cogs"
+              }
+            },
             actions: {
               newAssessmentLink: {
                 text: "Create a new assessment",
@@ -226,6 +257,7 @@
             },
             loading: { text: "Loading assessment data" },
           };
+          $scope.$apply(); // Ensure Angular digest cycle runs for fallback too
         });
     }
 
