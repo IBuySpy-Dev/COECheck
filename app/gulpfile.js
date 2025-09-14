@@ -41,6 +41,14 @@ const paths = {
   images: "./public/images/**/*",
 };
 
+// Legacy CSS artifacts to purge (were removed from source control)
+const legacyCss = [
+  './public/lib/css/bootstrap-compatibility.css',
+  './public/lib/css/bootstrap3-compat.css',
+  './public/lib/css/bootstrap-minimal.css',
+  './public/lib/css/page-wrapper.css'
+];
+
 // Files to lint (exclude node_modules/vendor files)
 const lintFiles = ["./public/app/**/*.js", "./public/app/*.js"];
 
@@ -69,8 +77,22 @@ function buildJS() {
 function sassTask() {
   return gulp
     .src("./public/stylesheets/main.scss")
+    .pipe(sourcemaps.init())
     .pipe(sass({ outputStyle: "expanded" }).on("error", sass.logError))
+    .pipe(sourcemaps.write('.'))
     .pipe(gulp.dest("./public/lib/css"));
+}
+
+// Clean legacy css artifacts
+function cleanLegacyCss(done) {
+  let removed = 0;
+  legacyCss.forEach(file => {
+    if (fs.existsSync(file)) {
+      try { fs.unlinkSync(file); removed++; } catch (e) { /* ignore */ }
+    }
+  });
+  console.log(`Cleaned ${removed} legacy css file(s).`);
+  done();
 }
 
 // Copy images (no optimization to avoid vulnerable dependencies)
@@ -117,12 +139,14 @@ const options = minimist(process.argv.slice(2), knownOptions);
 const scripts = buildJS; // Remove lint from default build
 const vendors = gulp.parallel(buildVendorJS, buildVendorCSS);
 const build = gulp.series(
+  cleanLegacyCss,
   gulp.parallel(copyImages, sassTask, scripts, vendors)
 );
 
 exports.scripts = scripts;
 exports.vendors = vendors;
 exports.sass = sassTask;
+exports.cleanCss = cleanLegacyCss;
 exports.images = copyImages;
 exports.watch = watchFiles;
 exports.default = build;
