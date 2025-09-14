@@ -1,5 +1,5 @@
 <!-- Modern Sidebar Navigation -->
-<nav class="sidebar" ng-controller="SidebarController" ng-class="{'show': sidebarOpen}">
+<nav id="sidebarNav" class="sidebar" ng-controller="SidebarController" ng-class="{'collapsed': !sidebarOpen}" aria-label="Primary sidebar navigation">
   <!-- Company Brand Header -->
   <div class="sidebar-header">
     <div class="sidebar-brand">

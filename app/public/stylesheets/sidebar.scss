@@ -1,5 +1,6 @@
 // Sidebar Navigation Styles - Modern Design with Custom Palette
 // Sidebar Base (merged orphan page-wrapper.css overrides)
+// Refactored: default state is visible; apply .collapsed to hide (simpler logic & avoids flash)
 .sidebar {
   position: fixed;
   top: 0;
@@ -14,10 +15,9 @@
   transition: transform 0.3s ease;
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
   border-right: 2px solid var(--color-neutral-gray);
-  transform: translateX(-100%); // Hidden by default (was -280px) for consistency with orphan file
+  transform: translateX(0);
 
-  &.show { transform: translateX(0); }
-  &.sidebar-collapsed { transform: translateX(-280px); }
+  &.collapsed { transform: translateX(-100%); }
 
   @media (min-width: 769px) {
     // Desktop keeps sidebar positioned; collapsed state handled via .sidebar-collapsed class
@@ -26,9 +26,10 @@
   }
 
   @media (max-width: 768px) {
-    // Mobile overlay behaviour
+    // Mobile default hidden to reclaim space; show when not collapsed
     transform: translateX(-100%);
-    &.show { transform: translateX(0); }
+    &.collapsed { transform: translateX(-100%); }
+    &:not(.collapsed) { transform: translateX(0); }
   }
 }
 
