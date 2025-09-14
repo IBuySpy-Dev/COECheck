@@ -5,8 +5,8 @@
         .module('app')
         .controller('NewAssessmentController', NewAssessmentController);
 
-        NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$log', 'SchemaFactory', 'AssessmentFactory', 'AssessmentTypeFactory', 'BootstrapModal', 'ScoringService'];
-    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal, ScoringService) {
+        NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$routeParams', '$log', 'SchemaFactory', 'AssessmentFactory', 'AssessmentTypeFactory', 'BootstrapModal', 'ScoringService'];
+    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $routeParams, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal, ScoringService) {
             console.log('NewAssessmentController activated');
             
             $scope.ui = {};
@@ -398,6 +398,40 @@
                     // Don't auto-select default type - let user choose from grid
                     // This ensures they make an explicit choice from the new grid UI
                     console.log('Assessment types ready for user selection:', $scope.assessmentTypes.length, 'types available');
+
+                    // Handle deep link param if provided (id or slug)
+                    try {
+                        if ($routeParams && $routeParams.assessmentKey) {
+                            const keyRaw = $routeParams.assessmentKey.trim();
+                            console.log('Deep link assessmentKey detected:', keyRaw);
+
+                            // Normalization helpers
+                            const normalize = (s) => (s || '').toString().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
+                            const keyNorm = normalize(keyRaw);
+
+                            // Resolution order:
+                            // 1. Direct id match
+                            // 2. Normalized title match
+                            // 3. slug field if exists
+                            let matched = $scope.assessmentTypes.find(t => t.id.toLowerCase() === keyRaw.toLowerCase());
+                            if (!matched) {
+                                matched = $scope.assessmentTypes.find(t => normalize(t.title) === keyNorm);
+                            }
+                            if (!matched) {
+                                matched = $scope.assessmentTypes.find(t => t.slug && normalize(t.slug) === keyNorm);
+                            }
+
+                            if (matched) {
+                                console.log('Deep link matched assessment type:', matched.id);
+                                // Auto-select without confirmation (new session, no answers yet)
+                                performAssessmentTypeSwitch(matched);
+                            } else {
+                                console.warn('No assessment type matched deep link key:', keyRaw);
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error processing deep link assessmentKey:', e);
+                    }
                 });
 
                 // This will be called when an assessment type is selected

@@ -25,6 +25,13 @@
                     requiresAuth: true,
                     requiredRoles: ['Assessment.Contributor', 'Assessment.Admin'] // Only contributors and admins can create
                 })
+                // Deep link support: allow passing an id or slug to pre-select assessment type
+                .when('/assessments/new/:assessmentKey', {
+                    templateUrl: 'app/assessments/new/new-assessment.html',
+                    controller: 'NewAssessmentController',
+                    requiresAuth: true,
+                    requiredRoles: ['Assessment.Contributor', 'Assessment.Admin']
+                })
                 .when('/assessments/:id', {
                     templateUrl: 'app/assessments/review/assessment-review.html',
                     controller: 'AssessmentReviewController',

@@ -20,6 +20,7 @@ This document lists all routes in the COECheck application and their minimum req
 | `/` | home.html | HomeController | Any Authenticated User | Home page |
 | `/login` | login.html | LoginController | None | Login page |
 | `/assessments/new` | new-assessment.html | NewAssessmentController | Assessment.Contributor | Create new assessment |
+| `/assessments/new/:assessmentKey` | new-assessment.html | NewAssessmentController | Assessment.Contributor | Deep link: pre-select assessment type by id, slug, or normalized title |
 | `/assessments/:id` | assessment-review.html | AssessmentReviewController | Assessment.Reader | View assessment details |
 | `/assessments/:id/print` | assessment-print.html | AssessmentPrintController | Assessment.Reader | Print assessment |
 | `/admin` | admin.html | AdminController | Assessment.Admin | Admin dashboard |
@@ -152,6 +153,27 @@ This document lists all routes in the COECheck application and their minimum req
 4. **Environment-Aware**: Authorization behavior changes based on `NODE_ENV` setting
 5. **Token-Based**: Production mode uses Azure AD Bearer tokens for authentication
 6. **OBO Flow**: Microsoft Graph integration uses On-Behalf-Of flow for secure API access
+
+---
+
+## Deep Link New Assessment Route
+
+The route `/assessments/new/:assessmentKey` enables directly opening the New Assessment page with a specific assessment type pre-selected. Resolution order for `:assessmentKey`:
+
+1. Exact match to assessment type `id`
+2. Case-insensitive match to normalized title (alphanumeric + dashes, spaces collapsed)
+3. Case-insensitive match to existing `slug`
+
+If a match is found the controller automatically invokes the same selection logic as a manual user click (`performAssessmentTypeSwitch`). Invalid or non-matching keys gracefully fall back to the standard unselected state with no errors.
+
+Examples:
+
+- `/assessments/new/coecheck-foundation` (slug)
+- `/assessments/new/COECHECK-FOUNDATION` (case-insensitive slug)
+- `/assessments/new/12345` (id)
+- `/assessments/new/Coecheck%20Foundation` (title form)
+
+No additional permissions are required beyond the existing `Assessment.Contributor` role needed for creating assessments.
 
 ---
 
