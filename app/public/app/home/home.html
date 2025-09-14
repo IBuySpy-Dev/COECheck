@@ -1,4 +1,4 @@
-<!-- IMPROVED HOME PAGE LAYOUT -->
+<!-- MODERN HOME PAGE LAYOUT - Phase 1 -->
 <div class="container-fluid">
 
   <!-- Loading State -->
@@ -16,118 +16,74 @@
 
   <!-- Main Content -->
   <div ng-if="!loading">
-    <!-- Compact Hero Section -->
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="hero-section-compact">
-          <h1 class="h2 mb-2">{{ ui.title || 'Assessment Center' }}</h1>
-          <p class="text-muted mb-3">{{ ui.description || 'Welcome to the Multi-Assessment Platform' }}</p>
-          <a
-            href="#/assessments/new"
-            class="btn btn-primary"
-            ng-if="rbac.canCreate"
-          >
-            <i class="fa fa-plus me-2"></i> Create New Assessment
-          </a>
-        </div>
-      </div>
+    
+    <!-- Modern Welcome Section -->
+    <div class="welcome-section">
+      <h1 class="welcome-title">Welcome back, {{ userInfo.displayName || 'User' }} 👋</h1>
+      <p class="welcome-subtitle">{{ ui.description || 'Your progress this week is looking great. Let\'s keep it up!' }}</p>
     </div>
 
-  <!-- Condensed Stats Row - Improved Balance -->
-  <div class="row mb-4" ng-if="assessments.length > 0">
-    <div class="col-md-4">
-      <div class="stat-card-compact">
+    <!-- Dashboard Statistics Grid -->
+    <div class="dashboard-grid grid-cols-3" ng-if="assessments.length > 0">
+      <div class="stat-card stat-info">
+        <i class="fa fa-clock stat-icon"></i>
         <span class="stat-number">{{assessments.length}}</span>
         <span class="stat-label">Total Assessments</span>
       </div>
-    </div>
-    <div class="col-md-4">
-      <div class="stat-card-compact">
+      
+      <div class="stat-card stat-success">
+        <i class="fa fa-check-circle stat-icon"></i>
         <span class="stat-number">{{getUniqueAssessmentTypes().length}}</span>
         <span class="stat-label">Assessment Types</span>
       </div>
-    </div>
-    <div class="col-md-4">
-      <div class="stat-card-compact">
+      
+      <div class="stat-card stat-warning">
+        <i class="fa fa-calendar stat-icon"></i>
         <span class="stat-number">{{getMostRecentDate()}}</span>
         <span class="stat-label">Last Assessment</span>
       </div>
     </div>
-  </div>
-
-  <!-- Assessment Types - Carousel Implementation -->
-  <div class="row mb-5" ng-if="assessments.length > 0">
-    <div class="col-12">
-      <div class="assessment-types-carousel">
-        <div class="carousel-header">
-          <h3>Assessment Types</h3>
-          <div class="carousel-controls" ng-show="showCarouselControls">
-            <button
-              class="carousel-btn"
-              ng-click="prevSlide()"
-              ng-disabled="currentSlide === 0"
-              title="Previous"
-            >
-              <i class="fa fa-chevron-left"></i>
-            </button>
-            <button
-              class="carousel-btn"
-              ng-click="nextSlide()"
-              ng-disabled="currentSlide >= getMaxSlide()"
-              title="Next"
-            >
-              <i class="fa fa-chevron-right"></i>
-            </button>
+    
+    <!-- Assessment Types - Modern Card Grid -->
+    <div class="modern-card" ng-if="assessments.length > 0">
+      <div class="card-header">
+        <h3 class="card-title">Assessment Types</h3>
+        <p class="card-subtitle">Discover different assessment categories</p>
+      </div>
+      
+      <div class="dashboard-grid grid-cols-4">
+        <div 
+          class="assessment-type-card"
+          ng-repeat="type in getUniqueAssessmentTypes()"
+        >
+          <div class="type-icon-wrapper">
+            <i class="fa {{getAssessmentTypeIcon(type)}} type-icon"></i>
           </div>
-        </div>
-
-        <div class="carousel-wrapper">
-          <div class="carousel-track" ng-style="getCarouselTransform()">
-            <div
-              class="assessment-type-card-carousel"
-              ng-repeat="type in getUniqueAssessmentTypes()"
-            >
-              <div class="type-icon-wrapper">
-                <i class="fa {{getAssessmentTypeIcon(type)}} type-icon"></i>
-              </div>
-              <span class="type-name-carousel">{{type}}</span>
-              <span class="type-description-carousel"
-                >{{getAssessmentTypeDescription(type)}}</span
-              >
-              <div class="type-footer-carousel">
-                <span class="type-count-badge-carousel">
-                  {{getAssessmentCountByType(type)}}
-                  assessment{{getAssessmentCountByType(type) !== 1 ? 's' : ''}}
-                </span>
-                <a
-                  ng-href="{{ui.actions.newAssessmentLink.route}}"
-                  class="btn btn-sm btn-primary-carousel"
-                  ng-if="rbac.canCreate"
-                  title="Create New {{type}}"
-                >
-                  <i class="fa fa-plus"></i>
-                </a>
-              </div>
-            </div>
+          <h4 class="type-name">{{type}}</h4>
+          <p class="type-description">{{getAssessmentTypeDescription(type)}}</p>
+          <div class="type-footer">
+            <span class="type-count-badge">
+              {{getAssessmentCountByType(type)}}
+              assessment{{getAssessmentCountByType(type) !== 1 ? 's' : ''}}
+            </span>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Recent Assessments - Enhanced Table -->
-  <div class="row">
-    <div class="col-12">
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="h4 mb-0">Recent Assessments</h3>
-        <a href="#/assessments" class="btn btn-outline-primary btn-sm">
-          View All <i class="fa fa-arrow-right ms-1"></i>
-        </a>
-      </div>
+  <!-- Recent Assessments - Modern Card -->
+  <div class="modern-card">
+    <div class="card-header">
+      <h3 class="card-title">Recent Assessments</h3>
+      <a href="#/assessments" class="btn btn-outline-primary btn-sm">
+        View All <i class="fa fa-arrow-right ms-1"></i>
+      </a>
+    </div>
 
+    <div class="card-body">
       <div class="table-responsive" ng-if="assessments.length > 0">
-        <table class="table table-hover table-enhanced">
-          <thead class="table-header-enhanced">
+        <table class="table table-hover modern-table">
+          <thead>
             <tr>
               <th class="assessment-col">Assessment</th>
               <th class="type-col">Type</th>
@@ -139,10 +95,10 @@
           <tbody>
             <tr
               ng-repeat="assessment in assessments | orderBy: '-created' | limitTo: 5"
-              class="assessment-row-enhanced"
+              class="modern-table-row"
             >
               <td class="assessment-cell">
-                <div class="assessment-info-enhanced">
+                <div class="assessment-info">
                   <strong class="assessment-title"
                     >{{getAssessmentTitle(assessment)}}</strong
                   >
@@ -221,6 +177,7 @@
       </div>
     </div>
   </div>
+  <!-- End Modern Card for Recent Assessments -->
   <!-- End Main Content -->
   </div>
 </div>

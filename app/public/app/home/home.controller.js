@@ -9,6 +9,7 @@
     "$rootScope",
     "$location",
     "$filter",
+    "$q",
     "AssessmentFactory",
     "rbacService",
     "msalAuthService",
@@ -20,6 +21,7 @@
     $rootScope,
     $location,
     $filter,
+    $q,
     AssessmentFactory,
     rbacService,
     msalAuthService
@@ -85,7 +87,8 @@
       angular.element(window).on("resize", function () {
         console.log("Window resize detected, updating carousel controls");
         updateSlidesPerView();
-        $scope.$apply();
+        // Remove $scope.$apply() to avoid digest cycle errors
+        // AngularJS will handle digest cycle automatically when needed
       });
     }
 
@@ -151,8 +154,8 @@
       console.log("HomeController - Making HTTP GET request to /api/ui/home");
       $scope.loading = true;
 
-      // Load multiple UI definition files including common ones
-      Promise.all([
+      // Load multiple UI definition files including common ones using AngularJS $q.all()
+      $q.all([
         $http.get("/api/ui/home"),
         $http.get("/api/ui/messages-common"),
         $http.get("/api/ui/branding-common"),
@@ -170,7 +173,6 @@
           $scope.ui.assessmentTypes = responses[5].data;
           $scope.loading = false;
           $scope.error = null;
-          $scope.$apply(); // Ensure Angular digest cycle runs
         })
         .catch(function (error) {
           console.error(
@@ -181,6 +183,7 @@
           $scope.loading = false;
 
           // Comprehensive fallback UI data including common messages
+          //TODO: This fall back should load from the dev-fallback UI pack
           $scope.ui = {
             title: "Assessment Center",
             description: "Welcome to the Multi-Assessment Platform",
@@ -257,7 +260,6 @@
             },
             loading: { text: "Loading assessment data" },
           };
-          $scope.$apply(); // Ensure Angular digest cycle runs for fallback too
         });
     }
 
@@ -679,13 +681,23 @@
 
     // Function to limit assessment types shown initially
     $scope.getVisibleAssessmentTypes = function () {
-      var types = $scope.getUniqueAssessmentTypes();
-      return $scope.showAllTypes ? types : types.slice(0, 6);
+      try {
+        var types = $scope.getUniqueAssessmentTypes ? $scope.getUniqueAssessmentTypes() : [];
+        return $scope.showAllTypes ? types : types.slice(0, 6);
+      } catch (e) {
+        console.log("getVisibleAssessmentTypes - function not ready yet");
+        return [];
+      }
     };
 
     // Function to check if there are more types to show
     $scope.hasMoreTypes = function () {
-      return $scope.getUniqueAssessmentTypes().length > 6;
+      try {
+        return $scope.getUniqueAssessmentTypes ? $scope.getUniqueAssessmentTypes().length > 6 : false;
+      } catch (e) {
+        console.log("hasMoreTypes - function not ready yet");
+        return false;
+      }
     };
 
     // Enhanced badge class functions for dynamic styling
@@ -783,7 +795,15 @@
     }
 
     function getMaxSlide() {
-      var uniqueTypes = $scope.getUniqueAssessmentTypes();
+      // Safe check for assessment types - function might not be defined yet
+      var uniqueTypes = [];
+      try {
+        uniqueTypes = $scope.getUniqueAssessmentTypes ? $scope.getUniqueAssessmentTypes() : [];
+      } catch (e) {
+        console.log("getMaxSlide - getUniqueAssessmentTypes not ready yet, using empty array");
+        uniqueTypes = [];
+      }
+      
       if (!uniqueTypes || !Array.isArray(uniqueTypes)) {
         console.log("getMaxSlide - no assessment types available");
         return 0;
@@ -848,7 +868,14 @@
       var oldSlidesPerView = $scope.slidesPerView;
       var oldShowCarouselControls = $scope.showCarouselControls;
 
-      var assessmentTypesCount = $scope.getUniqueAssessmentTypes().length;
+      // Safe check for assessment types count - function might not be defined yet
+      var assessmentTypesCount = 0;
+      try {
+        assessmentTypesCount = $scope.getUniqueAssessmentTypes ? $scope.getUniqueAssessmentTypes().length : 0;
+      } catch (e) {
+        console.log("getUniqueAssessmentTypes not ready yet, using default count");
+        assessmentTypesCount = 0;
+      }
 
       if (width < 576) {
         $scope.slidesPerView = 1;

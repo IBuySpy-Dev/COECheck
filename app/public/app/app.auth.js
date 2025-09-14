@@ -33,8 +33,8 @@
                         }
                     };
                     
-                    // Trigger digest to update UI
-                    $rootScope.$apply();
+                    // Removed $rootScope.$apply() to avoid digest cycle errors
+                    // AngularJS will handle digest cycle automatically
                 }
             }).catch(function(error) {
                 console.error('🔐 App Auth: MSAL initialization failed:', error);

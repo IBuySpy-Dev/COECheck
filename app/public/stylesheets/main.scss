@@ -2,25 +2,25 @@
 // Imports all stylesheets in proper order for the COECheck application
 
 // Core framework and overrides
-@use "bootstrap-overrides";
+@import "bootstrap-overrides";
 
 // Global styles and variables
-@use "globals";
+@import "globals";
 
 // Layout components
-@use "sidebar";
+@import "sidebar-test";
 
 // Component-specific styles
-@use "assessment";
-@use "options";
-@use "table";
-@use "home";
+@import "assessment";
+@import "options";
+@import "table";
+@import "home";
 
 // Layout and utility styles
-@use "sticky-footer";
-@use "animations";
-@use "print";
-@use "typeahead";
+@import "sticky-footer";
+@import "animations";
+@import "print";
+@import "typeahead";
 
 // New modular styles
-@use "utilities";
+@import "utilities";

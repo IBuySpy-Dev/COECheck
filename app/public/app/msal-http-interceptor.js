@@ -20,10 +20,17 @@
                             
                             // Check if user is authenticated
                             if (msalAuthService.isAuthenticated()) {
+                                // Check if environment config is loaded
+                                if (!window.environmentConfig || !window.environmentConfig.aad_client_id) {
+                                    console.log('🔐 HTTP Interceptor: Environment config not loaded yet, skipping token for this request');
+                                    // Return original config without token - request will proceed without authentication
+                                    return config;
+                                }
+                                
                                 // Get access token for OBO API calls
                                 return msalAuthService.getAccessToken([
-                                    // Request API scope for OBO flow - now reads from environment config
-                                    "api://" + (window.environmentConfig?.aad_client_id || console.error('Environment config not loaded!')) + "/access_as_user"
+                                    // Request API scope for OBO flow
+                                    "api://" + window.environmentConfig.aad_client_id + "/access_as_user"
                                 ]).then(function(tokenResponse) {
                                     var accessToken;
                                     

@@ -1,0 +1,219 @@
+# COECheck Git Attributes Configuration
+# This file defines how Git handles different file types for line endings, 
+# diff behavior, merge strategies, and language detection
+
+# =============================================================================
+# LINE ENDING HANDLING
+# =============================================================================
+
+# Default behavior: normalize line endings to LF on checkin, respect core.autocrlf on checkout
+* text=auto
+
+# Web files - always use LF line endings
+*.html text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.ts text eol=lf
+*.mts text eol=lf
+*.cts text eol=lf
+*.json text eol=lf
+*.xml text eol=lf
+*.svg text eol=lf
+
+# Configuration and documentation files - normalize line endings
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.markdown text eol=lf
+*.txt text eol=lf
+*.conf text eol=lf
+*.config text eol=lf
+
+# Infrastructure as Code files
+*.bicep text eol=lf
+*.tf text eol=lf
+*.hcl text eol=lf
+*.tfvars text eol=lf
+
+# Shell scripts - always use LF (Unix-style)
+*.sh text eol=lf
+*.bash text eol=lf
+
+# Windows scripts - use CRLF line endings
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Docker files
+Dockerfile text eol=lf
+*.dockerignore text eol=lf
+docker-compose*.yml text eol=lf
+
+# Package manager files
+package.json text eol=lf
+package-lock.json text eol=lf
+*.lock text eol=lf
+yarn.lock text eol=lf
+pnpm-lock.yaml text eol=lf
+.npmrc text eol=lf
+.npmignore text eol=lf
+
+# Development configuration files
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+.eslintrc* text eol=lf
+.eslintignore text eol=lf
+.prettierrc* text eol=lf
+.prettierignore text eol=lf
+.babelrc* text eol=lf
+.jshintrc text eol=lf
+.jscsrc text eol=lf
+tsconfig*.json text eol=lf
+jest.config.* text eol=lf
+gulpfile.js text eol=lf
+webpack.config.* text eol=lf
+
+# =============================================================================
+# BINARY FILES
+# =============================================================================
+
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.bmp binary
+*.tiff binary
+*.webp binary
+*.svg text eol=lf
+
+# Fonts
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+
+# Archives and compressed files
+*.zip binary
+*.tar binary
+*.gz binary
+*.7z binary
+*.rar binary
+
+# Executables and libraries
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.node binary
+*.wasm binary
+
+# Media files
+*.mp4 binary
+*.avi binary
+*.mov binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+
+# =============================================================================
+# DIFF AND MERGE BEHAVIOR
+# =============================================================================
+
+# JSON files - use custom diff driver for better readability
+*.json diff=json
+
+# Package lock files - treat as generated files, don't show diffs
+package-lock.json -diff linguist-generated
+yarn.lock -diff linguist-generated
+pnpm-lock.yaml -diff linguist-generated
+*.min.js -diff linguist-generated
+*.min.css -diff linguist-generated
+
+# Source maps - mark as generated
+*.map linguist-generated
+
+# Build output and generated files
+dist/ linguist-generated
+build/ linguist-generated
+coverage/ linguist-generated
+node_modules/ linguist-generated
+*.tsbuildinfo linguist-generated
+
+# =============================================================================
+# LANGUAGE DETECTION (GitHub Linguist)
+# =============================================================================
+
+# Treat configuration files as their respective languages
+*.bicep linguist-language=Bicep
+*.tf linguist-language=HCL
+*.hcl linguist-language=HCL
+gulpfile.js linguist-language=JavaScript
+jest.config.js linguist-language=JavaScript
+webpack.config.js linguist-language=JavaScript
+
+# Exclude certain paths from language statistics
+node_modules/ linguist-vendored
+lib/ linguist-vendored
+vendor/ linguist-vendored
+public/lib/ linguist-vendored
+tests/fixtures/ linguist-vendored
+coverage/ linguist-documentation
+docs/ linguist-documentation
+
+# Mark test files appropriately
+*.test.js linguist-generated=false
+*.test.ts linguist-generated=false
+*.spec.js linguist-generated=false
+*.spec.ts linguist-generated=false
+
+# =============================================================================
+# MERGE STRATEGIES
+# =============================================================================
+
+# Use union merge for changelog files (combine both versions)
+CHANGELOG* merge=union
+HISTORY* merge=union
+
+# Never merge these files - always use one version or the other
+*.lock merge=binary
+package-lock.json merge=binary
+yarn.lock merge=binary
+pnpm-lock.yaml merge=binary
+
+# =============================================================================
+# SECURITY AND SENSITIVE FILES
+# =============================================================================
+
+# Environment files - mark as sensitive
+.env* filter=git-crypt diff=git-crypt
+*.key filter=git-crypt diff=git-crypt
+*.pem filter=git-crypt diff=git-crypt
+secrets/ filter=git-crypt diff=git-crypt
+
+# =============================================================================
+# EXPORT IGNORE (for git archive)
+# =============================================================================
+
+# Development and CI files should not be included in releases
+.gitattributes export-ignore
+.gitignore export-ignore
+.github/ export-ignore
+.vscode/ export-ignore
+.devcontainer/ export-ignore
+tests/ export-ignore
+coverage/ export-ignore
+*.test.js export-ignore
+*.test.ts export-ignore
+*.spec.js export-ignore
+*.spec.ts export-ignore
+jest.config.js export-ignore
+.eslintrc* export-ignore
+.prettierrc* export-ignore
+.editorconfig export-ignore
