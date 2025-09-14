@@ -1,84 +1,65 @@
-<div ng-controller="AssessmentDashboardController">
-    <!-- Page Header -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="page-header">
-                <h1>{{ ui.title || 'Assessment Dashboard' }}</h1>
-                <p class="lead">{{ ui.description || 'Discover and take assessments to evaluate your organization\'s maturity' }}</p>
-            </div>
+<div ng-controller="AssessmentDashboardController" class="container-fluid">
+        <!-- Loading State (aligned with home page style) -->
+        <div ng-if="loading" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">{{ ui.loadingText || 'Loading dashboard...' }}</p>
         </div>
-    </div>
 
-    <!-- Loading Indicator -->
-    <div ng-show="loading" class="text-center">
-        <i class="fa fa-spinner fa-spin fa-2x"></i>
-        <p>Loading dashboard...</p>
-    </div>
+        <!-- Error State -->
+        <div ng-if="error && !loading" class="alert alert-warning">
+                <i class="fa fa-exclamation-triangle"></i> {{ error }}
+        </div>
 
-    <!-- Error Message -->
-    <div ng-show="error" class="alert alert-danger">
-        <i class="fa fa-exclamation-triangle"></i> {{ error }}
-    </div>
+        <!-- Main Content -->
+        <div ng-if="!loading">
+            <!-- Welcome / Header Section -->
+            <div class="welcome-section">
+                <h1 class="welcome-title">{{ ui.title || 'Assessment Dashboard' }}</h1>
+                <p class="welcome-subtitle">{{ ui.description || 'Discover and take assessments to evaluate your organization\'s maturity' }}</p>
+            </div>
 
-    <!-- Dashboard Content -->
-    <div ng-hide="loading || error">
-        
-        <!-- Available Assessments Section -->
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card card-section card-primary">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            <i class="fa fa-clipboard-list"></i>
-                            {{ ui.sections.available.title || 'Available Assessments' }}
-                        </h3>
-                    </div>
-                    <div class="card-body">
-                        <p>{{ ui.sections.available.description || 'Start a new assessment to evaluate different aspects of your organization' }}</p>
-                        
-                        <div ng-show="availableAssessments.length === 0" class="text-center text-muted">
-                            <i class="fa fa-inbox fa-3x"></i>
-                            <p>No assessments are currently available</p>
+            <!-- Available Assessments Section -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card card-section card-primary">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fa fa-clipboard-list"></i>
+                                {{ ui.sections.available.title || 'Available Assessments' }}
+                            </h3>
                         </div>
-                        
-                        <div class="row" ng-show="availableAssessments.length > 0">
-                            <div class="col-md-4" ng-repeat="assessment in availableAssessments track by assessment.id">
-                                <div class="assessment-card">
-                                    <div class="assessment-header" ng-style="{'border-left-color': getCategoryColor(assessment.category)}">
-                                        <div class="assessment-icon">
-                                            <i class="fa {{ getCategoryIcon(assessment.category) }}"></i>
-                                        </div>
-                                        <div class="assessment-info">
-                                            <h4>{{ assessment.name }}</h4>
-                                            <span class="assessment-category">{{ assessment.category | uppercase }}</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="assessment-body">
-                                        <p>{{ assessment.description }}</p>
-                                        
-                                        <div class="assessment-meta">
-                                            <div class="meta-item">
-                                                <i class="fa fa-clock-o"></i>
-                                                <span>{{ formatDuration(assessment.metadata.estimatedDuration) }}</span>
+                        <div class="card-body">
+                            <p>{{ ui.sections.available.description || 'Start a new assessment to evaluate different aspects of your organization' }}</p>
+
+                            <!-- Availability message only if truly empty -->
+                            <div ng-if="availableAssessments.length === 0" class="text-center text-muted py-4">
+                                <i class="fa fa-inbox fa-3x mb-2"></i>
+                                <p>No assessments are currently available</p>
+                            </div>
+
+                            <!-- Assessment Cards (equal height columns) -->
+                            <div class="row" ng-if="availableAssessments.length > 0">
+                                <div class="col-md-4 mb-4" ng-repeat="assessment in availableAssessments track by assessment.id">
+                                    <div class="assessment-card h-100 d-flex flex-column">
+                                        <div class="assessment-header assessment-header-accent">
+                                            <div class="assessment-icon">
+                                                <i class="fa fa-clipboard-list"></i>
                                             </div>
-                                            <div class="meta-item" ng-show="assessment.metadata.targetAudience.length > 0">
-                                                <i class="fa fa-users"></i>
-                                                <span>{{ assessment.metadata.targetAudience.join(', ') }}</span>
+                                            <div class="assessment-info">
+                                                <h4 class="assessment-title mb-1">{{ assessment.title || assessment.name || 'Untitled Assessment' }}</h4>
+                                                <span class="assessment-category text-muted small" ng-if="assessment.category">{{ assessment.category }}</span>
                                             </div>
                                         </div>
-                                        
-                                        <div class="assessment-tags" ng-show="assessment.metadata.tags.length > 0">
-                                            <span class="tag" ng-repeat="tag in assessment.metadata.tags">{{ tag }}</span>
+                                        <div class="assessment-body flex-grow-1">
+                                            <p class="small mb-3">{{ assessment.description }}</p>
                                         </div>
-                                    </div>
-                                    
-                                    <div class="assessment-footer">
-                                        <button type="button" 
-                                                class="btn btn-primary btn-block" 
-                                                ng-click="startAssessment(assessment)">
-                                            <i class="fa fa-play"></i> Start Assessment
-                                        </button>
+                                        <div class="assessment-footer mt-auto pt-2">
+                                            <button type="button" class="btn btn-primary w-100" ng-click="startAssessment(assessment)">
+                                                <i class="fa fa-play"></i> Start Assessment
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -86,127 +67,74 @@
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- In Progress Assessments -->
-        <div class="row" ng-show="inProgressAssessments.length > 0">
-            <div class="col-md-12">
-                <div class="card card-section card-warning" ng-show="inProgressAssessments.length > 0">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            <i class="fa fa-clock-o"></i>
-                            {{ ui.sections.inProgress.title || 'In Progress' }}
-                        </h3>
-                    </div>
-                    <div class="card-body">
-                        <p>{{ ui.sections.inProgress.description || 'Continue working on assessments you\'ve started' }}</p>
-                        
-                        <div class="table-responsive">
-                            <table class="table table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>Assessment</th>
-                                        <th>Progress</th>
-                                        <th>Last Saved</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr ng-repeat="assessment in inProgressAssessments track by assessment.id">
-                                        <td>
-                                            <strong>{{ assessment.assessmentTypeKey | titlecase }}</strong><br>
-                                            <small class="text-muted">{{ assessment.groupName || 'No group selected' }}</small>
-                                        </td>
-                                        <td>
-                                            <div class="progress">
-                                                <div class="progress-bar {{ getProgressClass(assessment) }}" 
-                                                     role="progressbar" 
-                                                     aria-label="Assessment progress: {{ assessment.progress.percentComplete || 0 }}% complete"
-                                                     ng-style="{'width': getProgressWidth(assessment)}">
-                                                    {{ assessment.progress.percentComplete || 0 }}%
-                                                </div>
-                                            </div>
-                                            <small>{{ assessment.progress.completedSections.length || 0 }} of {{ assessment.progress.totalSections || 0 }} sections</small>
-                                        </td>
-                                        <td>
-                                            <small>{{ formatDate(assessment.lastSavedDate) }}</small>
-                                        </td>
-                                        <td>
-                                                <button type="button" 
-                                                        class="btn btn-sm btn-danger" 
-                                                        title="Delete this in-progress assessment"
-                                                        ng-click="deleteAssessment(assessment)">
-                                                    <i class="fa fa-trash"></i>
-                                                </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+            <!-- Completed Assessments -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card card-section card-success" ng-class="{ 'opacity-50': completedAssessments.length === 0 }">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fa fa-check-circle"></i>
+                                {{ ui.sections.completed.title || 'Completed Assessments' }}
+                            </h3>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                        <div class="card-body">
+                            <p>{{ ui.sections.completed.description || 'Review your completed assessments and track progress over time' }}</p>
 
-        <!-- Completed Assessments -->
-        <div class="row" ng-show="completedAssessments.length > 0">
-            <div class="col-md-12">
-                <div class="card card-section card-success" ng-show="completedAssessments.length > 0">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            <i class="fa fa-check-circle"></i>
-                            {{ ui.sections.completed.title || 'Completed Assessments' }}
-                        </h3>
-                    </div>
-                    <div class="card-body">
-                        <p>{{ ui.sections.completed.description || 'Review your completed assessments and track progress over time' }}</p>
-                        
-                        <div class="table-responsive">
-                            <table class="table table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>Assessment</th>
-                                        <th>Score</th>
-                                        <th>Completed</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr ng-repeat="assessment in completedAssessments track by assessment.id">
-                                        <td>
-                                            <strong>{{ assessment.assessmentTypeKey | titlecase }}</strong><br>
-                                            <small class="text-muted">{{ assessment.groupName || 'No group selected' }}</small>
-                                        </td>
-                                        <td>
-                                            <div ng-show="assessment.scores.overall !== undefined">
-                                                <strong>{{ assessment.scores.overall | number:1 }}</strong>
-                                                <div class="score-bar">
-                                                    <div class="score-fill" ng-style="{'width': (assessment.scores.overall * 25) + '%'}"></div>
+                            <!-- Empty state -->
+                            <div ng-if="completedAssessments.length === 0" class="text-center text-muted py-4">
+                                <i class="fa fa-history fa-2x mb-2"></i>
+                                <p>No completed assessments yet</p>
+                            </div>
+
+                            <div class="table-responsive" ng-if="completedAssessments.length > 0">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Assessment</th>
+                                            <th>Score</th>
+                                            <th>Completed</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="assessment in completedAssessments track by assessment.id">
+                                            <td>
+                                                <strong>{{ assessment.assessmentTypeKey | titlecase }}</strong><br>
+                                                <small class="text-muted">{{ assessment.groupName || 'No group selected' }}</small>
+                                            </td>
+                                            <td>
+                                                <div ng-show="assessment.scores.overall !== undefined">
+                                                    <strong>{{ assessment.scores.overall | number:1 }}</strong>
+                                                    <div class="score-bar">
+                                                        <div class="score-fill" ng-style="{'width': (assessment.scores.overall * 25) + '%'}"></div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div ng-hide="assessment.scores.overall !== undefined">
-                                                <small class="text-muted">Not scored</small>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <small>{{ formatDate(assessment.completedDate) }}</small>
-                                        </td>
-                                        <td>
+                                                <div ng-hide="assessment.scores.overall !== undefined">
+                                                    <small class="text-muted">Not scored</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <small>{{ formatDate(assessment.completedDate) }}</small>
+                                            </td>
+                                            <td>
                                                 <button type="button" 
                                                         class="btn btn-sm btn-danger" 
                                                         title="Delete this completed assessment"
                                                         ng-click="deleteAssessment(assessment)">
                                                     <i class="fa fa-trash"></i>
                                                 </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+        <!-- /Main Content -->
     </div>
 </div>
 

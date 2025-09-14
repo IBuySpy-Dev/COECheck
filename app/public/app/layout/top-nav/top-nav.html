@@ -4,19 +4,9 @@
   ng-controller="TopNavController"
 >
   <div class="container-fluid">
-    <!-- Sidebar Open Button (only shown when sidebar is collapsed) -->
-    <button
-      class="btn btn-link sidebar-open-btn"
-      type="button"
-      ng-click="openSidebar()"
-      ng-show="!sidebarOpen"
-      title="Open sidebar"
-    >
-      <i class="fa fa-bars"></i>
-    </button>
+  <!-- Removed legacy sidebar hamburger button (floating toggle replaces it) -->
     
-    <!-- Spacer for proper layout when no brand is shown -->
-    <div class="navbar-spacer"></div>
+  <!-- Removed spacer: items will now align right -->
 
     <!-- Mobile Toggle Button -->
     <button

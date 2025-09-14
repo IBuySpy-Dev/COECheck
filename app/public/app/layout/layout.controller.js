@@ -23,6 +23,16 @@
       $window.localStorage.setItem('sidebarOpen', isOpen.toString());
     });
 
+    // Floating toggle control (added for new external toggle button)
+    $scope.toggleSidebar = function () {
+      $rootScope.$broadcast('toggleSidebar');
+    };
+
+    // Allow explicit open (future-proof if needed by other floating controls)
+    $scope.openSidebar = function () {
+      $rootScope.$broadcast('openSidebar');
+    };
+
     console.log('🎨 LayoutController: Layout state management initialized successfully');
   }
 })();

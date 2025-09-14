@@ -18,6 +18,13 @@
     padding: 20px;
 }
 
+/* Allow certain assessment pages to use a wider max width on very large screens */
+@media (min-width: 1500px) {
+    .container-fluid.assessment-wide {
+        max-width: 1680px; /* expanded from 1400px */
+    }
+}
+
 /* Header styling for the assessment grid columns */
 .col-sm-2 h3 {
     text-align: center;

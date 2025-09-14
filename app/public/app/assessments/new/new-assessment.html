@@ -26,7 +26,8 @@
 
 <!-- Removed automatic calculateAverage() call to avoid digest loops and heavy recomputation -->
 
-<div class="container-fluid">
+<!-- Added assessment-wide class to allow wider layout on large screens -->
+<div class="container-fluid assessment-wide">
   <!-- Loading state -->
   <div class="text-center" ng-if="loading">
     <i class="fa fa-2x fa-refresh fa-spin"></i
@@ -45,76 +46,49 @@
     <p ng-if="ui.description">{{ui.description}}</p>
     <hr />
 
-    <div class="row assessment-type-selection">
+  <div class="row assessment-type-selection">
       <div class="text-center" ng-if="loadingAssessmentTypes">
         <i class="fa fa-2x fa-refresh fa-spin"></i
         >&nbsp;&nbsp;{{ui.loading.assessmentTypes}}
       </div>
 
       <div class="col-12" ng-hide="loadingAssessmentTypes">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <h3 class="d-inline me-3" ng-if="!assessmentTypeGridCollapsed">{{ui.assessmentType.selectLabel}}</h3>
+            <button class="btn btn-sm btn-outline-secondary" ng-if="newAssessment.assessmentType && assessmentTypeGridCollapsed" ng-click="reopenAssessmentTypeGrid()">
+              Change Assessment Type
+            </button>
+          </div>
+          <button class="btn btn-sm btn-link" ng-if="!assessmentTypeGridCollapsed" ng-click="assessmentTypeGridCollapsed = true">Hide</button>
+        </div>
+        <p class="text-muted" ng-if="!assessmentTypeGridCollapsed">{{ui.assessmentType.gridInstructions}}</p>
         <!-- Assessment Type Grid Selection -->
-        <div class="assessment-type-grid">
-          <h3>{{ui.assessmentType.selectLabel}}</h3>
-          <p class="text-muted">{{ui.assessmentType.gridInstructions}}</p>
-
-          <div class="row">
-            <div
-              class="col-md-3 col-sm-6 mb-4"
-              ng-repeat="type in assessmentTypes"
-            >
-              <div
-                class="card assessment-type-card h-100"
-                ng-class="{'selected': newAssessment.assessmentType && newAssessment.assessmentType.id === type.id}"
-                ng-click="selectAssessmentType(type)"
-              >
-                <div class="card-body">
+        <div class="assessment-type-grid" ng-if="!assessmentTypeGridCollapsed">
+          <div class="row g-3">
+            <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12" ng-repeat="type in assessmentTypes track by type.id">
+              <div class="card assessment-type-card h-100" ng-class="{'selected': newAssessment.assessmentType && newAssessment.assessmentType.id === type.id}" ng-click="selectAssessmentType(type)">
+                <div class="card-body d-flex flex-column">
                   <div class="d-flex align-items-center mb-3">
-                    <div class="assessment-type-icon">
-                      <i
-                        class="fas fa-clipboard-check"
-                        ng-if="type.id === 'coecheck'"
-                      ></i>
-                      <i
-                        class="fab fa-github"
-                        ng-if="type.id === 'ghskills'"
-                      ></i>
-                      <i
-                        class="fas fa-mobile-alt"
-                        ng-if="type.id === 'appseskills'"
-                      ></i>
-                      <i
-                        class="fas fa-database"
-                        ng-if="type.id === 'dataseskills'"
-                      ></i>
-                      <i
-                        class="fas fa-server"
-                        ng-if="type.id === 'infraeskills'"
-                      ></i>
-                      <i
-                        class="fas fa-assessment"
-                        ng-if="!['coecheck', 'ghskills', 'appseskills', 'dataseskills', 'infraeskills'].includes(type.id)"
-                      ></i>
+                    <!--TODO: Icon should come from backend -->
+                    <div class="assessment-type-icon me-2">
+                      <i class="fas fa-clipboard-check" ng-if="type.id === 'coecheck'"></i>
+                      <i class="fab fa-github" ng-if="type.id === 'ghskills'"></i>
+                      <i class="fas fa-mobile-alt" ng-if="type.id === 'appseskills'"></i>
+                      <i class="fas fa-database" ng-if="type.id === 'dataseskills'"></i>
+                      <i class="fas fa-server" ng-if="type.id === 'infraeskills'"></i>
+                      <i class="fas fa-layer-group" ng-if="!['coecheck','ghskills','appseskills','dataseskills','infraeskills'].includes(type.id)"></i>
                     </div>
-                    <h5 class="card-title mb-0">{{type.title}}</h5>
+                    <h5 class="card-title mb-0 flex-grow-1">{{type.title}}</h5>
                   </div>
-                  <p class="card-text">{{type.description}}</p>
-                  <div class="assessment-type-metadata">
-                    <small class="text-muted">
-                      <i class="fas fa-layer-group"></i>
-                      {{type.sections ? type.sections.length : 0}} sections
-                    </small>
-                    <span class="badge badge-primary" ng-if="type.isDefault"
-                      >Default</span
-                    >
+                  <p class="card-text small flex-grow-1">{{type.description}}</p>
+                  <div class="assessment-type-metadata mt-auto d-flex justify-content-between align-items-center">
+                    <small class="text-muted"><i class="fas fa-layer-group"></i> {{type.sections ? type.sections.length : 0}} sections</small>
+                    <span class="badge bg-primary" ng-if="type.isDefault">Default</span>
                   </div>
                 </div>
-                <div
-                  class="card-footer text-center"
-                  ng-if="newAssessment.assessmentType && newAssessment.assessmentType.id === type.id"
-                >
-                  <small class="text-success">
-                    <i class="fas fa-check-circle"></i> Selected
-                  </small>
+                <div class="card-footer text-center" ng-if="newAssessment.assessmentType && newAssessment.assessmentType.id === type.id">
+                  <small class="text-success"><i class="fas fa-check-circle"></i> Selected</small>
                 </div>
               </div>
             </div>
@@ -187,12 +161,9 @@
 
       <!-- GitHub Skills Style (flat structure with level_100, level_200, etc.) -->
       <div ng-if="sectionValues.level_100" class="github-skills-assessment">
-        <div class="row d-none d-md-flex">
+        <div class="row d-none d-md-flex" ng-if="ui.levels">
           <div class="col-sm-2"></div>
-          <div
-            class="col-sm-2"
-            ng-repeat="levelKey in ['level_100', 'level_200', 'level_300', 'level_400']"
-          >
+          <div class="col-sm-2" ng-repeat="levelKey in ['level_100','level_200','level_300','level_400']">
             <h3 class="text-center">{{ui.levels[levelKey]}}</h3>
           </div>
         </div>
@@ -212,9 +183,7 @@
               ng-class="{'active': newAssessment.assessment[sectionName] && newAssessment.assessment[sectionName].value === sectionValues[levelKey].value}"
             >
               <div class="panel-body">
-                <div class="d-md-none level-indicator">
-                  {{ui.levels[levelKey]}}
-                </div>
+                <div class="d-md-none level-indicator" ng-if="ui.levels">{{ui.levels[levelKey]}}</div>
                 <span>{{sectionValues[levelKey].description}}</span>
               </div>
             </div>

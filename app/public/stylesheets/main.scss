@@ -6,13 +6,14 @@
 // Imports all stylesheets in proper order for the COECheck application
 
 // Core framework and overrides
+// TODO(@use-migration): Gradually migrate these legacy @import statements to Sass modules (@use/@forward)
 @import "bootstrap-overrides";
 
 // Global styles and variables
 @import "globals";
 
 // Layout components
-@import "sidebar-test";
+@import "sidebar"; // replaced temporary sidebar-test with full implementation
 
 // Component-specific styles
 @import "assessment";

@@ -1,5 +1,5 @@
 <!-- Modern Sidebar Navigation -->
-<nav class="sidebar" ng-controller="SidebarController" ng-class="{'show': sidebarOpen}">
+<nav id="sidebarNav" class="sidebar" ng-controller="SidebarController" ng-class="{'collapsed': !sidebarOpen}" aria-label="Primary sidebar navigation">
   <!-- Company Brand Header -->
   <div class="sidebar-header">
     <div class="sidebar-brand">
@@ -12,7 +12,7 @@
     
     <!-- Sidebar Close Button (only shown when sidebar is open) -->
     <button
-      class="btn btn-link sidebar-toggle-btn"
+      class="btn btn-link sidebar-toggle-btn d-lg-none"
       type="button"
       ng-click="closeSidebar()"
       ng-show="sidebarOpen"
@@ -48,12 +48,14 @@
               <span class="nav-text">{{ui.navigation.assessments.label || 'New Assessment'}}</span>
             </a>
           </li>
+    <!-- TODO: This text should come from the UI JSON-->
           <li class="nav-subitem">
             <a class="nav-link nav-sublink" ng-href="#/dashboard" ng-class="{'active': isActive('/dashboard')}">
               <i class="fa fa-list nav-icon"></i>
               <span class="nav-text">My Assessments</span>
             </a>
           </li>
+          <!-- TODO: This text should come from the UI JSON-->
           <li class="nav-subitem" ng-if="rbac.canManageUsers">
             <a class="nav-link nav-sublink" ng-href="#/admin/assessment-types" ng-class="{'active': isActive('/admin/assessment-types')}">
               <i class="fa fa-cogs nav-icon"></i>
@@ -63,13 +65,13 @@
         </ul>
       </li>
 
-      <!-- Reports -->
+      <!-- Reports - FUNCTIONALITY NOT IMPLEMENTED
       <li class="nav-item">
         <a class="nav-link" ng-href="#/dashboard" ng-class="{'active': isActive('/dashboard') && isReportsView}">
           <i class="fa fa-chart-bar nav-icon"></i>
           <span class="nav-text">Reports</span>
         </a>
-      </li>
+      </li> -->
 
       <!-- Help -->
       <li class="nav-item">
