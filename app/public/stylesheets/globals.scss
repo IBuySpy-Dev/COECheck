@@ -1095,25 +1095,12 @@ ol {
   }
 }
 
-/* Sidebar Content Area Padding Fixes */
-.page-wrapper {
-  transition: padding-left 0.3s ease;
-}
-
+/* Sidebar Content Area Padding Fixes (consolidated) */
+.page-wrapper { transition: padding-left 0.3s ease; }
 @media (min-width: 769px) {
-  .page-wrapper {
-    padding-left: 280px;
-  }
-  
-  .page-wrapper.sidebar-collapsed {
-    padding-left: 0;
-  }
+  .page-wrapper { padding-left: 280px; }
+  .page-wrapper.sidebar-collapsed { padding-left: 0; }
 }
-
-@media (max-width: 768px) {
-  .page-wrapper {
-    padding-left: 0;
-  }
-}
+@media (max-width: 768px) { .page-wrapper { padding-left: 0 !important; } }
 
 /*#endregion*/

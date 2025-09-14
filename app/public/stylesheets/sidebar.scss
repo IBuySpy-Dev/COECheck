@@ -1,11 +1,11 @@
 // Sidebar Navigation Styles - Modern Design with Custom Palette
+// Sidebar Base (merged orphan page-wrapper.css overrides)
 .sidebar {
   position: fixed;
   top: 0;
   left: 0;
   height: 100vh;
   width: 280px;
-  // Use your custom color palette for sidebar
   background: linear-gradient(180deg, var(--color-deep-red) 0%, var(--color-warm-brown) 100%);
   color: #ffffff;
   z-index: 1050;
@@ -14,22 +14,21 @@
   transition: transform 0.3s ease;
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
   border-right: 2px solid var(--color-neutral-gray);
-  
-  // Default behavior: visible on desktop, hidden on mobile
-  transform: translateX(-280px); // Hidden by default
-  
-  // Mobile: Show when .show class is applied
-  @media (max-width: 768px) {
-    &.show {
-      transform: translateX(0);
-    }
-  }
-  
-  // Desktop: Show when .show class is applied 
+  transform: translateX(-100%); // Hidden by default (was -280px) for consistency with orphan file
+
+  &.show { transform: translateX(0); }
+  &.sidebar-collapsed { transform: translateX(-280px); }
+
   @media (min-width: 769px) {
-    &.show {
-      transform: translateX(0);
-    }
+    // Desktop keeps sidebar positioned; collapsed state handled via .sidebar-collapsed class
+    position: fixed;
+    left: 0;
+  }
+
+  @media (max-width: 768px) {
+    // Mobile overlay behaviour
+    transform: translateX(-100%);
+    &.show { transform: translateX(0); }
   }
 }
 
@@ -64,23 +63,33 @@
 }
 
 // Content area adjustment when sidebar is visible - Fixed approach
-.page-wrapper {
-  transition: padding-left 0.3s ease;
-  
-  @media (min-width: 769px) {
-    // Default state: sidebar is visible, so add left padding
-    padding-left: 280px;
-    
-    // When sidebar is hidden (collapsed), remove the padding
-    &.sidebar-collapsed {
-      padding-left: 0;
-    }
-  }
-  
-  @media (max-width: 768px) {
-    padding-left: 0; // No padding on mobile
+// Removed duplicate .page-wrapper padding logic (centralized in globals.scss)
+
+// Orphan file utilities migrated
+.navbar-spacer { flex: 1; }
+.sidebar-open-btn {
+  color: var(--primary-color, #B8860B);
+  font-size: 1.2rem;
+  padding: 0.5rem;
+  border: none !important;
+  background: transparent !important;
+  &:hover {
+    color: var(--primary-hover, #A0522D);
+    background: rgba(184,134,11,0.1) !important;
   }
 }
+
+.ng-view-container { transition: margin-left 0.3s ease; }
+@media (min-width: 769px) { .ng-view-container { margin-left: 0; } }
+
+.main-content { // ensure full height without cutting off content
+  width: 100%;
+  min-height: calc(100vh - 60px);
+  position: relative;
+}
+
+// Disable backdrop per orphan file intent (override earlier definition if any)
+.sidebar-backdrop { display: none !important; }
 
 // Sidebar Header - Updated with custom palette
 .sidebar-header {
