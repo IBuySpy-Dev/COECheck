@@ -1,7 +1,11 @@
 <#
   guard-public-ui-json.ps1
   Purpose: Fail (exit 1) if any *.ui.json style UI definition files are found under public/app/**.
-  Canonical UI definitions must live under config/documents/ and be served via /api/ui/:pageKey.
+  Canonical UI definitions now live under:
+    - config/assessment-types/<type>/ui/*.json (page-specific per assessment type)
+    - config/assessment-common/ui/*.json      (shared/common components)
+    - config/dev-fallback/fallback-ui/*.json  (development-only fallbacks)
+  Served via /api/ui/:pageKey using dynamic path resolution in assessment-config.
   Usage:
     pwsh -NoProfile -File scripts/guard-public-ui-json.ps1
   Integrate in CI before tests/build to prevent regressions.
@@ -34,5 +38,5 @@ if ($offenders.Count -eq 0) {
 
 Write-Host 'ERROR: Disallowed UI definition files detected under public/app:' -ForegroundColor Red
 $offenders | ForEach-Object { Write-Host "  - $($_.FullName)" -ForegroundColor Red }
-Write-Host 'Move these definitions into config/documents/ and delete the public copies.' -ForegroundColor Yellow
+Write-Host 'Move these definitions into config/assessment-types/<type>/ui (or assessment-common/ui) and delete the public copies.' -ForegroundColor Yellow
 exit 1

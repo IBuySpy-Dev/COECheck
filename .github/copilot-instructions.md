@@ -158,7 +158,7 @@ function fetchUiDefinition() {
 }
 ```
 
-**Templates use**: `{{ ui.title || 'Default' }}` for graceful degradation. **UI definitions** live in `config/documents/[page]-ui.json` and are served via `/api/ui/:pageKey` endpoint.
+**Templates use**: `{{ ui.title || 'Default' }}` for graceful degradation. UI definitions live under `config/assessment-types/<type>/ui/[page]-ui.json` (shared components in `config/assessment-common/ui/`) and are served via `/api/ui/:pageKey`.
 
 ## 🛠️ Development Workflow
 
@@ -289,7 +289,7 @@ git commit -m "style: improve home page layout"
 app/
 ├── public/app/[module]/[page].controller.js    # Controllers
 ├── public/app/[module]/[page].html             # Templates
-├── config/documents/[page]-ui.json             # UI definitions
+├── config/assessment-types/<type>/ui/[page]-ui.json  # UI definitions per assessment type
 ├── routes/[module].js                          # API routes
 ├── tests/controllers/[page].test.js            # Unit tests
 └── tests/e2e/[feature].spec.js                # E2E tests
@@ -306,8 +306,8 @@ app/
 ### Database Access
 
 - **Primary**: Cosmos DB via `CosmosConnectionManager`
-- **Fallback**: Local JSON files in `config/documents/`
-- **Pattern**: Always implement dual-source data retrieval
+- **Fallback**: Local JSON files under assessment-type hierarchy (`config/assessment-types/<type>/ui/` and shared `assessment-common/ui/`) plus dev fallbacks
+- **Pattern**: Always implement dual-source data retrieval (legacy `config/documents/` directory removed)
 
 ### Angular Dependency Injection
 

@@ -63,7 +63,7 @@ Each skill area includes 5 proficiency levels:
 - `app/config/assessments/azureseskills/ui/assessment-print-ui.json` - Print functionality
 
 #### Configuration Updates
-- `app/config/documents/coecheck/data/assessment-types.json` - Updated with FY26 Azure SE Skills assessment registration
+- `app/config/assessments/azureseskills/*` already registers the assessment; legacy `config/documents` registration file no longer used
 
 ### Assessment Sections
 The assessment is organized into 6 strategic sections:
