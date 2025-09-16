@@ -1,16 +1,92 @@
-<!-- Modern Navigation Bar -->
+<!-- Modern Navigation Bar - NiceAdmin Style -->
 <nav
   class="navbar navbar-expand-lg modern-navbar"
   ng-controller="TopNavController"
 >
   <div class="container-fluid">
-  <!-- Removed legacy sidebar hamburger button (floating toggle replaces it) -->
-    
-  <!-- Removed spacer: items will now align right -->
+    <!-- Brand/Logo Section - Left -->
+    <div class="navbar-brand-wrapper">
+      <a class="navbar-brand" href="#/" ng-click="collapseNavbar()">
+        <i class="fa fa-list-ul brand-icon"></i>
+        <span class="brand-text">COECheck</span>
+        <small class="brand-subtitle">Assessment Tool</small>
+      </a>
+    </div>
+
+    <!-- Search Bar Section - Center -->
+    <div class="navbar-search-wrapper mx-auto">
+      <div class="search-bar">
+        <form class="search-form" ng-submit="performSearch()" role="search">
+          <div class="input-group">
+            <input
+              type="search"
+              class="form-control search-input"
+              placeholder="Search assessments, documentation..."
+              ng-model="searchQuery"
+              ng-keyup="handleSearchKeyup($event)"
+              aria-label="Search"
+            >
+            <button class="btn search-btn" type="submit" aria-label="Search">
+              <i class="fa fa-search"></i>
+            </button>
+          </div>
+        </form>
+        
+        <!-- Search Results Dropdown -->
+        <div class="search-results-dropdown" ng-show="searchResults.length > 0 || searchLoading">
+          <div ng-if="searchLoading" class="search-loading">
+            <i class="fa fa-spinner fa-spin"></i> Searching...
+          </div>
+          <div ng-if="!searchLoading && searchResults.length > 0">
+            <div class="search-result-item" 
+                 ng-repeat="result in searchResults | limitTo:8" 
+                 ng-click="selectSearchResult(result)">
+              <div class="result-icon">
+                <i class="fa fa-{{result.icon || 'file-text'}}"></i>
+              </div>
+              <div class="result-content">
+                <div class="result-title">{{result.title}}</div>
+                <div class="result-type">{{result.type}}</div>
+              </div>
+            </div>
+            <div class="search-footer" ng-if="searchResults.length > 8">
+              <a ng-href="#/search?q={{searchQuery}}" class="view-all-results">
+                View all results ({{searchResults.length}})
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Actions Section -->
+    <div class="navbar-actions-wrapper">
+      <!-- Help and Admin Icons -->
+      <div class="action-buttons" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
+        <a
+          class="nav-link action-btn"
+          ng-href="#/help"
+          ng-click="collapseNavbar()"
+          title="{{ui.navigation.help.tooltip || 'Help and documentation'}}"
+        >
+          <i class="fa {{ui.navigation.help.icon || 'fa-question-circle'}}"></i>
+          <span class="btn-text d-none d-xl-inline">{{ui.navigation.help.label || 'Help'}}</span>
+        </a>
+        <a
+          class="nav-link action-btn"
+          ng-href="#/admin"
+          ng-click="collapseNavbar()"
+          title="{{ui.navigation.admin.tooltip || 'Administration panel'}}"
+          ng-if="rbac.canManageUsers"
+        >
+          <i class="fa {{ui.navigation.admin.icon || 'fa-cog'}}"></i>
+          <span class="btn-text d-none d-xl-inline">{{ui.navigation.admin.label || 'Admin'}}</span>
+        </a>
+      </div>
 
     <!-- Mobile Toggle Button -->
     <button
-      class="navbar-toggler modern-toggler"
+      class="navbar-toggler modern-toggler d-lg-none"
       type="button"
       data-bs-toggle="collapse"
       data-bs-target="#navbarNav"
@@ -24,29 +100,24 @@
       <span class="toggler-line"></span>
     </button>
 
-    <!-- Collapsible Navigation Content -->
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <!-- Navigation Content - Only essential top-level items -->
-      <div class="navbar-nav-wrapper">
-        <!-- Reduced Main Navigation - Only non-sidebar items -->
-        <ul class="navbar-nav main-nav ms-auto">
-          <!-- User Actions moved to right side -->
-          <li class="nav-item" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
+    <!-- Collapsible Navigation Content (Mobile Only) -->
+    <div class="collapse navbar-collapse d-lg-none" id="navbarNav">
+      <!-- Mobile Navigation Content -->
+      <div class="mobile-nav-wrapper">
+        <!-- Help and Admin for mobile -->
+        <ul class="navbar-nav mobile-actions" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
+          <li class="nav-item">
             <a
               class="nav-link modern-nav-link"
               ng-href="#/help"
               ng-click="collapseNavbar()"
               title="{{ui.navigation.help.tooltip || 'Help and documentation'}}"
             >
-              <i
-                class="fa {{ui.navigation.help.icon || 'fa-question-circle'}}"
-              ></i>
-              <span class="nav-text d-none d-lg-inline"
-                >{{ui.navigation.help.label || 'Help'}}</span
-              >
+              <i class="fa {{ui.navigation.help.icon || 'fa-question-circle'}}"></i>
+              <span class="nav-text">{{ui.navigation.help.label || 'Help'}}</span>
             </a>
           </li>
-          <li class="nav-item" ng-if="rbac.canManageUsers && userInfo && userInfo.profile && userInfo.profile.name">
+          <li class="nav-item" ng-if="rbac.canManageUsers">
             <a
               class="nav-link modern-nav-link"
               ng-href="#/admin"
@@ -54,18 +125,16 @@
               title="{{ui.navigation.admin.tooltip || 'Administration panel'}}"
             >
               <i class="fa {{ui.navigation.admin.icon || 'fa-cog'}}"></i>
-              <span class="nav-text d-none d-lg-inline"
-                >{{ui.navigation.admin.label || 'Admin'}}</span
-              >
+              <span class="nav-text">{{ui.navigation.admin.label || 'Admin'}}</span>
             </a>
           </li>
         </ul>
       </div>
 
-      <div class="navbar-user-wrapper">
-        <!-- User Profile Dropdown -->
+      <!-- User Profile Section - Right Aligned -->
+      <div class="navbar-user-wrapper ms-auto">
         <ul class="navbar-nav user-nav" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
-          <li class="nav-item dropdown user-dropdown" uib-dropdown>
+          <li class="nav-item dropdown user-dropdown" uib-dropdown is-open="dropdownOpen">
             <a
               class="nav-link user-profile-link dropdown-toggle"
               href="#"
@@ -76,19 +145,28 @@
               uib-dropdown-toggle
             >
               <div class="user-avatar">
-                <i class="fa fa-user-circle"></i>
+                <img 
+                  ng-if="userInfo.profile.photo" 
+                  ng-src="{{userInfo.profile.photo}}" 
+                  alt="{{userInfo.profile.name}}"
+                  class="user-profile-photo"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
+                />
+                <i 
+                  class="fa fa-user-circle user-default-avatar" 
+                  ng-class="{'show-default': !userInfo.profile.photo}"
+                  ng-show="!userInfo.profile.photo"
+                ></i>
               </div>
               <span class="user-greeting d-none d-md-inline">
-                <span class="greeting-text"
-                  >{{ui.userMenu.greeting || 'Welcome'}},</span
-                >
+                <span class="greeting-text">{{ui.userMenu.greeting || 'Welcome'}},</span>
                 <span class="user-name">{{userInfo.profile.name}}</span>
                 <span
                   class="badge bg-light text-dark ms-2"
                   ng-if="rbac && rbac.privilegeLevel"
-                  >{{rbac.privilegeLevel | capitalize}}</span
-                >
+                  >{{rbac.privilegeLevel | capitalize}}</span>
               </span>
+              <!-- Single custom arrow icon; Bootstrap default caret hidden via CSS to avoid duplicate -->
               <i class="fa fa-chevron-down dropdown-arrow"></i>
             </a>
             <ul
@@ -171,12 +249,12 @@
                 />
               </li>
               <li
-                class="dropdown-header"
+                class="dropdown-header dev-switch-header"
                 ng-if="(isDevelopment || debugInfo.appMode === 'development') && debugInfo.appMode !== 'production_local' && debugInfo.appMode !== 'production'"
               >
                 <small class="text-info">
                   <i class="fa fa-code"></i>
-                  Development Mode - Switch User (DEBUG):
+                  Dev User Switch:
                 </small>
               </li>
               <li
@@ -205,7 +283,7 @@
                   ng-if="(isDevelopment || debugInfo.appMode === 'development') && debugInfo.appMode !== 'production_local' && debugInfo.appMode !== 'production'"
                 />
               </li>
-              <li>
+              <li class="dropdown-footer">
                 <a
                   class="dropdown-item modern-dropdown-item"
                   ng-click="logout()"
@@ -235,5 +313,23 @@
       </div>
     </div>
     <!-- End of navbar-collapse -->
+  </div>
+</nav>
+
+<!-- Breadcrumbs Section -->
+<nav class="breadcrumb-nav" ng-show="breadcrumbs.length > 0">
+  <div class="container-fluid">
+    <ol class="breadcrumb modern-breadcrumb">
+      <li class="breadcrumb-item" ng-repeat="crumb in breadcrumbs" ng-class="{'active': $last}">
+        <a ng-if="!$last && crumb.url" ng-href="{{crumb.url}}" class="breadcrumb-link">
+          <i class="fa fa-{{crumb.icon}}" ng-if="crumb.icon && $first"></i>
+          {{crumb.label}}
+        </a>
+        <span ng-if="$last" class="breadcrumb-current">
+          <i class="fa fa-{{crumb.icon}}" ng-if="crumb.icon && $first"></i>
+          {{crumb.label}}
+        </span>
+      </li>
+    </ol>
   </div>
 </nav>
