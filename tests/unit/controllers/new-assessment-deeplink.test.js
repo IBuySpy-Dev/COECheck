@@ -1,11 +1,20 @@
 describe('NewAssessmentController - Deep Link Assessment Type Selection', () => {
-  let $scope, $http, $rootScope, $window, $location, $routeParams, $log, controller;
+  let $scope, $http, $rootScope, $window, $location, $routeParams, $log, $q, controller;
   let SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal;
 
   beforeEach(async () => {
   global.fetch = jest.fn((url) => Promise.resolve({ json: () => Promise.resolve({ placeholder: true, url }) }));
-  $scope = { $apply: jest.fn(), $applyAsync: jest.fn(), $watch: jest.fn() };
+  $scope = { $apply: jest.fn(), $applyAsync: jest.fn(), $watch: jest.fn(), $on: jest.fn() };
     $http = { get: jest.fn(() => Promise.resolve({ data: { version: '1.0', values: { section1: { group1: {} } } } })) };
+    
+    // Mock $q service
+    $q = {
+      all: jest.fn((promises) => {
+        return Promise.all(promises.map(p => p.then ? p : Promise.resolve(p)));
+      }),
+      resolve: jest.fn((value) => Promise.resolve(value)),
+      reject: jest.fn((error) => Promise.reject(error))
+    };
     $rootScope = { userInfo: { userName: 'tester', profile: { name: 'Tester', upn: 'tester@example.com' } } };
     $window = { location: '' };
     $location = { search: jest.fn(() => ({})), path: jest.fn() };
@@ -37,6 +46,7 @@ describe('NewAssessmentController - Deep Link Assessment Type Selection', () => 
       $location,
       $routeParams,
       $log,
+      $q,
       SchemaFactory,
       AssessmentFactory,
       AssessmentTypeFactory,

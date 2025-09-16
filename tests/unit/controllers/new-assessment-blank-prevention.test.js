@@ -4,7 +4,7 @@
  */
 
 describe('NewAssessmentController - Blank Assessment Prevention', () => {
-  let $scope, $http, $rootScope, $window, $location, $log, AssessmentTypeFactory, SchemaFactory, AssessmentFactory, BootstrapModal, ScoringService, controller;
+  let $scope, $http, $rootScope, $window, $location, $routeParams, $log, $q, AssessmentTypeFactory, SchemaFactory, AssessmentFactory, BootstrapModal, ScoringService, controller;
 
   beforeEach(() => {
     // Mock global fetch for UI API calls
@@ -29,6 +29,7 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
       $watch: jest.fn(),
       $apply: jest.fn(),
       $applyAsync: jest.fn(),
+      $on: jest.fn(),
       $$phase: false
     };
 
@@ -50,6 +51,16 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
       }))
     };
 
+    // Mock $q service
+    $q = {
+      all: jest.fn((promises) => {
+        // Return a promise that resolves with the data from all promises
+        return Promise.all(promises.map(p => p.then ? p : Promise.resolve(p)));
+      }),
+      resolve: jest.fn((value) => Promise.resolve(value)),
+      reject: jest.fn((error) => Promise.reject(error))
+    };
+
     $rootScope = {
       userInfo: {
         userName: 'testuser',
@@ -69,7 +80,9 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
       search: jest.fn(() => ({}))
     };
 
-    $log = {
+  $routeParams = {}; // no deep link for these tests
+
+  $log = {
       info: jest.fn(),
       log: jest.fn(),
       error: jest.fn()
@@ -130,7 +143,9 @@ describe('NewAssessmentController - Blank Assessment Prevention', () => {
       $rootScope,
       $window,
       $location,
+      $routeParams,
       $log,
+      $q,
       SchemaFactory,
       AssessmentFactory,
       AssessmentTypeFactory,
