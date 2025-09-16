@@ -5,9 +5,9 @@
         .module('app')
         .controller('AssessmentDashboardController', AssessmentDashboardController);
 
-    AssessmentDashboardController.$inject = ['$scope', '$http', '$log', '$location'];
+    AssessmentDashboardController.$inject = ['$scope', '$http', '$log', '$location', 'rbacService', 'authService'];
 
-    function AssessmentDashboardController($scope, $http, $log, $location) {
+    function AssessmentDashboardController($scope, $http, $log, $location, rbacService, authService) {
         console.log('AssessmentDashboardController activated');
         
         $scope.ui = {};
@@ -16,6 +16,9 @@
         $scope.availableAssessments = [];
         $scope.myAssessments = [];
         $scope.selectedCategory = '';
+        $scope.rbac = { initializing: true }; // placeholder until RBAC loaded
+        $scope.inProgressAssessments = [];
+        $scope.completedAssessments = [];
         
         // Initialize controller
         activate();
@@ -23,8 +26,47 @@
         function activate() {
             console.log('AssessmentDashboardController - Starting activation');
             fetchUiDefinition();
-            loadAvailableAssessments();
-            loadMyAssessments();
+            initializeSecurity().then(function(){
+                loadAvailableAssessments();
+                loadMyAssessments();
+            }).catch(function(err){
+                console.error('AssessmentDashboardController - Security init failed (continuing with limited UI):', err);
+                loadAvailableAssessments();
+                loadMyAssessments();
+            });
+        }
+
+        function initializeSecurity(){
+            // Mirror pattern used in other controllers (home/topnav) but simplified
+            if(!authService || !rbacService){
+                console.warn('AssessmentDashboardController - authService or rbacService missing; RBAC disabled');
+                $scope.rbac = { canViewAssessment: true }; // permissive fallback for basic view
+                return Promise.resolve();
+            }
+            console.log('AssessmentDashboardController - Initializing auth & RBAC');
+            return authService.initialize()
+                .then(function(){
+                    return rbacService.initialize();
+                })
+                .then(function(){
+                    $scope.rbac = {
+                        canManageUsers: rbacService.canManageUsers(),
+                        canDeleteAssessment: rbacService.canDeleteAssessment(),
+                        canCreateAssessment: rbacService.canCreateAssessment(),
+                        canEditAssessment: rbacService.canEditAssessment(),
+                        canExportData: rbacService.canExportData(),
+                        canViewAssessment: rbacService.canViewAssessment(),
+                        userRoles: rbacService.getUserRoles(),
+                        privilegeLevel: rbacService.getUserPrivilegeLevel(),
+                        initializing: false
+                    };
+                    console.log('AssessmentDashboardController - RBAC permissions:', $scope.rbac);
+                })
+                .catch(function(err){
+                    console.error('AssessmentDashboardController - RBAC init error:', err);
+                    // Graceful degraded permissions (view only)
+                    $scope.rbac = { canViewAssessment: true, initializing: false };
+                });
         }
 
         function fetchUiDefinition() {
@@ -97,18 +139,22 @@
                 });
         }
 
-        function loadMyAssessments() {
+    function loadMyAssessments() {
             $http.get('/api/assessment-instances')
                 .then(function(response) {
                     $scope.myAssessments = response.data;
                     
                     // Separate into in-progress and completed
                     $scope.inProgressAssessments = $scope.myAssessments.filter(function(assessment) {
-                        return assessment.status === 'draft' || assessment.status === 'in-progress';
+                        var pct = assessment.progress && assessment.progress.percentComplete;
+                        var isCompleteByProgress = typeof pct === 'number' && pct >= 100;
+                        return !isCompleteByProgress && (assessment.status === 'draft' || assessment.status === 'in-progress');
                     });
-                    
+
                     $scope.completedAssessments = $scope.myAssessments.filter(function(assessment) {
-                        return assessment.status === 'completed' || assessment.status === 'submitted';
+                        var pct = assessment.progress && assessment.progress.percentComplete;
+                        var isCompleteByProgress = typeof pct === 'number' && pct >= 100;
+                        return isCompleteByProgress || assessment.status === 'completed' || assessment.status === 'submitted';
                     });
                     
                     console.log('Loaded my assessments:', $scope.myAssessments);
@@ -126,20 +172,44 @@
                 console.error('AssessmentDashboardController.goToNewAssessment: no assessmentType provided');
                 return;
             }
-            var key = assessmentType.typeKey || assessmentType.key || assessmentType.id;
+            var candidates = [
+                assessmentType.typeKey,
+                assessmentType.assessmentTypeKey,
+                assessmentType.key,
+                assessmentType.slug,
+                assessmentType.shortName,
+                assessmentType.id // last resort
+            ].filter(Boolean);
+
+            var key = null;
+            for(var i=0;i<candidates.length;i++) {
+                var c = candidates[i];
+                if(typeof c === 'string' && c.toLowerCase().indexOf('dev-instance-') === 0) {
+                    continue; // skip values that look like instance ids
+                }
+                key = c;
+                break;
+            }
+
             if(!key){
-                console.error('AssessmentDashboardController.goToNewAssessment: could not resolve key from object', assessmentType);
+                console.error('AssessmentDashboardController.goToNewAssessment: could not resolve a safe key from object', assessmentType);
                 return;
             }
             $log.info('Navigating to deep link new assessment for key', key);
-            $location.path('/assessments/new/' + key);
+            $location.path('/assessments/new/' + encodeURIComponent(key));
         };
 
         $scope.continueAssessment = function(assessment) {
+            if(!$scope.rbac.canViewAssessment){
+                return alert('You do not have permission to view this assessment.');
+            }
             $location.path('/assessments/' + assessment.id);
         };
 
         $scope.viewAssessment = function(assessment) {
+            if(!$scope.rbac.canViewAssessment){
+                return alert('You do not have permission to view this assessment.');
+            }
             $location.path('/assessments/' + assessment.id + '/review');
         };
 
@@ -193,6 +263,36 @@
             const hours = Math.floor(minutes / 60);
             const remainingMinutes = minutes % 60;
             return hours + 'h ' + (remainingMinutes > 0 ? remainingMinutes + 'm' : '');
+        };
+
+        // Add proper score calculation function like other controllers
+        $scope.getAssessmentScore = function(assessment) {
+            if (!assessment) return 'No Score';
+            
+            var overall = null;
+            
+            // Support both current (score) and legacy (scores) shapes, but treat 0 as "not calculated"  
+            if (assessment.score && assessment.score.overall !== undefined && assessment.score.overall !== null && assessment.score.overall !== 0) {
+                overall = assessment.score.overall;
+            } else if (assessment.scores && assessment.scores.overall !== undefined && assessment.scores.overall !== null && assessment.scores.overall !== 0) {
+                overall = assessment.scores.overall;
+            } else if (assessment.assessment) {
+                // Calculate score from assessment values if stored score is 0/null
+                var values = [];
+                Object.keys(assessment.assessment).forEach(function(sectionName) {
+                    var sectionData = assessment.assessment[sectionName];
+                    if (sectionData && sectionData.value !== undefined && sectionData.value !== null) {
+                        values.push(sectionData.value);
+                    }
+                });
+                if (values.length > 0) {
+                    overall = values.reduce(function(sum, val) { return sum + val; }, 0) / values.length;
+                }
+            }
+            
+            if (overall === null || overall === undefined) return 0;
+            
+            return overall;  // Return numeric value for filter
         };
 
         $scope.getCategoryIcon = function(category) {

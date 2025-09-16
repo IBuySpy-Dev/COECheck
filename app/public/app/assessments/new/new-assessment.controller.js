@@ -5,8 +5,8 @@
         .module('app')
         .controller('NewAssessmentController', NewAssessmentController);
 
-        NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$routeParams', '$log', 'SchemaFactory', 'AssessmentFactory', 'AssessmentTypeFactory', 'BootstrapModal', 'ScoringService'];
-    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $routeParams, $log, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal, ScoringService) {
+        NewAssessmentController.$inject = ['$scope', '$http', '$rootScope', '$window', '$location', '$routeParams', '$log', '$q', 'SchemaFactory', 'AssessmentFactory', 'AssessmentTypeFactory', 'BootstrapModal', 'ScoringService'];
+    function NewAssessmentController($scope, $http, $rootScope, $window, $location, $routeParams, $log, $q, SchemaFactory, AssessmentFactory, AssessmentTypeFactory, BootstrapModal, ScoringService) {
             console.log('NewAssessmentController activated');
             
             $scope.ui = {};
@@ -41,33 +41,34 @@
             function fetchUiDefinition() {
                 console.log('NewAssessmentController - Fetching UI definition from API');
                 $scope.loading = true;
-                //TODO: Should not use fetch
-                Promise.all([
-                    fetch("/api/ui/messages-common").then(response => response.json()),
-                    fetch("/api/ui/branding-common").then(response => response.json()),
-                    fetch("/api/ui/table-common").then(response => response.json()),
-                    fetch("/api/ui/page-header-common").then(response => response.json()),
-                    fetch("/api/ui/new-assessment").then(response => response.json())
-                ])
+                
+                // Use Angular's $http service instead of native fetch for consistency
+                var promises = [
+                    $http.get("/api/ui/messages-common"),
+                    $http.get("/api/ui/branding-common"),
+                    $http.get("/api/ui/table-common"),
+                    $http.get("/api/ui/page-header-common"),
+                    $http.get("/api/ui/new-assessment")
+                ];
+
+                $q.all(promises)
                 .then(function(responses) {
                     $scope.ui = {
-                        messages: responses[0],
-                        branding: responses[1], 
-                        table: responses[2],
-                        pageHeader: responses[3],
-                        newAssessment: responses[4]
+                        messages: responses[0].data,
+                        branding: responses[1].data, 
+                        table: responses[2].data,
+                        pageHeader: responses[3].data,
+                        newAssessment: responses[4].data
                     };
                     // Removed legacy fallback level headers injection (canonical UI now defines these)                    
                     $scope.loading = false;
                     $scope.error = null;
-                    $scope.$apply();
                 })
                 .catch(function(error) {
                     console.error('NewAssessmentController - Failed to fetch UI definition:', error);
                     $scope.error = 'Failed to load content';
                     $scope.loading = false;
                     // Removed comprehensive fallback UI assignment; rely on canonical config/documents definitions only
-                    $scope.$apply();
                 });
             }
 
@@ -297,10 +298,45 @@
                 
                 console.log('Assessment type selected:', $scope.newAssessment.assessmentType);
                 console.log('Assessment object:', $scope.newAssessment);
+
+                // Update the deep link portion of the URL so the current selection is shareable
+                try {
+                    var candidates = [
+                        assessmentType.typeKey,
+                        assessmentType.assessmentTypeKey,
+                        assessmentType.slug,
+                        assessmentType.key,
+                        assessmentType.shortName,
+                        assessmentType.id // last resort
+                    ].filter(Boolean);
+                    var resolvedKey = null;
+                    for (var i = 0; i < candidates.length; i++) {
+                        var c = candidates[i];
+                        if (typeof c === 'string' && c.toLowerCase().indexOf('dev-instance-') === 0) {
+                            continue; // skip instance-like values
+                        }
+                        resolvedKey = c;
+                        break;
+                    }
+                    if (resolvedKey) {
+                        var newPath = '/assessments/new/' + encodeURIComponent(resolvedKey);
+                        // Only change path if different to avoid unnecessary route reload loops
+                        if ($location.path() !== newPath) {
+                            $location.path(newPath);
+                        }
+                    } else {
+                        console.warn('performAssessmentTypeSwitch: could not resolve shareable key for URL update', assessmentType);
+                    }
+                } catch (e) {
+                    console.error('performAssessmentTypeSwitch: error updating URL for new assessment type', e);
+                }
                 
                 // Load the schema for this assessment type
                 $scope.loadAssessmentSchema(assessmentType);
             }
+
+            // Expose switch function for unit testing (non-production usage)
+            $scope._switchAssessmentTypeForTest = performAssessmentTypeSwitch;
 
             // Helper function to check if user has made any selections
             $scope.hasUserMadeSelections = function() {
@@ -337,48 +373,10 @@
                 }
                 return false;
             };
-            //TODO: Remove groups
-            $scope.selectGroup = function (group) {
-                // Backward compatibility - redirect to assessment type selection
-                console.log('selectGroup called (deprecated) with:', group);
-                // For now, just select the default assessment type
-                if ($scope.assessmentTypes && $scope.assessmentTypes.length > 0) {
-                    const defaultType = $scope.assessmentTypes.find(type => type.isDefault) || $scope.assessmentTypes[0];
-                    $scope.selectAssessmentType(defaultType);
-                }
-            };
-
-            $scope.selectGroupNew = function () {
-                var comingSoonMessage = ($scope.ui && $scope.ui.messages && $scope.ui.messages.alerts && $scope.ui.messages.alerts.info && $scope.ui.messages.alerts.info.coming_soon) || "Coming Soon";
-                alert(comingSoonMessage);
-            };
 
             // Reopen assessment type grid to switch type
             $scope.reopenAssessmentTypeGrid = function(){
                 $scope.assessmentTypeGridCollapsed = false;
-            };
-
-            $scope.$watch('groupTypeahead', function (val) {
-                if (val === "") {
-                    setupNewAssessmentObject();
-                }
-            });
-            //TODO: remove gprups
-            $scope.openNewGroupModal = function () {
-
-                var modalInstance = BootstrapModal.open({
-                    templateUrl: '/app/layout/modal/group-new/group-new.modal.html',
-                    controller: 'GroupNewModalController',
-                    size: 'sm'
-                });
-
-                modalInstance.result.then(function (newGroup) {
-                    $scope.newAssessment.group = newGroup.title;
-                    $scope.groupTypeahead = newGroup.title;
-                }, function () {
-                    $log.info('Modal dismissed at: ' + new Date());
-                });
-
             };
 
             function getData() {
@@ -391,6 +389,10 @@
                     // store data in scope
                     $scope.assessmentTypes = results;
                     console.log('Assessment types loaded:', $scope.assessmentTypes);
+
+                    // Create carousel slides (3 cards per slide on desktop, 1 on mobile)
+                    $scope.assessmentTypeSlides = createCarouselSlides($scope.assessmentTypes);
+                    $scope.currentSlideIndex = 0;
 
                     // hide loading indicator
                     $scope.loadingAssessmentTypes = false;
@@ -656,6 +658,42 @@
                 }
 
             }
+
+            // Carousel helper functions
+            function createCarouselSlides(assessmentTypes) {
+                if (!assessmentTypes || assessmentTypes.length === 0) {
+                    return [];
+                }
+                
+                const slides = [];
+                const itemsPerSlide = 3; // 3 cards per slide on desktop
+                
+                for (let i = 0; i < assessmentTypes.length; i += itemsPerSlide) {
+                    slides.push(assessmentTypes.slice(i, i + itemsPerSlide));
+                }
+                
+                return slides;
+            }
+
+            // Carousel navigation
+            $scope.goToSlide = function(index) {
+                if (index >= 0 && index < $scope.assessmentTypeSlides.length) {
+                    $scope.currentSlideIndex = index;
+                }
+            };
+
+            // Listen for Bootstrap carousel events
+            $scope.$on('$viewContentLoaded', function() {
+                // Initialize Bootstrap carousel events after DOM is ready
+                var carousel = document.getElementById('assessmentTypeCarousel');
+                if (carousel) {
+                    carousel.addEventListener('slide.bs.carousel', function (event) {
+                        $scope.$apply(function() {
+                            $scope.currentSlideIndex = event.to;
+                        });
+                    });
+                }
+            });
 
             // Expose functions to scope if needed
             $scope.refreshContent = fetchUiDefinition;

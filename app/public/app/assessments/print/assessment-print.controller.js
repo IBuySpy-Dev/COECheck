@@ -5,8 +5,8 @@
         .module('app')
         .controller('AssessmentPrintController', AssessmentPrintController);
 // UI framework with comprehensive fallback - loads from API or defaults to prevent showing wrong content
-    AssessmentPrintController.$inject = ['$scope', '$http', '$log', '$routeParams', '$window', '$location', 'SchemaFactory', 'AssessmentFactory'];
-    function AssessmentPrintController($scope, $http, $log, $routeParams, $window, $location, SchemaFactory, AssessmentFactory) {
+    AssessmentPrintController.$inject = ['$scope', '$http', '$log', '$routeParams', '$window', '$location', '$filter', 'SchemaFactory', 'AssessmentFactory'];
+    function AssessmentPrintController($scope, $http, $log, $routeParams, $window, $location, $filter, SchemaFactory, AssessmentFactory) {
         console.log('AssessmentPrintController activated');
         
         $scope.ui = {};
@@ -82,28 +82,10 @@
             if (assessment.type) return assessment.type.charAt(0).toUpperCase() + assessment.type.slice(1);
             return 'Assessment';
         };
-
+        
+        // Use dynamic transformScore filter that pulls from assessment type configuration
         $scope.formatMaturity = function(value) {
-
-            var formattedMaturityLevel = null;
-
-            switch (value) {
-                case 1:
-                    formattedMaturityLevel = 'Basic';
-                    break;
-                case 2:
-                    formattedMaturityLevel = 'Standardized';
-                    break;
-                case 3:
-                    formattedMaturityLevel = 'Advanced';
-                    break;
-                case 4:
-                    formattedMaturityLevel = 'Dynamic';
-                    break;
-            }
-
-            return formattedMaturityLevel;
-
+            return $filter('transformScore')(value);
         };
 
         function getData() {

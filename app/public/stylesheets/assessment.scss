@@ -220,6 +220,7 @@
 }
 
 /* Assessment Grid Improvements */
+/* TODO: Make larger to accommodate text */
 .assessment-grid-row {
     align-items: stretch;
 }
@@ -1204,6 +1205,91 @@ hr {
     @media (max-width: 767px) {
       flex-direction: column;
       align-items: stretch;
+    }
+  }
+}
+
+/* Assessment Type Carousel Styling */
+.assessment-type-carousel {
+  .carousel {
+    position: relative;
+    
+    .carousel-inner {
+      border-radius: 8px;
+      padding: 20px;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+    }
+    
+    .carousel-item {
+      transition: transform 0.6s ease-in-out;
+    }
+  }
+  
+  .assessment-type-card {
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    cursor: pointer;
+    
+    &:hover {
+      border-color: #0078d7;
+      box-shadow: 0 4px 12px rgba(0, 120, 215, 0.15);
+      transform: translateY(-2px);
+    }
+    
+    &.selected {
+      border-color: #0078d7;
+      background-color: rgba(0, 120, 215, 0.05);
+      
+      .card-header {
+        background-color: #0078d7;
+        color: white;
+      }
+    }
+    
+    .assessment-type-icon {
+      font-size: 24px;
+      color: #0078d7;
+    }
+  }
+  
+  .carousel-nav {
+    margin-top: 20px;
+    
+    .carousel-nav-btn {
+      border: 2px solid #0078d7;
+      color: #0078d7;
+      padding: 8px 16px;
+      
+      &:hover:not(:disabled) {
+        background-color: #0078d7;
+        color: white;
+      }
+      
+      &:disabled {
+        border-color: #dee2e6;
+        color: #6c757d;
+        cursor: not-allowed;
+      }
+    }
+    
+    .carousel-indicators-custom {
+      .carousel-indicator-text {
+        color: #6c757d;
+        font-size: 14px;
+        font-weight: 500;
+      }
+    }
+  }
+  
+  // Mobile responsive adjustments
+  @media (max-width: 768px) {
+    .carousel-inner {
+      padding: 15px;
+    }
+    
+    .assessment-type-card {
+      margin-bottom: 15px;
     }
   }
 }

@@ -3,9 +3,9 @@
 // Refactored: default state is visible; apply .collapsed to hide (simpler logic & avoids flash)
 .sidebar {
   position: fixed;
-  top: 0;
+  top: 60px; // Start below the fixed top navigation
   left: 0;
-  height: 100vh;
+  height: calc(100vh - 60px); // Subtract top navigation height
   width: 280px;
   /* Visual alignment with modern navbar gradient via shared token */
   background: var(--brand-gradient);
@@ -13,24 +13,142 @@
   z-index: 1050;
   overflow-y: auto;
   overflow-x: hidden;
-  transition: transform 0.3s ease, background 0.3s ease;
+  transition: width 0.3s ease, transform 0.3s ease, background 0.3s ease;
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
   border-right: 1px solid rgba(255,255,255,0.05);
   transform: translateX(0);
 
-  &.collapsed { transform: translateX(-100%); }
+  // Desktop collapsed state: show mini sidebar with icons only
+  &.collapsed { 
+    @media (min-width: 769px) {
+      width: 80px; // Mini sidebar width on desktop
+      overflow-x: visible; // Allow hover expansions
+      
+      // Hide text elements in collapsed state
+      .brand-text,
+      .nav-text,
+      .nav-group-header .nav-text,
+      .nav-sublist {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+      }
+      
+      // Center icons in collapsed state
+      .nav-link {
+        justify-content: center;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+      
+      // Hover to expand temporarily
+      &:hover {
+        width: 280px;
+        
+        .brand-text,
+        .nav-text,
+        .nav-group-header .nav-text,
+        .nav-sublist {
+          opacity: 1;
+          visibility: visible;
+        }
+        
+        .nav-link {
+          justify-content: flex-start;
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+      }
+    }
+    
+    @media (max-width: 768px) {
+      // On mobile, hide completely when collapsed
+      transform: translateX(-100%);
+    }
+  }
 
   @media (min-width: 769px) {
-    // Desktop keeps sidebar positioned; collapsed state handled via .sidebar-collapsed class
+    // Desktop keeps sidebar positioned
     position: fixed;
     left: 0;
   }
 
   @media (max-width: 768px) {
-    // Mobile default hidden to reclaim space; show when not collapsed
+    // Mobile: sidebar starts hidden by default, only shows when explicitly opened
     transform: translateX(-100%);
-    &.collapsed { transform: translateX(-100%); }
-    &:not(.collapsed) { transform: translateX(0); }
+    width: 100vw; // Full width on mobile for better touch interaction
+    max-width: 320px; // But cap it for readability
+    z-index: 1060; // Higher z-index on mobile to be above everything
+    
+    // When NOT collapsed (i.e., opened), show the sidebar
+    &:not(.collapsed) { 
+      transform: translateX(0); 
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.2); // Lighter shadow when open
+    }
+    
+    // When collapsed (i.e., closed), hide the sidebar
+    &.collapsed { 
+      transform: translateX(-100%); 
+    }
+  }
+}
+
+// Mobile overlay to close sidebar when clicking outside - MINIMAL, NON-BLOCKING
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: transparent; // No background on desktop
+  z-index: 1040; // Below sidebar but above other content
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  pointer-events: none; // Don't block clicks by default
+  
+  @media (min-width: 769px) {
+    display: none; // No overlay needed on desktop at all
+  }
+  
+  @media (max-width: 768px) {
+    background-color: rgba(0, 0, 0, 0.1); // Very light background on mobile only
+    
+    &.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto; // Only allow clicks when overlay is active on mobile
+    }
+  }
+}
+
+// Mobile hamburger button (floating)
+.mobile-menu-toggle {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 1060; // Above sidebar
+  background: var(--brand-gradient);
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  color: white;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+  
+  @media (min-width: 769px) {
+    display: none; // Hide on desktop
+  }
+  
+  &:hover, &:focus {
+    background: linear-gradient(135deg, #005a9e, #1e88e5);
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  }
+  
+  &:active {
+    transform: scale(0.95);
   }
 }
 
@@ -132,10 +250,16 @@
   }
 }
 
-.ng-view-container { transition: margin-left 0.3s ease; }
-@media (min-width: 769px) { .ng-view-container { margin-left: 0; } }
+.ng-view-container { 
+  transition: margin-left 0.3s ease;
+  
+  @media (min-width: 769px) { 
+    margin-left: 0; // Let main-content handle the spacing
+  }
+}
 
-.main-content { // ensure full height without cutting off content
+// Legacy main-content definition (kept for compatibility)
+.main-content { 
   width: 100%;
   min-height: calc(100vh - 60px);
   position: relative;
@@ -278,7 +402,7 @@
         width: 1.5rem;
         text-align: center;
         flex-shrink: 0;
-        color: var(--color-mint-green);
+        color: #ffffff; // Changed to white for better visibility
       }
       
       .nav-text {
@@ -308,7 +432,7 @@
           width: 1.5rem;
           text-align: center;
           flex-shrink: 0;
-          color: #0d6efd;
+          color: #ffffff; // Changed to white for assessment group icons
         }
       }
       
@@ -446,15 +570,22 @@
   }
 }
 
-// Main Content Adjustment
+// Main Content Adjustment - FIXED: Proper spacing for sidebar
 .main-content {
-  margin-left: 280px;
+  margin-left: 280px; // Space for sidebar
   min-height: 100vh;
   background-color: #f8f9fa;
   transition: margin-left 0.3s ease;
+  padding: 1rem; // Add padding for better content spacing
+  
+  // When sidebar is collapsed, reduce margin
+  .page-wrapper.sidebar-collapsed & {
+    margin-left: 80px; // Space for collapsed sidebar
+  }
   
   @media (max-width: 768px) {
-    margin-left: 0;
+    margin-left: 0; // Full width on mobile
+    padding: 1rem 0.5rem; // Tighter padding on mobile
   }
 }
 
@@ -588,10 +719,10 @@
 // Floating Sidebar Toggle (Step 1 Implementation)
 .floating-sidebar-toggle {
   position: fixed;
-  top: 64px; // just below navbar (approx 60px height)
+  top: 70px; // increased from 64px to account for fixed navbar (60px + padding)
   left: 268px; // align near sidebar outer edge when open
-  width: 36px;
-  height: 36px;
+  width: 28px; // Reduced from 36px
+  height: 28px; // Reduced from 36px
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -606,7 +737,10 @@
   box-shadow: 0 4px 12px rgba(0,0,0,0.25);
   transition: left 0.3s ease, background 0.25s ease, border-color 0.25s ease, transform 0.3s ease;
 
-  i { font-size: 1rem; transition: transform 0.3s ease; }
+  i { 
+    font-size: 0.8rem; // Reduced from 1rem
+    transition: transform 0.3s ease; 
+  }
 
   &:hover {
     background: rgba(255,255,255,0.25);

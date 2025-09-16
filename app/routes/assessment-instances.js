@@ -260,13 +260,22 @@ router.put('/:id', authenticate, async (req, res) => {
             calculateScores(updatedResponses, assessmentType.schemaDefinition) : 
             current.scores;
         
+        // Derive next status. If caller explicitly provided status use it; otherwise auto-complete when progress hits 100%.
+        let nextStatus = status || current.status;
+        if (!status && progress && progress.percentComplete === 100 && (current.status === 'draft' || current.status === 'in-progress')) {
+            nextStatus = 'completed';
+            if (!current.completedDate) {
+                console.log('[assessment-instances] Auto-marking instance', id, 'as completed based on progress=100%');
+            }
+        }
+
         // Update instance
         const updated = {
             ...current,
             responses: updatedResponses,
             scores,
             progress,
-            status: status || current.status,
+            status: nextStatus,
             groupId: groupId !== undefined ? groupId : current.groupId,
             groupName: groupName !== undefined ? groupName : current.groupName,
             lastSavedDate: now,
@@ -277,7 +286,7 @@ router.put('/:id', authenticate, async (req, res) => {
         };
         
         // Set completed date if status is completed
-        if (status === 'completed' && !current.completedDate) {
+        if ((nextStatus === 'completed' || status === 'completed') && !current.completedDate) {
             updated.completedDate = now;
         }
         

@@ -5,9 +5,9 @@
         .module('app')
         .controller('AssessmentTypesController', AssessmentTypesController);
 
-    AssessmentTypesController.$inject = ['$scope', '$http', '$log', '$location', 'BootstrapModal'];
+    AssessmentTypesController.$inject = ['$scope', '$http', '$log', '$location', '$q', 'BootstrapModal'];
 
-    function AssessmentTypesController($scope, $http, $log, $location, BootstrapModal) {
+    function AssessmentTypesController($scope, $http, $log, $location, $q, BootstrapModal) {
         console.log('AssessmentTypesController activated');
         
         $scope.ui = {};
@@ -47,8 +47,8 @@
             console.log('AssessmentTypesController - Fetching UI definition from API');
             $scope.loading = true;
             
-            // Load multiple UI definition files including common ones
-            Promise.all([
+            // Load multiple UI definition files including common ones using AngularJS $q.all
+            $q.all([
                 $http.get('/api/ui/assessment-types'),
                 $http.get('/api/ui/messages-common'),
                 $http.get('/api/ui/branding-common'),

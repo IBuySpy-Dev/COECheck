@@ -34,3 +34,15 @@
 .card-primary { border: 1px solid var(--primary-color, #0d6efd); }
 .card-warning { border: 1px solid var(--warning-color, #ffc107); }
 .card-success { border: 1px solid var(--success-color, #198754); }
+
+// Table enhancements for dashboard lists
+.table-row-clickable { cursor: pointer; }
+.table-row-clickable:hover { background: rgba(0,0,0,0.04); }
+
+// Compact progress bar styling
+.progress-compact { height:12px; margin-bottom:4px; }
+.progress-compact .progress-bar { line-height:12px; }
+
+// Action column widths
+.col-actions { width:140px; }
+.col-actions-wide { width:160px; }

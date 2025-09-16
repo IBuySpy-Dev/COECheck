@@ -48,6 +48,9 @@
       // Broadcast initial state to sync all controllers
       $rootScope.$broadcast('sidebarStateChanged', $scope.sidebarOpen);
       
+      // Initialize CSS classes based on current sidebar state
+      initializeCSSClasses();
+      
       fetchUiDefinition();
       checkDevelopmentMode();
       loadMockUsers();
@@ -85,12 +88,14 @@
       return currentPath === path || currentPath.indexOf(path + '/') === 0;
     };
 
-    // Mobile sidebar controls
+    // Mobile sidebar controls with CSS class management
     $scope.openSidebar = function() {
       $scope.sidebarOpen = true;
       // Persist state in localStorage
       $window.localStorage.setItem('sidebarOpen', 'true');
       $rootScope.$broadcast('sidebarStateChanged', true);
+      // Update CSS classes for content area
+      updatePageWrapperClasses();
     };
 
     $scope.closeSidebar = function() {
@@ -98,15 +103,36 @@
       // Persist state in localStorage
       $window.localStorage.setItem('sidebarOpen', 'false');
       $rootScope.$broadcast('sidebarStateChanged', false);
+      // Update CSS classes for content area
+      updatePageWrapperClasses();
     };
 
-    // Toggle sidebar function
+    // Toggle sidebar function with CSS class management
     $scope.toggleSidebar = function() {
       $scope.sidebarOpen = !$scope.sidebarOpen;
       // Persist state in localStorage
       $window.localStorage.setItem('sidebarOpen', $scope.sidebarOpen.toString());
       $rootScope.$broadcast('sidebarStateChanged', $scope.sidebarOpen);
+      // Update CSS classes for content area
+      updatePageWrapperClasses();
     };
+
+    // Update page wrapper classes based on sidebar state
+    function updatePageWrapperClasses() {
+      var pageWrapper = document.querySelector('.page-wrapper');
+      if (pageWrapper) {
+        if ($scope.sidebarOpen) {
+          pageWrapper.classList.remove('sidebar-collapsed');
+        } else {
+          pageWrapper.classList.add('sidebar-collapsed');
+        }
+      }
+    }
+
+    // Initialize CSS classes on load
+    function initializeCSSClasses() {
+      updatePageWrapperClasses();
+    }
 
     // Listen for toggle sidebar event from top nav
     $rootScope.$on('toggleSidebar', function() {

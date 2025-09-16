@@ -1,3 +1,21 @@
+<!-- Mobile hamburger menu toggle button -->
+<button 
+  class="mobile-menu-toggle d-lg-none" 
+  ng-click="openSidebar()"
+  ng-show="!sidebarOpen"
+  title="Open menu"
+  aria-label="Open sidebar menu"
+>
+  <i class="fa fa-bars"></i>
+</button>
+
+<!-- Mobile overlay to close sidebar when clicking outside -->
+<div 
+  class="sidebar-overlay d-lg-none" 
+  ng-class="{'show': sidebarOpen}"
+  ng-click="closeSidebar()"
+></div>
+
 <!-- Modern Sidebar Navigation -->
 <nav id="sidebarNav" class="sidebar" ng-controller="SidebarController" ng-class="{'collapsed': !sidebarOpen}" aria-label="Primary sidebar navigation">
   <!-- Company Brand Header -->
@@ -93,47 +111,6 @@
 
   <!-- Sidebar Footer -->
   <div class="sidebar-footer">
-    <!-- User Info -->
-    <div class="sidebar-user" ng-if="userInfo && userInfo.profile && userInfo.profile.name">
-      <div class="user-avatar">
-        <i class="fa fa-user-circle"></i>
-      </div>
-      <div class="user-info">
-        <div class="user-name">{{userInfo.profile.name}}</div>
-        <div class="user-role" ng-if="rbac && rbac.privilegeLevel">
-          {{rbac.privilegeLevel | capitalize}}
-        </div>
-      </div>
-      <div class="user-actions" uib-dropdown>
-        <button class="btn btn-link user-menu-toggle" uib-dropdown-toggle title="User menu options">
-          <i class="fa fa-ellipsis-v"></i>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-right" uib-dropdown-menu>
-          <!-- Development User Switching -->
-          <li ng-if="isDevelopment && mockUsers.length > 0" class="dropdown-header">
-            <small class="text-info">Development Mode - Switch User:</small>
-          </li>
-          <li ng-repeat="user in mockUsers" ng-if="isDevelopment">
-            <a class="dropdown-item" ng-click="switchMockUser(user.key)" ng-class="{'active': user.isCurrent}">
-              <i class="fa fa-user"></i>
-              {{user.name}}
-              <small class="text-muted d-block">{{user.roles.join(', ')}}</small>
-              <i class="fa fa-check text-success float-end" ng-if="user.isCurrent"></i>
-            </a>
-          </li>
-          <li ng-if="isDevelopment && mockUsers.length > 0">
-            <hr class="dropdown-divider" />
-          </li>
-          <li>
-            <a class="dropdown-item" ng-click="logout()">
-              <i class="fa fa-sign-out-alt"></i>
-              {{ui.userMenu.logout.label || 'Sign Out'}}
-            </a>
-          </li>
-        </ul>
-      </div>
-    </div>
-
     <!-- Login Section for unauthenticated users -->
     <div class="sidebar-login" ng-if="!userInfo || !userInfo.profile || !userInfo.profile.name">
       <a class="btn btn-primary w-100" ng-href="#/login">

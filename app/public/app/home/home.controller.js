@@ -185,85 +185,38 @@
           $scope.error = "Failed to load content";
           $scope.loading = false;
 
-          // Comprehensive fallback UI data including common messages
-          //TODO: This fall back should load from the dev-fallback UI pack
-          $scope.ui = {
-            title: "Assessment Center",
-            description: "Welcome to the Multi-Assessment Platform",
-            instructions:
-              "Choose from multiple assessment types including COE, GitHub Skills, and DevOps assessments",
-            messages: {
-              alerts: {
-                errors: {
-                  delete_failed: "Failed to delete assessment.",
-                  load_failed: "Failed to load data. Please refresh the page."
-                }
-              },
-              confirmations: {
-                delete_assessment: "Delete this assessment? This cannot be undone."
-              },
-              loading: {
-                default: "Loading...",
-                assessments: "Loading assessments..."
-              }
-            },
-            branding: {
-              page_titles: {
-                home: "Assessment Center"
-              },
-              table_headers: {
-                assessment: "Assessment",
-                type: "Type",
-                date: "Date",
-                score: "Score",
-                actions: "Actions"
-              }
-            },
-            table: {
-              title: "Your Assessments",
-              columns: [
-                { key: "assessmentTitle", label: "Assessment Type" },
-                { key: "created", label: "Assessment Date" },
-                { key: "author", label: "Performed By" },
-                { key: "score", label: "Score" },
-              ],
-              emptyText: "No assessments found. Create your first assessment!",
-            },
-            pageHeader: {
-              title: "Assessment Center",
-              subtitle: "Multi-Assessment Platform",
-              navigation: {
-                home: "Home",
-                assessments: "Assessments",
-                admin: "Admin"
-              }
-            },
-            assessmentTypes: {
-              coe: {
-                name: "Center of Excellence",
-                description: "Assess organizational excellence maturity",
-                icon: "fas fa-award"
-              },
-              github: {
-                name: "GitHub Skills",
-                description: "Evaluate development team capabilities",
-                icon: "fab fa-github"
-              },
-              devops: {
-                name: "DevOps Assessment",
-                description: "Measure DevOps practice adoption",
-                icon: "fas fa-cogs"
-              }
-            },
-            actions: {
-              newAssessmentLink: {
-                text: "Create a new assessment",
-                route: "#/assessments/new",
-              },
-            },
-            loading: { text: "Loading assessment data" },
-          };
+          // Load dev-fallback UI pack instead of hardcoded data
+          loadDevFallbackUI();
+          // Load dev-fallback UI pack instead of hardcoded data
+          loadDevFallbackUI();
         });
+
+        // Function to load dev-fallback UI pack from server
+        function loadDevFallbackUI() {
+          console.log('HomeController - Loading dev-fallback UI pack');
+          
+          // Use server-side fallback mechanism that already handles dev-fallback files
+          $http.get('/api/ui/home-fallback')
+            .then(function(response) {
+              console.log('HomeController - Dev-fallback UI loaded successfully');
+              $scope.ui = response.data;
+            })
+            .catch(function(fallbackError) {
+              console.error('HomeController - Dev-fallback also failed:', fallbackError);
+              // Minimal emergency fallback
+              $scope.ui = {
+                title: "Assessment Center",
+                description: "Multi-Assessment Platform",
+                messages: {
+                  alerts: {
+                    errors: {
+                      load_failed: "Failed to load data. Please refresh the page."
+                    }
+                  }
+                }
+              };
+            });
+        }
     }
 
     // Load published assessment types (moved from dashboard)
@@ -468,6 +421,37 @@
               "Failed to start assessment. Please try again."
           );
         });
+    };
+
+    // Deep link helper (align with dashboard) to pre-select assessment type without creating instance yet
+    $scope.goToNewAssessment = function (assessmentType) {
+      if (!assessmentType) {
+        console.error('HomeController.goToNewAssessment: no assessmentType provided');
+        return;
+      }
+      var candidates = [
+        assessmentType.assessmentTypeKey,
+        assessmentType.typeKey,
+        assessmentType.key,
+        assessmentType.slug,
+        assessmentType.shortName,
+        assessmentType.id // last resort only if not an instance id
+      ].filter(Boolean);
+      var key = null;
+      for (var i=0;i<candidates.length;i++) {
+        var c = candidates[i];
+        if (typeof c === 'string' && c.toLowerCase().indexOf('dev-instance-') === 0) {
+          continue; // skip instance-like ids
+        }
+        key = c;
+        break;
+      }
+      if (!key) {
+        console.error('HomeController.goToNewAssessment: could not resolve safe key', assessmentType);
+        return;
+      }
+      console.log('HomeController.goToNewAssessment: navigating to deep link new assessment for key', key);
+      $location.path('/assessments/new/' + encodeURIComponent(key));
     };
 
     // Date formatting function

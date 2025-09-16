@@ -59,12 +59,87 @@
                                             <button type="button"
                                                     class="btn btn-primary w-100"
                                                     ng-click="goToNewAssessment(assessment)"
+                                                    ng-if="rbac.canCreateAssessment"
                                                     title="Start a new {{assessment.title || assessment.name}} assessment">
                                                 <i class="fa fa-play"></i> Start Assessment
                                             </button>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In Progress Assessments -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card card-section card-warning" ng-class="{ 'opacity-50': inProgressAssessments.length === 0 }">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fa fa-tasks"></i>
+                                {{ ui.sections.inProgress.title || 'In Progress' }}
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <p>{{ ui.sections.inProgress.description || 'Continue working on assessments you\'ve started' }}</p>
+
+                            <div ng-if="inProgressAssessments.length === 0" class="text-center text-muted py-4">
+                                <i class="fa fa-hourglass-half fa-2x mb-2"></i>
+                                <p>No in-progress assessments yet</p>
+                            </div>
+
+                            <div class="table-responsive" ng-if="inProgressAssessments.length > 0">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Assessment</th>
+                                            <th>Progress</th>
+                                            <th>Last Updated</th>
+                                            <th class="col-actions">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="assessment in inProgressAssessments track by assessment.id"
+                                            ng-class="{'table-row-clickable': rbac.canViewAssessment}"
+                                            ng-click="rbac.canViewAssessment && continueAssessment(assessment)">
+                                            <td>
+                                                <strong>{{ assessment.assessmentTypeKey | titlecase }}</strong><br>
+                                                <small class="text-muted">{{ assessment.groupName || 'No group selected' }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="progress progress-compact" aria-hidden="false">
+                                                    <div class="progress-bar" role="progressbar"
+                                                         ng-class="getProgressClass(assessment)"
+                                                         ng-style="{width: getProgressWidth(assessment)}"
+                                                         aria-valuemin="0" aria-valuemax="100"
+                                                         aria-label="Assessment progress {{assessment.progress.percentComplete || 0}} percent"></div>
+                                                </div>
+                                                <small class="text-muted">{{ assessment.progress.percentComplete || 0 }}%</small>
+                                            </td>
+                                            <td>
+                                                <small>{{ formatDate(assessment.modifiedDate || assessment.createdDate) }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button" class="btn btn-outline-primary"
+                                                            title="Continue assessment"
+                                                            ng-click="continueAssessment(assessment); $event.stopPropagation();"
+                                                            ng-disabled="!rbac.canViewAssessment">
+                                                        <i class="fa fa-arrow-circle-right"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-danger"
+                                                            title="Delete this assessment"
+                                                            ng-click="deleteAssessment(assessment); $event.stopPropagation();"
+                                                            ng-disabled="!rbac.canDeleteAssessment">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
@@ -101,32 +176,42 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr ng-repeat="assessment in completedAssessments track by assessment.id">
+                                        <tr ng-repeat="assessment in completedAssessments track by assessment.id"
+                                            ng-class="{'table-row-clickable': rbac.canViewAssessment}"
+                                            ng-click="rbac.canViewAssessment && viewAssessment(assessment)">
                                             <td>
                                                 <strong>{{ assessment.assessmentTypeKey | titlecase }}</strong><br>
                                                 <small class="text-muted">{{ assessment.groupName || 'No group selected' }}</small>
                                             </td>
                                             <td>
-                                                <div ng-show="assessment.scores.overall !== undefined">
-                                                    <strong>{{ assessment.scores.overall | number:1 }}</strong>
+                                                <div ng-show="getAssessmentScore(assessment) !== 0">
+                                                    <strong>{{ getAssessmentScore(assessment) | transformScore }}</strong>
                                                     <div class="score-bar">
-                                                        <div class="score-fill" ng-style="{'width': (assessment.scores.overall * 25) + '%'}"></div>
+                                                        <div class="score-fill" ng-style="{'width': (getAssessmentScore(assessment) * 25) + '%'}"></div>
                                                     </div>
                                                 </div>
-                                                <div ng-hide="assessment.scores.overall !== undefined">
+                                                <div ng-hide="getAssessmentScore(assessment) !== 0">
                                                     <small class="text-muted">Not scored</small>
                                                 </div>
                                             </td>
                                             <td>
                                                 <small>{{ formatDate(assessment.completedDate) }}</small>
                                             </td>
-                                            <td>
-                                                <button type="button" 
-                                                        class="btn btn-sm btn-danger" 
-                                                        title="Delete this completed assessment"
-                                                        ng-click="deleteAssessment(assessment)">
-                                                    <i class="fa fa-trash"></i>
-                                                </button>
+                                            <td class="col-actions-wide">
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button" class="btn btn-outline-secondary"
+                                                            title="View results"
+                                                            ng-click="viewAssessment(assessment); $event.stopPropagation();"
+                                                            ng-disabled="!rbac.canViewAssessment">
+                                                        <i class="fa fa-eye"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-danger"
+                                                            title="Delete this completed assessment"
+                                                            ng-click="deleteAssessment(assessment); $event.stopPropagation();"
+                                                            ng-disabled="!rbac.canDeleteAssessment">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     </tbody>

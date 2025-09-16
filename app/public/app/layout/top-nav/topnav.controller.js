@@ -42,6 +42,135 @@
     // Initialize navbar collapse state
     $scope.isNavCollapsed = true;
     $scope.loading = true;
+    $scope.dropdownOpen = false; // track user dropdown state
+
+    // Search functionality
+    $scope.searchQuery = '';
+    $scope.searchResults = [];
+    $scope.searchLoading = false;
+    var searchTimeout;
+
+    // Breadcrumbs functionality
+    $scope.breadcrumbs = [];
+
+    // Search functions
+    $scope.performSearch = function() {
+      if (!$scope.searchQuery || $scope.searchQuery.trim().length < 2) {
+        $scope.searchResults = [];
+        return;
+      }
+      
+      $scope.searchLoading = true;
+      
+      // Call Azure Search API (placeholder for now)
+      $http.get('/api/search?q=' + encodeURIComponent($scope.searchQuery.trim()))
+        .then(function(response) {
+          $scope.searchResults = response.data.results || [];
+          $scope.searchLoading = false;
+        })
+        .catch(function(error) {
+          console.error('Search failed:', error);
+          $scope.searchResults = [];
+          $scope.searchLoading = false;
+        });
+    };
+
+    $scope.handleSearchKeyup = function(event) {
+      if (event.keyCode === 27) { // Escape key
+        $scope.searchQuery = '';
+        $scope.searchResults = [];
+        return;
+      }
+      
+      // Debounce search
+      if (searchTimeout) {
+        clearTimeout(searchTimeout);
+      }
+      
+      if ($scope.searchQuery && $scope.searchQuery.trim().length >= 2) {
+        searchTimeout = setTimeout(function() {
+          $scope.performSearch();
+        }, 300);
+      } else {
+        $scope.searchResults = [];
+      }
+    };
+
+    $scope.selectSearchResult = function(result) {
+      $scope.searchResults = [];
+      $scope.searchQuery = '';
+      if (result.url) {
+        window.location.hash = result.url;
+      }
+    };
+
+    // Breadcrumb functions
+    function updateBreadcrumbs() {
+      var path = window.location.hash.replace('#', '') || '/';
+      var pathParts = path.split('/').filter(function(part) { return part.length > 0; });
+      
+      $scope.breadcrumbs = [
+        { label: 'Home', url: '#/', icon: 'home' }
+      ];
+      
+      var currentPath = '#/';
+      for (var i = 0; i < pathParts.length; i++) {
+        var part = pathParts[i];
+        currentPath += part;
+        
+        // Map common paths to readable names
+        var label = mapPathToLabel(part, pathParts, i);
+        var breadcrumb = { 
+          label: label, 
+          url: i < pathParts.length - 1 ? currentPath : null 
+        };
+        
+        $scope.breadcrumbs.push(breadcrumb);
+        currentPath += '/';
+      }
+    }
+
+    function mapPathToLabel(part, pathParts, index) {
+      var pathMap = {
+        'dashboard': 'Dashboard',
+        'assessments': 'Assessments',
+        'new': 'New Assessment',
+        'admin': 'Administration',
+        'assessment-types': 'Assessment Types',
+        'help': 'Help',
+        'profile': 'Profile',
+        'settings': 'Settings'
+      };
+      
+      return pathMap[part] || part.charAt(0).toUpperCase() + part.slice(1);
+    }
+
+    // Listen for route changes to update breadcrumbs
+    $rootScope.$on('$routeChangeSuccess', function() {
+      updateBreadcrumbs();
+    });
+
+    // Initialize breadcrumbs
+    updateBreadcrumbs();
+
+    // Permanent pill width lock variables - SIMPLIFIED APPROACH
+    var PERMANENT_LOCK_DELAY = 150; // ms after load to lock
+
+    function applyPermanentPillLock() {
+      var trigger = document.getElementById('userDropdown');
+      if(!trigger || trigger.hasAttribute('data-width-locked')) return;
+      
+      // Simple: just lock the computed width
+      var computedStyle = window.getComputedStyle(trigger);
+      var width = computedStyle.width;
+      trigger.style.width = width;
+      trigger.setAttribute('data-width-locked', 'true');
+      
+      console.log('[PILL-LOCK] Locked width at:', width);
+    }
+
+    // Apply lock once after page settles
+    setTimeout(applyPermanentPillLock, PERMANENT_LOCK_DELAY);
     
     // Initialize sidebar state from localStorage to match other controllers
     var savedSidebarState = $window.localStorage.getItem('sidebarOpen');
@@ -225,12 +354,53 @@
           $scope.$apply(function () {
             $scope.userInfo = userData;
             $scope.currentMockUser = userData.currentMockUser;
+            // Load user profile photo
+            loadUserPhoto();
             // Refresh debug info when user info changes
             loadDebugInfo();
           });
         })
         .catch(function (error) {
           console.error("❌ Error loading user info:", error);
+        });
+    }
+
+    function loadUserPhoto() {
+      console.log("📸 Loading user profile photo...");
+      
+      // Skip photo loading in development mode
+      if ($scope.isDevelopment && process?.env?.NODE_ENV === "development") {
+        console.log("📸 Skipping photo load in development mode");
+        return;
+      }
+
+      fetch("/api/user/photo")
+        .then(function (response) {
+          if (!response.ok) {
+            // 404 is expected for users without profile photos
+            if (response.status === 404) {
+              console.log("📸 No profile photo found for user");
+              return null;
+            }
+            throw new Error("Failed to fetch user photo");
+          }
+          return response.json();
+        })
+        .then(function (photoData) {
+          console.log("✅ User photo data received");
+          if (photoData && photoData.photo) {
+            $scope.$apply(function () {
+              if (!$scope.userInfo.profile) {
+                $scope.userInfo.profile = {};
+              }
+              $scope.userInfo.profile.photo = photoData.photo;
+              console.log("📸 Profile photo set successfully");
+            });
+          }
+        })
+        .catch(function (error) {
+          console.log("📸 Profile photo not available:", error.message);
+          // This is expected for many users - don't show as error
         });
     }
 
@@ -347,6 +517,8 @@
                   "🔐 TopNav Controller: Set detailed userInfo:",
                   $scope.userInfo
                 );
+                // Load user profile photo
+                loadUserPhoto();
               }
             })
             .catch(function (error) {
@@ -516,6 +688,77 @@
         $event.stopPropagation();
         $scope.status.isopen = !$scope.status.isopen;
       };
+
+      function lockBodyScroll(){
+        if($scope._scrollLocked) return; // idempotent
+        $scope._savedScrollY = window.scrollY || window.pageYOffset || 0;
+        var body = document.body;
+        var html = document.documentElement;
+        // Compute scrollbar width so layout doesn't shift when overflow hidden removes it
+        var scrollBarWidth = window.innerWidth - html.clientWidth;
+        if(scrollBarWidth > 0){
+          $scope._savedBodyPaddingRight = body.style.paddingRight;
+          body.style.paddingRight = scrollBarWidth + 'px';
+        }
+        body.classList.add('body-scroll-locked');
+        html.classList.add('html-scroll-locked');
+        body.style.top = (-$scope._savedScrollY) + 'px';
+        body.style.width = '100%';
+        body.style.position = 'fixed';
+        $scope._scrollLocked = true;
+      }
+
+      function unlockBodyScroll(){
+        if(!$scope._scrollLocked) return;
+        var body = document.body;
+        var html = document.documentElement;
+        body.classList.remove('body-scroll-locked');
+        html.classList.remove('html-scroll-locked');
+        body.style.position = '';
+        body.style.top = '';
+        body.style.width = '';
+        if(typeof $scope._savedBodyPaddingRight !== 'undefined'){
+          body.style.paddingRight = $scope._savedBodyPaddingRight;
+          delete $scope._savedBodyPaddingRight;
+        }
+        var y = $scope._savedScrollY || 0;
+        window.scrollTo(0, y);
+        $scope._scrollLocked = false;
+      }
+
+      // Watch for dropdown open state changes - SIMPLIFIED
+      $scope.$watch('dropdownOpen', function(isOpen){
+        try {
+          if(isOpen){
+            lockBodyScroll();
+            // Note: Removed dynamic footer padding since footer is no longer sticky
+          } else {
+            unlockBodyScroll();
+          }
+        } catch(e){ console.warn('TopNav: scroll lock toggle failed', e); }
+      });
+
+      // Pre-measure width on mousedown (before focus/aria-expanded toggles) to avoid race with layout changes
+      (function attachPreMeasure(){
+        var trigger = document.getElementById('userDropdown');
+        if(!trigger) return;
+        if(trigger._preMeasureBound) return;
+        trigger.addEventListener('mousedown', function(){
+          if(trigger.hasAttribute('data-permanent-pill-lock')) return; // permanent lock takes precedence
+          if(trigger._lockedWidth) return; // already locked this open cycle
+          var rect = trigger.getBoundingClientRect();
+          var px = rect.width;
+          trigger.style.width = px + 'px';
+          trigger.style.minWidth = px + 'px';
+          trigger.style.maxWidth = px + 'px';
+          trigger.style.setProperty('--locked-pill-width', px + 'px');
+          trigger.setAttribute('data-pill-locked','true');
+        }, { capture: true });
+        trigger._preMeasureBound = true;
+      })();
+
+      // Ensure scroll lock cleared on scope destroy / route change
+      $scope.$on('$destroy', function(){ unlockBodyScroll(); });
     }
 
     // Development mode functions

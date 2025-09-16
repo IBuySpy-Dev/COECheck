@@ -22,14 +22,11 @@ async function seedUIDefinitions() {
         const database = client.database('coecheck');
         const container = database.container('ui_definitions');
         
-        // UI definitions directory
-        const uiDefDir = path.join(__dirname, 'config', 'dev-fallback', 'fallback-ui');
-        
-        // List of UI definition files to seed
+        // Minimal subset of UI definitions to seed (using canonical assessment-types locations where available)
         const uiFiles = [
             { file: 'config/assessment-types/coecheck/ui/home-ui.json', id: 'home' },
-            { file: 'config/dev-fallback/fallback-ui/new-assessment-ui.json', id: 'new-assessment' },
-            { file: 'config/dev-fallback/fallback-ui/topnav-ui.json', id: 'topnav' },
+            { file: 'config/assessment-types/coecheck/ui/new-assessment-ui.json', id: 'new-assessment' },
+            { file: 'config/assessment-types/coecheck/ui/topnav-ui.json', id: 'topnav' },
             { file: 'config/dev-fallback/fallback-ui/assessment-dashboard-ui.json', id: 'assessment-dashboard' }
         ];
         

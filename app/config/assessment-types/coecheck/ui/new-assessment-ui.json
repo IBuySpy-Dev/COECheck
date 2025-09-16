@@ -6,27 +6,31 @@
   "assessmentType": {
     "selectLabel": "Choose Assessment Type",
     "selectPlaceholder": "Select an assessment type...",
-    "gridInstructions": "Select the type of assessment you want to create. Each assessment type focuses on different skills and competencies."
+    "gridInstructions": "Select the type of assessment you want to create. Each assessment type focuses on different skills and competencies.",
+    "noGroupsMessage": "No assessment types available. Please contact your administrator."
   },
   "groupSelection": {
     "title": "Please select a group",
     "placeholder": "Type to search for groups...",
-    "helpText": "Not seeing an existing group name? Please add a new group using the link below."
+    "helpText": "Not seeing an existing group name? Please add a new group using the link below.",
+    "noGroupsMessage": "No groups available. Please contact your administrator to create groups.",
+    "createGroupHint": "Don't see your group? Contact your administrator to create it."
   },
-  "navigation": {
-    "backText": "Cancel",
-    "nextText": "Next", 
-    "submitText": "Submit Assessment"
+  "assessmentDetails": {
+    "nameLabel": "Assessment Name",
+    "namePlaceholder": "Enter a name for this assessment",
+    "nameHint": "Choose a descriptive name that identifies the purpose and scope",
+    "descriptionLabel": "Description (Optional)",
+    "descriptionPlaceholder": "Describe the purpose of this assessment...",
+    "descriptionHint": "Provide context about why this assessment is being conducted"
   },
-  "loading": {
-    "groups": "Loading group information...",
-    "schema": "Loading assessment schema...",
-    "content": "Loading assessment configuration...",
-    "assessmentTypes": "Loading assessment types..."
+  "form": {
+    "commentsLabel": "Comments (Optional)",
+    "commentsPlaceholder": "Assessment context, location, participants, notes, etc."
   },
   "levels": {
     "level_100": "Beginner",
-    "level_200": "Intermediate", 
+    "level_200": "Intermediate",
     "level_300": "Advanced",
     "level_400": "Expert"
   },
@@ -34,12 +38,31 @@
     "title": "Assessment Sections",
     "instruction": "Click \"Submit Assessment\" when ready to begin the assessment."
   },
-  "form": {
-    "commentsLabel": "Comments (Optional)",
-    "commentsPlaceholder": "Assessment context, location, participants, notes, etc."
-  },
   "submit": {
     "title": "Ready to Begin",
     "description": "Once you submit, you'll begin the assessment process. You can save your progress and return later if needed."
+  },
+  "buttons": {
+    "create": "Create Assessment",
+    "cancel": "Cancel",
+    "creating": "Creating..."
+  },
+  "validation": {
+    "nameRequired": "Assessment name is required",
+    "typeRequired": "Please select an assessment type",
+    "groupRequired": "Please select a group"
+  },
+  "navigation": {
+    "backText": "Cancel",
+    "nextText": "Next",
+    "submitText": "Submit Assessment",
+    "backToHome": "← Back to Home",
+    "backToAssessments": "← Back to Assessments"
+  },
+  "loading": {
+    "groups": "Loading group information...",
+    "schema": "Loading assessment schema...",
+    "content": "Loading assessment configuration...",
+    "assessmentTypes": "Loading assessment types..."
   }
 }

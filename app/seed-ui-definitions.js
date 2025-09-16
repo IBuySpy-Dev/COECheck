@@ -18,19 +18,16 @@ async function seedUIDefinitions() {
         // Initialize Cosmos DB connection
         const cosmosManager = new CosmosConnectionManager();
         
-        // UI definitions directory
-        const uiDefDir = path.join(__dirname, 'config', 'documents');
-        
-        // List of UI definition files to seed
+        // Canonical UI definitions now reside in assessment-types/<type>/ui and assessment-common/ui
         const uiFiles = [
-            { file: 'home-ui.json', id: 'home' },
-            { file: 'new-assessment-ui.json', id: 'new-assessment' },
-            { file: 'topnav-ui.json', id: 'topnav' },
-            { file: 'admin-ui.json', id: 'admin' }
+            { file: 'config/assessment-types/coecheck/ui/home-ui.json', id: 'home' },
+            { file: 'config/assessment-types/coecheck/ui/new-assessment-ui.json', id: 'new-assessment' },
+            { file: 'config/assessment-types/coecheck/ui/topnav-ui.json', id: 'topnav' },
+            { file: 'config/assessment-types/coecheck/ui/admin-ui.json', id: 'admin' }
         ];
         
         for (const uiFile of uiFiles) {
-            const filePath = path.join(uiDefDir, uiFile.file);
+            const filePath = path.join(__dirname, uiFile.file);
             
             if (fs.existsSync(filePath)) {
                 console.log(`📄 Reading ${uiFile.file}...`);

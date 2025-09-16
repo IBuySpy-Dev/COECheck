@@ -37,7 +37,7 @@
     />
     -->
     <link rel="stylesheet" href="lib/css/main.css" />
-  <!-- Removed legacy page-wrapper.css (migrated to SCSS) -->
+    <!-- Removed legacy page-wrapper.css (migrated to SCSS) -->
   </head>
 
   <body ng-controller="LayoutController">
@@ -49,9 +49,23 @@
         <!-- Sidebar Navigation -->
         <div ng-include="'app/layout/sidebar/sidebar.html'"></div>
 
+        <!-- Floating Sidebar Toggle (Step 1) -->
+        <button
+          class="floating-sidebar-toggle"
+          type="button"
+          ng-click="toggleSidebar()"
+          ng-attr-aria-expanded="{{sidebarOpen}}"
+          aria-label="Toggle sidebar"
+          title="{{sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}}"
+        >
+          <i class="fa" ng-class="{'fa-angle-left': sidebarOpen, 'fa-angle-right': !sidebarOpen}"></i>
+        </button>
+
         <!-- Route Insertion -->
-        <div class="ng-view-container">
-          <div ng-view></div>
+        <div class="ng-view-container main-content">
+          <div class="container-fluid">
+            <div ng-view></div>
+          </div>
         </div>
 
         <div class="push"></div>
@@ -244,7 +258,6 @@
     <script src="app/assessments/print/assessment-print.controller.js"></script>
     <script src="app/layout/layout.controller.js"></script>
     <script src="app/layout/top-nav/topnav.controller.js"></script>
-    <script src="app/layout/top-nav/topnav-minimal.controller.js"></script>
     <script src="app/layout/sidebar/sidebar.controller.js"></script>
 
     <!-- MSAL Services (required for auth + interceptor; safe in dev without MSAL library) -->

@@ -4065,5 +4065,513 @@
       "business_acumen": 0
     },
     "id": "19b825f3-6584-4731-aa65-cf72bf7e3341"
+  },
+  {
+    "assessment": {
+      "azure_infrastructure_hybrid_cloud": {
+        "value": 100,
+        "description": "I have basic understanding of Azure infrastructure concepts and hybrid cloud architecture principles",
+        "suggestedActions": [
+          "Complete Azure fundamentals training focusing on infrastructure services",
+          "Learn Azure landing zone concepts and Cloud Adoption Framework basics",
+          "Understand Azure Arc overview and hybrid cloud scenarios"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/azure/azure-arc/overview",
+          "https://learn.microsoft.com/azure/architecture/hybrid/"
+        ]
+      },
+      "azure_consumed_revenue": {
+        "value": 200,
+        "description": "I can monitor infrastructure consumption and implement cost optimization strategies using Azure tools",
+        "suggestedActions": [
+          "Use Azure Cost Management to create budgets and alerts",
+          "Identify and resize underutilized infrastructure resources",
+          "Implement automated cost optimization policies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices",
+          "https://learn.microsoft.com/azure/cost-management-billing/costs/manage-budgets",
+          "https://learn.microsoft.com/azure/architecture/framework/cost/overview"
+        ]
+      },
+      "azure_marketplace_partner_solutions": {
+        "value": 300,
+        "description": "I can collaborate effectively with infrastructure partners to deliver comprehensive customer solutions and joint demonstrations",
+        "suggestedActions": [
+          "Lead joint customer engagements with infrastructure ISV partners",
+          "Demonstrate integrated marketplace solutions in customer environments",
+          "Coordinate partner resources for complex infrastructure projects"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-US/co-sell/overview",
+          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps?filters=networking",
+          "https://docs.microsoft.com/partner-center/"
+        ]
+      },
+      "infrastructure_automation_ai_ops": {
+        "value": 200,
+        "description": "I can implement Infrastructure as Code and basic automation scenarios for Azure resources",
+        "suggestedActions": [
+          "Create Bicep templates for common infrastructure deployments",
+          "Implement Azure Automation runbooks for routine tasks",
+          "Use GitHub Copilot for infrastructure script development"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview",
+          "https://learn.microsoft.com/azure/automation/automation-runbook-execution",
+          "https://github.blog/2023-04-03-using-github-copilot-to-automate-infrastructure-tasks/"
+        ]
+      },
+      "sales_skills": {
+        "value": 100,
+        "description": "I understand basic principles of selling infrastructure solutions and can communicate technical benefits in business terms",
+        "suggestedActions": [
+          "Learn to translate infrastructure technical benefits into business value",
+          "Study Azure consumption commitment and enterprise agreement structures",
+          "Practice storytelling techniques for infrastructure solutions"
+        ],
+        "resources": [
+          "https://microsoft.github.io/PartnerResources/Infrastructure-Value",
+          "https://learn.microsoft.com/partner-center/azure-consumption-commitment",
+          "https://techcommunity.microsoft.com/t5/educator-developer-blog/storytelling-for-technical-audiences/ba-p/1987746"
+        ]
+      },
+      "business_acumen": {
+        "value": 200,
+        "description": "I can map business objectives to infrastructure solutions and understand industry-specific technology requirements",
+        "suggestedActions": [
+          "Develop industry-specific infrastructure solution frameworks",
+          "Map customer business goals to infrastructure modernization opportunities",
+          "Understand compliance and regulatory impact on infrastructure decisions"
+        ],
+        "resources": [
+          "https://hbr.org/2020/09/how-to-link-technology-to-business-outcomes",
+          "https://azure.microsoft.com/solutions/industries/",
+          "https://learn.microsoft.com/azure/compliance/"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "infraeskills",
+      "title": "Infrastructure SE Skills Assessment",
+      "description": "Assessment of Infrastructure Solutions Engineer skills in cloud architecture, security, and enterprise solutions",
+      "schema": "infraeskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-08T06:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "azure_infrastructure",
+          "title": "Azure Infrastructure",
+          "description": "Core Azure infrastructure services and architecture"
+        },
+        {
+          "key": "security_compliance",
+          "title": "Security & Compliance",
+          "description": "Azure security services and compliance frameworks"
+        },
+        {
+          "key": "networking_hybrid",
+          "title": "Networking & Hybrid",
+          "description": "Azure networking and hybrid cloud solutions"
+        },
+        {
+          "key": "customer_engagement",
+          "title": "Customer Engagement",
+          "description": "Architecture design and customer engagement skills"
+        }
+      ]
+    },
+    "assessmentTypeId": "infraeskills",
+    "assessmentTitle": "Infrastructure SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2025-09-14T20:03:41.716Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "azure_infrastructure_hybrid_cloud": 0,
+      "azure_consumed_revenue": 0,
+      "azure_marketplace_partner_solutions": 0,
+      "infrastructure_automation_ai_ops": 0,
+      "sales_skills": 0,
+      "business_acumen": 0
+    },
+    "id": "441fe148-5aca-4b28-8c7b-e9f0e4c56583"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "description": "I have built and deployed projects using Git workflows, including pull requests, code reviews, and basic CI/CD with GitHub Actions",
+        "suggestedActions": [
+          "Implement advanced Git strategies (GitFlow, GitHub Flow)",
+          "Set up comprehensive CI/CD pipelines",
+          "Mentor team members on Git best practices"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/deployment",
+          "https://nvie.com/posts/a-successful-git-branching-model/",
+          "https://githubflow.github.io/"
+        ]
+      },
+      "cicd_pipelines": {
+        "value": 300,
+        "description": "I have built and deployed applications with comprehensive CI/CD pipelines including automated testing, security scanning, and multi-environment deployments",
+        "suggestedActions": [
+          "Implement advanced deployment strategies (blue-green, canary)",
+          "Add comprehensive security and compliance scanning",
+          "Optimize pipeline performance and reliability"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/deployment/security-hardening-your-deployments",
+          "https://docs.github.com/en/code-security",
+          "https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows"
+        ]
+      },
+      "azure_developer_platform": {
+        "value": 300,
+        "description": "I have built and deployed cloud-native applications on Azure with containerization, monitoring, and integration with GitHub workflows",
+        "suggestedActions": [
+          "Implement Azure Kubernetes Service (AKS) deployments",
+          "Design resilient cloud architectures with Azure services",
+          "Implement comprehensive observability and monitoring"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/aks/",
+          "https://docs.microsoft.com/en-us/azure/architecture/",
+          "https://docs.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"
+        ]
+      },
+      "devops_practices": {
+        "value": 300,
+        "description": "I have built and deployed systems with comprehensive DevOps practices including IaC, monitoring, automated testing, and incident management",
+        "suggestedActions": [
+          "Implement advanced infrastructure patterns and governance",
+          "Design comprehensive observability strategies",
+          "Lead DevOps adoption in development teams"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/governance/policy/",
+          "https://docs.microsoft.com/en-us/azure/azure-monitor/platform/",
+          "https://site.reliability.engineering/"
+        ]
+      },
+      "ai_integration": {
+        "value": 300,
+        "description": "I have built and deployed AI-powered applications using GitHub Copilot, Azure AI services, and have implemented ML workflows in production",
+        "suggestedActions": [
+          "Design comprehensive AI application architectures",
+          "Implement MLOps practices and model governance",
+          "Lead AI adoption initiatives in development teams"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/machine-learning/concept-ml-pipelines",
+          "https://docs.microsoft.com/en-us/azure/architecture/data-guide/big-data/ml-at-scale",
+          "https://mlops.community/"
+        ]
+      },
+      "security_compliance": {
+        "value": 300,
+        "description": "I have built and deployed secure applications with comprehensive security controls, vulnerability management, and compliance monitoring",
+        "suggestedActions": [
+          "Implement advanced threat detection and response",
+          "Design security architecture and governance frameworks",
+          "Lead security best practices adoption in teams"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/security-center/",
+          "https://docs.microsoft.com/en-us/azure/sentinel/",
+          "https://docs.microsoft.com/en-us/security/"
+        ]
+      },
+      "marketplace_ecosystem": {
+        "value": 300,
+        "description": "I have built and deployed custom marketplace solutions, including GitHub Actions, Apps, or Azure Marketplace offerings",
+        "suggestedActions": [
+          "Publish solutions to GitHub or Azure Marketplace",
+          "Build comprehensive integration platforms",
+          "Design ecosystem strategies for organizations"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/publishing-actions-in-github-marketplace",
+          "https://docs.microsoft.com/en-us/azure/marketplace/publisher-guide-by-offer-type",
+          "https://docs.microsoft.com/en-us/partner-center/"
+        ]
+      },
+      "customer_engagement": {
+        "value": 300,
+        "description": "I have successfully engaged customers in technical evaluations, delivered proof-of-concepts, and driven adoption decisions",
+        "suggestedActions": [
+          "Lead complex customer technical evaluations",
+          "Design comprehensive solution architectures for customers",
+          "Mentor team members on customer engagement best practices"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://docs.microsoft.com/en-us/learn/paths/enterprise-architecture/",
+          "https://github.com/enterprise"
+        ]
+      },
+      "solution_selling": {
+        "value": 300,
+        "description": "I have successfully led solution selling activities, developed business cases, and closed technical sales with GitHub/Azure solutions",
+        "suggestedActions": [
+          "Design complex multi-solution sales strategies",
+          "Lead enterprise sales cycles and stakeholder management",
+          "Develop territory and market strategies"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/learn/paths/enterprise-sales/",
+          "https://partner.microsoft.com/en-us/solutions",
+          "https://github.com/enterprise/customers"
+        ]
+      },
+      "business_development": {
+        "value": 200,
+        "description": "I have completed training on business development and can identify partnership opportunities and support relationship building",
+        "suggestedActions": [
+          "Lead partnership development initiatives",
+          "Develop go-to-market strategies with partners",
+          "Build market analysis and competitive intelligence"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/learn/paths/partnership-management/",
+          "https://partner.microsoft.com/en-us/solutions/",
+          "https://github.com/marketplace/category/project-management"
+        ]
+      },
+      "partner_collaboration": {
+        "value": 300,
+        "description": "I have successfully managed complex partner relationships, delivered joint solutions, and driven ecosystem collaboration initiatives",
+        "suggestedActions": [
+          "Design comprehensive partner programs and strategies",
+          "Lead ecosystem development and governance",
+          "Establish partner success and growth frameworks"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-us/partnership/",
+          "https://docs.microsoft.com/en-us/learn/paths/ecosystem-leadership/",
+          "https://github.com/enterprise/ecosystem"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "ghskills",
+      "title": "GitHub Skills Assessment",
+      "description": "Assessment of GitHub skills and development practices",
+      "schema": "ghskills/schemas/schema.json",
+      "isDefault": true,
+      "isActive": true,
+      "created": "2024-01-16T14:30:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "git_fundamentals",
+          "title": "Git Fundamentals",
+          "description": "Basic Git operations and version control concepts"
+        },
+        {
+          "key": "github_features",
+          "title": "GitHub Features",
+          "description": "GitHub-specific features and collaboration tools"
+        },
+        {
+          "key": "advanced_workflows",
+          "title": "Advanced Workflows",
+          "description": "Complex Git workflows and enterprise practices"
+        }
+      ],
+      "updated": "2025-08-08T04:29:31.255Z"
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "GitHub Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2025-09-14T20:24:46.334Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "github_version_control": 0,
+      "cicd_pipelines": 0,
+      "azure_developer_platform": 0,
+      "devops_practices": 0,
+      "ai_integration": 0,
+      "security_compliance": 0,
+      "marketplace_ecosystem": 0,
+      "customer_engagement": 0,
+      "solution_selling": 0,
+      "business_development": 0,
+      "partner_collaboration": 0
+    },
+    "id": "74fe3df4-7f26-4d0f-b4f2-0ca066237e36"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 100,
+        "description": "I have never used Git or GitHub",
+        "suggestedActions": [
+          "Complete GitHub Skills Git Handbook",
+          "Take Introduction to GitHub course",
+          "Practice basic Git commands locally"
+        ],
+        "resources": [
+          "https://skills.github.com/",
+          "https://docs.github.com/en/get-started",
+          "https://git-scm.com/book"
+        ]
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "description": "I have completed training on CI/CD concepts and can create basic GitHub Actions workflows for building and testing",
+        "suggestedActions": [
+          "Implement automated testing in pipelines",
+          "Set up deployment to staging environments",
+          "Learn about workflow triggers and conditions"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/automating-builds-and-tests",
+          "https://docs.github.com/en/actions/deployment",
+          "https://docs.github.com/en/actions/using-workflows"
+        ]
+      },
+      "azure_developer_platform": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "devops_practices": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "ai_integration": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "security_compliance": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "marketplace_ecosystem": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "customer_engagement": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "solution_selling": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "business_development": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "partner_collaboration": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      }
+    },
+    "assessmentType": {
+      "id": "ghskills",
+      "title": "GitHub Skills Assessment",
+      "description": "Assessment of GitHub skills and development practices",
+      "schema": "ghskills/schemas/schema.json",
+      "isDefault": true,
+      "isActive": true,
+      "created": "2024-01-16T14:30:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "git_fundamentals",
+          "title": "Git Fundamentals",
+          "description": "Basic Git operations and version control concepts"
+        },
+        {
+          "key": "github_features",
+          "title": "GitHub Features",
+          "description": "GitHub-specific features and collaboration tools"
+        },
+        {
+          "key": "advanced_workflows",
+          "title": "Advanced Workflows",
+          "description": "Complex Git workflows and enterprise practices"
+        }
+      ],
+      "updated": "2025-08-08T04:29:31.255Z"
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "GitHub Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2025-09-15T07:10:20.255Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "github_version_control": 0,
+      "cicd_pipelines": 0,
+      "azure_developer_platform": 0,
+      "devops_practices": 0,
+      "ai_integration": 0,
+      "security_compliance": 0,
+      "marketplace_ecosystem": 0,
+      "customer_engagement": 0,
+      "solution_selling": 0,
+      "business_development": 0,
+      "partner_collaboration": 0
+    },
+    "id": "8367eedf-9310-4428-85d8-ce7ca134af8e"
   }
 ]
