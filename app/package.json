@@ -21,7 +21,8 @@
     "update": "npm update",
     "check-updates": "npx npm-check-updates",
     "apply-updates": "npx npm-check-updates -u && npm install",
-    "build": "gulp"
+  "build": "gulp",
+  "guard:public-ui": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/guard-public-ui-json.ps1"
   },
   "dependencies": {
     "@azure/cosmos": "^4.5.1",
