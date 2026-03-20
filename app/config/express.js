@@ -2,6 +2,7 @@ var morgan = require('morgan');
 var bodyParser = require('body-parser');
 var favicon = require('serve-favicon');
 var path = require('path');
+var fs = require('fs');
 const { logger, requestIdMiddleware } = require('../utility/logger');
 
 module.exports = function (app, express) {
@@ -40,6 +41,15 @@ module.exports = function (app, express) {
         });
     }
     
+    // Serve React frontend build (if available, prioritized over legacy AngularJS)
+    var reactBuildPath = path.join(__dirname, '../client/dist');
+    if (fs.existsSync(reactBuildPath)) {
+        console.log('📦 Serving React frontend from client/dist/');
+        app.use(express.static(reactBuildPath));
+    } else {
+        console.log('📦 React build not found, serving legacy AngularJS from public/');
+    }
+
     app.use(express.static(path.join(__dirname, '../public')));
     app.use(favicon(path.join(__dirname, '../public/favicon.ico')));
 

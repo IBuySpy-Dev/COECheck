@@ -112,8 +112,12 @@ module.exports = function (app) {
     });
   }
 
-  // 404
+  // 404 for API routes only; non-API routes fall through to SPA fallback
   app.use(function (req, res, next) {
-    res.status(404).send("No content could be located at this URL.");
+    if (req.path.startsWith('/api')) {
+      res.status(404).send("No content could be located at this URL.");
+    } else {
+      next();
+    }
   });
 };
