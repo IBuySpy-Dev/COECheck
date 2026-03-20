@@ -5,9 +5,9 @@
         .module('app')
         .controller('AssessmentDashboardController', AssessmentDashboardController);
 
-    AssessmentDashboardController.$inject = ['$scope', '$http', '$log', '$location', 'rbacService', 'authService'];
+    AssessmentDashboardController.$inject = ['$scope', '$http', '$log', '$location', '$q', 'rbacService', 'msalAuthService'];
 
-    function AssessmentDashboardController($scope, $http, $log, $location, rbacService, authService) {
+    function AssessmentDashboardController($scope, $http, $log, $location, $q, rbacService, authService) {
         console.log('AssessmentDashboardController activated');
         
         $scope.ui = {};
@@ -41,7 +41,7 @@
             if(!authService || !rbacService){
                 console.warn('AssessmentDashboardController - authService or rbacService missing; RBAC disabled');
                 $scope.rbac = { canViewAssessment: true }; // permissive fallback for basic view
-                return Promise.resolve();
+                return $q.resolve();
             }
             console.log('AssessmentDashboardController - Initializing auth & RBAC');
             return authService.initialize()
@@ -71,7 +71,7 @@
 
         function fetchUiDefinition() {
             // Load multiple UI definition files including common ones
-            Promise.all([
+            $q.all([
                 $http.get('/api/ui/assessment-dashboard'),
                 $http.get('/api/ui/messages-common'),
                 $http.get('/api/ui/branding-common'),

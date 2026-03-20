@@ -573,9 +573,12 @@
 .main-content {
   margin-left: var(--sidebar-width);
   min-height: calc(100vh - var(--navbar-height));
+  padding-top: var(--space-6);
   background-color: var(--m3-background);
   transition: margin-left var(--transition-normal);
-  padding: var(--space-6);
+  padding-left: var(--space-6);
+  padding-right: var(--space-6);
+  padding-bottom: var(--space-6);
 
   .page-wrapper.sidebar-collapsed & {
     margin-left: var(--sidebar-collapsed-width);
@@ -717,23 +720,21 @@
 // Floating Sidebar Toggle (Step 1 Implementation)
 .floating-sidebar-toggle {
   position: fixed;
-  top: 70px; // increased from 64px to account for fixed navbar (60px + padding)
-  left: 268px; // align near sidebar outer edge when open
-  width: 28px; // Reduced from 36px
-  height: 28px; // Reduced from 36px
+  top: calc(var(--navbar-height) + 8px);
+  left: calc(var(--sidebar-width) - 14px);
+  width: 28px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255,255,255,0.14);
-  border: 1px solid rgba(255,255,255,0.35);
-  color: #fff;
+  background: var(--m3-surface-container-lowest);
+  border: var(--ghost-border);
+  color: var(--m3-on-surface-variant);
   border-radius: 50%;
   cursor: pointer;
-  z-index: 1200; // above sidebar
-  -webkit-backdrop-filter: blur(4px); // Safari support
-  backdrop-filter: blur(4px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-  transition: left var(--transition-normal), background var(--transition-normal), border-color var(--transition-normal), transform var(--transition-normal);
+  z-index: 1200;
+  box-shadow: var(--shadow-md);
+  transition: left var(--transition-normal), background var(--transition-normal), transform var(--transition-normal);
 
   i { 
     font-size: 0.8rem; // Reduced from 1rem
@@ -741,20 +742,19 @@
   }
 
   &:hover {
-    background: rgba(255,255,255,0.25);
-    border-color: rgba(255,255,255,0.55);
+    background: var(--m3-surface-container-high);
+    color: var(--m3-primary);
     transform: scale(1.05);
   }
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 0.25rem rgba(255,255,255,0.35);
+    box-shadow: 0 0 0 0.25rem rgba(0, 99, 135, 0.2);
   }
 
-  // When sidebar is collapsed (page wrapper class applied by Angular)
+  // When sidebar is collapsed
   .page-wrapper.sidebar-collapsed & {
-    left: 12px;
-    background: rgba(255,255,255,0.18);
+    left: calc(var(--sidebar-collapsed-width) - 14px);
   }
 
   // Responsive mobile adjustments: reposition and keep always visible for unified interaction

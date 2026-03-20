@@ -9,15 +9,18 @@
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   box-shadow: var(--shadow-sm);
-  padding: 0.5rem 0; // reduce padding for better vertical alignment
+  padding: 0;
   border: none;
-  position: fixed;  // Changed from sticky to fixed for better layout control
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
   width: 100%;
   z-index: 1030;
-  min-height: 60px;
+  height: var(--navbar-height);
+  min-height: var(--navbar-height);
+  max-height: var(--navbar-height);
+  overflow: visible;
   
   // Logo hover effect
   .navbar-brand {
@@ -169,20 +172,44 @@
 }
 
 // Enhanced navbar collapse behavior - NiceAdmin Style
+// On desktop: only show user profile, hide mobile nav items
 .modern-navbar .navbar-collapse {
   display: flex !important;
-  flex: 1 1 auto;
-  justify-content: flex-end; // right-align menu items
+  flex: 0 0 auto;
+  justify-content: flex-end;
   align-items: center;
   margin: 0;
   
+  // Hide mobile-only nav items on desktop
+  .mobile-nav-wrapper {
+    display: none;
+  }
+  
   @media (max-width: 991px) {
+    display: none !important;
+    flex: 1 1 auto;
     justify-content: flex-start;
-    margin: 1rem 0 0 0;
     flex-direction: column;
     background: var(--m3-surface-container-low);
     border-radius: 8px;
     padding: 1rem;
+    position: absolute;
+    top: var(--navbar-height);
+    left: 0;
+    right: 0;
+    margin: 0;
+    z-index: 1035;
+    box-shadow: var(--shadow-lg);
+    
+    &.show {
+      display: flex !important;
+    }
+    
+    .mobile-nav-wrapper {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
   }
 }
 
