@@ -1,0 +1,182 @@
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { PublicClientApplication, InteractionRequiredAuthError } from '@azure/msal-browser';
+import { MsalProvider } from '@azure/msal-react';
+import { createMsalConfig, getLoginRequest, getTokenRequest } from './msalConfig';
+import type { EnvironmentConfig, UserInfo, AppRole } from '@/types/user';
+
+interface AuthContextType {
+  isAuthenticated: boolean;
+  isInitialized: boolean;
+  isDevelopment: boolean;
+  userInfo: UserInfo | null;
+  environmentConfig: EnvironmentConfig | null;
+  login: () => Promise<void>;
+  logout: () => Promise<void>;
+  getAccessToken: () => Promise<string | null>;
+}
+
+const AuthContext = createContext<AuthContextType | null>(null);
+
+// Mock user for development
+const MOCK_USER: UserInfo = {
+  profile: {
+    name: 'Local Developer',
+    email: 'dev.user@example.com',
+    upn: 'dev.user@example.com',
+  },
+  roles: ['Assessment.Admin'] as AppRole[],
+};
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [msalInstance, setMsalInstance] = useState<PublicClientApplication | null>(null);
+  const [envConfig, setEnvConfig] = useState<EnvironmentConfig | null>(null);
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [isDevelopment, setIsDevelopment] = useState(false);
+
+  // Initialize: fetch environment config
+  useEffect(() => {
+    let cancelled = false;
+
+    async function init() {
+      try {
+        const res = await fetch('/api/environment');
+        const config: EnvironmentConfig = await res.json();
+        if (cancelled) return;
+
+        setEnvConfig(config);
+
+        if (config.auth_method === 'mock') {
+          // Development mode — use mock user
+          setIsDevelopment(true);
+          setUserInfo(MOCK_USER);
+          setIsInitialized(true);
+        } else {
+          // Production mode — initialize MSAL
+          setIsDevelopment(false);
+          const msalConfig = createMsalConfig(config);
+          const instance = new PublicClientApplication(msalConfig);
+          await instance.initialize();
+
+          // Handle redirect response
+          const redirectResponse = await instance.handleRedirectPromise();
+          if (redirectResponse?.account) {
+            instance.setActiveAccount(redirectResponse.account);
+          }
+
+          const accounts = instance.getAllAccounts();
+          const firstAccount = accounts[0];
+          if (firstAccount) {
+            instance.setActiveAccount(firstAccount);
+            setUserInfo({
+              profile: {
+                name: firstAccount.name || firstAccount.username,
+                email: firstAccount.username,
+                upn: firstAccount.username,
+              },
+              roles: (firstAccount.idTokenClaims?.roles as AppRole[]) || ['Assessment.Reader'],
+            });
+          }
+
+          setMsalInstance(instance);
+          setIsInitialized(true);
+        }
+      } catch (error) {
+        console.error('Auth initialization failed:', error);
+        // Fallback to mock mode
+        if (!cancelled) {
+          setIsDevelopment(true);
+          setUserInfo(MOCK_USER);
+          setIsInitialized(true);
+        }
+      }
+    }
+
+    init();
+    return () => { cancelled = true; };
+  }, []);
+
+  const login = useCallback(async () => {
+    if (isDevelopment) {
+      setUserInfo(MOCK_USER);
+      return;
+    }
+    if (msalInstance && envConfig) {
+      try {
+        const loginRequest = getLoginRequest(envConfig.aad_client_id);
+        await msalInstance.loginRedirect(loginRequest);
+      } catch (error) {
+        console.error('Login failed:', error);
+      }
+    }
+  }, [isDevelopment, msalInstance, envConfig]);
+
+  const logout = useCallback(async () => {
+    if (isDevelopment) {
+      setUserInfo(null);
+      return;
+    }
+    if (msalInstance) {
+      await msalInstance.logoutRedirect({ postLogoutRedirectUri: window.location.origin });
+    }
+  }, [isDevelopment, msalInstance]);
+
+  const getAccessToken = useCallback(async (): Promise<string | null> => {
+    if (isDevelopment) return 'mock-token-development';
+    if (!msalInstance || !envConfig) return null;
+
+    try {
+      const tokenRequest = getTokenRequest(envConfig.aad_client_id);
+      const account = msalInstance.getActiveAccount();
+      if (!account) return null;
+
+      const response = await msalInstance.acquireTokenSilent({
+        ...tokenRequest,
+        account,
+      });
+      return response.accessToken;
+    } catch (error) {
+      if (error instanceof InteractionRequiredAuthError) {
+        try {
+          const tokenRequest = getTokenRequest(envConfig.aad_client_id);
+          await msalInstance.acquireTokenRedirect(tokenRequest);
+        } catch (redirectError) {
+          console.error('Token redirect failed:', redirectError);
+        }
+      }
+      return null;
+    }
+  }, [isDevelopment, msalInstance, envConfig]);
+
+  const contextValue: AuthContextType = {
+    isAuthenticated: !!userInfo,
+    isInitialized,
+    isDevelopment,
+    userInfo,
+    environmentConfig: envConfig,
+    login,
+    logout,
+    getAccessToken,
+  };
+
+  const content = (
+    <AuthContext.Provider value={contextValue}>
+      {children}
+    </AuthContext.Provider>
+  );
+
+  // Wrap with MsalProvider only in production mode
+  if (msalInstance) {
+    return <MsalProvider instance={msalInstance}>{content}</MsalProvider>;
+  }
+
+  return content;
+}
+
+export function useAuthContext() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuthContext must be used within an AuthProvider');
+  }
+  return context;
+}

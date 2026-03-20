@@ -1,0 +1,94 @@
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider, CssBaseline } from '@mui/material';
+import theme from './theme/theme';
+import { AuthProvider } from './auth/AuthProvider';
+import ProtectedRoute from './components/common/ProtectedRoute';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import AppLayout from './components/layout/AppLayout';
+import Login from './pages/Login';
+import Home from './pages/Home';
+import Dashboard from './pages/Dashboard';
+import Help from './pages/Help';
+import NewAssessment from './pages/NewAssessment';
+import AssessmentReview from './pages/AssessmentReview';
+import AssessmentPrint from './pages/AssessmentPrint';
+import Admin from './pages/Admin';
+import AssessmentTypes from './pages/AssessmentTypes';
+
+
+function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <ErrorBoundary>
+        <AuthProvider>
+          <HashRouter>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+
+              <Route path="/" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <Home />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/dashboard" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <Dashboard />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/assessment/new" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <NewAssessment />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/assessment/review/:id" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <AssessmentReview />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/assessment/print/:id" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <AssessmentPrint />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <Admin />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/types" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <AssessmentTypes />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/help" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <Help />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </HashRouter>
+        </AuthProvider>
+      </ErrorBoundary>
+    </ThemeProvider>
+  );
+}
+
+export default App;
