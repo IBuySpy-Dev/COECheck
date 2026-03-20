@@ -1,0 +1,522 @@
+// =============================================================================
+// Admin Panel — M3 Design System
+// =============================================================================
+
+// ---------------------------------------------------------------------------
+// Admin Hero / Page Header
+// ---------------------------------------------------------------------------
+.container-fluid > h1:first-child {
+  // Scoped to admin via controller context — no HTML changes needed
+}
+
+// Admin page hero banner — wraps title/subtitle area
+.admin-hero {
+  background: var(--brand-gradient);
+  color: #fff;
+  padding: var(--space-8);
+  border-radius: var(--radius-2xl);
+  margin-bottom: var(--space-8);
+  position: relative;
+  overflow: hidden;
+
+  // Decorative circles
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+  }
+  &::before {
+    width: 200px;
+    height: 200px;
+    top: -60px;
+    right: -40px;
+  }
+  &::after {
+    width: 120px;
+    height: 120px;
+    bottom: -30px;
+    left: 10%;
+  }
+
+  h1 {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+    margin: 0 0 var(--space-2);
+    color: #fff;
+  }
+
+  h3, p {
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+    font-family: var(--font-body);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Admin Sections (assessment list, types management, etc.)
+// ---------------------------------------------------------------------------
+.admin-section {
+  background: var(--m3-surface-container-lowest);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-ambient);
+  margin-bottom: var(--space-6);
+
+  h2 {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--m3-on-surface);
+    margin-top: 0;
+    margin-bottom: var(--space-4);
+  }
+
+  > p {
+    color: var(--m3-on-surface-variant);
+    font-family: var(--font-body);
+    margin-bottom: var(--space-6);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Admin Tables (table-striped, table-hover, table-clickable)
+// ---------------------------------------------------------------------------
+.admin-section,
+[ng-controller="AdminController"],
+[ng-controller="AssessmentTypesController"] {
+
+  .table-responsive {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: var(--ghost-border);
+  }
+
+  .table {
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--m3-surface-container-lowest);
+  }
+
+  .table thead {
+    tr {
+      background: var(--m3-surface-container-low);
+    }
+
+    th {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--m3-outline);
+      border: none;
+      padding: var(--space-4) var(--space-5);
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+  }
+
+  .table tbody {
+    background: var(--m3-surface-container-lowest);
+
+    tr {
+      transition: background var(--transition-fast);
+    }
+
+    td {
+      padding: var(--space-4) var(--space-5);
+      border-top: var(--ghost-border);
+      vertical-align: middle;
+      font-family: var(--font-body);
+      color: var(--m3-on-surface);
+    }
+  }
+
+  // Remove Bootstrap striping — consistent background
+  .table-striped > tbody > tr:nth-of-type(odd),
+  .table-striped > tbody > tr:nth-of-type(even) {
+    background-color: var(--m3-surface-container-lowest);
+  }
+
+  // Hover state
+  .table-hover > tbody > tr:hover,
+  .table-striped.table-hover > tbody > tr:hover {
+    background-color: var(--m3-surface-container-low) !important;
+  }
+
+  // Clickable rows
+  .table-clickable tbody tr {
+    cursor: pointer;
+  }
+
+  // Muted text within tables
+  .text-muted {
+    color: var(--m3-outline) !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Status Badges / Labels
+// ---------------------------------------------------------------------------
+.label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  display: inline-block;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.label-success {
+  background: #e6f4ea !important;
+  color: #137333 !important;
+}
+
+.label-default {
+  background: var(--m3-surface-container-high) !important;
+  color: var(--m3-on-surface-variant) !important;
+}
+
+.label-primary {
+  background: var(--m3-primary-fixed) !important;
+  color: var(--m3-on-primary-fixed) !important;
+}
+
+.label-info {
+  background: var(--m3-secondary-container) !important;
+  color: var(--m3-on-secondary-container) !important;
+}
+
+.label-warning {
+  background: var(--m3-tertiary-fixed) !important;
+  color: var(--m3-on-tertiary-fixed) !important;
+}
+
+.label-danger {
+  background: #fce8e6 !important;
+  color: var(--m3-error) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Action Buttons in Table Rows
+// ---------------------------------------------------------------------------
+.admin-section,
+[ng-controller="AdminController"],
+[ng-controller="AssessmentTypesController"] {
+
+  .btn-group .btn-sm,
+  .btn-group .btn-xs {
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--m3-on-surface-variant);
+    padding: 0;
+    transition: all var(--transition-fast);
+    margin-right: var(--space-1);
+
+    &:hover,
+    &:focus {
+      background: var(--m3-surface-container-low);
+      color: var(--m3-primary);
+      box-shadow: none;
+    }
+
+    &.btn-default {
+      background: transparent;
+      color: var(--m3-on-surface-variant);
+      &:hover { background: var(--m3-surface-container-low); color: var(--m3-primary); }
+    }
+
+    &.btn-success {
+      background: transparent;
+      color: #137333;
+      &:hover { background: #e6f4ea; }
+    }
+
+    &.btn-info {
+      background: transparent;
+      color: var(--m3-secondary);
+      &:hover { background: var(--m3-secondary-container); }
+    }
+
+    &.btn-warning {
+      background: transparent;
+      color: var(--m3-tertiary);
+      &:hover { background: var(--m3-tertiary-fixed); }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Assessment Type Cards (functional indicator — border-left exception)
+// ---------------------------------------------------------------------------
+.assessment-type-item {
+  background: var(--m3-surface-container-lowest);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-4);
+  border-left: 4px solid var(--m3-primary);
+  transition: all var(--transition-normal);
+  margin-bottom: var(--space-3);
+
+  &:hover {
+    transform: translateX(2px);
+  }
+
+  // Variant accent colors
+  &:nth-child(3n+2) {
+    border-left-color: var(--m3-secondary);
+  }
+  &:nth-child(3n+3) {
+    border-left-color: var(--m3-tertiary);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Add / Create Buttons
+// ---------------------------------------------------------------------------
+.admin-section,
+[ng-controller="AdminController"],
+[ng-controller="AssessmentTypesController"] {
+
+  .btn-primary {
+    background: var(--brand-gradient);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-6);
+    font-weight: 600;
+    font-family: var(--font-body);
+    transition: all var(--transition-normal);
+
+    &:hover,
+    &:focus {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      color: #fff;
+      box-shadow: var(--shadow-md);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  .btn-secondary,
+  .btn-default:not(.btn-sm):not(.btn-xs) {
+    background: var(--m3-surface-container-lowest);
+    color: var(--m3-primary);
+    border: var(--ghost-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-6);
+    font-weight: 600;
+    font-family: var(--font-body);
+    transition: all var(--transition-normal);
+
+    &:hover,
+    &:focus {
+      background: var(--m3-surface-container-low);
+      color: var(--m3-primary);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Action Bar (assessment-types page)
+// ---------------------------------------------------------------------------
+.action-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--m3-surface-container-low);
+  border-radius: var(--radius-xl);
+  margin-bottom: var(--space-6);
+
+  .pull-right {
+    margin-left: auto;
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .form-group {
+    margin-bottom: 0;
+  }
+
+  .filter-dropdown {
+    border: var(--ghost-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-4);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    background: var(--m3-surface-container-lowest);
+    color: var(--m3-on-surface);
+    min-width: 140px;
+
+    &:focus {
+      border-color: var(--m3-primary);
+      box-shadow: 0 0 0 3px rgba(0, 99, 135, 0.1);
+      outline: none;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Assessment Type Info (within table cells)
+// ---------------------------------------------------------------------------
+.assessment-type-info {
+  max-width: 300px;
+
+  i {
+    margin-right: var(--space-2);
+    color: var(--m3-primary);
+  }
+
+  strong {
+    color: var(--m3-on-surface);
+    font-weight: 700;
+  }
+
+  small {
+    color: var(--m3-outline);
+    line-height: 1.4;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Panel Overrides (assessment-types uses Bootstrap panels)
+// ---------------------------------------------------------------------------
+[ng-controller="AssessmentTypesController"] {
+
+  .panel {
+    border: var(--ghost-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-ambient);
+    overflow: hidden;
+    background: var(--m3-surface-container-lowest);
+  }
+
+  .panel-heading {
+    background: var(--m3-surface-container-low);
+    border-bottom: var(--ghost-border);
+    padding: var(--space-4) var(--space-5);
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      color: var(--m3-on-surface);
+      font-size: 1rem;
+      margin: 0;
+    }
+  }
+
+  .panel-body {
+    padding: var(--space-8);
+
+    .text-muted {
+      color: var(--m3-outline) !important;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Page Header (assessment-types)
+// ---------------------------------------------------------------------------
+.page-header {
+  border-bottom: none;
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+
+  h1 {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--m3-on-surface);
+  }
+
+  .lead {
+    color: var(--m3-on-surface-variant);
+    font-family: var(--font-body);
+    font-size: 1rem;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Code elements in admin tables
+// ---------------------------------------------------------------------------
+[ng-controller="AssessmentTypesController"] {
+  code {
+    background: var(--m3-surface-container-low);
+    color: var(--m3-on-surface);
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875em;
+    border: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Admin Loading / Error States
+// ---------------------------------------------------------------------------
+.admin-section .text-center,
+[ng-controller="AdminController"] .text-center,
+[ng-controller="AssessmentTypesController"] .text-center {
+  padding: var(--space-8);
+
+  .fa-spin {
+    color: var(--m3-primary);
+  }
+
+  p {
+    color: var(--m3-outline);
+    font-family: var(--font-body);
+    margin-top: var(--space-3);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Empty State
+// ---------------------------------------------------------------------------
+[ng-controller="AssessmentTypesController"] {
+  .fa-inbox {
+    color: var(--m3-outline-variant);
+    margin-bottom: var(--space-3);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+@media (max-width: 768px) {
+  .admin-section {
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+  }
+
+  .action-bar {
+    flex-direction: column;
+    align-items: stretch;
+
+    .pull-right {
+      margin-left: 0;
+      flex-direction: column;
+    }
+  }
+
+  .assessment-type-info {
+    max-width: 100%;
+  }
+}

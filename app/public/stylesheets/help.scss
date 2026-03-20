@@ -1,2 +1,354 @@
-// Help page specific styles (migrated inline)
-.container-fluid img { max-width: 100%; }
+// =============================================================================
+// Help Center — M3 Design System
+// =============================================================================
+
+// Preserve legacy image constraint
+.container-fluid img {
+  max-width: 100%;
+}
+
+// ---------------------------------------------------------------------------
+// Help Layout — responsive grid
+// ---------------------------------------------------------------------------
+.help-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+
+  @media (min-width: 992px) {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+
+// The help page uses Bootstrap .row > .col-sm-6, so style those directly
+[ng-controller="HelpController"],
+[ng-controller="helpController"] {
+  .row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+    margin: 0;
+
+    @media (min-width: 992px) {
+      grid-template-columns: 7fr 5fr;
+    }
+
+    > [class*="col-sm-"] {
+      width: 100%;
+      float: none;
+      padding: 0;
+    }
+  }
+
+  // Page title
+  > h1,
+  > .container-fluid > h1 {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--m3-on-surface);
+    margin-bottom: var(--space-2);
+  }
+
+  > p,
+  > .container-fluid > p {
+    color: var(--m3-on-surface-variant);
+    font-family: var(--font-body);
+  }
+
+  hr {
+    border-top: none;
+    border-bottom: var(--ghost-border);
+    margin: var(--space-6) 0;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Documentation Panel (left column)
+// ---------------------------------------------------------------------------
+[ng-controller="HelpController"] .col-sm-6:first-child,
+[ng-controller="helpController"] .col-sm-6:first-child {
+  background: var(--m3-surface-container-lowest);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  position: relative;
+  overflow: hidden;
+
+  // Functional accent bar — exception to No-Line Rule
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--m3-primary);
+    border-radius: var(--radius-full);
+  }
+
+  // Headings rendered via ng-bind-html
+  h2, h3, h4 {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--m3-on-surface);
+    margin-top: var(--space-6);
+    margin-bottom: var(--space-3);
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  h2 { font-size: 1.375rem; }
+  h3 { font-size: 1.125rem; }
+  h4 { font-size: 1rem; }
+
+  // Body text
+  p {
+    font-family: var(--font-body);
+    color: var(--m3-on-surface-variant);
+    line-height: 1.6;
+    margin-bottom: var(--space-4);
+  }
+
+  // Links
+  a {
+    color: var(--m3-primary);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--transition-fast);
+
+    &:hover {
+      color: var(--m3-primary-container);
+    }
+  }
+
+  // Inline code
+  code {
+    background: var(--m3-surface-container-low);
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875em;
+    color: var(--m3-on-surface);
+    border: none;
+  }
+
+  // Lists
+  ul, ol {
+    padding-left: var(--space-6);
+    margin-bottom: var(--space-4);
+
+    li {
+      font-family: var(--font-body);
+      color: var(--m3-on-surface-variant);
+      line-height: 1.6;
+      margin-bottom: var(--space-2);
+    }
+  }
+
+  // Code blocks
+  pre {
+    background: var(--m3-surface-container-low);
+    border: var(--ghost-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    overflow-x: auto;
+
+    code {
+      background: transparent;
+      padding: 0;
+    }
+  }
+
+  // Tables in help content
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: var(--space-4);
+
+    th {
+      background: var(--m3-surface-container-low);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--m3-outline);
+      padding: var(--space-3) var(--space-4);
+    }
+
+    td {
+      padding: var(--space-3) var(--space-4);
+      border-top: var(--ghost-border);
+      color: var(--m3-on-surface);
+    }
+  }
+
+  // Blockquotes
+  blockquote {
+    border-left: 4px solid var(--m3-primary-fixed);
+    margin: var(--space-4) 0;
+    padding: var(--space-3) var(--space-5);
+    background: var(--m3-surface-container-low);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+
+    p {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Video Panel (right column)
+// ---------------------------------------------------------------------------
+[ng-controller="HelpController"] .col-sm-6:last-child,
+[ng-controller="helpController"] .col-sm-6:last-child {
+  background: var(--m3-surface-container-lowest);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+
+  h2 {
+    font-family: var(--font-headline);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--m3-on-surface);
+    padding: var(--space-5) var(--space-6) var(--space-2);
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  // Video status label
+  > .fa-circle-info,
+  > i.fa {
+    display: block;
+    padding: 0 var(--space-6) var(--space-4);
+    font-size: 0.8125rem;
+    color: var(--m3-outline);
+    font-style: normal;
+  }
+
+  // Video embed wrapper
+  .embed-responsive {
+    border-radius: 0;
+    margin: 0;
+
+    &.embed-responsive-16by9 {
+      aspect-ratio: 16 / 9;
+      padding-bottom: 0;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// FAQ Cards (if present in template)
+// ---------------------------------------------------------------------------
+.help-faq {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.help-faq-card {
+  background: var(--m3-surface-container-low);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  transition: all var(--transition-normal);
+
+  &:hover {
+    background: var(--m3-surface-container-lowest);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .faq-icon {
+    color: var(--m3-primary);
+    font-size: 1.5rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .faq-title {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    color: var(--m3-on-surface);
+    margin-bottom: var(--space-2);
+  }
+
+  .faq-text {
+    font-size: 0.875rem;
+    color: var(--m3-outline);
+    line-height: 1.5;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Loading State
+// ---------------------------------------------------------------------------
+[ng-controller="HelpController"],
+[ng-controller="helpController"] {
+  .text-center {
+    padding: var(--space-10) var(--space-4);
+    position: relative;
+
+    .fa-spin {
+      color: var(--m3-primary);
+    }
+  }
+}
+
+// Loading overlay
+.help-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(247, 249, 255, 0.8);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xl);
+  z-index: 10;
+
+  .fa-spin {
+    color: var(--m3-primary);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Alert overrides (error state)
+// ---------------------------------------------------------------------------
+[ng-controller="HelpController"],
+[ng-controller="helpController"] {
+  .alert-danger {
+    background: #fce8e6;
+    color: var(--m3-error);
+    border: none;
+    border-radius: var(--radius-lg);
+    font-family: var(--font-body);
+    padding: var(--space-4) var(--space-5);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+@media (max-width: 768px) {
+  [ng-controller="HelpController"] .col-sm-6:first-child,
+  [ng-controller="helpController"] .col-sm-6:first-child {
+    padding: var(--space-5);
+    padding-left: calc(var(--space-5) + 4px); // account for accent bar
+    border-radius: var(--radius-lg);
+  }
+
+  [ng-controller="HelpController"] .col-sm-6:last-child,
+  [ng-controller="helpController"] .col-sm-6:last-child {
+    border-radius: var(--radius-lg);
+  }
+}

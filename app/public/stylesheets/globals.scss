@@ -2107,3 +2107,87 @@ body.body-scroll-locked .modern-navbar .user-dropdown .dropdown-menu.modern-drop
   .gap-2 { gap: 0.4rem !important; }
 }
 /*#endregion*/
+
+/*#region Login Page Styles — M3 Design */
+// Target login page via its unique row.justify-content-center structure.
+// This Bootstrap class combination is used exclusively by the login template.
+
+.row.justify-content-center {
+  min-height: calc(100vh - var(--navbar-height, 60px));
+  align-items: center;
+  position: relative;
+
+  // Subtle gradient background overlay
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, var(--m3-primary) 0%, var(--m3-secondary) 100%);
+    opacity: 0.06;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  // Login card — column treated as elevated card
+  > [class*="col-"].text-center {
+    background: var(--m3-surface-container-lowest);
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-xl);
+    padding: var(--space-10);
+    position: relative;
+
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      color: var(--m3-on-surface);
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-4);
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 1rem;
+      color: var(--m3-on-surface-variant);
+      line-height: 1.6;
+      margin-bottom: var(--space-6);
+    }
+
+    hr {
+      border: none;
+      height: 1px;
+      background: var(--m3-outline-variant);
+      opacity: 0.3;
+      margin: var(--space-6) 0;
+    }
+
+    .btn-primary.btn-lg {
+      background: var(--brand-gradient);
+      border: none;
+      color: var(--m3-on-primary);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-6);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      width: 100%;
+      transition: all var(--transition-normal);
+      box-shadow: var(--shadow-sm);
+
+      &:hover {
+        filter: brightness(1.1);
+        box-shadow: var(--shadow-md);
+        transform: translateY(-1px);
+      }
+
+      &:active {
+        transform: translateY(0);
+        filter: brightness(0.95);
+      }
+    }
+  }
+}
+/*#endregion*/

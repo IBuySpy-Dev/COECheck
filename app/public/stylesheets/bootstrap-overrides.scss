@@ -1,8 +1,12 @@
-/*#region Bootstrap Overrides */
+// =============================================================================
+// Bootstrap Overrides — M3 Design System
+// =============================================================================
+
+/*#region Navbar */
 .navbar {
     margin-bottom: 5px;
     border-radius: 0;
-    border-bottom: 3px solid #005BA2;
+    border-bottom: 3px solid var(--m3-primary);
 }
 
 .navbar-default .navbar-brand {
@@ -27,9 +31,165 @@
     .navbar-default .navbar-nav > li > a:focus {
         color: #FFF;
     }
+/*#endregion*/
 
+/*#region Buttons */
+.btn-primary {
+    background: var(--m3-primary);
+    border-color: var(--m3-primary);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-body);
+    font-weight: 600;
+    transition: all var(--transition-normal);
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        background: var(--m3-primary-container);
+        border-color: var(--m3-primary-container);
+    }
+}
+
+.btn-outline-primary {
+    color: var(--m3-primary);
+    border-color: var(--m3-primary);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-body);
+    font-weight: 600;
+    background: transparent;
+    transition: all var(--transition-normal);
+
+    &:hover,
+    &:focus {
+        background: var(--m3-primary);
+        color: var(--m3-on-primary);
+        border-color: var(--m3-primary);
+    }
+}
+/*#endregion*/
+
+/*#region Cards */
+.card {
+    border: var(--ghost-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-ambient);
+    background: var(--m3-surface-container-lowest);
+    transition: box-shadow var(--transition-normal);
+}
+/*#endregion*/
+
+/*#region Badges */
+.badge {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border-radius: var(--radius-full);
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-body);
+}
+/*#endregion*/
+
+/*#region Form Controls */
+.form-control {
+    border: var(--ghost-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--font-body);
+    color: var(--m3-on-surface);
+    background: var(--m3-surface-container-lowest);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+    &:focus {
+        border-color: var(--m3-primary);
+        box-shadow: 0 0 0 3px rgba(0, 99, 135, 0.1);
+        outline: none;
+    }
+
+    &::placeholder {
+        color: var(--m3-outline);
+    }
+}
+/*#endregion*/
+
+/*#region Modals */
+.modal-content {
+    border: none;
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+    background: var(--m3-surface-container-lowest);
+}
+
+.modal-header {
+    border-bottom: var(--ghost-border);
+    padding: var(--space-5) var(--space-6);
+}
+
+.modal-body {
+    padding: var(--space-6);
+}
+
+.modal-footer {
+    border-top: var(--ghost-border);
+    padding: var(--space-4) var(--space-6);
+}
+/*#endregion*/
+
+/*#region Alerts */
+.alert {
+    border: none;
+    border-radius: var(--radius-lg);
+    font-family: var(--font-body);
+    padding: var(--space-4) var(--space-5);
+}
+
+.alert-danger {
+    background: #fce8e6;
+    color: var(--m3-error);
+}
+
+.alert-success {
+    background: #e6f4ea;
+    color: #137333;
+}
+
+.alert-warning {
+    background: var(--m3-tertiary-fixed);
+    color: var(--m3-on-tertiary-fixed);
+}
+
+.alert-info {
+    background: var(--m3-primary-fixed);
+    color: var(--m3-on-primary-fixed);
+}
+/*#endregion*/
+
+/*#region Tables */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+
+    > thead > tr > th {
+        border-bottom: var(--ghost-border);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--m3-outline);
+    }
+
+    > tbody > tr > td {
+        border-top: var(--ghost-border);
+        vertical-align: middle;
+    }
+}
+
+.table-striped > tbody > tr:nth-of-type(odd),
 .table-striped > tbody > tr:nth-of-type(even) {
-    background-color: #FFF;
+    background-color: var(--m3-surface-container-lowest);
+}
+
+.table-hover > tbody > tr:hover {
+    background-color: var(--m3-surface-container-low);
 }
 /*#endregion*/
 
@@ -41,26 +201,26 @@
     }
     
     .modal-content {
-        border-radius: 8px;
+        border-radius: var(--radius-xl);
     }
     
     .modal-header {
-        padding: 15px 20px;
+        padding: var(--space-4) var(--space-5);
     }
     
     .modal-body {
-        padding: 20px;
+        padding: var(--space-5);
         max-height: calc(100vh - 150px);
         overflow-y: auto;
     }
     
     .modal-footer {
-        padding: 15px 20px;
+        padding: var(--space-4) var(--space-5);
     }
     
     /* Assessment Review Modal specific fixes */
     .modal-body .table-responsive {
-        margin-bottom: 15px;
+        margin-bottom: var(--space-4);
     }
     
     .modal-body .row {
@@ -81,23 +241,23 @@
     }
     
     .modal-body {
-        padding: 15px;
+        padding: var(--space-4);
         font-size: 14px;
     }
     
     .modal-header {
-        padding: 10px 15px;
+        padding: var(--space-3) var(--space-4);
     }
     
     .modal-footer {
-        padding: 10px 15px;
+        padding: var(--space-3) var(--space-4);
     }
     
     /* Make buttons stack vertically on very small screens */
     .modal-footer .btn {
         display: block;
         width: 100%;
-        margin-bottom: 10px;
+        margin-bottom: var(--space-3);
     }
     
     .modal-footer .btn:last-child {
