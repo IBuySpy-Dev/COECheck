@@ -5,6 +5,9 @@
 // @use 'sass:math';  // Enable when needed for calculations
 // @use 'sass:color'; // Enable when needed for color manipulations
 
+// M3 Design System tokens (must load before all other styles)
+@import "design-tokens";
+
 // Legacy imports (to be gradually migrated to @use/@forward)
 // MIGRATION PLAN: These @import statements will be gradually replaced with @use/@forward
 // Start with leaf dependencies (no dependencies) first, then work up the dependency tree
