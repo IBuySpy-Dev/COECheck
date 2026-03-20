@@ -94,7 +94,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-body);
   color: white;
   text-align: center;
   z-index: 9999;
@@ -104,9 +104,9 @@
   background: white;
   color: black;
   padding: 30px;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   max-width: 500px;
-  box-shadow: 0 20px 25px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-xl);
   
   @media (max-width: 576px) {
     margin: 20px;
@@ -117,7 +117,7 @@
 .fallback-title {
   margin-top: 0;
   margin-bottom: 15px;
-  color: #333;
+  color: var(--m3-on-surface);
   font-size: 1.5rem;
   font-weight: 600;
 }
@@ -129,23 +129,23 @@
 .fallback-progress-bar {
   width: 100%;
   height: 4px;
-  background: #eee;
-  border-radius: 2px;
+  background: var(--m3-surface-container-high);
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
 .fallback-progress-fill {
   width: 0%;
   height: 100%;
-  background: #0066cc;
-  border-radius: 2px;
+  background: var(--m3-primary);
+  border-radius: var(--radius-sm);
   animation: loading 3s ease-in-out forwards;
 }
 
 .fallback-text {
   margin-bottom: 0;
   font-size: 0.9em;
-  color: #666;
+  color: var(--m3-on-surface-variant);
 }
 
 @keyframes loading {
@@ -162,7 +162,7 @@
 .microsoft-logo {
   max-height: 100px;
   opacity: 0.8;
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
   
   &:hover {
     opacity: 1;
@@ -177,7 +177,7 @@
 // Enhanced table utilities
 .table-clickable {
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--transition-fast);
   
   &:hover {
     background-color: rgba(0, 123, 255, 0.05);
@@ -194,7 +194,7 @@
   
   .loading-text {
     margin-top: 15px;
-    color: #6c757d;
+    color: var(--m3-outline);
     font-size: 0.9rem;
   }
 }
@@ -202,8 +202,8 @@
 .spinner-custom {
   width: 40px;
   height: 40px;
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #007bff;
+  border: 3px solid var(--m3-surface-container-high);
+  border-top: 3px solid var(--m3-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -259,7 +259,7 @@
   padding: var(--spacing-md);
   border-radius: var(--border-radius);
   overflow-x: auto;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+  font-family: var(--font-body);
   font-size: 0.875rem;
   line-height: 1.4;
   border: 1px solid rgba(0, 0, 0, 0.1);
@@ -336,7 +336,7 @@
 
 // Focus utilities
 .focus-visible {
-  outline: 2px solid #007bff;
+  outline: 2px solid var(--m3-primary);
   outline-offset: 2px;
 }
 

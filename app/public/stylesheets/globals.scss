@@ -21,10 +21,9 @@
   
   // Logo hover effect
   .navbar-brand {
-    transition: all 0.3s ease;
+    transition: all var(--transition-normal);
     
     &:hover {
-      color: var(--m3-primary) !important;
       transform: scale(1.05);
     }
   }
@@ -306,7 +305,7 @@ body {
   align-items: center;
   padding: 0.75rem 1rem;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--transition-fast);
   border-bottom: 1px solid var(--color-border-light);
   
   &:hover {
@@ -436,7 +435,7 @@ body {
 .breadcrumb-link {
   color: var(--primary-color);
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color var(--transition-fast);
   
   &:hover {
     color: var(--primary-dark);
@@ -465,7 +464,7 @@ body {
   text-decoration: none;
   color: var(--m3-on-surface) !important;
   font-weight: var(--font-weight-semibold);
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
   white-space: nowrap;
   justify-self: start;
 
@@ -621,7 +620,7 @@ body {
     color: var(--m3-on-surface-variant);
     // Prevent arrow from causing shifts
     flex-shrink: 0;
-    transition: transform 0.2s ease;
+    transition: transform var(--transition-fast);
   }
 
   &:hover {
@@ -703,7 +702,7 @@ body {
   font-size: 0.8rem;
   color: var(--m3-on-surface-variant);
   opacity: 0.7;
-  transition: transform 0.3s ease;
+  transition: transform var(--transition-normal);
 }
 
 .show .dropdown-arrow {
@@ -746,7 +745,7 @@ body {
   color: var(--dark-color);
   display: flex;
   align-items: center;
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
 
   &:hover {
     background-color: var(--light-color);
@@ -1753,7 +1752,7 @@ ol {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.3s ease;
+    transition: transform var(--transition-normal);
   }
 
   .type-icon {
@@ -1819,7 +1818,7 @@ ol {
   }
 
   .modern-table-row {
-    transition: all 0.2s ease;
+    transition: all var(--transition-fast);
 
     td {
       padding: 16px;
@@ -1902,7 +1901,7 @@ ol {
 
 /* Sidebar Content Area Alignment - FIXED FOR PROPER LAYOUT */
 .page-wrapper { 
-  transition: margin-left 0.3s ease;
+  transition: margin-left var(--transition-normal);
   min-height: 100vh; // Ensure full height
   display: flex;
   flex-direction: column;
@@ -1917,7 +1916,7 @@ ol {
 .page-wrapper .ng-view-container.main-content {
   flex: 1;
   margin-left: 0;
-  transition: margin-left 0.3s ease;
+  transition: margin-left var(--transition-normal);
   padding-top: 20px; // Reduced since body now has padding-top for nav
 }
 
@@ -1970,14 +1969,14 @@ ol {
   // Smooth appearance animation without affecting layout
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.15s ease, visibility 0.15s ease;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
 }
 
 // Make major headers (user info, debug, dev switch) sticky so scroll content does not cause vertical jump
 .modern-dropdown .dropdown-header {
   position: sticky;
   top: 0;
-  background: #fff; // ensure it overlays scrolled content
+  background: var(--m3-surface-container-lowest); // ensure it overlays scrolled content
   z-index: 10;
   box-shadow: 0 1px 0 rgba(0,0,0,0.05);
 }
@@ -2190,4 +2189,76 @@ body.body-scroll-locked .modern-navbar .user-dropdown .dropdown-menu.modern-drop
     }
   }
 }
+/*#endregion*/
+
+// =============================================================================
+// ACCESSIBILITY — Global rules for reduced motion, high contrast, focus
+// =============================================================================
+
+/*#region Accessibility */
+
+// Focus indicators — ensure all interactive elements have visible focus styles
+.btn:focus-visible,
+.nav-link:focus-visible,
+.form-control:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--m3-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0, 99, 135, 0.2);
+}
+
+// Reduced motion — disable transitions/animations globally
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// High contrast mode — increase visibility of borders and focus indicators
+@media (prefers-contrast: high) {
+  :root {
+    --ghost-border: 1px solid rgba(190, 200, 208, 0.6);
+  }
+
+  .modern-navbar {
+    border-bottom: 2px solid var(--m3-on-surface);
+  }
+
+  .sidebar {
+    border-right: 2px solid var(--m3-on-surface);
+  }
+
+  .btn:focus-visible,
+  .nav-link:focus-visible,
+  .form-control:focus-visible,
+  a:focus-visible {
+    outline-width: 3px;
+    box-shadow: 0 0 0 4px rgba(0, 99, 135, 0.5);
+  }
+
+  .card,
+  .modern-card,
+  .stat-card,
+  .assessment-card,
+  .card-section {
+    border: 2px solid var(--m3-outline);
+  }
+
+  .score-badge,
+  .type-badge,
+  .label,
+  .badge {
+    border: 1px solid currentColor;
+  }
+
+  .bottom-nav {
+    border-top: 2px solid var(--m3-outline);
+  }
+}
+
 /*#endregion*/

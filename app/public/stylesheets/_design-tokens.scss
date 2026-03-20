@@ -66,6 +66,9 @@
   --m3-inverse-on-surface: #eef1f7;
 
   // --- Outline ---
+  // NOTE: --m3-outline at 4.27:1 contrast on --m3-surface is below WCAG AA 4.5:1 for small text.
+  // Use --m3-on-surface-variant (8.89:1) for readable body text; reserve --m3-outline for
+  // decorative borders, uppercase labels (≥14px bold), and non-essential metadata.
   --m3-outline: #6f7880;
   --m3-outline-variant: #bec8d0;
 

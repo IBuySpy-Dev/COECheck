@@ -135,7 +135,7 @@
   color: white;
   font-size: 1.2rem;
   box-shadow: 0 4px 12px rgba(0, 30, 44, 0.15);
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
   
   @media (min-width: 992px) {
     display: none; // Hide on desktop
@@ -171,7 +171,7 @@
     opacity: 0;
     pointer-events: none;
     transform: translateX(-4px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
   }
 
   .page-wrapper.sidebar-collapsed #sidebarNav .nav-list .nav-link { padding: 0.65rem 0.9rem; justify-content: center; }
@@ -183,7 +183,7 @@
   /* Hover to expand */
   .page-wrapper.sidebar-collapsed #sidebarNav:hover {
     width: 260px;
-    transition: width 0.25s ease;
+    transition: width var(--transition-normal);
   }
   .page-wrapper.sidebar-collapsed #sidebarNav:hover .brand-text,
   .page-wrapper.sidebar-collapsed #sidebarNav:hover .sidebar-toggle-btn,
@@ -251,7 +251,7 @@
 }
 
 .ng-view-container { 
-  transition: margin-left 0.3s ease;
+  transition: margin-left var(--transition-normal);
   
   @media (min-width: 992px) { 
     margin-left: 0; // Let main-content handle the spacing
@@ -532,7 +532,7 @@
     border: none;
     padding: 0.75rem 1rem;
     font-weight: 500;
-    transition: all 0.2s ease;
+    transition: all var(--transition-fast);
     
     &:hover {
   background: var(--primary-dark);
@@ -557,7 +557,7 @@
   z-index: 1040;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  transition: opacity var(--transition-normal), visibility var(--transition-normal);
   
   &.show {
     opacity: 1;
@@ -733,11 +733,11 @@
   -webkit-backdrop-filter: blur(4px); // Safari support
   backdrop-filter: blur(4px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-  transition: left 0.3s ease, background 0.25s ease, border-color 0.25s ease, transform 0.3s ease;
+  transition: left var(--transition-normal), background var(--transition-normal), border-color var(--transition-normal), transform var(--transition-normal);
 
   i { 
     font-size: 0.8rem; // Reduced from 1rem
-    transition: transform 0.3s ease; 
+    transition: transform var(--transition-normal); 
   }
 
   &:hover {

@@ -12,7 +12,7 @@
 // Admin page hero banner — wraps title/subtitle area
 .admin-hero {
   background: var(--brand-gradient);
-  color: #fff;
+  color: var(--m3-on-primary);
   padding: var(--space-8);
   border-radius: var(--radius-2xl);
   margin-bottom: var(--space-8);
@@ -47,7 +47,7 @@
     font-size: 1.75rem;
     letter-spacing: -0.02em;
     margin: 0 0 var(--space-2);
-    color: #fff;
+    color: var(--m3-on-primary);
   }
 
   h3, p {
@@ -291,7 +291,7 @@
 
   .btn-primary {
     background: var(--brand-gradient);
-    color: #fff;
+    color: var(--m3-on-primary);
     border: none;
     border-radius: var(--radius-lg);
     padding: var(--space-3) var(--space-6);
@@ -303,7 +303,7 @@
     &:focus {
       filter: brightness(1.1);
       transform: translateY(-1px);
-      color: #fff;
+      color: var(--m3-on-primary);
       box-shadow: var(--shadow-md);
     }
 

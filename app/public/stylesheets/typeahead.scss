@@ -5,7 +5,7 @@
     
     .form-label {
         font-weight: 600;
-        color: #2c3e50;
+        color: var(--m3-on-surface);
         margin-bottom: 0.75rem;
         font-size: 1.1rem;
     }
@@ -17,21 +17,21 @@
         .group-typeahead-input {
             padding: 0.875rem 3rem 0.875rem 1rem;
             font-size: 1rem;
-            border: 2px solid #e1e5e9;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            background-color: #ffffff;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--m3-outline-variant);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition-normal);
+            background-color: var(--m3-surface-container-lowest);
+            box-shadow: var(--shadow-sm);
             
             &:focus {
                 outline: none;
-                border-color: #0066cc;
-                box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
-                background-color: #ffffff;
+                border-color: var(--m3-primary);
+                box-shadow: 0 0 0 3px rgba(0, 99, 135, 0.1);
+                background-color: var(--m3-surface-container-lowest);
             }
             
             &::placeholder {
-                color: #6c757d;
+                color: var(--m3-outline);
                 opacity: 0.8;
             }
         }
@@ -41,7 +41,7 @@
             right: 1rem;
             top: 50%;
             transform: translateY(-50%);
-            color: #6c757d;
+            color: var(--m3-outline);
             font-size: 1rem;
             pointer-events: none;
         }
@@ -49,25 +49,25 @@
     
     .help-text {
         margin-top: 0.75rem;
-        color: #6c757d;
+        color: var(--m3-outline);
         font-size: 0.9rem;
         display: flex;
         align-items: center;
         gap: 0.5rem;
         
         .fas {
-            color: #17a2b8;
+            color: var(--m3-secondary);
             font-size: 0.8rem;
         }
         
         .add-group-link {
-            color: #0066cc;
+            color: var(--m3-primary);
             text-decoration: none;
             font-weight: 600;
-            transition: color 0.2s ease;
+            transition: color var(--transition-fast);
             
             &:hover {
-                color: #004499;
+                color: var(--m3-primary-container);
                 text-decoration: underline;
             }
         }
@@ -76,9 +76,9 @@
 
 /* Custom Typeahead Dropdown Styling */
 .dropdown-menu.uib-typeahead {
-    border: 2px solid #e1e5e9;
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    border: 2px solid var(--m3-outline-variant);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
     padding: 0.5rem 0;
     margin-top: 0.25rem;
     min-width: 100%;
@@ -91,18 +91,18 @@
         a,
         .typeahead-item {
             padding: 0.875rem 1.25rem;
-            color: #2c3e50;
+            color: var(--m3-on-surface);
             text-decoration: none;
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            transition: all 0.2s ease;
+            transition: all var(--transition-fast);
             border: none;
             background: none;
             font-size: 1rem;
             
             .typeahead-icon {
-                color: #6c757d;
+                color: var(--m3-outline);
                 font-size: 0.9rem;
                 width: 1rem;
                 text-align: center;
@@ -114,12 +114,12 @@
             
             &:hover,
             &:focus {
-                background-color: #f8f9fa;
-                color: #0066cc;
+                background-color: var(--m3-surface-container-low);
+                color: var(--m3-primary);
                 text-decoration: none;
                 
                 .typeahead-icon {
-                    color: #0066cc;
+                    color: var(--m3-primary);
                 }
             }
         }
@@ -130,11 +130,11 @@
         &.active .typeahead-item:hover,
         &.active a:focus,
         &.active .typeahead-item:focus {
-            background-color: #0066cc;
-            color: #ffffff;
+            background-color: var(--m3-primary);
+            color: var(--m3-on-primary);
             
             .typeahead-icon {
-                color: #ffffff;
+                color: var(--m3-on-primary);
             }
         }
     }
@@ -143,10 +143,10 @@
 /* No results message styling */
 .uib-typeahead .dropdown-header {
     padding: 1rem 1.25rem;
-    color: #6c757d;
+    color: var(--m3-outline);
     font-style: italic;
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #e1e5e9;
+    background-color: var(--m3-surface-container-low);
+    border-bottom: 1px solid var(--m3-outline-variant);
 }
 
 /* Loading state */
@@ -180,7 +180,7 @@
 
 /* Enhanced focus states for accessibility */
 .group-typeahead-input:focus-visible {
-    outline: 2px solid #0066cc;
+    outline: 2px solid var(--m3-primary);
     outline-offset: 2px;
 }
 
