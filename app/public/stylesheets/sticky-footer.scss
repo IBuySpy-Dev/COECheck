@@ -9,33 +9,33 @@ html, body {
 
 .wrapper {
     min-height: 100%;
-    margin: 0 auto -85px; /* Updated to match footer height requirements */
+    margin: 0 auto calc(var(--footer-height, 65px) * -1);
 }
 
 .push {
-    height: 85px; /* Updated to match wrapper margin */
+    height: var(--footer-height, 65px);
 }
 
 footer {
-    min-height: 65px; /* Changed from fixed height to min-height for flexibility */
-    background-color: #ffffff;
-    border-top: 1px solid #e5e5e5;
-    padding: 10px;
+    min-height: var(--footer-height, 65px);
+    background-color: var(--m3-surface-container-lowest, #ffffff);
+    border-top: var(--ghost-border);
+    padding: var(--space-2) var(--space-4);
 }
 
-    footer .row {
-        margin: 0;
-    }
-    
-    footer .container-fluid {
-        padding: 5px 15px; /* Reduced internal Bootstrap padding */
-    }
-    
-    footer .microsoft-logo {
-        transition: opacity 0.3s ease;
-    }
-    
-    footer .microsoft-logo:hover {
-        opacity: 1 !important;
-    }
+footer .row {
+    margin: 0;
+}
+
+footer .container-fluid {
+    padding: var(--space-1) var(--space-4);
+}
+
+footer .microsoft-logo {
+    transition: opacity var(--transition-normal);
+}
+
+footer .microsoft-logo:hover {
+    opacity: 1 !important;
+}
 /*#endregion*/

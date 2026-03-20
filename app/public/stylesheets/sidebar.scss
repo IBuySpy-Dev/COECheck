@@ -20,7 +20,7 @@
 
   // Desktop collapsed state: show mini sidebar with icons only
   &.collapsed { 
-    @media (min-width: 769px) {
+    @media (min-width: 992px) {
       width: 80px; // Mini sidebar width on desktop
       overflow-x: visible; // Allow hover expansions
       
@@ -55,30 +55,30 @@
         
         .nav-link {
           justify-content: flex-start;
-          padding-left: 1rem;
-          padding-right: 1rem;
+          padding-left: var(--space-5);
+          padding-right: var(--space-5);
         }
       }
     }
     
-    @media (max-width: 768px) {
+    @media (max-width: 991px) {
       // On mobile, hide completely when collapsed
       transform: translateX(-100%);
     }
   }
 
-  @media (min-width: 769px) {
+  @media (min-width: 992px) {
     // Desktop keeps sidebar positioned
     position: fixed;
     left: 0;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 991px) {
     // Mobile: sidebar starts hidden by default, only shows when explicitly opened
     transform: translateX(-100%);
     width: 100vw; // Full width on mobile for better touch interaction
     max-width: 320px; // But cap it for readability
-    z-index: 1060; // Higher z-index on mobile to be above everything
+    z-index: 1070; // Higher z-index on mobile to be above everything
     
     // When NOT collapsed (i.e., opened), show the sidebar
     &:not(.collapsed) { 
@@ -107,11 +107,11 @@
   transition: opacity 0.3s ease, visibility 0.3s ease;
   pointer-events: none; // Don't block clicks by default
   
-  @media (min-width: 769px) {
+  @media (min-width: 992px) {
     display: none; // No overlay needed on desktop at all
   }
   
-  @media (max-width: 768px) {
+  @media (max-width: 991px) {
     background-color: rgba(0, 0, 0, 0.1); // Very light background on mobile only
     
     &.show {
@@ -127,7 +127,7 @@
   position: fixed;
   top: 15px;
   left: 15px;
-  z-index: 1060; // Above sidebar
+  z-index: 1070; // Above sidebar
   background: var(--brand-gradient);
   border: none;
   border-radius: 8px;
@@ -137,7 +137,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   transition: all 0.3s ease;
   
-  @media (min-width: 769px) {
+  @media (min-width: 992px) {
     display: none; // Hide on desktop
   }
   
@@ -154,7 +154,7 @@
 
 /* Desktop "slim" collapsed mode: when parent wrapper has .sidebar-collapsed (set via ng-class)
    show an icon strip (60px) that expands on hover. */
-@media (min-width: 769px) {
+@media (min-width: 992px) {
   body:not(.mobile) .page-wrapper.sidebar-collapsed ~ #sidebarNav,
   .page-wrapper.sidebar-collapsed #sidebarNav { /* ensure we target existing structure */
     width: 64px;
@@ -253,7 +253,7 @@
 .ng-view-container { 
   transition: margin-left 0.3s ease;
   
-  @media (min-width: 769px) { 
+  @media (min-width: 992px) { 
     margin-left: 0; // Let main-content handle the spacing
   }
 }
@@ -338,7 +338,7 @@
   margin-left: 0.5rem;
     display: none;
 
-    @media (max-width: 768px) { display: inline-flex; }
+    @media (max-width: 991px) { display: inline-flex; }
 
     &:hover {
       background: rgba(255, 255, 255, 0.18) !important;
@@ -356,7 +356,7 @@
 // Sidebar Menu - Updated with custom palette
 .sidebar-menu {
   /* Increased top padding to push first nav item further below brand header */
-  padding: 2.6rem 0 1.2rem; // was 1.4rem top
+  padding: var(--space-6) 0 var(--space-4);
   flex: 1;
 }
 
@@ -374,7 +374,7 @@
     .nav-link {
       display: flex;
       align-items: center;
-  padding: 0.65rem 1.25rem; // reduced for denser vertical rhythm
+  padding: var(--space-3) var(--space-5); // reduced for denser vertical rhythm
       color: rgba(255, 255, 255, 0.8);
       text-decoration: none;
       transition: all var(--transition-fast);
@@ -398,7 +398,7 @@
       
       .nav-icon {
   font-size: 1.05rem;
-  margin-right: 0.6rem;
+  margin-right: var(--space-3);
         width: 1.5rem;
         text-align: center;
         flex-shrink: 0;
@@ -420,7 +420,7 @@
       .nav-group-header {
         display: flex;
         align-items: center;
-        padding: 0.75rem 1.5rem;
+        padding: var(--space-3) var(--space-5);
         color: #ffffff;
         font-weight: 600;
         font-size: 0.95rem;
@@ -428,7 +428,7 @@
         
         .nav-icon {
           font-size: 1.1rem;
-          margin-right: 0.75rem;
+          margin-right: var(--space-3);
           width: 1.5rem;
           text-align: center;
           flex-shrink: 0;
@@ -565,27 +565,26 @@
     visibility: visible;
   }
   
-  @media (min-width: 769px) {
+  @media (min-width: 992px) {
     display: none;
   }
 }
 
-// Main Content Adjustment - FIXED: Proper spacing for sidebar
+// Main Content Adjustment — single source of truth for content offset
 .main-content {
-  margin-left: 280px; // Space for sidebar
-  min-height: 100vh;
-  background-color: #f8f9fa;
-  transition: margin-left 0.3s ease;
-  padding: 1rem; // Add padding for better content spacing
-  
-  // When sidebar is collapsed, reduce margin
+  margin-left: var(--sidebar-width);
+  min-height: calc(100vh - var(--navbar-height));
+  background-color: var(--m3-background);
+  transition: margin-left var(--transition-normal);
+  padding: var(--space-6);
+
   .page-wrapper.sidebar-collapsed & {
-    margin-left: 80px; // Space for collapsed sidebar
+    margin-left: var(--sidebar-collapsed-width);
   }
-  
-  @media (max-width: 768px) {
-    margin-left: 0; // Full width on mobile
-    padding: 1rem 0.5rem; // Tighter padding on mobile
+
+  @media (max-width: 991px) {
+    margin-left: 0;
+    padding: var(--space-4) var(--space-2);
   }
 }
 
@@ -595,7 +594,7 @@
   position: fixed;
   top: 1rem;
   left: 1rem;
-  z-index: 1060;
+  z-index: 1070;
   background: #212529;
   border: none;
   color: #ffffff;
@@ -604,7 +603,7 @@
   font-size: 1.25rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   
-  @media (max-width: 768px) {
+  @media (max-width: 991px) {
     display: block;
   }
   
@@ -695,13 +694,13 @@
     visibility: visible;
   }
   
-  @media (min-width: 769px) {
+  @media (min-width: 992px) {
     display: none;
   }
 }
 
 // Enhanced mobile responsiveness
-@media (max-width: 768px) {
+@media (max-width: 991px) {
   .sidebar {
     box-shadow: 8px 0 32px rgba(0, 0, 0, 0.3);
   }
@@ -760,7 +759,7 @@
   }
 
   // Responsive mobile adjustments: reposition and keep always visible for unified interaction
-  @media (max-width: 768px) {
+  @media (max-width: 991px) {
     top: 0.75rem;
     left: 0.75rem;
     width: 40px;
@@ -784,7 +783,7 @@ body.loaded-once .floating-sidebar-toggle { animation: floatingToggleNudge 1.4s 
 // Legacy .sidebar-open-btn removed (floating toggle in use)
 
 /* Mobile specific overrides for new unified floating toggle approach */
-@media (max-width: 768px) {
+@media (max-width: 991px) {
   /* Hide old internal close button to avoid duplicate controls */
   .sidebar-toggle-btn { display: none !important; }
 
