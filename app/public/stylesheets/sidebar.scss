@@ -13,9 +13,8 @@
   z-index: 1050;
   overflow-y: auto;
   overflow-x: hidden;
-  transition: width 0.3s ease, transform 0.3s ease, background 0.3s ease;
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
-  border-right: 1px solid rgba(255,255,255,0.05);
+  transition: width var(--transition-normal), transform var(--transition-normal), background var(--transition-normal);
+  box-shadow: var(--shadow-lg);
   transform: translateX(0);
 
   // Desktop collapsed state: show mini sidebar with icons only
@@ -31,7 +30,7 @@
       .nav-sublist {
         opacity: 0;
         visibility: hidden;
-        transition: opacity 0.2s ease, visibility 0.2s ease;
+        transition: opacity var(--transition-fast), visibility var(--transition-fast);
       }
       
       // Center icons in collapsed state
@@ -44,6 +43,7 @@
       // Hover to expand temporarily
       &:hover {
         width: 280px;
+        transition: width var(--transition-normal);
         
         .brand-text,
         .nav-text,
@@ -83,7 +83,7 @@
     // When NOT collapsed (i.e., opened), show the sidebar
     &:not(.collapsed) { 
       transform: translateX(0); 
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.2); // Lighter shadow when open
+      box-shadow: var(--shadow-lg);
     }
     
     // When collapsed (i.e., closed), hide the sidebar
@@ -104,7 +104,7 @@
   z-index: 1040; // Below sidebar but above other content
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  transition: opacity var(--transition-normal), visibility var(--transition-normal);
   pointer-events: none; // Don't block clicks by default
   
   @media (min-width: 992px) {
@@ -112,7 +112,7 @@
   }
   
   @media (max-width: 991px) {
-    background-color: rgba(0, 0, 0, 0.1); // Very light background on mobile only
+    background-color: rgba(0, 30, 44, 0.3);
     
     &.show {
       opacity: 1;
@@ -134,7 +134,7 @@
   padding: 12px;
   color: white;
   font-size: 1.2rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 30, 44, 0.15);
   transition: all 0.3s ease;
   
   @media (min-width: 992px) {
@@ -271,11 +271,11 @@
 // Sidebar Header - Updated with custom palette
 .sidebar-header {
   padding: 1rem 0.85rem 0.85rem; // tighter to sync with navbar height
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  border-bottom: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.05);
   
   .sidebar-brand {
     display: flex;
@@ -379,20 +379,19 @@
       text-decoration: none;
       transition: all var(--transition-fast);
       position: relative;
-      border-left: 3px solid transparent;
+      border-radius: var(--radius-md);
+      margin: 0 var(--space-2);
       
       &:hover {
         color: #ffffff;
-        background-color: rgba(255, 255, 255, 0.15);
-        border-left-color: var(--color-light-blue);
+        background: rgba(255, 255, 255, 0.08);
         text-decoration: none;
       }
       
       &.active {
         color: #fff;
-        background: rgba(255,255,255,0.10);
+        background: rgba(255, 255, 255, 0.12);
         font-weight: var(--font-weight-medium);
-        border-left-color: var(--color-light-blue);
         position: relative;
       }
       
@@ -462,18 +461,18 @@
 // Sidebar Footer - Updated with custom palette
 .sidebar-footer {
   padding: 1rem;
-  border-top: 2px solid rgba(255, 255, 255, 0.15);
+  border-top: var(--ghost-border);
   margin-top: auto;
-  background: rgba(0, 0, 0, 0.1);
+  background: transparent;
 }
 
 .sidebar-user {
   display: flex;
   align-items: center;
   padding: 0.75rem;
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.08);
   border-radius: var(--border-radius);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: var(--ghost-border);
   
   .user-avatar {
     margin-right: 0.75rem;

@@ -1,0 +1,71 @@
+// Mobile Bottom Navigation — M3 Design System
+// Visible only on mobile (< 992px), hidden on desktop
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--bottom-nav-height, 4rem);
+  background-color: var(--m3-surface-container-lowest, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 var(--space-4, 1rem);
+  border-top: var(--ghost-border);
+  box-shadow: 0 -4px 16px rgba(0, 30, 44, 0.06);
+  z-index: var(--z-bottom-nav, 70);
+  transition: transform var(--transition-normal, 200ms ease);
+
+  @media (min-width: 992px) {
+    display: none !important;
+  }
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1, 0.25rem);
+  text-decoration: none;
+  padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+  border-radius: var(--radius-lg, 0.5rem);
+  transition: all var(--transition-fast, 150ms ease);
+  min-width: 3.5rem;
+  
+  &:hover {
+    text-decoration: none;
+  }
+
+  &.active {
+    color: var(--m3-primary, #006387);
+    background: rgba(0, 99, 135, 0.08);
+
+    .bottom-nav-icon {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  }
+
+  &:not(.active) {
+    color: var(--m3-outline, #6f7880);
+
+    &:hover {
+      color: var(--m3-on-surface-variant, #3e484f);
+      background: rgba(0, 99, 135, 0.04);
+    }
+  }
+}
+
+.bottom-nav-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.bottom-nav-label {
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
