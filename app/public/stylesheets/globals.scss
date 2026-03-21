@@ -1,102 +1,32 @@
 // Global styles and base typography
-// Modern CSS with semantic naming and improved structure
-
-/*#region CSS Custom Properties */
-:root {
-  // Consolidated Core Palette (reduced variance)
-  --color-primary-50: #e6f4fa;
-  --color-primary-100: #c2e4f3;
-  --color-primary-300: #6bb6cd; // previous primary-dark
-  --color-primary-500: #1892c3; // new base primary
-  --color-primary-600: #127aa3;
-    --color-primary-700: #0d5f7d; // existing primary-dark
-    /* Unified gradient token so navbar & sidebar remain in sync */
-    --brand-gradient: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-  --color-accent: #ffb347; // unified warm accent (replaces warm-brown + warning)
-  --color-accent-dark: #e2942d;
-  --color-success: #30b28a; // unified success
-  --color-danger: #c1422d; // unified danger (replaces deep red)
-  --color-warning: var(--color-accent);
-  --color-info: var(--color-primary-500);
-  --color-neutral-50: #f5f5f5;
-  --color-neutral-100: #eee;
-  --color-neutral-200: #ddd;
-  --color-neutral-400: #999;
-  --color-neutral-600: #666;
-  --color-neutral-800: #333;
-  --color-neutral-900: #1f1f1f;
-  --color-neutral-gray: #888;
-
-  // Semantic mappings
-  --primary-color: var(--color-primary-500);
-  --primary-light: var(--color-primary-100);
-  --primary-dark: var(--color-primary-700);
-  --success-color: var(--color-success);
-  --warning-color: var(--color-warning);
-  --danger-color: var(--color-danger);
-  --info-color: var(--color-info);
-  --light-color: var(--color-neutral-50);
-  --dark-color: var(--color-neutral-900);
-  --secondary-color: var(--color-neutral-400);
-
-  // Text aliases
-  --color-text-strong: var(--color-neutral-800);
-  --color-text-muted: var(--color-neutral-600);
-  --color-border-light: var(--color-neutral-200);
-
-  // Typography
-  --font-family-base: "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica,
-    Arial, sans-serif;
-  --font-size-base: 1rem;
-  --line-height-base: 1.6;
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
-  // Spacing scale
-  --spacing-xs: 0.25rem;
-  --spacing-sm: 0.5rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 1.5rem;
-  --spacing-xl: 2rem;
-  --spacing-xxl: 3rem;
-
-  // Border radius
-  --border-radius-sm: 0.25rem;
-  --border-radius: 0.375rem;
-  --border-radius-lg: 0.5rem;
-  --border-radius-xl: 1rem;
-
-  // Box shadows
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 8px 15px rgba(0, 0, 0, 0.12);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
-}
-/*#endregion */
+// Design tokens (colors, typography, spacing, shadows) are in _design-tokens.scss
+// This file contains component-level styles only.
 
 /*#region Modern Navigation Styling - NiceAdmin Style */
 /* Modern Navigation Bar */
 .modern-navbar {
-  background: var(--brand-gradient);
-  box-shadow: var(--shadow-md);
-  padding: 0.5rem 0; // reduce padding for better vertical alignment
+  background: rgba(247, 249, 255, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-sm);
+  padding: 0;
   border: none;
-  position: fixed;  // Changed from sticky to fixed for better layout control
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
   width: 100%;
   z-index: 1030;
-  min-height: 60px;
+  height: var(--navbar-height);
+  min-height: var(--navbar-height);
+  max-height: var(--navbar-height);
+  overflow: visible;
   
   // Logo hover effect
   .navbar-brand {
-    transition: all 0.3s ease;
+    transition: all var(--transition-normal);
     
     &:hover {
-      color: rgba(255, 255, 255, 0.8) !important;
       transform: scale(1.05);
     }
   }
@@ -156,15 +86,15 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--m3-on-surface-variant);
   text-decoration: none;
   border-radius: 0.375rem;
-  transition: all 0.3s ease;
+  transition: all var(--transition-fast);
   font-size: 0.9rem;
   
   &:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.1);
+    color: var(--m3-primary);
+    background: rgba(0, 99, 135, 0.08);
     transform: translateY(-1px);
   }
   
@@ -188,18 +118,19 @@
   .input-group {
     display: flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.15);
+    background: var(--m3-surface-container-low);
+    border: var(--ghost-border);
     border-radius: 20px;
     padding: 0.25rem 0.5rem;
-    transition: all 0.3s ease;
+    transition: all var(--transition-fast);
     
     &:hover {
-      background: rgba(255, 255, 255, 0.2);
+      background: var(--m3-surface-container);
     }
     
     &:focus-within {
-      background: rgba(255, 255, 255, 0.25);
-      box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+      background: var(--m3-surface-container-lowest);
+      box-shadow: 0 0 0 0.2rem rgba(0, 99, 135, 0.15);
     }
   }
 }
@@ -207,13 +138,13 @@
 .search-input {
   border: none;
   background: transparent;
-  color: white;
+  color: var(--m3-on-surface);
   padding: 0.4rem 0.75rem;
   font-size: 0.9rem;
   flex: 1;
   
   &::placeholder {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--m3-outline);
   }
   
   &:focus {
@@ -226,35 +157,59 @@
 .search-btn {
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--m3-on-surface-variant);
   padding: 0.25rem 0.5rem;
   border-radius: 50%;
-  transition: all 0.3s ease;
+  transition: all var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
   
   &:hover {
-    color: white;
-    background: rgba(255, 255, 255, 0.1);
+    color: var(--m3-primary);
+    background: rgba(0, 99, 135, 0.08);
   }
 }
 
 // Enhanced navbar collapse behavior - NiceAdmin Style
+// On desktop: only show user profile, hide mobile nav items
 .modern-navbar .navbar-collapse {
   display: flex !important;
-  flex: 1 1 auto;
-  justify-content: flex-end; // right-align menu items
+  flex: 0 0 auto;
+  justify-content: flex-end;
   align-items: center;
   margin: 0;
   
+  // Hide mobile-only nav items on desktop
+  .mobile-nav-wrapper {
+    display: none;
+  }
+  
   @media (max-width: 991px) {
+    display: none !important;
+    flex: 1 1 auto;
     justify-content: flex-start;
-    margin: 1rem 0 0 0;
     flex-direction: column;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--m3-surface-container-low);
     border-radius: 8px;
     padding: 1rem;
+    position: absolute;
+    top: var(--navbar-height);
+    left: 0;
+    right: 0;
+    margin: 0;
+    z-index: 1035;
+    box-shadow: var(--shadow-lg);
+    
+    &.show {
+      display: flex !important;
+    }
+    
+    .mobile-nav-wrapper {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
   }
 }
 
@@ -282,14 +237,14 @@
   
   .nav-item {
     .nav-link {
-      color: rgba(255, 255, 255, 0.9);
+      color: var(--m3-on-surface-variant);
       padding: 0.5rem 1rem;
       border-radius: 6px;
-      transition: all 0.3s ease;
+      transition: all var(--transition-fast);
       
       &:hover {
-        color: white;
-        background: rgba(255, 255, 255, 0.1);
+        color: var(--m3-primary);
+        background: rgba(0, 99, 135, 0.08);
       }
     }
   }
@@ -311,40 +266,45 @@
 
 // Fix mobile toggle button positioning and size
 .modern-navbar .navbar-toggler {
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border: 1px solid var(--m3-outline-variant) !important;
   padding: 4px 8px !important; // make smaller
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: var(--m3-surface-container-low) !important;
   border-radius: 4px !important; // smaller radius
-  color: white !important;
+  color: var(--m3-on-surface) !important;
   font-size: 0.9rem; // smaller icon
   margin-left: auto; // align to right
   order: 2; // ensure it comes after search
   
   &:hover {
-    background: rgba(255, 255, 255, 0.2) !important;
-    border-color: rgba(255, 255, 255, 0.5) !important;
+    background: var(--m3-surface-container) !important;
+    border-color: var(--m3-outline) !important;
   }
   
   &:focus {
-    box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 0 0 0.2rem rgba(0, 99, 135, 0.2) !important;
   }
   
   .toggler-line {
     display: block;
     width: 18px; // smaller width
     height: 2px; // thinner lines
-    background-color: white;
+    background-color: var(--m3-on-surface);
     margin: 2px 0; // smaller spacing
-    transition: all 0.3s ease;
+    transition: all var(--transition-fast);
     border-radius: 1px;
   }
 }
 
 // Remove background image from body and add padding for fixed nav
 body {
+  font-family: var(--font-body);
   background-image: none !important;
-  background-color: var(--body-background-color, #f6f9ff);
-  padding-top: 60px; // Account for fixed top navigation
+  background-color: var(--m3-background);
+  padding-top: var(--navbar-height);
+
+  @media (max-width: 991px) {
+    padding-bottom: var(--bottom-nav-height); // Space for mobile bottom nav
+  }
 }
 
 .search-results-dropdown {
@@ -372,7 +332,7 @@ body {
   align-items: center;
   padding: 0.75rem 1rem;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--transition-fast);
   border-bottom: 1px solid var(--color-border-light);
   
   &:hover {
@@ -435,7 +395,7 @@ body {
     justify-content: flex-start;
     margin: 1rem 0 0 0;
     flex-direction: column;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--m3-surface-container-low);
     border-radius: 8px;
     padding: 1rem;
   }
@@ -470,7 +430,8 @@ body {
 .breadcrumb-nav {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: none;
+  box-shadow: var(--shadow-sm);
   padding: 0.5rem 0;
   z-index: 1020;
 }
@@ -501,7 +462,7 @@ body {
 .breadcrumb-link {
   color: var(--primary-color);
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color var(--transition-fast);
   
   &:hover {
     color: var(--primary-dark);
@@ -528,14 +489,14 @@ body {
   display: flex;
   align-items: center;
   text-decoration: none;
-  color: white !important;
+  color: var(--m3-on-surface) !important;
   font-weight: var(--font-weight-semibold);
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
   white-space: nowrap;
   justify-self: start;
 
   &:hover {
-    color: #f8f9fa !important;
+    color: var(--m3-primary) !important;
     transform: translateY(-1px);
   }
 }
@@ -543,7 +504,7 @@ body {
 .brand-icon {
   font-size: 2rem;
   margin-right: 0.75rem;
-  color: var(--color-neutral-gray);
+  color: var(--m3-primary);
 }
 
 .brand-text {
@@ -555,10 +516,12 @@ body {
 .brand-title {
   font-size: 1.4rem;
   font-weight: var(--font-weight-bold);
+  color: var(--m3-on-surface);
 }
 
 .brand-subtitle {
   font-size: 0.8rem;
+  color: var(--m3-on-surface-variant);
   opacity: 0.9;
   font-weight: var(--font-weight-normal);
 }
@@ -580,7 +543,7 @@ body {
   display: block;
   width: 22px;
   height: 2px;
-  background-color: white;
+  background-color: var(--m3-on-surface);
   margin: 3px 0;
   transition: 0.3s;
   border-radius: 1px;
@@ -603,18 +566,18 @@ body {
 }
 
 .modern-nav-link {
-  color: rgba(255, 255, 255, 0.9) !important;
+  color: var(--m3-on-surface-variant) !important;
   padding: 0.75rem 1rem !important;
   border-radius: var(--border-radius-lg);
-  transition: all 0.3s ease;
+  transition: all var(--transition-fast);
   margin: 0 0.25rem;
   display: flex;
   align-items: center;
   text-decoration: none;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white !important;
+    background-color: rgba(0, 99, 135, 0.08);
+    color: var(--m3-primary) !important;
     transform: translateY(-1px);
   }
 
@@ -635,16 +598,16 @@ body {
 }
 
 .user-profile-link {
-  color: #fff !important;
+  color: var(--m3-on-surface) !important;
   padding: 0.38rem 0.70rem 0.38rem 0.55rem !important;
   border-radius: 2rem;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: var(--m3-surface-container-low);
+  border: var(--ghost-border);
   display: inline-flex !important;
   align-items: center;
   gap: 0.45rem;
   text-decoration: none !important; // Remove underline completely
-  transition: background .25s ease, transform .25s ease;
+  transition: background var(--transition-fast), transform var(--transition-fast);
   position: relative;
   line-height: 1.2;
   
@@ -660,7 +623,7 @@ body {
   // Remove any hover underline effects
   &:hover, &:focus, &:active, &:visited {
     text-decoration: none !important;
-    color: #fff !important;
+    color: var(--m3-on-surface) !important;
     outline: none;
   }
 
@@ -681,20 +644,21 @@ body {
     margin-left: 0.15rem; 
     font-size: 0.65rem; 
     opacity: .85;
+    color: var(--m3-on-surface-variant);
     // Prevent arrow from causing shifts
     flex-shrink: 0;
-    transition: transform 0.2s ease;
+    transition: transform var(--transition-fast);
   }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.25);
-    color: #fff !important;
+    background: var(--m3-surface-container);
+    color: var(--m3-on-surface) !important;
     transform: translateY(-1px);
   }
   
   // Enhanced active state without layout shifts
   &[aria-expanded="true"] {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--m3-surface-container);
     .dropdown-arrow {
       transform: rotate(180deg);
     }
@@ -714,14 +678,14 @@ body {
     height: 32px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid rgba(255, 255, 255, 0.2);
+    border: 2px solid var(--m3-primary-fixed-dim);
     display: block;
   }
 
-  // Default avatar (white silhouette)
+  // Default avatar
   .user-default-avatar, i {
     font-size: 1.5rem;
-    color: white; // Make the default avatar white
+    color: var(--m3-primary);
     display: inline-block;
     
     &.show-default {
@@ -749,21 +713,23 @@ body {
 
 .greeting-text {
   font-size: 0.75rem;
-  opacity: 0.8;
+  color: var(--m3-on-surface-variant);
   line-height: 1.2;
 }
 
 .user-name {
   font-size: 0.9rem;
   font-weight: var(--font-weight-semibold);
+  color: var(--m3-on-surface);
   line-height: 1.2;
   word-break: break-word; // Allow long names to break if needed
 }
 
 .dropdown-arrow {
   font-size: 0.8rem;
+  color: var(--m3-on-surface-variant);
   opacity: 0.7;
-  transition: transform 0.3s ease;
+  transition: transform var(--transition-normal);
 }
 
 .show .dropdown-arrow {
@@ -806,7 +772,7 @@ body {
   color: var(--dark-color);
   display: flex;
   align-items: center;
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
 
   &:hover {
     background-color: var(--light-color);
@@ -822,18 +788,18 @@ body {
 
 /* Login Link */
 .login-link {
-  color: white !important;
+  color: var(--m3-on-surface) !important;
   padding: 0.5rem 1.5rem !important;
   border-radius: 2rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  transition: all 0.3s ease;
+  background: var(--m3-surface-container-low);
+  border: var(--ghost-border);
+  transition: all var(--transition-fast);
   text-decoration: none;
   font-weight: var(--font-weight-medium);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: white !important;
+    background: var(--m3-surface-container);
+    color: var(--m3-primary) !important;
     transform: translateY(-1px);
   }
 
@@ -880,11 +846,6 @@ body {
   .modern-nav-link {
     margin: 0.25rem 0;
   }
-
-  .user-dropdown {
-    margin-left: 0;
-    margin-top: 0.5rem;
-  }
 }
 
 @media (max-width: 767.98px) {
@@ -900,33 +861,32 @@ body {
   // Mobile-specific color contrast improvements
   .modern-navbar {
     // Stronger box shadow for better visual separation on mobile
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-md);
   }
   
   .modern-nav-link {
     // Enhanced contrast for mobile readability
-    color: rgba(255, 255, 255, 0.95) !important;
-    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--m3-on-surface-variant) !important;
+    background-color: var(--m3-surface-container-low);
     border-radius: var(--border-radius);
     margin: 0.15rem;
     
     &:hover {
-      background-color: rgba(255, 255, 255, 0.18);
-      color: white !important;
+      background-color: var(--m3-surface-container);
+      color: var(--m3-primary) !important;
     }
   }
   
   .user-profile-link {
     // Enhanced mobile pill contrast
-    background: rgba(255, 255, 255, 0.18) !important;
-    border: 1px solid rgba(255, 255, 255, 0.35) !important;
-    color: #fff !important;
+    background: var(--m3-surface-container-low) !important;
+    border: var(--ghost-border) !important;
+    color: var(--m3-on-surface) !important;
     min-width: 80px; // Smaller minimum width on mobile
     padding: 0.35rem 0.60rem 0.35rem 0.50rem !important;
     
     &:hover {
-      background: rgba(255, 255, 255, 0.28) !important;
-      border-color: rgba(255, 255, 255, 0.45) !important;
+      background: var(--m3-surface-container) !important;
     }
   }
   
@@ -938,18 +898,18 @@ body {
   
   // Enhance mobile toggle button visibility
   .modern-toggler {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--m3-surface-container-low);
     border-radius: var(--border-radius-sm);
     padding: 0.35rem 0.6rem;
     
     &:hover {
-      background: rgba(255, 255, 255, 0.2);
+      background: var(--m3-surface-container);
     }
   }
   
   .toggler-line {
-    background-color: rgba(255, 255, 255, 0.95);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    background-color: var(--m3-on-surface);
+    box-shadow: none;
   }
   
   // Mobile dropdown enhancements
@@ -1430,30 +1390,30 @@ ol {
 // Bootstrap 5 navbar customizations for better mobile behavior
 // Enhanced navbar toggler (hamburger menu)
 .navbar-toggler {
-  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  border: 2px solid var(--m3-outline-variant) !important;
   padding: 6px 10px !important;
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: var(--m3-surface-container-low) !important;
   border-radius: var(--border-radius) !important;
-  color: white !important;
+  color: var(--m3-on-surface) !important;
   transition: all var(--transition-fast);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.2) !important;
-    border-color: rgba(255, 255, 255, 0.5) !important;
+    background: var(--m3-surface-container) !important;
+    border-color: var(--m3-outline) !important;
     transform: scale(1.05);
   }
 
   &:focus {
-    box-shadow: 0 0 0 0.3rem rgba(255, 255, 255, 0.4) !important;
+    box-shadow: 0 0 0 0.3rem rgba(0, 99, 135, 0.2) !important;
     outline: none !important;
-    border-color: white !important;
+    border-color: var(--m3-primary) !important;
   }
 
   .toggler-line {
     display: block;
     width: 24px;
     height: 3px;
-    background-color: white !important;
+    background-color: var(--m3-on-surface) !important;
     margin: 3px 0;
     transition: all var(--transition-normal);
     transform-origin: center;
@@ -1486,32 +1446,34 @@ ol {
 
 // Modern navbar styling
 .modern-navbar {
-  background: var(--brand-gradient);
-  box-shadow: var(--shadow-md);
+  background: rgba(247, 249, 255, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-sm);
   border: none;
 
   .navbar-brand {
-    color: white;
+    color: var(--m3-on-surface);
     font-weight: var(--font-weight-semibold);
 
     &:hover,
     &:focus {
-      color: rgba(255, 255, 255, 0.9);
+      color: var(--m3-primary);
     }
   }
 
   .navbar-nav {
     .nav-link {
-      color: rgba(255, 255, 255, 0.9);
+      color: var(--m3-on-surface-variant);
       transition: color var(--transition-fast);
 
       &:hover,
       &:focus {
-        color: #fff;
+        color: var(--m3-primary);
       }
 
       &.active {
-        color: #fff;
+        color: var(--m3-primary);
         font-weight: var(--font-weight-semibold);
         position: relative;
       }
@@ -1519,21 +1481,21 @@ ol {
   }
 
   .navbar-toggler {
-    border: 2px solid rgba(255, 255, 255, 0.4) !important;
-    color: white !important;
-    background: rgba(255, 255, 255, 0.15) !important;
+    border: 2px solid var(--m3-outline-variant) !important;
+    color: var(--m3-on-surface) !important;
+    background: var(--m3-surface-container-low) !important;
     border-radius: var(--border-radius) !important;
     padding: 8px 12px !important;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.25) !important;
-      border-color: rgba(255, 255, 255, 0.6) !important;
+      background: var(--m3-surface-container) !important;
+      border-color: var(--m3-outline) !important;
       transform: scale(1.05);
     }
 
     &:focus {
-      box-shadow: 0 0 0 0.3rem rgba(255, 255, 255, 0.5) !important;
-      border-color: white !important;
+      box-shadow: 0 0 0 0.3rem rgba(0, 99, 135, 0.2) !important;
+      border-color: var(--m3-primary) !important;
     }
   }
 }
@@ -1571,26 +1533,24 @@ ol {
   }
 
   .navbar-collapse {
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--m3-surface-container-lowest);
     margin-top: var(--spacing-sm);
     border-radius: var(--border-radius);
     box-shadow: var(--shadow-lg);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
 
     .navbar-nav {
       padding: var(--spacing-md);
 
       .nav-link {
-        color: var(--dark-color);
+        color: var(--m3-on-surface);
         padding: var(--spacing-sm) var(--spacing-md);
         border-radius: var(--border-radius);
         margin-bottom: var(--spacing-xs);
 
         &:hover,
         &:focus {
-          background-color: var(--light-color);
-          color: var(--primary-color);
+          background-color: var(--m3-surface-container-low);
+          color: var(--m3-primary);
         }
       }
     }
@@ -1819,7 +1779,7 @@ ol {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.3s ease;
+    transition: transform var(--transition-normal);
   }
 
   .type-icon {
@@ -1885,7 +1845,7 @@ ol {
   }
 
   .modern-table-row {
-    transition: all 0.2s ease;
+    transition: all var(--transition-fast);
 
     td {
       padding: 16px;
@@ -1968,7 +1928,7 @@ ol {
 
 /* Sidebar Content Area Alignment - FIXED FOR PROPER LAYOUT */
 .page-wrapper { 
-  transition: margin-left 0.3s ease;
+  transition: margin-left var(--transition-normal);
   min-height: 100vh; // Ensure full height
   display: flex;
   flex-direction: column;
@@ -1983,7 +1943,7 @@ ol {
 .page-wrapper .ng-view-container.main-content {
   flex: 1;
   margin-left: 0;
-  transition: margin-left 0.3s ease;
+  transition: margin-left var(--transition-normal);
   padding-top: 20px; // Reduced since body now has padding-top for nav
 }
 
@@ -2031,19 +1991,19 @@ ol {
   
   // Prevent layout shifts by containing the dropdown
   box-sizing: border-box;
-  z-index: 1050;                 // ensure it's above other content
+  z-index: var(--z-modal-dropdown);                 // ensure it's above other content
   
   // Smooth appearance animation without affecting layout
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.15s ease, visibility 0.15s ease;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
 }
 
 // Make major headers (user info, debug, dev switch) sticky so scroll content does not cause vertical jump
 .modern-dropdown .dropdown-header {
   position: sticky;
   top: 0;
-  background: #fff; // ensure it overlays scrolled content
+  background: var(--m3-surface-container-lowest); // ensure it overlays scrolled content
   z-index: 10;
   box-shadow: 0 1px 0 rgba(0,0,0,0.05);
 }
@@ -2108,7 +2068,7 @@ body.body-scroll-locked { pointer-events: auto; /* position:fixed & top applied 
   gap: 0.35rem;
   max-width: 100%;
   text-decoration: none !important; // Ensure no underline in navbar context
-  color: inherit !important;
+  color: var(--m3-on-surface) !important;
   
   // Allow natural wrapping for better text layout
   white-space: normal;
@@ -2117,7 +2077,7 @@ body.body-scroll-locked { pointer-events: auto; /* position:fixed & top applied 
   // Remove underlines in all states
   &:hover, &:focus, &:active, &:visited {
     text-decoration: none !important;
-    color: inherit !important;
+    color: var(--m3-on-surface) !important;
     outline: none;
   }
 }
@@ -2172,4 +2132,160 @@ body.body-scroll-locked .modern-navbar .user-dropdown .dropdown-menu.modern-drop
   .btn-outline-secondary:hover { background: rgba(255,255,255,0.12); color: #fff; }
   .gap-2 { gap: 0.4rem !important; }
 }
+/*#endregion*/
+
+/*#region Login Page Styles — M3 Design */
+// Target login page via its unique row.justify-content-center structure.
+// This Bootstrap class combination is used exclusively by the login template.
+
+.row.justify-content-center {
+  min-height: calc(100vh - var(--navbar-height, 60px));
+  align-items: center;
+  position: relative;
+
+  // Subtle gradient background overlay
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, var(--m3-primary) 0%, var(--m3-secondary) 100%);
+    opacity: 0.06;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  // Login card — column treated as elevated card
+  > [class*="col-"].text-center {
+    background: var(--m3-surface-container-lowest);
+    box-shadow: var(--shadow-lg);
+    border-radius: var(--radius-xl);
+    padding: var(--space-10);
+    position: relative;
+
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      color: var(--m3-on-surface);
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-4);
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 1rem;
+      color: var(--m3-on-surface-variant);
+      line-height: 1.6;
+      margin-bottom: var(--space-6);
+    }
+
+    hr {
+      border: none;
+      height: 1px;
+      background: var(--m3-outline-variant);
+      opacity: 0.3;
+      margin: var(--space-6) 0;
+    }
+
+    .btn-primary.btn-lg {
+      background: var(--brand-gradient);
+      border: none;
+      color: var(--m3-on-primary);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-6);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      width: 100%;
+      transition: all var(--transition-normal);
+      box-shadow: var(--shadow-sm);
+
+      &:hover {
+        filter: brightness(1.1);
+        box-shadow: var(--shadow-md);
+        transform: translateY(-1px);
+      }
+
+      &:active {
+        transform: translateY(0);
+        filter: brightness(0.95);
+      }
+    }
+  }
+}
+/*#endregion*/
+
+// =============================================================================
+// ACCESSIBILITY — Global rules for reduced motion, high contrast, focus
+// =============================================================================
+
+/*#region Accessibility */
+
+// Focus indicators — ensure all interactive elements have visible focus styles
+.btn:focus-visible,
+.nav-link:focus-visible,
+.form-control:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--m3-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0, 99, 135, 0.2);
+}
+
+// Reduced motion — disable transitions/animations globally
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// High contrast mode — increase visibility of borders and focus indicators
+@media (prefers-contrast: high) {
+  :root {
+    --ghost-border: 1px solid rgba(190, 200, 208, 0.6);
+  }
+
+  .modern-navbar {
+    border-bottom: 2px solid var(--m3-on-surface);
+  }
+
+  .sidebar {
+    border-right: 2px solid var(--m3-on-surface);
+  }
+
+  .btn:focus-visible,
+  .nav-link:focus-visible,
+  .form-control:focus-visible,
+  a:focus-visible {
+    outline-width: 3px;
+    box-shadow: 0 0 0 4px rgba(0, 99, 135, 0.5);
+  }
+
+  .card,
+  .modern-card,
+  .stat-card,
+  .assessment-card,
+  .card-section {
+    border: 2px solid var(--m3-outline);
+  }
+
+  .score-badge,
+  .type-badge,
+  .label,
+  .badge {
+    border: 1px solid currentColor;
+  }
+
+  .bottom-nav {
+    border-top: 2px solid var(--m3-outline);
+  }
+}
+
 /*#endregion*/

@@ -6,9 +6,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  background-color: #fff;
+  background-color: var(--m3-surface-container-lowest);
   border: 1px solid rgba(0,0,0,.125);
-  border-radius: .375rem;
+  border-radius: var(--radius-md);
   margin-bottom: 1rem;
 }
 .panel-heading {

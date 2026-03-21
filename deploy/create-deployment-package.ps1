@@ -79,6 +79,14 @@ foreach ($dir in $Directories) {
     }
 }
 
+# Include React frontend build
+if (Test-Path "client\dist") {
+    $clientDistDest = Join-Path $TempDir "client\dist"
+    New-Item -ItemType Directory -Path $clientDistDest -Force | Out-Null
+    Copy-Item -Path "client\dist\*" -Destination $clientDistDest -Recurse -Force
+    Write-Host "  Included React frontend build (client/dist/)" -ForegroundColor Cyan
+}
+
 # Create web.config if it doesn't exist (needed for App Service)
 $webConfigPath = Join-Path $TempDir "web.config"
 if (-not (Test-Path $webConfigPath)) {

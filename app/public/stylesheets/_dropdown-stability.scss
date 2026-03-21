@@ -17,13 +17,13 @@
   z-index: 1050;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.15s ease, visibility 0.15s ease;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
 }
 
 .modern-dropdown .dropdown-header { 
   position: sticky; 
   top: 0; 
-  background: #fff; 
+  background: var(--m3-surface-container-lowest);
   z-index: 10; 
   box-shadow: 0 1px 0 rgba(0,0,0,0.05); 
 }
@@ -102,7 +102,19 @@ body.body-scroll-locked { pointer-events: auto; }
   display: block; 
   max-width: 100%; 
   word-break: break-word; 
-  white-space: normal; 
+  white-space: normal;
+  font-size: 0.8125rem;
+  
+  > div:not(.debug-title) {
+    display: block;
+    margin-bottom: 0.25rem;
+    line-height: 1.5;
+    
+    strong {
+      color: var(--m3-on-surface);
+      margin-right: 0.25rem;
+    }
+  }
 }
 
 .modern-dropdown .debug-info .debug-badge { 

@@ -1,31 +1,32 @@
 // Assessment options component styles
-// Modern card-based design with enhanced accessibility
+// M3 Design System — card-based design with enhanced accessibility
 
 /*#region Option Card Components */
 .option-heading {
   text-transform: capitalize;
   text-align: right;
-  padding-right: var(--spacing-md);
-  font-weight: var(--font-weight-semibold);
-  color: var(--dark-color);
-  margin-bottom: var(--spacing-md);
+  padding-right: var(--space-4);
+  font-family: var(--font-headline);
+  font-weight: var(--weight-semibold);
+  color: var(--m3-on-surface);
+  margin-bottom: var(--space-4);
   
   @media (max-width: 768px) {
     text-align: left;
     padding-right: 0;
-    padding-left: var(--spacing-md);
+    padding-left: var(--space-4);
   }
 }
 
 .option {
   height: 180px;
-  border-radius: var(--border-radius-lg);
+  border-radius: var(--radius-xl);
   cursor: pointer;
   text-align: center;
-  margin-bottom: var(--spacing-md);
-  border: 2px solid #e0e0e0;
-  background-color: #fff;
-  box-shadow: var(--shadow);
+  margin-bottom: var(--space-4);
+  border: var(--ghost-border);
+  background-color: var(--m3-surface-container-lowest);
+  box-shadow: var(--shadow-sm);
   transition: all var(--transition-normal);
   position: relative;
   display: flex;
@@ -35,29 +36,27 @@
   
   // Enhanced hover state
   &:hover {
-    background-color: #f3f9ff;
-    border-color: var(--primary-color);
+    background-color: var(--m3-surface-container-low);
     box-shadow: var(--shadow-md);
     transform: translateY(-2px);
   }
   
-  // Active state styling
+  // Active/selected state — M3 selection pattern
   &.active {
-    background-color: var(--primary-color);
-    color: #fff;
-    border-color: var(--primary-dark);
-    box-shadow: var(--shadow-lg);
+    border: 2px solid var(--m3-primary);
+    background-color: rgba(0, 99, 135, 0.03);
+    box-shadow: 0 0 0 4px rgba(0, 99, 135, 0.05);
     transform: translateY(-2px);
     
     .panel-body {
-      color: #fff;
-      font-weight: var(--font-weight-semibold);
+      color: var(--m3-on-surface);
+      font-weight: var(--weight-semibold);
     }
   }
   
   // Focus state for accessibility
   &:focus {
-    outline: 3px solid var(--primary-color);
+    outline: 3px solid var(--m3-primary);
     outline-offset: 2px;
   }
   
@@ -67,22 +66,22 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    padding: var(--spacing-lg) var(--spacing-md);
-    font-size: 0.875rem;
-    line-height: 1.4;
-    font-weight: var(--font-weight-medium);
+    padding: var(--space-6) var(--space-4);
+    font-size: var(--text-body-md);
+    line-height: var(--leading-normal);
+    font-weight: var(--weight-medium);
     width: 90%;
     
-    // Enhanced typography for better readability
     h3, h4 {
-      margin-bottom: var(--spacing-sm);
+      margin-bottom: var(--space-2);
+      font-family: var(--font-headline);
       font-size: 1rem;
-      font-weight: var(--font-weight-semibold);
+      font-weight: var(--weight-semibold);
     }
     
     p {
-      margin-bottom: var(--spacing-xs);
-      font-size: 0.8rem;
+      margin-bottom: var(--space-1);
+      font-size: var(--text-body-sm);
       opacity: 0.9;
     }
   }
@@ -95,15 +94,14 @@
   transition: none;
   
   &:hover {
-    background-color: #fff;
-    color: var(--dark-color);
+    background-color: var(--m3-surface-container-lowest);
+    color: var(--m3-on-surface);
     transform: none;
-    box-shadow: var(--shadow);
-    border-color: #e0e0e0;
+    box-shadow: var(--shadow-sm);
   }
   
   &:focus {
-    outline: 2px solid var(--secondary-color);
+    outline: 2px solid var(--m3-outline);
   }
 }
 /*#endregion*/
@@ -112,11 +110,11 @@
 @media (max-width: 768px) {
   .option {
     height: 160px;
-    margin-bottom: var(--spacing-sm);
+    margin-bottom: var(--space-2);
     
     .panel-body {
-      padding: var(--spacing-md) var(--spacing-sm);
-      font-size: 0.8rem;
+      padding: var(--space-4) var(--space-2);
+      font-size: var(--text-body-sm);
       
       h3, h4 {
         font-size: 0.9rem;
@@ -134,12 +132,12 @@
     height: 140px;
     
     .panel-body {
-      padding: var(--spacing-sm);
+      padding: var(--space-2);
       font-size: 0.75rem;
       
       h3, h4 {
         font-size: 0.85rem;
-        margin-bottom: var(--spacing-xs);
+        margin-bottom: var(--space-1);
       }
       
       p {
@@ -164,8 +162,8 @@
       width: 20px;
       height: 20px;
       margin: -10px 0 0 -10px;
-      border: 2px solid var(--primary-color);
-      border-radius: 50%;
+      border: 2px solid var(--m3-primary);
+      border-radius: var(--radius-full);
       border-top-color: transparent;
       animation: spin 1s linear infinite;
     }
@@ -181,10 +179,9 @@
     opacity: 0.5;
     
     &:hover {
-      background-color: #fff;
-      border-color: #e0e0e0;
+      background-color: var(--m3-surface-container-lowest);
       transform: none;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
     }
   }
 }

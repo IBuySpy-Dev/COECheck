@@ -1,3 +1,4 @@
+//TODO: Move the roles to a centralized config file or environment variables for easier management and to avoid hardcoding values in the codebase. This will also allow for dynamic role management without code changes.
 // Role-based authorization middleware for API endpoints
 // Provides middleware functions to check user roles and permissions
 
@@ -40,20 +41,20 @@ function getUserRoles(req) {
  */
 function requireRoles(requiredRoles) {
     return function(req, res, next) {
-        console.log('🔐 Authorization: Checking roles for endpoint:', req.originalUrl);
+        console.log('Authorization: Checking roles for endpoint:', req.originalUrl);
         
         // Get user roles
         const userRoles = getUserRoles(req);
         
-        console.log('🔐 Authorization: User roles:', userRoles);
-        console.log('🔐 Authorization: Required roles:', requiredRoles);
+        console.log('Authorization: User roles:', userRoles);
+        console.log('Authorization: Required roles:', requiredRoles);
         
         // Check if user has any of the required roles
         if (hasAnyRole(userRoles, requiredRoles)) {
-            console.log('🔐 Authorization: Access granted');
+            console.log('Authorization: Access granted');
             return next();
         } else {
-            console.log('🔐 Authorization: Access denied - insufficient roles');
+            console.log('Authorization: Access denied - insufficient roles');
             return res.status(403).json({
                 error: 'Insufficient permissions',
                 message: 'User does not have the required role(s) to access this resource',

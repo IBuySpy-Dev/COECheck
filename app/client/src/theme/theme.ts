@@ -1,0 +1,140 @@
+import { createTheme } from '@mui/material/styles';
+
+// M3 Design tokens from _design-tokens.scss
+const tokens = {
+  colors: {
+    primary: '#006387',
+    onPrimary: '#ffffff',
+    primaryContainer: '#c4e7ff',
+    onPrimaryContainer: '#001e2c',
+    secondary: '#4d616c',
+    onSecondary: '#ffffff',
+    secondaryContainer: '#d0e6f3',
+    onSecondaryContainer: '#081e27',
+    tertiary: '#5d5b7d',
+    onTertiary: '#ffffff',
+    tertiaryContainer: '#e3dfff',
+    onTertiaryContainer: '#191836',
+    error: '#ba1a1a',
+    onError: '#ffffff',
+    errorContainer: '#ffdad6',
+    surface: '#f6fafe',
+    onSurface: '#171c1f',
+    surfaceVariant: '#dce3e9',
+    onSurfaceVariant: '#40484d',
+    outline: '#70787d',
+    outlineVariant: '#c0c8cd',
+    surfaceContainerLowest: '#ffffff',
+    surfaceContainerLow: '#f0f4f8',
+    surfaceContainer: '#eaeff2',
+    surfaceContainerHigh: '#e5e9ed',
+    surfaceContainerHighest: '#dfe3e7',
+  },
+  typography: {
+    fontFamily: "'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontFamilyBody: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  },
+  shape: {
+    borderRadiusSm: 8,
+    borderRadiusMd: 12,
+    borderRadiusLg: 16,
+    borderRadiusXl: 28,
+  },
+  shadows: {
+    sm: '0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06)',
+    md: '0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06)',
+    lg: '0 12px 32px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08)',
+  },
+  layout: {
+    navbarHeight: 60,
+    sidebarWidth: 280,
+    sidebarCollapsedWidth: 72,
+    bottomNavHeight: 64,
+  },
+} as const;
+
+const theme = createTheme({
+  palette: {
+    primary: {
+      main: tokens.colors.primary,
+      contrastText: tokens.colors.onPrimary,
+      light: tokens.colors.primaryContainer,
+      dark: '#004d6a',
+    },
+    secondary: {
+      main: tokens.colors.secondary,
+      contrastText: tokens.colors.onSecondary,
+      light: tokens.colors.secondaryContainer,
+    },
+    error: {
+      main: tokens.colors.error,
+      contrastText: tokens.colors.onError,
+      light: tokens.colors.errorContainer,
+    },
+    background: {
+      default: tokens.colors.surface,
+      paper: tokens.colors.surfaceContainerLowest,
+    },
+    text: {
+      primary: tokens.colors.onSurface,
+      secondary: tokens.colors.onSurfaceVariant,
+    },
+    divider: tokens.colors.outlineVariant,
+  },
+  typography: {
+    fontFamily: tokens.typography.fontFamily,
+    h1: { fontFamily: tokens.typography.fontFamily, fontWeight: 700 },
+    h2: { fontFamily: tokens.typography.fontFamily, fontWeight: 700 },
+    h3: { fontFamily: tokens.typography.fontFamily, fontWeight: 600 },
+    h4: { fontFamily: tokens.typography.fontFamily, fontWeight: 600 },
+    h5: { fontFamily: tokens.typography.fontFamily, fontWeight: 600 },
+    h6: { fontFamily: tokens.typography.fontFamily, fontWeight: 600 },
+    body1: { fontFamily: tokens.typography.fontFamilyBody },
+    body2: { fontFamily: tokens.typography.fontFamilyBody },
+    button: { fontFamily: tokens.typography.fontFamily, fontWeight: 600, textTransform: 'none' as const },
+  },
+  shape: {
+    borderRadius: tokens.shape.borderRadiusMd,
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: tokens.shape.borderRadiusXl,
+          padding: '10px 24px',
+          fontWeight: 600,
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: tokens.shape.borderRadiusLg,
+          boxShadow: tokens.shadows.sm,
+        },
+      },
+    },
+    MuiAppBar: {
+      styleOverrides: {
+        root: {
+          height: tokens.layout.navbarHeight,
+          backgroundColor: 'rgba(247, 249, 255, 0.85)',
+          backdropFilter: 'blur(24px)',
+          boxShadow: tokens.shadows.sm,
+        },
+      },
+    },
+    MuiDrawer: {
+      styleOverrides: {
+        paper: {
+          width: tokens.layout.sidebarWidth,
+          borderRight: 'none',
+          boxShadow: tokens.shadows.md,
+        },
+      },
+    },
+  },
+});
+
+export { tokens };
+export default theme;

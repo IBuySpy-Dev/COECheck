@@ -653,3 +653,13 @@ public/msal-*.html
 public/debug-*.html
 public/get-token.html
 public/js/debug-*.js
+
+# Design reference files (untracked, local only)
+NewUI/
+stitch.zip
+COECheck-UI-Design-Prompt.md
+
+# Generated audit/report artifacts
+app/config/assessment-development-toolkit/temp-audit-output.txt
+app/config/assessment-development-toolkit/audit-results-*.json
+app/config/assessment-development-toolkit/AUDIT-REPORT.md

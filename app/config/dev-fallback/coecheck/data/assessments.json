@@ -4573,5 +4573,821 @@
       "partner_collaboration": 0
     },
     "id": "8367eedf-9310-4428-85d8-ce7ca134af8e"
+  },
+  {
+    "assessment": {
+      "azure_infrastructure_hybrid_cloud": {
+        "value": 200,
+        "description": "I can design basic Azure infrastructure solutions and implement simple hybrid connectivity scenarios",
+        "suggestedActions": [
+          "Deploy Azure landing zones using Microsoft recommendations",
+          "Set up Azure Arc for basic hybrid resource management",
+          "Plan and execute simple VM migration scenarios"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/",
+          "https://learn.microsoft.com/azure/migrate/migrate-overview",
+          "https://learn.microsoft.com/azure/azure-vmware/quickstart-create-vmware-solution"
+        ]
+      },
+      "azure_consumed_revenue": {
+        "value": 300,
+        "description": "I can conduct comprehensive cost reviews with customers and identify strategic infrastructure opportunities that increase Azure consumption",
+        "suggestedActions": [
+          "Lead customer cost optimization workshops and monthly reviews",
+          "Identify and scope disaster recovery and backup projects for Azure",
+          "Develop business cases for infrastructure modernization initiatives"
+        ],
+        "resources": [
+          "https://azure.microsoft.com/resources/videos/migrate-on-premises-to-azure/",
+          "https://learn.microsoft.com/azure/site-recovery/",
+          "https://azure.microsoft.com/solutions/backup-and-disaster-recovery/"
+        ]
+      },
+      "azure_marketplace_partner_solutions": {
+        "value": 200,
+        "description": "I can deploy marketplace infrastructure solutions and integrate them with Azure services",
+        "suggestedActions": [
+          "Deploy network security appliances from marketplace",
+          "Configure backup and disaster recovery solutions from ISV partners",
+          "Integrate third-party monitoring and management tools"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/azure/virtual-machines/workloads/fw-deployment-guide",
+          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps?filters=networking",
+          "https://docs.microsoft.com/azure/marketplace/"
+        ]
+      },
+      "infrastructure_automation_ai_ops": {
+        "value": 400,
+        "description": "I lead enterprise automation initiatives and establish AI Ops practices that transform infrastructure operations at scale",
+        "suggestedActions": [
+          "Architect enterprise-scale infrastructure automation platforms",
+          "Lead AI Ops transformation initiatives for large organizations",
+          "Establish infrastructure automation best practices and governance frameworks"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/azure/architecture/framework/devops/overview",
+          "https://azure.microsoft.com/solutions/intelligent-operations/",
+          "https://techcommunity.microsoft.com/category/azure-devops"
+        ]
+      },
+      "sales_skills": {
+        "value": 200,
+        "description": "I can present infrastructure ROI analysis and handle basic objections about cloud migration costs and complexity",
+        "suggestedActions": [
+          "Develop infrastructure business value calculators and ROI models",
+          "Practice handling common migration and cost objections",
+          "Create compelling infrastructure transformation case studies"
+        ],
+        "resources": [
+          "https://www.microsoft.com/en-us/azure/azure-cost-management/calculator",
+          "https://azure.microsoft.com/resources/",
+          "https://customers.microsoft.com/"
+        ]
+      },
+      "business_acumen": {
+        "value": 300,
+        "description": "I can facilitate business-IT alignment sessions and create infrastructure roadmaps that support strategic business objectives",
+        "suggestedActions": [
+          "Lead business-IT alignment workshops for infrastructure planning",
+          "Create strategic infrastructure roadmaps tied to business KPIs",
+          "Facilitate quarterly business reviews with infrastructure focus"
+        ],
+        "resources": [
+          "https://www.microsoft.com/en-us/azure/azure-cost-management/calculator",
+          "https://azure.microsoft.com/solutions/",
+          "https://docs.microsoft.com/azure/architecture/"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "infraeskills",
+      "title": "Infrastructure SE Skills Assessment",
+      "description": "Assessment of Infrastructure Solutions Engineer skills in cloud architecture, security, and enterprise solutions",
+      "schema": "infraeskills/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2025-08-08T06:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "azure_infrastructure",
+          "title": "Azure Infrastructure",
+          "description": "Core Azure infrastructure services and architecture"
+        },
+        {
+          "key": "security_compliance",
+          "title": "Security & Compliance",
+          "description": "Azure security services and compliance frameworks"
+        },
+        {
+          "key": "networking_hybrid",
+          "title": "Networking & Hybrid",
+          "description": "Azure networking and hybrid cloud solutions"
+        },
+        {
+          "key": "customer_engagement",
+          "title": "Customer Engagement",
+          "description": "Architecture design and customer engagement skills"
+        }
+      ]
+    },
+    "assessmentTypeId": "infraeskills",
+    "assessmentTitle": "Infrastructure SE Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2025-09-22T14:42:42.880Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "azure_infrastructure_hybrid_cloud": 0,
+      "azure_consumed_revenue": 0,
+      "azure_marketplace_partner_solutions": 0,
+      "infrastructure_automation_ai_ops": 0,
+      "sales_skills": 0,
+      "business_acumen": 0
+    },
+    "id": "94f6ea27-ae67-425c-abb7-c4003d90bb4a"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 100,
+        "description": "I have never used Git or GitHub",
+        "suggestedActions": [
+          "Complete GitHub Skills Git Handbook",
+          "Take Introduction to GitHub course",
+          "Practice basic Git commands locally"
+        ],
+        "resources": [
+          "https://skills.github.com/",
+          "https://docs.github.com/en/get-started",
+          "https://git-scm.com/book"
+        ]
+      },
+      "cicd_pipelines": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "azure_developer_platform": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "devops_practices": {
+        "value": 200,
+        "description": "I have completed training on DevOps concepts and can implement basic infrastructure as code and monitoring solutions",
+        "suggestedActions": [
+          "Implement Terraform or ARM templates for infrastructure",
+          "Set up application monitoring and alerting",
+          "Practice incident response and post-mortem processes"
+        ],
+        "resources": [
+          "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs",
+          "https://docs.microsoft.com/en-us/azure/azure-resource-manager/templates/",
+          "https://docs.microsoft.com/en-us/azure/azure-monitor/"
+        ]
+      },
+      "ai_integration": {
+        "value": 300,
+        "description": "I have built and deployed AI-powered applications using GitHub Copilot, Azure AI services, and have implemented ML workflows in production",
+        "suggestedActions": [
+          "Design comprehensive AI application architectures",
+          "Implement MLOps practices and model governance",
+          "Lead AI adoption initiatives in development teams"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/azure/machine-learning/concept-ml-pipelines",
+          "https://docs.microsoft.com/en-us/azure/architecture/data-guide/big-data/ml-at-scale",
+          "https://mlops.community/"
+        ]
+      },
+      "security_compliance": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "marketplace_ecosystem": {
+        "value": 300,
+        "description": "I have built and deployed custom marketplace solutions, including GitHub Actions, Apps, or Azure Marketplace offerings",
+        "suggestedActions": [
+          "Publish solutions to GitHub or Azure Marketplace",
+          "Build comprehensive integration platforms",
+          "Design ecosystem strategies for organizations"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/publishing-actions-in-github-marketplace",
+          "https://docs.microsoft.com/en-us/azure/marketplace/publisher-guide-by-offer-type",
+          "https://docs.microsoft.com/en-us/partner-center/"
+        ]
+      },
+      "customer_engagement": {
+        "value": 200,
+        "description": "I have completed training on customer engagement and can conduct basic technical demonstrations and discovery conversations",
+        "suggestedActions": [
+          "Lead customer workshops and technical sessions",
+          "Develop customer-specific solution proposals",
+          "Build technical demonstration environments"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/learn/paths/solution-architecture/",
+          "https://github.com/solutions",
+          "https://docs.microsoft.com/en-us/azure/architecture/browse/"
+        ]
+      },
+      "solution_selling": {
+        "name": {},
+        "description": {},
+        "level_100": {},
+        "level_200": {},
+        "level_300": {},
+        "level_400": {}
+      },
+      "business_development": {
+        "value": 300,
+        "description": "I have successfully developed business partnerships, launched joint solutions, and driven ecosystem growth initiatives",
+        "suggestedActions": [
+          "Design comprehensive ecosystem strategies",
+          "Lead strategic partnership negotiations",
+          "Develop market expansion and growth plans"
+        ],
+        "resources": [
+          "https://docs.microsoft.com/en-us/learn/paths/strategic-alliances/",
+          "https://partner.microsoft.com/en-us/partnership/strategic-alliances",
+          "https://github.com/enterprise/partnerships"
+        ]
+      },
+      "partner_collaboration": {
+        "value": 200,
+        "description": "I have completed training on partner collaboration and can work effectively with partners on joint customer engagements",
+        "suggestedActions": [
+          "Lead joint solution development with partners",
+          "Develop partner enablement and training programs",
+          "Build co-selling and go-to-market strategies"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-us/solutions/",
+          "https://docs.microsoft.com/en-us/learn/paths/co-selling/",
+          "https://github.com/marketplace"
+        ]
+      }
+    },
+    "assessmentType": {
+      "id": "ghskills",
+      "title": "GitHub Skills Assessment",
+      "description": "Assessment of GitHub skills and development practices",
+      "schema": "ghskills/schemas/schema.json",
+      "isDefault": true,
+      "isActive": true,
+      "created": "2024-01-16T14:30:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "git_fundamentals",
+          "title": "Git Fundamentals",
+          "description": "Basic Git operations and version control concepts"
+        },
+        {
+          "key": "github_features",
+          "title": "GitHub Features",
+          "description": "GitHub-specific features and collaboration tools"
+        },
+        {
+          "key": "advanced_workflows",
+          "title": "Advanced Workflows",
+          "description": "Complex Git workflows and enterprise practices"
+        }
+      ],
+      "updated": "2025-08-08T04:29:31.255Z"
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "GitHub Skills Assessment",
+    "version": 1,
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2025-09-30T18:44:23.587Z",
+    "deleted": false,
+    "score": {
+      "overall": 0,
+      "github_version_control": 0,
+      "cicd_pipelines": 0,
+      "azure_developer_platform": 0,
+      "devops_practices": 0,
+      "ai_integration": 0,
+      "security_compliance": 0,
+      "marketplace_ecosystem": 0,
+      "customer_engagement": 0,
+      "solution_selling": 0,
+      "business_development": 0,
+      "partner_collaboration": 0
+    },
+    "id": "bf0cd1c9-9cf3-49f9-818a-75e52a079e3a"
+  },
+  {
+    "assessment": {
+      "readiness": {
+        "organizational_support": {
+          "value": 3,
+          "title": "COE exists as a formally-defined group with roles and responsibilities",
+          "suggested": [
+            {
+              "title": "Educate organization on the role of the COE."
+            },
+            {
+              "title": "Schedule hackathons and other training events to scale Azure knowledge."
+            },
+            {
+              "title": "Create or continue to build portfolio of Azure IP (code samples, reference architecture, case studies, etc.)"
+            },
+            {
+              "title": "Consider expanding COE to pre-sales and marketing roles."
+            }
+          ],
+          "resources": [
+            {
+              "title": "Read Practice Building Through a COE-BUILDING A COE: THE WHAT, WHY & HOW",
+              "url": "https://microsoft.sharepoint.com/teams/TR22SDFWorkshop/_layouts/15/guestaccess.aspx?guestaccesstoken=REDACTED-GUEST-TOKEN&docid=REDACTED-DOC-ID"
+            },
+            {
+              "title": "How to Build More Impactful Centers of Excellence",
+              "url": "http://www.industryweek.com/operations/how-build-more-impactful-centers-excellence"
+            },
+            {
+              "title": "Centers of Excellence Revisited",
+              "url": "https://agileelements.wordpress.com/2014/04/01/centers-of-excellence-revisited/"
+            },
+            {
+              "title": "Run a Good Workshop",
+              "url": "http://scottberkun.com/2013/run-a-good-workshop/"
+            },
+            {
+              "title": "Hackathon Guide",
+              "url": "https://hackathon.guide/"
+            }
+          ]
+        },
+        "training": {
+          "value": 1,
+          "title": "Individuals are responsible for their own learning resources",
+          "suggested": [
+            {
+              "title": "Familiarize yourself with Azure training resources available for free through Microsoft."
+            },
+            {
+              "title": "Identify the most senior Azure technical resources and recruit them to hold brownbag and other training sessions."
+            },
+            {
+              "title": "Identify recent Azure projects and harvest them for training material (reference architecture, code samples, etc.)"
+            },
+            {
+              "title": "Create a basic central location for sharing Azure training material (OneNote notebook, etc.)"
+            },
+            {
+              "title": "Start integrating with learning management system."
+            }
+          ],
+          "resources": [
+            {
+              "title": "Microsoft Virtual Academy Self-Paced Azure Training",
+              "url": "https://mva.microsoft.com/training-topics/cloud-app-development"
+            },
+            {
+              "title": "edX Azure Resources",
+              "url": "https://www.edx.org/course?search_query=Azure"
+            },
+            {
+              "title": "Azure on Channel 9",
+              "url": "https://channel9.msdn.com/Azure"
+            },
+            {
+              "title": "Microsoft Partner Network (MPN) YouTube Channel",
+              "url": "https://www.youtube.com/channel/UCcnIa5hfAKZxGxOhR5UTSDw"
+            },
+            {
+              "title": "Microsoft Partner Learning Paths",
+              "url": "https://mspartnerlp.mspartner.microsoft.com/LearningPath"
+            },
+            {
+              "title": "Run a Good Workshop",
+              "url": "http://scottberkun.com/2013/run-a-good-workshop/"
+            },
+            {
+              "title": "Hackathon Guide",
+              "url": "https://hackathon.guide/"
+            }
+          ]
+        },
+        "certification": {
+          "value": 4,
+          "title": "Architect roles are mandated to achieve MCSD: Azure Solutions Architect; delivery roles are mandated to achieve Microsoft Specialist for their discipline",
+          "suggested": [
+            {
+              "title": "Continue to build and share central repository of certification resources."
+            },
+            {
+              "title": "Actively encourage those that have achieved MCSA to pursue MCSD."
+            },
+            {
+              "title": "Encourage healthy competition between groups to drive certification."
+            },
+            {
+              "title": "Begin including MCSA/MCSD certification in job postings."
+            },
+            {
+              "title": "Work with marketing to drive public awareness of field certification."
+            },
+            {
+              "title": "Begin looking into other Microsoft certification programs (Linux on Azure, Office 365, etc.) to continue to build knowledge/practice."
+            }
+          ],
+          "resources": [
+            {
+              "title": "Azure Certifications",
+              "url": "https://www.microsoft.com/en-us/learning/azure-certification.aspx"
+            },
+            {
+              "title": "Azure Certification Resources on Yammer",
+              "url": "https://www.yammer.com/msuspartner/#/threads/inGroup?type=in_group&feedId=4337205"
+            },
+            {
+              "title": "How Gamification Drives Business Objectives",
+              "url": "http://www.cio.com/article/2376149/collaboration-software/how-gamification-drives-business-objectives.html"
+            },
+            {
+              "title": "Linux on Azure Certification",
+              "url": "https://www.microsoft.com/en-us/learning/mcsa-linux-azure-certification.aspx"
+            },
+            {
+              "title": "Office 365 Certifications",
+              "url": "https://www.microsoft.com/en-us/learning/office365-certification.aspx"
+            },
+            {
+              "title": "Hire a Certified Professional",
+              "url": "https://www.microsoft.com/en-us/learning/hire-a-certified-professional.aspx"
+            },
+            {
+              "title": "What is Continuous Improvement?",
+              "url": "http://leankit.com/learn/kanban/continuous-improvement/"
+            }
+          ]
+        },
+        "feedback": {
+          "value": 3,
+          "title": "Individuals provide feedback via UserVoice, COE participates in SDRs",
+          "suggested": [
+            {
+              "title": "Continue to evolve feedback sharing channels and processes."
+            },
+            {
+              "title": "Request access to the Azure Advisors private Yammer network."
+            }
+          ],
+          "resources": [
+            {
+              "title": "Azure Feedback Portal",
+              "url": "https://feedback.azure.com/forums/34192--general-feedback"
+            },
+            {
+              "title": "Microsoft Answers Community",
+              "url": "http://answers.microsoft.com/"
+            },
+            {
+              "title": "Azure Advisors Private Yammer Network",
+              "url": "http://aka.ms/azureadvisors"
+            }
+          ]
+        },
+        "roadmap": {
+          "value": 2,
+          "title": "COE monitors Microsoft roadmap, ensures business unit plans align with Microsoft",
+          "suggested": [
+            {
+              "title": "Have regular meetings with Microsoft teams (COE, partner, account, etc.) to review Azure roadmap and updates."
+            },
+            {
+              "title": "Regularly update offers and solutions against the Azure roadmap."
+            },
+            {
+              "title": "Regularly update automation assets, best practices and reference architectures against the Azure roadmap."
+            },
+            {
+              "title": "Work with the Microsoft COE and your CSA to obtain access to internal NDA roadmaps."
+            },
+            {
+              "title": "Request access to the Azure Advisors private Yammer group."
+            },
+            {
+              "title": "Communicate with Microsoft product groups through the Microsoft COE and your CSA to get information on upcoming features and services."
+            }
+          ],
+          "resources": [
+            {
+              "title": "Azure Roadmap",
+              "url": "https://www.microsoft.com/en-us/server-cloud/roadmap/"
+            },
+            {
+              "title": "Azure Blog",
+              "url": "https://azure.microsoft.com/en-us/blog"
+            },
+            {
+              "title": "Azure Advisors Private Yammer Network",
+              "url": "http://aka.ms/azureadvisors"
+            }
+          ]
+        }
+      },
+      "delivery": {
+        "best_practices": {
+          "value": 2,
+          "title": "Community contributes to centralized best practices repository",
+          "suggested": [
+            {
+              "title": "Organize best practices using categories, tagging, search, etc."
+            },
+            {
+              "title": "Establish a regular candence for reviewing, updating and sunsetting best practices."
+            },
+            {
+              "title": "Regularly review Azure roadmap and update best practices accordingly."
+            },
+            {
+              "title": "As appropriate, incentivize contributions of best practices through career growth, small bonsues and other rewards."
+            }
+          ],
+          "resources": [
+            {
+              "title": "Cloud Design Patterns",
+              "url": "https://msdn.microsoft.com/en-us/library/dn568099.aspx"
+            },
+            {
+              "title": "Azure Web Development Best Practices",
+              "url": "http://www.asp.net/aspnet/overview/developing-apps-with-windows-azure/building-real-world-cloud-apps-with-windows-azure/web-development-best-practices"
+            },
+            {
+              "title": "Best Practices for Developing ARM Templates",
+              "url": "https://azure.microsoft.com/en-us/documentation/articles/best-practices-resource-manager-design-templates/"
+            },
+            {
+              "title": "Azure Roadmap",
+              "url": "https://www.microsoft.com/en-us/server-cloud/roadmap/"
+            }
+          ]
+        },
+        "reference_architectures": {
+          "value": 3,
+          "title": "COE enhances reference architectures based on forthcoming service capabilities",
+          "suggested": [
+            {
+              "title": "Continue to build reference architecture repository through research and regular communication with field teams."
+            },
+            {
+              "title": "Update existing automation assets (scripts, ARM templates, etc.) to reflect reference architecture."
+            },
+            {
+              "title": "Create a virtual team within the COE dedicated to managing reference architecture."
+            },
+            {
+              "title": "Encourage field teams to use the reference architecture repository as part of their project reviews."
+            },
+            {
+              "title": "Work with the Microsoft COE and your CSA to build reference architecture based on your key solution areas and upcoming Azure features and services."
+            }
+          ],
+          "resources": [
+            {
+              "title": "Azure Quickstart Templates",
+              "url": "https://azure.microsoft.com/en-us/documentation/templates/"
+            },
+            {
+              "title": "Application Architecture on Microsoft Azure",
+              "url": "https://azure.microsoft.com/en-us/documentation/articles/architecture-overview/"
+            },
+            {
+              "title": "Microsoft Azure Architecture Guides",
+              "url": "https://www.microsoft.com/en-us/download/details.aspx?id=35764"
+            },
+            {
+              "title": "Cloud Design Patterns",
+              "url": "https://msdn.microsoft.com/en-us/library/dn568099.aspx"
+            },
+            {
+              "title": "Azure Roadmap",
+              "url": "https://www.microsoft.com/en-us/server-cloud/roadmap/"
+            }
+          ]
+        },
+        "automation": {},
+        "architecture_review": {
+          "value": 3,
+          "title": "Architecture reviews are mandatory and are revisited throughout the project",
+          "suggested": [
+            {
+              "title": "Schedule brownbags and workshops with field teams using actual project IP to continue to build architecture review skills."
+            },
+            {
+              "title": "When possible, participate in field architecture reviews to observe and suggest improvements."
+            },
+            {
+              "title": "Build and actively share an architecture review \"playbook\" to be used as a guide by field teams."
+            }
+          ],
+          "resources": [
+            {
+              "title": "Cloud Design Patterns",
+              "url": "https://msdn.microsoft.com/en-us/library/dn568099.aspx"
+            },
+            {
+              "title": "Security Development Lifecycle",
+              "url": "https://www.microsoft.com/en-us/sdl/default.aspx"
+            },
+            {
+              "title": "Guidelines for Design and Code Reviews",
+              "url": "https://msdn.microsoft.com/en-us/library/ms182019(v=vs.100).aspx"
+            },
+            {
+              "title": "MSPNP Azure Architecture Guidance",
+              "url": "https://github.com/mspnp/azure-guidance"
+            },
+            {
+              "title": "Software Estimation: Demystifying the Black Art",
+              "url": "http://www.amazon.com/Software-Estimation-Demystifying-Developer-Practices/dp/0735605351"
+            },
+            {
+              "title": "Run a Good Workshop",
+              "url": "http://scottberkun.com/2013/run-a-good-workshop/"
+            }
+          ]
+        },
+        "support": {
+          "value": 2,
+          "title": "Escalation process exists but is not consistently followed",
+          "suggested": [
+            {
+              "title": "Formalize and ensure that the escalation process is easily discoverable."
+            },
+            {
+              "title": "Create a central, searchable and easily discoverable support repository (Sharepoint site, wiki, etc.)"
+            },
+            {
+              "title": "Create an internal community site (Yammer, etc.) where field teams can ask and answer support questions."
+            },
+            {
+              "title": "Appropriately enforce the escalation process and encourage field teams to first refer to support sites/tools before escalating."
+            }
+          ],
+          "resources": [
+            {
+              "title": "How Fastly Builds Support",
+              "url": "https://www.fastly.com/blog/how-fastly-builds-support-part-3"
+            },
+            {
+              "title": "Deploying a Successful Enterprise Social Network",
+              "url": "https://blogs.office.com/2012/06/04/deploying-a-successful-enterprise-social-network-best-practices-from-the-field/"
+            },
+            {
+              "title": "10 Best Practices to Improve Customer Support",
+              "url": "https://www.desk.com/success-center/customer-support-best-practices"
+            },
+            {
+              "title": "13 Ways to Develop Your Company's Help Desk Best Practices",
+              "url": "http://www.business.com/customer-service/13-ways-to-develop-your-companys-help-desk-best-practices/"
+            }
+          ]
+        }
+      },
+      "business development": {
+        "technical_presales": {},
+        "wins": {
+          "value": 3,
+          "title": "Wins are documented in a centralized repository and easily discoverable through search and tagging",
+          "suggested": [
+            {
+              "title": "Actively encourage teams to document and submit wins for review and publishing."
+            },
+            {
+              "title": "Create a virtual team within the COE dedicated to managing and promoting wins throughout the organization."
+            },
+            {
+              "title": "Work with marketing to group wins that target common technologies and verticals into \"campaigns\" that showcase solution value and team experience."
+            },
+            {
+              "title": "Continue to regularly update best practices and reference architecture repository based on experiences from wins."
+            },
+            {
+              "title": "Foster an environment where marquee wins are celebrated and common knowledge of wins is part of the group DNA."
+            }
+          ],
+          "resources": [
+            {
+              "title": "Partner University: Business School",
+              "url": "https://mspartner.microsoft.com/en/us/Pages/Training/Business-school.aspx"
+            },
+            {
+              "title": "Harnessing \"Marquee Customers\"",
+              "url": "http://www.bloomberg.com/bw/stories/2006-11-06/harnessing-marquee-customers-businessweek-business-news-stock-market-and-financial-advice"
+            }
+          ]
+        },
+        "solution_areas": {},
+        "lighthouse_wins": {},
+        "feedback": {
+          "value": 2,
+          "title": "Missed opportunities are captured in sales pipeline reporting",
+          "suggested": [
+            {
+              "title": "Encourage sales teams to actively elicit and capture customer objections."
+            },
+            {
+              "title": "Collaborate closely with sales teams to understand customer objections."
+            },
+            {
+              "title": "Encourage sales teams to provide information on losses and customer objections via an e-mail alias."
+            },
+            {
+              "title": "Organize customer objections in a basic, searchable repository (Excel spreadsheet, etc.)"
+            },
+            {
+              "title": "Analyze customer objections to identify top areas for improvement."
+            }
+          ],
+          "resources": [
+            {
+              "title": "How to set up a Sales Tracking Process",
+              "url": "http://www.inc.com/guides/small-business-sales-tracking.html"
+            },
+            {
+              "title": "Partner University: Business School",
+              "url": "https://mspartner.microsoft.com/en/us/Pages/Training/Business-school.aspx"
+            },
+            {
+              "title": "Turn Objections into Sales Opportunities",
+              "url": "http://www.entrepreneur.com/article/76434"
+            }
+          ]
+        }
+      }
+    },
+    "assessmentType": {
+      "id": "coecheck",
+      "title": "COE Readiness Assessment",
+      "description": "Comprehensive assessment of Center of Excellence readiness across organizational, technical, and business development dimensions",
+      "schema": "coecheck/schemas/schema.json",
+      "isDefault": false,
+      "isActive": true,
+      "created": "2024-01-15T10:00:00Z",
+      "creator": "admin@test.com",
+      "sections": [
+        {
+          "key": "readiness",
+          "title": "Readiness",
+          "description": "Activities that support ongoing technical readiness across the organization"
+        },
+        {
+          "key": "delivery",
+          "title": "Delivery",
+          "description": "Activities that enhance delivery capability through reusable IP and processes"
+        },
+        {
+          "key": "business development",
+          "title": "Business Development",
+          "description": "Activities that strengthen business development capabilities"
+        }
+      ]
+    },
+    "assessmentTypeId": "coecheck",
+    "assessmentTitle": "COE Readiness Assessment",
+    "version": 1,
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-03-20T23:07:26.184Z",
+    "deleted": false,
+    "score": {
+      "overall": 2.55,
+      "readiness": 2.6,
+      "delivery": 2.5,
+      "business development": 2.5
+    },
+    "id": "61309e01-b7b9-44b2-840c-19c5bd0cf504"
   }
 ]

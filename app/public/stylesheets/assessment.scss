@@ -1,74 +1,81 @@
 /*#region Assessment */
 .group-selection {
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5);
 }
 
 .section-heading {
-    color: #323130;
-    font-weight: 600;
-    margin-bottom: 25px;
-    margin-top: 40px;
-    border-bottom: 2px solid #0078d7;
-    padding-bottom: 10px;
+    font-family: var(--font-headline);
+    font-weight: var(--weight-extrabold);
+    letter-spacing: var(--tracking-tighter);
+    color: var(--m3-on-surface);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: var(--space-6);
+    margin-top: var(--space-10);
+    padding-bottom: var(--space-3);
+    border-bottom: none;
 }
 
 .container-fluid {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 20px;
+    padding: var(--space-5);
 }
 
 /* Allow certain assessment pages to use a wider max width on very large screens */
 @media (min-width: 1500px) {
     .container-fluid.assessment-wide {
-        max-width: 1680px; /* expanded from 1400px */
+        max-width: 1680px;
     }
 }
 
 /* Header styling for the assessment grid columns */
 .col-sm-2 h3 {
     text-align: center;
-    color: #0078d7;
-    font-weight: 600;
-    font-size: 20px;
-    margin-bottom: 20px;
-    padding: 10px 5px;
-    background-color: #f8f9fa;
-    border-radius: 6px;
-    border: 1px solid #e9ecef;
+    color: var(--m3-primary);
+    font-family: var(--font-headline);
+    font-weight: var(--weight-bold);
+    font-size: 1.125rem;
+    margin-bottom: var(--space-5);
+    padding: var(--space-3) var(--space-2);
+    background-color: transparent;
+    border-radius: var(--radius-lg);
+    border: none;
 }
 
 /* Add spacing between assessment rows */
 .row[ng-repeat] {
-    margin-bottom: 25px;
+    margin-bottom: var(--space-6);
 }
 
 /* Improve the option heading alignment and spacing */
 .option-heading h3 {
-    margin-top: 15px;
-    font-size: 18px;
-    line-height: 1.3;
+    margin-top: var(--space-4);
+    font-family: var(--font-headline);
+    font-weight: var(--weight-semibold);
+    font-size: 1.125rem;
+    line-height: var(--leading-tight);
+    color: var(--m3-on-surface);
 }
 
 /* Add responsive spacing */
 @media (max-width: 768px) {
     .container-fluid {
-        padding: 15px;
+        padding: var(--space-4);
     }
     
     .option {
         height: 160px;
-        margin-bottom: 10px;
+        margin-bottom: var(--space-3);
     }
     
     .section-heading {
-        font-size: 24px;
-        margin-top: 30px;
+        font-size: 1.375rem;
+        margin-top: var(--space-8);
     }
     
     .col-sm-10.col-sm-offset-2 .row h3 {
-        font-size: 16px;
-        padding: 8px;
+        font-size: 1rem;
+        padding: var(--space-2);
     }
     
     /* Assessment Grid Responsive Fixes */
@@ -80,19 +87,19 @@
         }
         
         .col-sm-2 {
-            padding-left: 5px;
-            padding-right: 5px;
-            margin-bottom: 15px;
+            padding-left: var(--space-1);
+            padding-right: var(--space-1);
+            margin-bottom: var(--space-4);
         }
         
         /* Stack the grid vertically on mobile */
         .option-heading {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5);
             
             h3, h4 {
-                font-size: 18px;
-                margin-bottom: 10px;
+                font-size: 1.125rem;
+                margin-bottom: var(--space-3);
             }
         }
         
@@ -101,25 +108,25 @@
             width: 100%;
             float: none;
             display: block;
-            margin-bottom: 10px;
+            margin-bottom: var(--space-3);
         }
         
         .panel.option {
-            margin-bottom: 10px;
+            margin-bottom: var(--space-3);
             
             .panel-body {
-                padding: 15px 10px;
+                padding: var(--space-4) var(--space-3);
                 text-align: center;
             }
             
             .option-title {
-                font-size: 16px;
+                font-size: 1rem;
                 display: block;
-                margin-bottom: 5px;
+                margin-bottom: var(--space-1);
             }
             
             small {
-                font-size: 14px;
+                font-size: 0.875rem;
             }
         }
     }
@@ -127,32 +134,32 @@
     /* Level headers on mobile */
     .github-skills-assessment {
         .row:first-child {
-            display: none; /* Hide level headers on mobile */
+            display: none;
         }
         
         /* Add level labels to each option on mobile */
         .col-sm-2:nth-child(2) .panel-body::before {
             content: "Level 100: ";
-            font-weight: bold;
-            color: #0078d7;
+            font-weight: var(--weight-bold);
+            color: var(--m3-primary);
         }
         
         .col-sm-2:nth-child(3) .panel-body::before {
             content: "Level 200: ";
-            font-weight: bold;
-            color: #0078d7;
+            font-weight: var(--weight-bold);
+            color: var(--m3-primary);
         }
         
         .col-sm-2:nth-child(4) .panel-body::before {
             content: "Level 300: ";
-            font-weight: bold;
-            color: #0078d7;
+            font-weight: var(--weight-bold);
+            color: var(--m3-primary);
         }
         
         .col-sm-2:nth-child(5) .panel-body::before {
             content: "Level 400: ";
-            font-weight: bold;
-            color: #0078d7;
+            font-weight: var(--weight-bold);
+            color: var(--m3-primary);
         }
     }
 }
@@ -162,24 +169,24 @@
     .github-skills-assessment,
     .coe-assessment {
         .col-sm-2 {
-            padding-left: 8px;
-            padding-right: 8px;
+            padding-left: var(--space-2);
+            padding-right: var(--space-2);
         }
         
         .panel.option {
             .panel-body {
-                padding: 12px 8px;
-                font-size: 15px;
+                padding: var(--space-3) var(--space-2);
+                font-size: 0.9375rem;
             }
             
             .option-title {
-                font-size: 15px;
+                font-size: 0.9375rem;
             }
         }
         
         .col-sm-2 h3 {
-            font-size: 16px;
-            padding: 8px 4px;
+            font-size: 1rem;
+            padding: var(--space-2) var(--space-1);
         }
     }
 }
@@ -189,14 +196,14 @@
     .github-skills-assessment,
     .coe-assessment {
         .col-sm-2 {
-            padding-left: 10px;
-            padding-right: 10px;
+            padding-left: var(--space-3);
+            padding-right: var(--space-3);
         }
         
         .panel.option {
             .panel-body {
-                padding: 15px 10px;
-                font-size: 14px;
+                padding: var(--space-4) var(--space-3);
+                font-size: 0.875rem;
             }
         }
     }
@@ -204,35 +211,36 @@
 
 /* Improve readability of instructions */
 .container-fluid h2 {
-    color: #323130;
-    font-size: 22px;
-    line-height: 1.4;
-    margin-bottom: 20px;
+    color: var(--m3-on-surface);
+    font-family: var(--font-headline);
+    font-weight: var(--weight-semibold);
+    font-size: 1.375rem;
+    line-height: var(--leading-normal);
+    margin-bottom: var(--space-5);
 }
 
 .container-fluid ul {
-    margin-bottom: 30px;
+    margin-bottom: var(--space-8);
 }
 
 .container-fluid ul li {
-    margin-bottom: 8px;
-    line-height: 1.5;
+    margin-bottom: var(--space-2);
+    line-height: var(--leading-normal);
 }
 
 /* Assessment Grid Improvements */
-/* TODO: Make larger to accommodate text */
 .assessment-grid-row {
     align-items: stretch;
 }
 
 .level-indicator {
-    background-color: #0078d7;
-    color: white;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 8px;
+    background-color: var(--m3-primary);
+    color: var(--m3-on-primary);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    font-size: var(--text-label-md);
+    font-weight: var(--weight-bold);
+    margin-bottom: var(--space-2);
     display: inline-block;
 }
 
@@ -261,13 +269,13 @@
 @media (max-width: 768px) {
     /* Assessment Review Page Layout */
     .container-fluid {
-        padding: 10px;
+        padding: var(--space-3);
     }
     
     /* Page title */
     h1 {
-        font-size: 24px;
-        margin-bottom: 20px;
+        font-size: 1.5rem;
+        margin-bottom: var(--space-5);
     }
     
     /* Action buttons for assessment review - float-end on mobile */
@@ -277,13 +285,13 @@
         display: flex;
         flex-direction: column;
         width: 100%;
-        margin-bottom: 20px;
+        margin-bottom: var(--space-5);
         
         .btn {
-            margin-bottom: 8px;
-            border-radius: 4px !important;
-            font-size: 14px;
-            padding: 12px 16px;
+            margin-bottom: var(--space-2);
+            border-radius: var(--radius-lg) !important;
+            font-size: 0.875rem;
+            padding: var(--space-3) var(--space-4);
         }
         
         .btn:last-child {
@@ -293,24 +301,24 @@
     
     /* Stack assessment details vertically */
     .row .col-sm-6 {
-        margin-bottom: 20px;
+        margin-bottom: var(--space-5);
     }
     
     /* Make assessment details table more mobile friendly */
     .table-wrapper .table {
-        font-size: 14px;
+        font-size: 0.875rem;
         
         th {
             width: 35%;
-            padding: 10px 6px;
-            font-size: 13px;
-            font-weight: 600;
-            background-color: #f8f9fa;
+            padding: var(--space-3) var(--space-2);
+            font-size: 0.8125rem;
+            font-weight: var(--weight-semibold);
+            background-color: var(--m3-surface-container-low);
         }
         
         td {
             width: 65%;
-            padding: 10px 6px;
+            padding: var(--space-3) var(--space-2);
             word-break: break-word;
         }
     }
@@ -318,14 +326,14 @@
     /* General table responsiveness */
     .table-responsive {
         border: none;
-        margin-bottom: 15px;
+        margin-bottom: var(--space-4);
     }
     
     .table {
-        font-size: 14px;
+        font-size: 0.875rem;
         
         th, td {
-            padding: 8px 4px;
+            padding: var(--space-2) var(--space-1);
             white-space: nowrap;
         }
         
@@ -342,41 +350,41 @@
         .table-responsive {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
-            border: 1px solid #dee2e6;
-            border-radius: 4px;
+            border: var(--ghost-border);
+            border-radius: var(--radius-lg);
         }
         
         .table-wrapper {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
-            border: 1px solid #dee2e6;
-            border-radius: 4px;
+            border: var(--ghost-border);
+            border-radius: var(--radius-lg);
         }
         
         .table {
-            min-width: 600px; /* Ensure minimum width for all columns */
+            min-width: 600px;
             margin-bottom: 0;
-            font-size: 10px;
+            font-size: 0.625rem;
             
             th {
-                font-size: 9px;
-                padding: 8px 4px;
+                font-size: 0.5625rem;
+                padding: var(--space-2) var(--space-1);
                 text-align: center;
                 vertical-align: middle;
-                background-color: #f1f3f4;
-                border: 1px solid #dee2e6;
-                white-space: normal; /* Allow text wrapping in headers */
+                background-color: var(--m3-surface-container-low);
+                border: var(--ghost-border);
+                white-space: normal;
                 line-height: 1.1;
                 max-width: 90px;
                 min-width: 70px;
             }
             
             td {
-                font-size: 9px;
-                padding: 8px 4px;
+                font-size: 0.5625rem;
+                padding: var(--space-2) var(--space-1);
                 text-align: center;
                 vertical-align: middle;
-                border: 1px solid #dee2e6;
+                border: var(--ghost-border);
                 white-space: normal;
                 line-height: 1.1;
                 max-width: 90px;
@@ -387,19 +395,19 @@
     
     /* Section headings */
     .section-heading {
-        font-size: 20px;
-        margin-top: 25px;
+        font-size: 1.25rem;
+        margin-top: var(--space-6);
     }
 }
 
 /* Wrap assessment tables in responsive containers */
 .table-wrapper {
     overflow-x: auto;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5);
     
     .table {
         margin-bottom: 0;
-        min-width: 600px; /* Minimum width to prevent crushing */
+        min-width: 600px;
     }
 }
 
@@ -407,42 +415,42 @@
 .assessment-section-scores,
 .score {
     .table-responsive {
-        border: 1px solid #dee2e6;
-        border-radius: 4px;
-        margin-bottom: 20px;
+        border: var(--ghost-border);
+        border-radius: var(--radius-xl);
+        margin-bottom: var(--space-5);
     }
     
     .table-wrapper {
         overflow-x: auto;
-        border: 1px solid #dee2e6;
-        border-radius: 4px;
-        margin-bottom: 20px;
+        border: var(--ghost-border);
+        border-radius: var(--radius-xl);
+        margin-bottom: var(--space-5);
     }
     
     .table {
         margin-bottom: 0;
-        font-size: 13px;
+        font-size: 0.8125rem;
         
         th {
-            font-size: 12px;
-            padding: 12px 8px;
+            font-size: 0.75rem;
+            padding: var(--space-3) var(--space-2);
             text-align: center;
             vertical-align: middle;
-            background-color: #f8f9fa;
-            border: 1px solid #dee2e6;
-            font-weight: 600;
-            line-height: 1.3;
+            background-color: var(--m3-surface-container-low);
+            border: var(--ghost-border);
+            font-weight: var(--weight-semibold);
+            line-height: var(--leading-tight);
             white-space: normal;
             max-width: 120px;
         }
         
         td {
-            font-size: 12px;
-            padding: 12px 8px;
+            font-size: 0.75rem;
+            padding: var(--space-3) var(--space-2);
             text-align: center;
             vertical-align: middle;
-            border: 1px solid #dee2e6;
-            line-height: 1.3;
+            border: var(--ghost-border);
+            line-height: var(--leading-tight);
             white-space: normal;
             max-width: 120px;
         }
@@ -462,78 +470,85 @@
 
 /* Assessment Type Card Styling */
 .assessment-type-grid {
-    margin-bottom: 2rem;
+    margin-bottom: var(--space-8);
 }
 
 .assessment-type-card {
-    border: 2px solid #e9ecef;
-    border-radius: 12px;
+    border: var(--ghost-border);
+    border-radius: var(--radius-xl);
     cursor: pointer;
-    transition: all 0.3s ease;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all var(--transition-normal);
+    background: var(--m3-surface-container-lowest);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-6);
 }
 
 .assessment-type-card:hover {
-    border-color: #0078d7;
-    box-shadow: 0 4px 16px rgba(0, 120, 215, 0.15);
+    border-color: transparent;
+    box-shadow: var(--shadow-md);
     transform: translateY(-2px);
 }
 
 .assessment-type-card.selected {
-    border-color: #0078d7;
-    background-color: #f8fafe;
-    box-shadow: 0 4px 16px rgba(0, 120, 215, 0.2);
+    border: 2px solid var(--m3-primary);
+    background-color: rgba(0, 99, 135, 0.03);
+    box-shadow: 0 0 0 4px rgba(0, 99, 135, 0.05);
 }
 
 .assessment-type-icon {
-    margin-right: 1rem;
-    font-size: 1.75rem;
-    color: #0078d7;
-    min-width: 2rem;
+    margin-right: var(--space-4);
+    font-size: 1.5rem;
+    color: var(--m3-primary);
+    min-width: 3rem;
+    width: 3rem;
+    height: 3rem;
     text-align: center;
-    padding: 0.5rem;
-    background-color: #f8fafe;
-    border-radius: 8px;
+    background: rgba(0, 99, 135, 0.1);
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .assessment-type-card.selected .assessment-type-icon {
-    background-color: #0078d7;
-    color: white;
+    background-color: var(--m3-primary);
+    color: var(--m3-on-primary);
 }
 
 .assessment-type-metadata {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid #e9ecef;
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: none;
+    background: var(--m3-surface-container-low);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-/* Responsive adjustments for 4-column grid */
+/* Responsive adjustments for card grid */
 @media (max-width: 1200px) {
     .assessment-type-card .card-body {
-        padding: 1rem;
+        padding: var(--space-4);
     }
     
     .assessment-type-icon {
-        font-size: 1.5rem;
-        margin-right: 0.75rem;
-        min-width: 1.75rem;
-        padding: 0.375rem;
+        font-size: 1.25rem;
+        margin-right: var(--space-3);
+        min-width: 2.5rem;
+        width: 2.5rem;
+        height: 2.5rem;
     }
 }
 
 @media (max-width: 992px) {
     .assessment-type-icon {
-        font-size: 1.25rem;
-        margin-right: 0.5rem;
-        min-width: 1.5rem;
-        padding: 0.25rem;
+        font-size: 1.125rem;
+        margin-right: var(--space-2);
+        min-width: 2.25rem;
+        width: 2.25rem;
+        height: 2.25rem;
     }
     
     .assessment-type-card .card-title {
@@ -546,90 +561,97 @@
 .assessment-review {
     /* Main heading */
     h1 {
-        font-size: 28px;
-        font-weight: 600;
-        margin-bottom: 24px;
+        font-family: var(--font-headline);
+        font-weight: var(--weight-extrabold);
+        font-size: 1.75rem;
+        color: var(--m3-on-surface);
+        margin-bottom: var(--space-6);
         
         @media (max-width: 767px) {
-            font-size: 24px;
-            margin-bottom: 20px;
+            font-size: 1.5rem;
+            margin-bottom: var(--space-5);
         }
         
         @media (max-width: 480px) {
-            font-size: 22px;
-            margin-bottom: 16px;
+            font-size: 1.375rem;
+            margin-bottom: var(--space-4);
         }
     }
 
     /* Section headings */
     h2, .section-heading {
-        font-size: 22px;
-        font-weight: 600;
-        margin-bottom: 20px;
-        margin-top: 32px;
+        font-family: var(--font-headline);
+        font-weight: var(--weight-semibold);
+        font-size: 1.375rem;
+        color: var(--m3-on-surface);
+        margin-bottom: var(--space-5);
+        margin-top: var(--space-8);
+        border-bottom: none;
         
         @media (max-width: 767px) {
-            font-size: 20px;
-            margin-bottom: 16px;
-            margin-top: 24px;
+            font-size: 1.25rem;
+            margin-bottom: var(--space-4);
+            margin-top: var(--space-6);
         }
         
         @media (max-width: 480px) {
-            font-size: 18px;
-            margin-bottom: 14px;
-            margin-top: 20px;
+            font-size: 1.125rem;
+            margin-bottom: var(--space-3);
+            margin-top: var(--space-5);
         }
     }
 
     /* Assessment details table */
     .table th {
-        font-size: 16px;
-        font-weight: 600;
-        padding: 12px 8px;
+        font-size: 1rem;
+        font-weight: var(--weight-semibold);
+        padding: var(--space-3) var(--space-2);
         
         @media (max-width: 767px) {
-            font-size: 15px;
-            padding: 10px 6px;
+            font-size: 0.9375rem;
+            padding: var(--space-3) var(--space-2);
         }
         
         @media (max-width: 480px) {
-            font-size: 14px;
-            padding: 8px 4px;
+            font-size: 0.875rem;
+            padding: var(--space-2) var(--space-1);
         }
     }
 
     .table td {
-        font-size: 15px;
-        padding: 12px 8px;
-        line-height: 1.5;
+        font-size: 0.9375rem;
+        padding: var(--space-3) var(--space-2);
+        line-height: var(--leading-normal);
         
         @media (max-width: 767px) {
-            font-size: 14px;
-            padding: 10px 6px;
+            font-size: 0.875rem;
+            padding: var(--space-3) var(--space-2);
         }
         
         @media (max-width: 480px) {
-            font-size: 13px;
-            padding: 8px 4px;
+            font-size: 0.8125rem;
+            padding: var(--space-2) var(--space-1);
         }
     }
 
     /* Action buttons */
     .btn {
-        font-size: 15px;
-        padding: 8px 16px;
+        font-size: 0.9375rem;
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-lg);
+        transition: all var(--transition-fast);
         
         @media (max-width: 767px) {
-            font-size: 14px;
-            padding: 8px 12px;
-            margin-bottom: 8px;
+            font-size: 0.875rem;
+            padding: var(--space-2) var(--space-3);
+            margin-bottom: var(--space-2);
         }
         
         @media (max-width: 480px) {
-            font-size: 13px;
-            padding: 6px 10px;
+            font-size: 0.8125rem;
+            padding: var(--space-2) var(--space-3);
             width: 100%;
-            margin-bottom: 6px;
+            margin-bottom: var(--space-2);
         }
     }
 
@@ -647,64 +669,67 @@
 .assessment-activity-details {
     /* Activity titles */
     .assessment-activity-title {
-        font-size: 18px;
-        font-weight: 600;
-        margin-bottom: 12px;
+        font-family: var(--font-headline);
+        font-size: 1.125rem;
+        font-weight: var(--weight-semibold);
+        color: var(--m3-on-surface);
+        margin-bottom: var(--space-3);
         
         @media (max-width: 767px) {
-            font-size: 16px;
-            margin-bottom: 10px;
+            font-size: 1rem;
+            margin-bottom: var(--space-3);
         }
         
         @media (max-width: 480px) {
-            font-size: 15px;
-            margin-bottom: 8px;
+            font-size: 0.9375rem;
+            margin-bottom: var(--space-2);
         }
     }
 
     /* Response text */
     .selected-response {
-        font-size: 15px;
-        line-height: 1.5;
-        margin-bottom: 8px;
+        font-size: 0.9375rem;
+        line-height: var(--leading-normal);
+        margin-bottom: var(--space-2);
         
         @media (max-width: 767px) {
-            font-size: 14px;
+            font-size: 0.875rem;
         }
         
         @media (max-width: 480px) {
-            font-size: 13px;
+            font-size: 0.8125rem;
         }
     }
 
     /* Maturity level badges */
     .maturity-level {
-        font-size: 14px;
-        font-weight: 500;
-        padding: 6px 12px;
+        font-size: 0.875rem;
+        font-weight: var(--weight-medium);
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-full);
         
         @media (max-width: 767px) {
-            font-size: 13px;
-            padding: 5px 10px;
+            font-size: 0.8125rem;
+            padding: var(--space-1) var(--space-3);
         }
         
         @media (max-width: 480px) {
-            font-size: 12px;
-            padding: 4px 8px;
+            font-size: 0.75rem;
+            padding: var(--space-1) var(--space-2);
         }
     }
 
     /* Recommended steps and resources */
     .recommended-steps, .supporting-resources {
-        font-size: 14px;
-        line-height: 1.5;
+        font-size: 0.875rem;
+        line-height: var(--leading-normal);
         
         @media (max-width: 767px) {
-            font-size: 13px;
+            font-size: 0.8125rem;
         }
         
         @media (max-width: 480px) {
-            font-size: 12px;
+            font-size: 0.75rem;
         }
     }
 }
@@ -712,20 +737,20 @@
 /* Section Scores Table - Enhanced Spacing and Layout */
 .section-scores-table {
     .table-wrapper {
-        margin-bottom: 40px; // Increased from 32px
-        padding: 16px; // Increased padding around the table
-        background-color: #ffffff;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: var(--space-10);
+        padding: var(--space-4);
+        background-color: var(--m3-surface-container-lowest);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-sm);
         
         @media (max-width: 767px) {
-            padding: 12px;
-            margin-bottom: 32px;
+            padding: var(--space-3);
+            margin-bottom: var(--space-8);
         }
         
         @media (max-width: 480px) {
-            padding: 8px;
-            margin-bottom: 24px;
+            padding: var(--space-2);
+            margin-bottom: var(--space-6);
         }
     }
 
@@ -733,56 +758,55 @@
         width: 100%;
         margin-bottom: 0;
         border-collapse: separate;
-        border-spacing: 0 12px; // Increased vertical spacing between rows
+        border-spacing: 0 var(--space-3);
         
         th {
-            background-color: #f8f9fa;
-            font-weight: 600;
-            font-size: 15px; // Increased from 14px
-            padding: 20px 16px; // Significantly increased padding
+            background-color: var(--m3-surface-container-low);
+            font-weight: var(--weight-semibold);
+            font-size: 0.9375rem;
+            padding: var(--space-5) var(--space-4);
             text-align: center;
             vertical-align: middle;
-            border: 1px solid #dee2e6;
-            border-bottom: 3px solid #0078d7;
-            border-radius: 4px 4px 0 0;
-            white-space: normal; // Allow text wrapping
+            border: var(--ghost-border);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            white-space: normal;
             word-wrap: break-word;
-            min-height: 80px; // Minimum height for header cells
+            min-height: 80px;
             
             @media (max-width: 767px) {
-                font-size: 14px;
-                padding: 16px 12px;
+                font-size: 0.875rem;
+                padding: var(--space-4) var(--space-3);
                 min-height: 70px;
             }
             
             @media (max-width: 480px) {
-                font-size: 13px;
-                padding: 12px 8px;
+                font-size: 0.8125rem;
+                padding: var(--space-3) var(--space-2);
                 min-height: 60px;
             }
         }
         
         td {
-            font-size: 14px; // Increased from 13px
-            padding: 24px 16px; // Significantly increased padding
+            font-size: 0.875rem;
+            padding: var(--space-6) var(--space-4);
             text-align: center;
             vertical-align: middle;
-            border: 1px solid #dee2e6;
-            background-color: #fff;
-            line-height: 1.5; // Improved line height
+            border: var(--ghost-border);
+            background-color: var(--m3-surface-container-lowest);
+            line-height: var(--leading-normal);
             word-wrap: break-word;
-            white-space: normal; // Allow text wrapping
-            min-height: 120px; // Minimum height for data cells
+            white-space: normal;
+            min-height: 120px;
             
             @media (max-width: 767px) {
-                font-size: 13px;
-                padding: 20px 12px;
+                font-size: 0.8125rem;
+                padding: var(--space-5) var(--space-3);
                 min-height: 100px;
             }
             
             @media (max-width: 480px) {
-                font-size: 12px;
-                padding: 16px 8px;
+                font-size: 0.75rem;
+                padding: var(--space-4) var(--space-2);
                 min-height: 80px;
             }
         }
@@ -791,118 +815,123 @@
 
 /* Assessment Review Page Layout Improvements */
 .assessment-review-container {
-    max-width: 1400px; // Increased from 1200px for more space
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 32px 24px; // Increased padding
+    padding: var(--space-8) var(--space-6);
     
     @media (max-width: 767px) {
-        padding: 24px 16px;
+        padding: var(--space-6) var(--space-4);
     }
     
     @media (max-width: 480px) {
-        padding: 20px 12px;
+        padding: var(--space-5) var(--space-3);
     }
 }
 
 /* Assessment Details Table - Better Spacing */
 .assessment-details {
     .table {
-        margin-bottom: 40px; // Increased from 32px
+        margin-bottom: var(--space-10);
         
         th {
-            font-weight: 600;
-            font-size: 16px; // Increased from 15px
-            padding: 14px 16px; // Reduced from 18px 20px
-            background-color: #f8f9fa;
-            border-bottom: 2px solid #0078d7; // Reduced from 3px
+            font-family: var(--font-headline);
+            font-weight: var(--weight-semibold);
+            font-size: 1rem;
+            padding: var(--space-4);
+            background-color: var(--m3-surface-container-low);
+            border-bottom: none;
             
             @media (max-width: 767px) {
-                font-size: 15px;
-                padding: 12px 14px; // Reduced
+                font-size: 0.9375rem;
+                padding: var(--space-3);
             }
             
             @media (max-width: 480px) {
-                font-size: 14px;
-                padding: 10px 12px; // Reduced
+                font-size: 0.875rem;
+                padding: var(--space-3);
             }
         }
         
         td {
-            font-size: 16px; // Increased from 15px
-            padding: 14px 16px; // Reduced from 18px 20px
-            line-height: 1.5; // Reduced from 1.6
+            font-size: 1rem;
+            padding: var(--space-4);
+            line-height: var(--leading-normal);
             
             @media (max-width: 767px) {
-                font-size: 15px;
-                padding: 12px 14px; // Reduced
+                font-size: 0.9375rem;
+                padding: var(--space-3);
             }
             
             @media (max-width: 480px) {
-                font-size: 14px;
-                padding: 10px 12px; // Reduced
+                font-size: 0.875rem;
+                padding: var(--space-3);
             }
         }
     }
 }
 
-/* Section Headings - More compressed */
+/* Section Headings - M3 style */
 .section-heading {
-    margin-top: 20px !important; // Further reduced from 32px
-    margin-bottom: 12px !important; // Further reduced from 20px
-    padding-bottom: 6px; // Reduced from 8px
-    border-bottom: 2px solid #0078d7;
-    font-size: 20px; // Reduced from 22px
-    font-weight: 600;
+    margin-top: var(--space-5) !important;
+    margin-bottom: var(--space-3) !important;
+    padding-bottom: var(--space-2);
+    border-bottom: none;
+    font-family: var(--font-headline);
+    font-size: 1.25rem;
+    font-weight: var(--weight-bold);
+    color: var(--m3-on-surface);
+    letter-spacing: var(--tracking-tight);
     
     @media (max-width: 767px) {
-        margin-top: 16px !important; // Reduced from 28px
-        margin-bottom: 10px !important; // Reduced from 18px
-        font-size: 18px; // Reduced from 20px
+        margin-top: var(--space-4) !important;
+        margin-bottom: var(--space-3) !important;
+        font-size: 1.125rem;
     }
     
     @media (max-width: 480px) {
-        margin-top: 14px !important; // Reduced from 24px
-        margin-bottom: 8px !important; // Reduced from 16px
-        font-size: 16px; // Reduced from 18px
+        margin-top: var(--space-4) !important;
+        margin-bottom: var(--space-2) !important;
+        font-size: 1rem;
     }
 }
 
-/* Button Group - Better Spacing */
+/* Button Group */
 .btn-group {
-    margin-bottom: 40px; // Increased from 32px
+    margin-bottom: var(--space-10);
     
     .btn {
-        margin-right: 12px; // Increased from 8px
-        margin-bottom: 12px; // Increased from 8px
-        padding: 12px 20px; // Increased padding
-        font-size: 15px;
+        margin-right: var(--space-3);
+        margin-bottom: var(--space-3);
+        padding: var(--space-3) var(--space-5);
+        font-size: 0.9375rem;
+        border-radius: var(--radius-lg);
         
         @media (max-width: 767px) {
             margin-right: 0;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4);
             width: 100%;
-            padding: 14px 20px;
+            padding: var(--space-4) var(--space-5);
         }
     }
 }
 
 /* Assessment Activity Details - Better Spacing */
 .assessment-activity-section {
-    margin-bottom: 48px; // Increased from 40px
+    margin-bottom: var(--space-12);
     
     .table-wrapper {
-        margin-top: 24px; // Increased from 20px
+        margin-top: var(--space-6);
         
         .table {
             th, td {
-                padding: 20px 16px; // Increased from 16px 12px
+                padding: var(--space-5) var(--space-4);
                 
                 @media (max-width: 767px) {
-                    padding: 16px 12px;
+                    padding: var(--space-4) var(--space-3);
                 }
                 
                 @media (max-width: 480px) {
-                    padding: 14px 10px;
+                    padding: var(--space-4) var(--space-3);
                 }
             }
         }
@@ -911,185 +940,188 @@
 @media (max-width: 767px) {
     /* General paragraph and list text */
     p, li, span {
-        font-size: 14px !important;
-        line-height: 1.5;
+        font-size: 0.875rem !important;
+        line-height: var(--leading-normal);
     }
     
     /* Table text improvements */
     .table {
-        font-size: 14px;
+        font-size: 0.875rem;
     }
     
     /* Assessment section titles */
     .section-heading {
-        font-size: 20px !important;
+        font-size: 1.25rem !important;
     }
     
     /* Assessment details */
     .assessment-details th {
-        font-size: 15px !important;
+        font-size: 0.9375rem !important;
     }
     
     .assessment-details td {
-        font-size: 14px !important;
+        font-size: 0.875rem !important;
     }
 }
 
 @media (max-width: 480px) {
-    /* Smaller mobile devices - further scaling */
+    /* Smaller mobile devices */
     p, li, span {
-        font-size: 13px !important;
-        line-height: 1.5; // Improved line height
+        font-size: 0.8125rem !important;
+        line-height: var(--leading-normal);
     }
     
     .table {
-        font-size: 13px;
+        font-size: 0.8125rem;
     }
     
     .section-heading {
-        font-size: 18px !important;
+        font-size: 1.125rem !important;
     }
     
     .assessment-details th {
-        font-size: 14px !important;
+        font-size: 0.875rem !important;
     }
     
     .assessment-details td {
-        font-size: 13px !important;
+        font-size: 0.8125rem !important;
     }
     
     /* Button text scaling */
     .btn {
-        font-size: 13px !important;
+        font-size: 0.8125rem !important;
     }
 }
 
-/* Overall Page Container - Better Spacing */
+/* Overall Page Container */
 .container-fluid {
-    padding-left: 32px; // Increased from 24px
-    padding-right: 32px;
-    padding-top: 24px; // Added top padding
-    padding-bottom: 24px; // Added bottom padding
+    padding-left: var(--space-8);
+    padding-right: var(--space-8);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
     
     @media (max-width: 1200px) {
-        padding-left: 28px;
-        padding-right: 28px;
-        padding-top: 20px;
-        padding-bottom: 20px;
+        padding-left: var(--space-6);
+        padding-right: var(--space-6);
+        padding-top: var(--space-5);
+        padding-bottom: var(--space-5);
     }
     
     @media (max-width: 767px) {
-        padding-left: 20px;
-        padding-right: 20px;
-        padding-top: 16px;
-        padding-bottom: 16px;
+        padding-left: var(--space-5);
+        padding-right: var(--space-5);
+        padding-top: var(--space-4);
+        padding-bottom: var(--space-4);
     }
     
     @media (max-width: 480px) {
-        padding-left: 16px;
-        padding-right: 16px;
-        padding-top: 12px;
-        padding-bottom: 12px;
+        padding-left: var(--space-4);
+        padding-right: var(--space-4);
+        padding-top: var(--space-3);
+        padding-bottom: var(--space-3);
     }
 }
 
-/* Row spacing improvements */
+/* Row spacing */
 .row {
-    margin-bottom: 32px; // Increased from 24px
+    margin-bottom: var(--space-8);
     
     @media (max-width: 767px) {
-        margin-bottom: 28px;
+        margin-bottom: var(--space-6);
     }
     
     @media (max-width: 480px) {
-        margin-bottom: 24px;
+        margin-bottom: var(--space-6);
     }
 }
 
-/* HR spacing improvements - More compressed */
+/* HR spacing — tonal shift instead of hard line */
 hr {
-    margin: 16px 0; // Further reduced from 24px
-    border-top: 1px solid #e9ecef;
+    margin: var(--space-4) 0;
+    border-top: none;
+    height: 1px;
+    background: var(--m3-surface-container-high);
     
     @media (max-width: 767px) {
-        margin: 14px 0; // Reduced from 20px
+        margin: var(--space-4) 0;
     }
     
     @media (max-width: 480px) {
-        margin: 12px 0; // Reduced from 16px
+        margin: var(--space-3) 0;
     }
 }
 
-/* Table wrapper improvements */
+/* Table wrapper */
 .table-wrapper {
     overflow-x: auto;
-    margin: 24px 0; // Increased from 16px
-    border: 1px solid #dee2e6;
-    border-radius: 8px; // Increased border radius
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1); // Added subtle shadow
-    background-color: #ffffff;
+    margin: var(--space-6) 0;
+    border: var(--ghost-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    background-color: var(--m3-surface-container-lowest);
     
     @media (max-width: 767px) {
-        margin: 20px 0;
-        border-radius: 6px;
+        margin: var(--space-5) 0;
+        border-radius: var(--radius-lg);
     }
     
     @media (max-width: 480px) {
-        margin: 16px 0;
-        border-radius: 4px;
+        margin: var(--space-4) 0;
+        border-radius: var(--radius-md);
     }
 }
 
-/* Section Scores with Card Layout - More compressed */
+/* Section Scores with Card Layout */
 .section-scores-section {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 
   .section-heading {
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3);
+    font-family: var(--font-headline);
     font-size: 1.3rem;
-    font-weight: 600;
-    color: #2c3e50;
-    border-bottom: 2px solid #3498db;
-    padding-bottom: 6px;
+    font-weight: var(--weight-semibold);
+    color: var(--m3-on-surface);
+    border-bottom: none;
+    padding-bottom: var(--space-2);
   }
 
   .section-scores-wrapper {
-    padding: 8px 0;
+    padding: var(--space-2) 0;
   }
 
   .section-scores-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-4);
     
     @media (max-width: 768px) {
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: var(--space-3);
     }
   }
 
   .section-score-card {
-    background: #ffffff;
-    border: 1px solid #e9ecef;
-    border-radius: 6px;
-    padding: 12px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    transition: all 0.2s ease;
+    background: var(--m3-surface-container-lowest);
+    border: var(--ghost-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-fast);
     
     &:hover {
-      border-color: #3498db;
-      box-shadow: 0 2px 6px rgba(52, 152, 219, 0.1);
+      box-shadow: var(--shadow-md);
       transform: translateY(-1px);
     }
   }
 
   .section-score-header {
-    margin-bottom: 6px;
+    margin-bottom: var(--space-2);
     
     .section-name {
+      font-family: var(--font-headline);
       font-size: 1.0rem;
-      font-weight: 600;
-      color: #2c3e50;
+      font-weight: var(--weight-semibold);
+      color: var(--m3-on-surface);
       margin: 0;
       text-transform: capitalize;
     }
@@ -1097,78 +1129,85 @@ hr {
 
   .section-score-body {
     .section-score-value {
+      font-family: var(--font-headline);
       font-size: 0.9rem;
-      font-weight: 500;
-      color: #34495e;
-      line-height: 1.3;
-      padding: 6px 8px;
+      font-weight: var(--weight-medium);
+      color: var(--m3-on-surface-variant);
+      line-height: var(--leading-tight);
+      padding: var(--space-2) var(--space-3);
       min-height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      background: #f8f9fa;
-      border-radius: 3px;
-      border-left: 3px solid #3498db;
+      background: var(--m3-surface-container-low);
+      border-radius: var(--radius-md);
+      border-left: none;
     }
   }
 }
 
-/* Enhanced Summary Section - Grid layout without table */
+/* Assessment Summary Section — Grid layout */
 .assessment-summary-section {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 
   .section-heading {
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3);
+    font-family: var(--font-headline);
     font-size: 1.3rem;
-    font-weight: 600;
-    color: #2c3e50;
-    border-bottom: 2px solid #3498db;
-    padding-bottom: 6px;
+    font-weight: var(--weight-semibold);
+    color: var(--m3-on-surface);
+    border-bottom: none;
+    padding-bottom: var(--space-2);
   }
 
   .summary-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 12px;
-    padding: 16px;
-    background: #f8f9fa;
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-6);
+    padding: var(--space-8);
+    background: var(--m3-surface-container-lowest);
+    border: var(--ghost-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-ambient);
     
     @media (max-width: 768px) {
       grid-template-columns: 1fr;
-      gap: 10px;
-      padding: 12px;
+      gap: var(--space-4);
+      padding: var(--space-5);
     }
   }
 
   .summary-item {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-2);
+    padding: var(--space-4);
     
     .summary-label {
-      font-weight: 600;
-      color: #495057;
-      font-size: 0.85rem;
+      font-family: var(--font-label);
+      font-weight: var(--weight-bold);
+      color: var(--m3-outline);
+      font-size: var(--text-label-sm);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: var(--tracking-widest);
     }
     
     .summary-value {
-      font-weight: 500;
-      color: #212529;
+      font-family: var(--font-headline);
+      font-weight: var(--weight-semibold);
+      color: var(--m3-on-surface);
       font-size: 1rem;
       
       &.overall-score {
-        font-weight: 600;
-        color: #27ae60;
-        font-size: 1.1rem;
+        font-family: var(--font-headline);
+        font-weight: var(--weight-extrabold);
+        color: var(--m3-secondary);
+        font-size: 3rem;
       }
       
       a {
-        color: #007bff;
+        color: var(--m3-primary);
         text-decoration: none;
         
         &:hover {
@@ -1179,32 +1218,54 @@ hr {
   }
 }
 
-/* Action Buttons Row - Right aligned and compressed */
+/* Action Buttons Row */
 .action-buttons-row {
-  margin: 12px 0;
-  
-  .btn {
-    padding: 6px 12px;
-    font-size: 14px;
-    
-    &.me-2 {
-      margin-right: 8px !important;
-    }
-    
-    @media (max-width: 767px) {
-      margin-right: 0 !important;
-      margin-bottom: 6px;
-      width: 100%;
-      padding: 8px 12px;
-    }
-  }
+  margin: var(--space-3) 0;
   
   .d-flex {
-    gap: 0;
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
     
     @media (max-width: 767px) {
       flex-direction: column;
       align-items: stretch;
+    }
+  }
+  
+  .btn {
+    padding: var(--space-2) var(--space-5);
+    font-size: 0.875rem;
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+    
+    &.btn-default, &.btn-outline-secondary {
+      background: transparent;
+      color: var(--m3-primary);
+      border: 2px solid var(--m3-primary);
+      
+      &:hover {
+        background: rgba(0, 99, 135, 0.08);
+      }
+    }
+    
+    &.btn-danger {
+      background: var(--m3-error);
+      color: var(--m3-on-error);
+      border: none;
+      
+      &:hover {
+        opacity: 0.9;
+      }
+    }
+    
+    &.me-2 {
+      margin-right: 0 !important;
+    }
+    
+    @media (max-width: 767px) {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
     }
   }
 }
@@ -1215,10 +1276,10 @@ hr {
     position: relative;
     
     .carousel-inner {
-      border-radius: 8px;
-      padding: 20px;
-      background: #f8f9fa;
-      border: 1px solid #dee2e6;
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      background: var(--m3-surface-container-low);
+      border: var(--ghost-border);
     }
     
     .carousel-item {
@@ -1227,69 +1288,142 @@ hr {
   }
   
   .assessment-type-card {
-    transition: all 0.2s ease;
-    border: 2px solid transparent;
+    transition: all var(--transition-fast);
+    border: var(--ghost-border);
     cursor: pointer;
     
     &:hover {
-      border-color: #0078d7;
-      box-shadow: 0 4px 12px rgba(0, 120, 215, 0.15);
+      box-shadow: var(--shadow-md);
       transform: translateY(-2px);
     }
     
     &.selected {
-      border-color: #0078d7;
-      background-color: rgba(0, 120, 215, 0.05);
+      border: 2px solid var(--m3-primary);
+      background-color: rgba(0, 99, 135, 0.03);
+      box-shadow: 0 0 0 4px rgba(0, 99, 135, 0.05);
       
       .card-header {
-        background-color: #0078d7;
-        color: white;
+        background-color: var(--m3-primary);
+        color: var(--m3-on-primary);
       }
     }
     
     .assessment-type-icon {
-      font-size: 24px;
-      color: #0078d7;
+      font-size: 1.5rem;
+      color: var(--m3-primary);
     }
   }
   
   .carousel-nav {
-    margin-top: 20px;
+    margin-top: var(--space-5);
     
     .carousel-nav-btn {
-      border: 2px solid #0078d7;
-      color: #0078d7;
-      padding: 8px 16px;
+      border: 2px solid var(--m3-primary);
+      color: var(--m3-primary);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-lg);
+      transition: all var(--transition-fast);
       
       &:hover:not(:disabled) {
-        background-color: #0078d7;
-        color: white;
+        background-color: var(--m3-primary);
+        color: var(--m3-on-primary);
       }
-      
+
       &:disabled {
-        border-color: #dee2e6;
-        color: #6c757d;
+        border-color: var(--m3-outline-variant);
+        color: var(--m3-outline);
         cursor: not-allowed;
       }
     }
-    
+
     .carousel-indicators-custom {
       .carousel-indicator-text {
-        color: #6c757d;
-        font-size: 14px;
-        font-weight: 500;
+        color: var(--m3-on-surface-variant);
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        font-weight: var(--weight-medium);
       }
     }
   }
-  
-  // Mobile responsive adjustments
+
+  // Mobile responsive
   @media (max-width: 768px) {
     .carousel-inner {
-      padding: 15px;
+      padding: var(--space-4);
     }
-    
+
     .assessment-type-card {
-      margin-bottom: 15px;
+      margin-bottom: var(--space-4);
+    }
+  }
+}
+
+/* Submit Buttons — Primary & Secondary */
+.btn-primary,
+.btn-submit {
+  background: var(--brand-gradient);
+  color: var(--m3-on-primary);
+  border-radius: var(--radius-lg);
+  border: none;
+  padding: var(--space-3) var(--space-8);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  transition: all var(--transition-fast);
+  
+  &:hover {
+    opacity: 0.92;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-secondary,
+.btn-outline {
+  background: transparent;
+  color: var(--m3-primary);
+  border: 2px solid var(--m3-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-8);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  transition: all var(--transition-fast);
+  
+  &:hover {
+    background: rgba(0, 99, 135, 0.08);
+  }
+}
+
+/* Panel-based option cards — M3 refresh */
+.panel.panel-default.option {
+  background: var(--m3-surface-container-lowest);
+  border: var(--ghost-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  
+  &:hover {
+    background: var(--m3-surface-container-low);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  
+  &.active {
+    border: 2px solid var(--m3-primary);
+    background: rgba(0, 99, 135, 0.03);
+    box-shadow: 0 0 0 4px rgba(0, 99, 135, 0.05);
+    
+    .panel-body {
+      color: var(--m3-on-surface);
+      font-weight: var(--weight-semibold);
+    }
+  }
+  
+  .panel-body {
+    .option-heading {
+      font-family: var(--font-headline);
+      font-weight: var(--weight-semibold);
     }
   }
 }

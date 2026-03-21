@@ -44,6 +44,9 @@ function getAvailableAssessmentTypes() {
   }
 }
 
+
+//TODO: Make this dynmaic based on available assessment types instead of hardcoding paths in the UI definition files
+// This will allow new assessment types to be added without needing to update the UI definition file paths
 /**
  * Format assessment directory name into a readable title
  * @param {string} dirName - Directory name (e.g., 'appseskills')

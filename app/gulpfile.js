@@ -11,6 +11,7 @@ const path = require("path");
 
 const paths = {
   scripts: [
+    // Legacy AngularJS vendor — packages no longer installed; allowEmpty handles gracefully
     "./node_modules/angular-applicationinsights/build/angular-applicationinsights.min.js",
     "./public/app/app.js",
     "./public/app/app.routes.js",
@@ -20,6 +21,9 @@ const paths = {
     "./public/app/**/*.js",
   ],
   vendor: {
+    // NOTE: These vendor packages are no longer installed (React migration).
+    // The gulp tasks use { allowEmpty: true } so they produce empty bundles harmlessly.
+    // Remove this entire vendor section once AngularJS is fully decommissioned.
     js: [
       "./node_modules/angular/angular.min.js",
       "./node_modules/angular-route/angular-route.min.js",

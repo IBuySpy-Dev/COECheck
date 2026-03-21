@@ -58,11 +58,11 @@ class OBOTokenManager {
       // Check cache first
       const cachedToken = this.tokenCache.get(cacheKey);
       if (cachedToken && cachedToken.expiresAt > Date.now()) {
-        logger.info("🎯 Using cached OBO token", { scopes });
+        logger.info("Using cached OBO token", { scopes });
         return cachedToken.accessToken;
       }
 
-      logger.info("🔄 Exchanging token via OBO flow", { scopes });
+      logger.info("Exchanging token via OBO flow", { scopes });
 
       const oboRequest = {
         oboAssertion: userAccessToken,
@@ -79,13 +79,13 @@ class OBOTokenManager {
           expiresAt: Date.now() + this.CACHE_DURATION,
         });
 
-        logger.info("✅ OBO token exchange successful", { scopes });
+        logger.info("OBO token exchange successful", { scopes });
         return response.accessToken;
       } else {
         throw new Error("No access token returned from OBO flow");
       }
     } catch (error) {
-      logger.error("❌ OBO token exchange failed", {
+      logger.error("OBO token exchange failed", {
         error: error.message,
         scopes,
         correlationId: error.correlationId,
@@ -187,10 +187,10 @@ function oboMiddleware(options = {}) {
         graphToken: graphToken,
       };
 
-      logger.info("🎯 OBO middleware completed successfully");
+      logger.info("OBO middleware completed successfully");
       next();
     } catch (error) {
-      logger.error("❌ OBO middleware error", {
+      logger.error("OBO middleware error", {
         error: error.message,
         correlationId: req.correlationId,
         path: req.path,

@@ -148,6 +148,17 @@ require('./config/routes')(app);
 // Set up routes, each using Azure AD bearer auth
 app.use(express.Router());
 
+// SPA fallback — send React index.html for any non-API route
+const reactBuildPath = path.join(__dirname, 'client', 'dist');
+if (fs.existsSync(reactBuildPath)) {
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/health')) {
+      return next();
+    }
+    res.sendFile(path.join(reactBuildPath, 'index.html'));
+  });
+}
+
 // Configure Application Insights
 require('./config/appInsights')(app);
 

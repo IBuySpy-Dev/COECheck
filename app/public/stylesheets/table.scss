@@ -1,10 +1,10 @@
-// Table component styles
-// Enhanced table styling with modern design patterns
+// Table component styles — M3 Design System
+// No-Line Rule: ghost borders or spacing only
 
 /*#region Table Layout Utilities */
 .table-column-skinny {
   width: 10%;
-  min-width: 60px; // Ensure minimum usability
+  min-width: 60px;
 }
 
 .table-column-narrow {
@@ -25,17 +25,24 @@
 
 /*#region Recommendations Table */
 .recommendations {
-  // Enhanced table styling for better readability
   border-collapse: collapse;
   width: 100%;
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: var(--space-6);
+  background: var(--m3-surface-container-lowest);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
   
   th {
-    background-color: var(--light-color);
-    font-weight: var(--font-weight-semibold);
-    padding: var(--spacing-md);
-    border-bottom: 2px solid var(--primary-color);
+    background-color: var(--m3-surface-container-low);
+    font-family: var(--font-label);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-label-sm);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-widest);
+    color: var(--m3-outline);
+    padding: var(--space-4) var(--space-5);
     text-align: left;
+    border-bottom: var(--ghost-border);
     
     &:first-child {
       width: 5%;
@@ -45,34 +52,35 @@
   
   td {
     width: 20%;
-    padding: var(--spacing-md);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: var(--ghost-border);
     vertical-align: top;
+    color: var(--m3-on-surface);
     
     &:first-child {
       width: 5%;
       text-align: center;
-      font-weight: var(--font-weight-medium);
+      font-weight: var(--weight-medium);
     }
     
     &:last-child {
-      word-break: break-word; // Better than break-all for readability
+      word-break: break-word;
       overflow-wrap: anywhere;
       -webkit-hyphens: auto;
       hyphens: auto;
     }
   }
   
-  // Enhanced row hover effects
+  // Row hover
   tbody tr {
     transition: background-color var(--transition-fast);
     
     &:hover {
-      background-color: rgba(0, 120, 215, 0.05);
+      background-color: var(--m3-surface-container-low);
     }
     
     &:nth-child(even) {
-      background-color: rgba(0, 0, 0, 0.02);
+      background-color: rgba(241, 244, 250, 0.5);
     }
   }
 }
@@ -81,8 +89,8 @@
 /*#region Table Responsive Enhancements */
 .table-responsive-enhanced {
   overflow-x: auto;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: var(--border-radius);
+  border: var(--ghost-border);
+  border-radius: var(--radius-xl);
   
   table {
     margin-bottom: 0;
@@ -98,12 +106,12 @@
   }
 }
 
-// Mobile-specific table adjustments
+// Mobile table adjustments
 @media (max-width: 768px) {
   .recommendations {
     th, td {
-      padding: var(--spacing-sm);
-      font-size: 0.9rem;
+      padding: var(--space-2);
+      font-size: var(--text-body-sm);
     }
     
     td:last-child {
@@ -122,7 +130,7 @@
 @media (max-width: 576px) {
   .recommendations {
     th, td {
-      padding: var(--spacing-xs);
+      padding: var(--space-1);
       font-size: 0.85rem;
     }
     
@@ -133,10 +141,11 @@
     
     tbody tr {
       display: block;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      border-radius: var(--border-radius);
-      margin-bottom: var(--spacing-md);
-      padding: var(--spacing-md);
+      border: var(--ghost-border);
+      border-radius: var(--radius-xl);
+      margin-bottom: var(--space-4);
+      padding: var(--space-4);
+      background: var(--m3-surface-container-lowest);
     }
     
     tbody td {
@@ -144,12 +153,12 @@
       width: 100% !important;
       text-align: left !important;
       border-bottom: none;
-      padding: var(--spacing-xs) 0;
+      padding: var(--space-1) 0;
       
       &:before {
         content: attr(data-label) ': ';
-        font-weight: var(--font-weight-semibold);
-        color: var(--primary-color);
+        font-weight: var(--weight-semibold);
+        color: var(--m3-primary);
       }
       
       &:first-child:before {
@@ -168,34 +177,35 @@
 /*#region Table Actions */
 .table-actions {
   display: flex;
-  gap: var(--spacing-sm);
+  gap: var(--space-2);
   align-items: center;
   justify-content: flex-end;
   
   .btn {
-    font-size: 0.875rem;
-    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--text-body-md);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-lg);
   }
 }
 
 .table-status {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  font-size: 0.875rem;
-  font-weight: var(--font-weight-medium);
+  gap: var(--space-1);
+  font-size: var(--text-body-md);
+  font-weight: var(--weight-medium);
   
   &::before {
     content: '';
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background-color: currentColor;
   }
   
-  &--success { color: var(--success-color); }
-  &--warning { color: var(--warning-color); }
-  &--danger { color: var(--danger-color); }
-  &--info { color: var(--info-color); }
+  &--success { color: var(--color-success); }
+  &--warning { color: var(--color-warning); }
+  &--danger { color: var(--color-danger); }
+  &--info { color: var(--color-info); }
 }
 /*#endregion*/

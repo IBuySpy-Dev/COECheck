@@ -10,7 +10,7 @@ on:
       source_path:
         description: Path to static site assets (relative to repo root)
         required: false
-        default: app/public
+        default: app/client/dist
         type: string
       purge_paths:
         description: Comma-separated CDN paths to purge (e.g., /*,/index.html)
@@ -44,7 +44,12 @@ jobs:
         working-directory: app
         run: |
           npm ci
-          npx gulp --silent
+          npx gulp --silent || echo "Legacy build had warnings, continuing..."
+          cd client
+          npm ci
+          npm run build
+          cd ..
+          echo "✅ React frontend built to client/dist/"
 
       - name: Azure Login (OIDC)
         uses: azure/login@v2

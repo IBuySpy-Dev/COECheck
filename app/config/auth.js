@@ -59,7 +59,7 @@ module.exports = function (app) {
                     roles: [APP_ROLES.ADMIN],
                 };
                 req.user = mockUser;
-                console.log("🔐 Mock Auth: Set mock user with admin role for development");
+                console.log("Mock Auth: Set mock user with admin role for development");
             }
             next();
         });
@@ -83,7 +83,7 @@ module.exports = function (app) {
         defaultScopeSet: SCOPE_SETS
     };
 
-    console.log('🔐 Authentication setup complete:', {
+    console.log('Authentication setup complete:', {
         environment: ENV.NODE_ENV,
         clientId: !!ENV.AAD_CLIENT_ID,
         tenantId: !!ENV.AAD_TENANT_ID,

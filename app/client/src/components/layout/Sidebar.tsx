@@ -1,0 +1,156 @@
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  Drawer, List, ListItemButton, ListItemIcon, ListItemText,
+  Box, Backdrop, Tooltip,
+} from '@mui/material';
+import HomeIcon from '@mui/icons-material/Home';
+import DashboardIcon from '@mui/icons-material/Dashboard';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import SettingsIcon from '@mui/icons-material/Settings';
+import { useRbac } from '@/hooks/useRbac';
+import { tokens } from '@/theme/theme';
+
+interface SidebarProps {
+  open: boolean;
+  collapsed: boolean;
+  isMobile: boolean;
+  onClose: () => void;
+}
+
+const NAV_ITEMS = [
+  { path: '/', label: 'Home', icon: HomeIcon },
+  { path: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
+  { path: '/assessment/new', label: 'New Assessment', icon: AddCircleOutlineIcon },
+  { path: '/help', label: 'Help', icon: HelpOutlineIcon },
+];
+
+export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarProps) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { canManageUsers } = useRbac();
+
+  const items = canManageUsers
+    ? [...NAV_ITEMS, { path: '/admin', label: 'Admin', icon: SettingsIcon }]
+    : NAV_ITEMS;
+
+  const width = collapsed ? tokens.layout.sidebarCollapsedWidth : tokens.layout.sidebarWidth;
+
+  const handleNavigate = (path: string) => {
+    navigate(path);
+    if (isMobile) onClose();
+  };
+
+  const isActive = (path: string) => {
+    if (path === '/') return location.pathname === '/' || location.pathname === '';
+    return location.pathname.startsWith(path);
+  };
+
+  const drawerContent = (
+    <Box
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        background: `linear-gradient(180deg, ${tokens.colors.surfaceContainerLow} 0%, ${tokens.colors.surface} 100%)`,
+        pt: 1,
+      }}
+    >
+      <List sx={{ flex: 1, px: collapsed ? 0.5 : 1 }}>
+        {items.map(({ path, label, icon: Icon }) => (
+          <Tooltip key={path} title={collapsed ? label : ''} placement="right" arrow>
+            <ListItemButton
+              onClick={() => handleNavigate(path)}
+              selected={isActive(path)}
+              sx={{
+                borderRadius: 2,
+                mb: 0.5,
+                mx: collapsed ? 0.5 : 1,
+                justifyContent: collapsed ? 'center' : 'flex-start',
+                px: collapsed ? 1.5 : 2,
+                minHeight: 48,
+                '&.Mui-selected': {
+                  backgroundColor: tokens.colors.primaryContainer,
+                  color: tokens.colors.onPrimaryContainer,
+                  '&:hover': {
+                    backgroundColor: tokens.colors.primaryContainer,
+                  },
+                },
+                '&:hover': {
+                  backgroundColor: 'rgba(0, 99, 135, 0.08)',
+                },
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  minWidth: collapsed ? 'unset' : 40,
+                  color: isActive(path) ? tokens.colors.primary : tokens.colors.onSurfaceVariant,
+                }}
+              >
+                <Icon />
+              </ListItemIcon>
+              {!collapsed && (
+                <ListItemText
+                  primary={label}
+                  primaryTypographyProps={{
+                    fontWeight: isActive(path) ? 600 : 400,
+                    fontSize: '0.875rem',
+                  }}
+                />
+              )}
+            </ListItemButton>
+          </Tooltip>
+        ))}
+      </List>
+    </Box>
+  );
+
+  if (isMobile) {
+    return (
+      <>
+        <Backdrop
+          open={open}
+          onClick={onClose}
+          sx={{ zIndex: (theme) => theme.zIndex.drawer - 1 }}
+        />
+        <Drawer
+          variant="temporary"
+          open={open}
+          onClose={onClose}
+          sx={{
+            '& .MuiDrawer-paper': {
+              width: tokens.layout.sidebarWidth,
+              top: `${tokens.layout.navbarHeight}px`,
+              height: `calc(100% - ${tokens.layout.navbarHeight}px)`,
+              borderRight: 'none',
+              boxShadow: tokens.shadows.lg,
+            },
+          }}
+        >
+          {drawerContent}
+        </Drawer>
+      </>
+    );
+  }
+
+  return (
+    <Drawer
+      variant="permanent"
+      sx={{
+        width,
+        flexShrink: 0,
+        '& .MuiDrawer-paper': {
+          width,
+          top: `${tokens.layout.navbarHeight}px`,
+          height: `calc(100% - ${tokens.layout.navbarHeight}px)`,
+          borderRight: 'none',
+          transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          overflowX: 'hidden',
+          boxShadow: 'none',
+        },
+      }}
+    >
+      {drawerContent}
+    </Drawer>
+  );
+}

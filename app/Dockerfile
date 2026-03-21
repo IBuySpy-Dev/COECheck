@@ -1,17 +1,14 @@
 # COECheck Application Dockerfile
 # Multi-stage build for production optimization
 
-# Stage 1: Build stage
-FROM node:20-alpine AS build
+# Stage 1: Build React frontend
+FROM node:20-alpine AS react-build
 
-# Set working directory
-WORKDIR /app
-
-# Copy package files first for better layer caching
-COPY package*.json ./
-
-# Install dependencies (including dev dependencies for build)
-RUN npm ci --only=production && npm cache clean --force
+WORKDIR /app/client
+COPY client/package*.json ./
+RUN npm ci
+COPY client/ ./
+RUN npm run build
 
 # Stage 2: Production stage
 FROM node:20-alpine AS production
@@ -29,9 +26,11 @@ COPY package*.json ./
 # Install only production dependencies
 RUN npm ci --only=production && npm cache clean --force
 
-# Copy application files from build stage
-COPY --from=build /app/node_modules ./node_modules
+# Copy application files
 COPY . .
+
+# Copy React build output from build stage
+COPY --from=react-build /app/client/dist ./client/dist
 
 # Create necessary directories and set permissions
 RUN mkdir -p /app/logs && \
