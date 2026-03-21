@@ -23,8 +23,7 @@ docs/
 │   ├── DEPLOYMENT_PREVENTION.md
 │   ├── DISABLED_WORKFLOWS.md
 │   └── WORKFLOW_MAP.md
-└── infrastructure/                  # IaC templates (Bicep)
-    └── bicep/
+└── infrastructure/                  # Infrastructure documentation
 ```
 
 ## Quick Links

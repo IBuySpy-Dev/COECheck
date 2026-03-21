@@ -50,7 +50,7 @@ Don't proceed to testing until you've confirmed a clean startup. If you see any 
   - Windows: `taskkill /F /IM func.exe /T`
 
 ### 5. Deployment
-- **Infrastructure**: Refer to the following GitHub repos for best practices on generating Bicep templates using Azure Verified Modules (AVM):
+- **Infrastructure**: Refer to the following GitHub repos for best practices on generating infrastructure templates:
   - #githubRepo: https://github.com/Azure-Samples/functions-quickstart-javascript-azd/tree/main/infra
   - #githubRepo: https://github.com/Azure-Samples/functions-quickstart-dotnet-azd-eventgrid-blob/tree/main/infra
 - **Best Practices**: Apply Azure Functions and general deployment standards using `bestpractices` tool
@@ -92,7 +92,7 @@ Don't proceed to testing until you've confirmed a clean startup. If you see any 
 - **Performance**: Baseline performance validation
 
 ### Deployment Validation
-- **Infrastructure**: Bicep templates pass validation
+- **Infrastructure**: Templates pass validation
 - **Pre-deployment**: All checks pass via `azure_check_pre-deploy`
 - **Authentication**: Proper managed identity and RBAC configuration
 - **Monitoring**: Application Insights receiving telemetry

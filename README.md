@@ -43,7 +43,7 @@ Milepost helps organizations evaluate and track the maturity of their Azure prac
 | **Backend** | Node.js · Express.js |
 | **Database** | Azure Cosmos DB (with local JSON fallbacks) |
 | **Monitoring** | Application Insights (OpenTelemetry) |
-| **Infrastructure** | Terraform · Bicep · Docker · GitHub Actions CI/CD |
+| **Infrastructure** | Terraform · Docker · GitHub Actions CI/CD |
 | **Testing** | Vitest + React Testing Library (unit) · Playwright (E2E + screenshots) · Jest (backend) |
 
 ---
@@ -73,7 +73,7 @@ COECheck/
 │   ├── guides/                   # Development & implementation guides
 │   ├── azure-ad/                 # Azure AD configuration
 │   ├── deployment/               # CI/CD & deployment guides
-│   └── infrastructure/           # Bicep IaC templates
+│   └── infrastructure/           # Infrastructure documentation
 ├── iac/                          # Infrastructure as Code
 │   └── TF/                       # Terraform for Azure deployment
 ├── scripts/                      # Build, deploy, and utility scripts

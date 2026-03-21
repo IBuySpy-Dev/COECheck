@@ -3,7 +3,8 @@
 name: milepost
 
 infra:
-  provider: bicep
+  provider: terraform
+  path: iac/TF
 
 services:
   coecheck-app:

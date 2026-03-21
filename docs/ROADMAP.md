@@ -10,7 +10,7 @@
 | Phase | Focus | Issues | Starts When |
 |-------|-------|:------:|-------------|
 | **M1: Foundation** | Rename, bug fixes, doc cleanup | 7 | Immediately — no blockers |
-| **M2: Infrastructure** | TF bootstrap, CI/CD, Bicep, AI Foundry | 6 | M1 rename (#52) complete |
+| **M2: Infrastructure** | TF bootstrap, CI/CD, AI Foundry | 6 | M1 rename (#52) complete |
 | **M3: Core Platform** | API versioning, seed data, user mgmt | 4 | M2 CI/CD (#71) fixed |
 | **M4: Admin Tools** | Assessment authoring, editor, versioning, groups | 5 | API versioning (#65) + seed data (#67) |
 | **M5: Advanced & AI** | AI prompt generation, FAQs, view options | 4 | Authoring toolkit (#68) done |
@@ -45,7 +45,7 @@ Stabilize the deployment pipeline and infrastructure tooling.
 | 59 | Simplify Terraform bootstrap flow and fix bugs | P0: Critical | — |
 | 71 | Audit and fix CI/CD workflows, branch protection | P0: Critical | #46 |
 | 60 | Configure GitHub repository OIDC and secrets | P1: High | #59 |
-| 63 | Remove Bicep files, standardize on Terraform | P1: High | #59 |
+| 63 | ~~Remove Bicep files, standardize on Terraform~~ ✅ Done | P1: High | #59 |
 | 72 | Update dev container for Milepost development | P2: Medium | #52 |
 | 77 | Deploy Azure AI Foundry endpoint + model deployments | P2: Medium | #59, #71 |
 
@@ -117,7 +117,7 @@ Optimize for production at scale.
                └──→ #72 (DevContainer)
 
 #59 (TF Bootstrap) ──┬──→ #60 (OIDC)
-                     ├──→ #63 (Remove Bicep)
+                     ├──→ #63 (Remove Bicep) ✅
                      └──→ #67 (Seed Data) ──→ #68 (Authoring Toolkit) ──→ #75 (AI Prompt)
 
 #46 (Container Fix) ──→ #71 (CI/CD) ──┬──→ #65 (API Versioning) ──┬──→ #51 (Authoring) ──→ #55 (CRUD) ──→ #66 (Versioning)

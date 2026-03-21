@@ -33,7 +33,6 @@
 *.config text eol=lf
 
 # Infrastructure as Code files
-*.bicep text eol=lf
 *.tf text eol=lf
 *.hcl text eol=lf
 *.tfvars text eol=lf
@@ -151,7 +150,6 @@ node_modules/ linguist-generated
 # =============================================================================
 
 # Treat configuration files as their respective languages
-*.bicep linguist-language=Bicep
 *.tf linguist-language=HCL
 *.hcl linguist-language=HCL
 gulpfile.js linguist-language=JavaScript

@@ -29,6 +29,7 @@
 param(
   [string]$Repo,
   [string]$Environment,
+  [string]$TfStateStorageAccount,
   [switch]$DryRun
 )
 
