@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AppBar, Toolbar, IconButton, Typography, Box, Avatar,
@@ -8,9 +8,18 @@ import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/Logout';
 import PersonIcon from '@mui/icons-material/Person';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import CheckIcon from '@mui/icons-material/Check';
+import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { useAuthContext } from '@/auth/AuthProvider';
 import { useRbac } from '@/hooks/useRbac';
 import { tokens } from '@/theme/theme';
+
+interface DevUser {
+  key: string;
+  name: string;
+  roles: string;
+  isCurrent: boolean;
+}
 
 interface TopNavProps {
   onToggleSidebar: () => void;
@@ -18,9 +27,19 @@ interface TopNavProps {
 
 export default function TopNav({ onToggleSidebar }: TopNavProps) {
   const navigate = useNavigate();
-  const { userInfo, logout, isDevelopment } = useAuthContext();
+  const { userInfo, logout, isDevelopment, switchUser } = useAuthContext();
   const { canManageUsers, privilegeLevel } = useRbac();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [devUsers, setDevUsers] = useState<DevUser[]>([]);
+
+  // Load dev users when in development mode
+  useEffect(() => {
+    if (!isDevelopment) return;
+    fetch('/api/dev/users')
+      .then(r => r.json())
+      .then(data => setDevUsers(data.users || []))
+      .catch(() => {});
+  }, [isDevelopment]);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -34,6 +53,13 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
     handleMenuClose();
     await logout();
     navigate('/login');
+  };
+
+  const handleSwitchUser = async (userKey: string) => {
+    handleMenuClose();
+    await switchUser(userKey);
+    // Update which user is current in the local list
+    setDevUsers(prev => prev.map(u => ({ ...u, isCurrent: u.key === userKey })));
   };
 
   const userName = userInfo?.profile?.name || 'User';
@@ -131,6 +157,34 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
                   <ListItemIcon><AdminPanelSettingsIcon fontSize="small" /></ListItemIcon>
                   <ListItemText>Admin</ListItemText>
                 </MenuItem>
+              )}
+              {isDevelopment && devUsers.length > 0 && (
+                <>
+                  <Divider />
+                  <Box sx={{ px: 2, py: 0.5 }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <SwapHorizIcon sx={{ fontSize: 14 }} /> Switch Persona
+                    </Typography>
+                  </Box>
+                  {devUsers.map(u => (
+                    <MenuItem
+                      key={u.key}
+                      onClick={() => handleSwitchUser(u.key)}
+                      selected={u.isCurrent}
+                      dense
+                    >
+                      <ListItemIcon>
+                        {u.isCurrent ? <CheckIcon fontSize="small" color="primary" /> : <PersonIcon fontSize="small" />}
+                      </ListItemIcon>
+                      <ListItemText
+                        primary={u.name}
+                        secondary={u.roles.replace('Assessment.', '')}
+                        primaryTypographyProps={{ variant: 'body2' }}
+                        secondaryTypographyProps={{ variant: 'caption' }}
+                      />
+                    </MenuItem>
+                  ))}
+                </>
               )}
               <Divider />
               <MenuItem onClick={handleLogout}>

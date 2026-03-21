@@ -13,6 +13,7 @@ interface AuthContextType {
   login: () => Promise<void>;
   logout: () => Promise<void>;
   getAccessToken: () => Promise<string | null>;
+  switchUser: (userKey: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -148,6 +149,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [isDevelopment, msalInstance, envConfig]);
 
+  const switchUser = useCallback(async (userKey: string) => {
+    if (!isDevelopment) return;
+    try {
+      const res = await fetch('/api/dev/switch-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userType: userKey }),
+      });
+      const data = await res.json();
+      if (data.user) {
+        const roleMap: Record<string, AppRole> = {
+          'Assessment.Admin': 'Assessment.Admin',
+          'Assessment.Contributor': 'Assessment.Contributor',
+          'Assessment.Reader': 'Assessment.Reader',
+        };
+        const role = roleMap[data.user.roles] || 'Assessment.Reader';
+        setUserInfo({
+          profile: {
+            name: data.user.name || data.user.displayName || userKey,
+            email: data.user.email || `${userKey}.user@example.com`,
+            upn: data.user.upn || data.user.email || `${userKey}.user@example.com`,
+          },
+          roles: [role],
+        });
+      }
+    } catch (error) {
+      console.error('Failed to switch user:', error);
+    }
+  }, [isDevelopment]);
+
   const contextValue: AuthContextType = {
     isAuthenticated: !!userInfo,
     isInitialized,
@@ -157,6 +188,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login,
     logout,
     getAccessToken,
+    switchUser,
   };
 
   const content = (
