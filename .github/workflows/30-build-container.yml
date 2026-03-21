@@ -63,7 +63,7 @@ jobs:
         run: |
           echo "${{ steps.acr.outputs.token }}" | docker login "${{ steps.acr.outputs.registry }}" -u 00000000-0000-0000-0000-000000000000 --password-stdin
       - name: Build and push image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: app
           file: app/Dockerfile
@@ -71,7 +71,7 @@ jobs:
           tags: ${{ steps.acr.outputs.registry }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
       - name: Also tag and push :latest (if default branch)
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: app
           file: app/Dockerfile
