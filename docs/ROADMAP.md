@@ -24,12 +24,12 @@ Fix broken functionality and establish the Milepost identity.
 
 | # | Issue | Priority | Blocked By |
 |---|-------|----------|------------|
-| 52 | Rename COECheck to Milepost across entire codebase | P0: Critical | — |
-| 46 | Fix container app deployment actions | P1: High | — |
-| 56 | Fix broken rubric URLs and refresh learning resources | P1: High | — |
-| 57 | Enforce RBAC across UI — Reader role restrictions | P1: High | — |
+| 52 | ~~Rename COECheck to Milepost across entire codebase~~ ✅ | P0: Critical | — |
+| 46 | ~~Fix container app deployment actions~~ ✅ | P1: High | — |
+| 56 | ~~Fix broken rubric URLs and refresh learning resources~~ ✅ | P1: High | — |
+| 57 | ~~Enforce RBAC across UI — Reader role restrictions~~ ✅ | P1: High | — |
 | 64 | Update all documentation with Milepost name | P1: High | #52 |
-| 58 | Fix print preview — next steps inline, print styling | P2: Medium | — |
+| 58 | ~~Fix print preview — next steps inline, print styling~~ ✅ | P2: Medium | — |
 | 73 | Remove legacy/AngularJS references + Journey page | P2: Medium | #52 |
 
 **Parallel tracks**: #52 (rename) + #46/#56/#57/#58 (bug fixes) can run simultaneously. #64 and #73 wait for the rename.
@@ -42,11 +42,11 @@ Stabilize the deployment pipeline and infrastructure tooling.
 
 | # | Issue | Priority | Blocked By |
 |---|-------|----------|------------|
-| 59 | Simplify Terraform bootstrap flow and fix bugs | P0: Critical | — |
-| 71 | Audit and fix CI/CD workflows, branch protection | P0: Critical | #46 |
-| 60 | Configure GitHub repository OIDC and secrets | P1: High | #59 |
-| 63 | ~~Remove Bicep files, standardize on Terraform~~ ✅ Done | P1: High | #59 |
-| 72 | Update dev container for Milepost development | P2: Medium | #52 |
+| 59 | ~~Simplify Terraform bootstrap flow and fix bugs~~ ✅ | P0: Critical | — |
+| 71 | ~~Audit and fix CI/CD workflows, branch protection~~ ✅ | P0: Critical | #46 |
+| 60 | ~~Configure GitHub repository OIDC and secrets~~ ✅ | P1: High | #59 |
+| 63 | ~~Remove Bicep files, standardize on Terraform~~ ✅ | P1: High | #59 |
+| 72 | ~~Update dev container for Milepost development~~ ✅ | P2: Medium | #52 |
 | 77 | Deploy Azure AI Foundry endpoint + model deployments | P2: Medium | #59, #71 |
 
 **Critical path**: #59 (TF bootstrap) unblocks #60 and #63. #71 (CI/CD audit) unblocks most of M3. #77 (AI Foundry) is needed before AI features in M5.
@@ -113,21 +113,21 @@ Optimize for production at scale.
 ## Dependency Graph (Critical Path)
 
 ```
-#52 (Rename) ──┬──→ #64 (Docs) ──→ #73 (Legacy cleanup)
-               └──→ #72 (DevContainer)
+#52 (Rename) ✅ ──┬──→ #64 (Docs) ──→ #73 (Legacy cleanup)
+                  └──→ #72 (DevContainer) ✅
 
-#59 (TF Bootstrap) ──┬──→ #60 (OIDC)
-                     ├──→ #63 (Remove Bicep) ✅
-                     └──→ #67 (Seed Data) ──→ #68 (Authoring Toolkit) ──→ #75 (AI Prompt)
+#59 (TF Bootstrap) ✅ ──┬──→ #60 (OIDC) ✅
+                        ├──→ #63 (Remove Bicep) ✅
+                        └──→ #67 (Seed Data) ──→ #68 (Authoring Toolkit) ──→ #75 (AI Prompt)
 
-#46 (Container Fix) ──→ #71 (CI/CD) ──┬──→ #65 (API Versioning) ──┬──→ #51 (Authoring) ──→ #55 (CRUD) ──→ #66 (Versioning)
-                                       ├──→ #74 (Load Testing)    ├──→ #54 (Sys Config) ──→ #61 (FAQs) ──→ #62 (Help Center)
-                                       └──→ #69 (Static Pub)      └──→ #70 (View Options)
+#46 (Container Fix) ✅ ──→ #71 (CI/CD) ✅ ──┬──→ #65 (API Versioning) ──┬──→ #51 (Authoring) ──→ #55 (CRUD) ──→ #66 (Versioning)
+                                            ├──→ #74 (Load Testing)    ├──→ #54 (Sys Config) ──→ #61 (FAQs) ──→ #62 (Help Center)
+                                            └──→ #69 (Static Pub)      └──→ #70 (View Options)
 
-#57 (RBAC Fix) ──→ #53 (User Management)
+#57 (RBAC Fix) ✅ ──→ #53 (User Management)
 
-#56 (Rubric URLs) ── no downstream deps
-#58 (Print Preview) ── no downstream deps
+#56 (Rubric URLs) ✅ ── no downstream deps
+#58 (Print Preview) ✅ ── no downstream deps
 ```
 
 ### Critical Path (longest chain)

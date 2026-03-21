@@ -4,7 +4,7 @@
 
 Milepost helps organizations evaluate and track the maturity of their Azure practices, developer productivity, and engineering skills. Evaluators complete structured assessments across multiple dimensions — from COE readiness to DORA/SPACE/DevEx metrics — then receive personalized recommendations and curated learning paths.
 
-![Milepost Home](media/screenshot-home.png)
+![Milepost Home](media/screenshot-home-desktop.png)
 
 ## Features
 
@@ -22,15 +22,15 @@ Milepost helps organizations evaluate and track the maturity of their Azure prac
 
 | Home | Dashboard | Assessment Types |
 |---|---|---|
-| ![Home](media/screenshot-home.png) | ![Dashboard](media/screenshot-dashboard.png) | ![Assessment Types](media/screenshot-assessment-types.png) |
+| ![Home](media/screenshot-home-desktop.png) | ![Dashboard](media/screenshot-dashboard.png) | ![Assessment Types](media/screenshot-assessment-types.png) |
 
-| New Assessment | Admin Panel | Help |
-|---|---|---|
-| ![New Assessment](media/screenshot-new-assessment.png) | ![Admin](media/screenshot-admin.png) | ![Help](media/screenshot-help.png) |
+| Admin Panel | Help |
+|---|---|
+| ![Admin](media/screenshot-admin.png) | ![Help](media/screenshot-help.png) |
 
 | Mobile | Tablet |
 |---|---|
-| ![Mobile](media/screenshot-mobile-home.png) | ![Tablet](media/screenshot-tablet-home.png) |
+| ![Mobile](media/screenshot-home-mobile.png) | ![Tablet](media/screenshot-home-tablet.png) |
 
 ---
 
