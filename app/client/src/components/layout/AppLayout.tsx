@@ -43,8 +43,6 @@ export default function AppLayout({ children }: AppLayoutProps) {
     setMobileSidebarOpen(false);
   }, []);
 
-  const sidebarWidth = sidebarOpen ? tokens.layout.sidebarWidth : tokens.layout.sidebarCollapsedWidth;
-
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <TopNav onToggleSidebar={toggleSidebar} />
@@ -61,7 +59,6 @@ export default function AppLayout({ children }: AppLayoutProps) {
           component="main"
           sx={{
             flex: 1,
-            ml: isMobile ? 0 : `${sidebarWidth}px`,
             transition: 'margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             pb: isMobile ? `${tokens.layout.bottomNavHeight + 16}px` : 0,
             minHeight: `calc(100vh - ${tokens.layout.navbarHeight}px)`,
