@@ -1,3 +1,6 @@
+# SECURITY: Never commit terraform.tfvars, .env, or other secret files.
+# Use *.example files as templates. See issue #85.
+
 # Created by https://www.gitignore.io/api/visualstudio,visualstudiocode,node
 
 ### VisualStudio ###
@@ -628,7 +631,8 @@ temp-*
 *.tfstate
 *.tfstate.*
 .terraform/
-terraform.tfvars
+*.tfvars
+!*.tfvars.example
 terraform.tfvars.json
 
 # Prevent frontend dependencies in public folder
