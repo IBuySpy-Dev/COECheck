@@ -81,6 +81,8 @@ module.exports = function (app) {
     app.use("/api/admin", require("../routes/admin-users"));
     // Admin data management routes (development — no auth required)
     app.use("/api/admin", require("../routes/admin-data"));
+    // Admin system configuration routes (development — no auth required)
+    app.use("/api/admin", require("../routes/admin-config"));
 
     // User auto-registration middleware (development)
     app.use(require("../middleware/user-registration"));
@@ -135,6 +137,8 @@ module.exports = function (app) {
     // Admin user management & activity log (production — admin only)
     const authorize = require("../middleware/authorize");
     app.use("/api/admin", authenticate, authorize.requireAdmin, require("../routes/admin-users"));
+    // Admin system configuration routes (production — admin only)
+    app.use("/api/admin", authenticate, authorize.requireAdmin, require("../routes/admin-config"));
 
     // User auto-registration middleware (production)
     app.use(require("../middleware/user-registration"));

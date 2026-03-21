@@ -17,6 +17,7 @@ import AssessmentTypes from './pages/AssessmentTypes';
 import UserManagement from './pages/UserManagement';
 import ActivityLog from './pages/ActivityLog';
 import SystemSetup from './pages/SystemSetup';
+import SystemConfig from './pages/SystemConfig';
 
 
 function App() {
@@ -89,6 +90,13 @@ function App() {
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
                     <UserManagement />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/config" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <SystemConfig />
                   </AppLayout>
                 </ProtectedRoute>
               } />

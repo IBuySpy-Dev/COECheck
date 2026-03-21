@@ -11,6 +11,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import StorageIcon from '@mui/icons-material/Storage';
 import PeopleIcon from '@mui/icons-material/People';
 import HistoryIcon from '@mui/icons-material/History';
+import TuneIcon from '@mui/icons-material/Tune';
 import { useRbac } from '@/hooks/useRbac';
 import { tokens } from '@/theme/theme';
 
@@ -40,6 +41,7 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
       { path: '/admin/users', label: 'User Management', icon: PeopleIcon },
       { path: '/admin/activity', label: 'Activity Log', icon: HistoryIcon },
       { path: '/admin/system', label: 'System Setup', icon: StorageIcon },
+      { path: '/admin/config', label: 'Configuration', icon: TuneIcon },
     ] : []);
 
   const width = collapsed ? tokens.layout.sidebarCollapsedWidth : tokens.layout.sidebarWidth;
