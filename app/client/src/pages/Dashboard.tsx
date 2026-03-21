@@ -1,36 +1,110 @@
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Box, Typography, Grid, Card, CardContent, Button, Chip,
+  Box, Typography, Grid, Button,
   Tabs, Tab, Paper, Alert,
 } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import EditIcon from '@mui/icons-material/Edit';
 import { useMyAssessments } from '@/hooks/useAssessments';
 import { useRbac } from '@/hooks/useRbac';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import ViewModeToggle, { getStoredViewMode } from '@/components/assessment/ViewModeToggle';
+import type { ViewMode } from '@/components/assessment/ViewModeToggle';
+import AssessmentCardView from '@/components/assessment/AssessmentCardView';
+import AssessmentListView from '@/components/assessment/AssessmentListView';
+import AssessmentTableView from '@/components/assessment/AssessmentTableView';
+import AssessmentFilters from '@/components/assessment/AssessmentFilters';
+import type { FilterState } from '@/components/assessment/AssessmentFilters';
+import AssessmentPagination, { getStoredPageSize } from '@/components/assessment/AssessmentPagination';
 import { tokens } from '@/theme/theme';
 import type { Assessment } from '@/types/assessment';
 
-const STATUS_COLORS: Record<string, 'warning' | 'info' | 'success' | 'default'> = {
-  'draft': 'default',
-  'in-progress': 'warning',
-  'completed': 'success',
-  'submitted': 'info',
-};
+function sortAssessments(items: Assessment[], sortBy: string): Assessment[] {
+  return [...items].sort((a, b) => {
+    switch (sortBy) {
+      case 'title':
+        return (a.title || '').localeCompare(b.title || '');
+      case 'created':
+        return new Date(b.created).getTime() - new Date(a.created).getTime();
+      case 'status':
+        return a.status.localeCompare(b.status);
+      case 'lastUpdated':
+      default:
+        return new Date(b.lastUpdated || b.created).getTime() - new Date(a.lastUpdated || a.created).getTime();
+    }
+  });
+}
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const { assessments, loading, error, refresh } = useMyAssessments();
   const { canCreateAssessment, canEditAssessment } = useRbac();
   const [tab, setTab] = useState(0);
+  const [viewMode, setViewMode] = useState<ViewMode>(getStoredViewMode);
+  const [filters, setFilters] = useState<FilterState>({
+    search: '',
+    status: 'all',
+    type: 'all',
+    sortBy: 'lastUpdated',
+  });
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(getStoredPageSize);
+
+  const handleView = useCallback((id: string) => navigate(`/assessment/review/${id}`), [navigate]);
 
   if (loading) return <LoadingSpinner message="Loading your assessments..." />;
 
   const inProgress = assessments.filter(a => a.status === 'in-progress' || a.status === 'draft');
   const completed = assessments.filter(a => a.status === 'completed' || a.status === 'submitted');
-  const displayedAssessments = tab === 0 ? inProgress : completed;
+  const tabAssessments = tab === 0 ? inProgress : completed;
+
+  // Derive available types for filter dropdown
+  const availableTypes = useMemo(() => {
+    const types = new Set(assessments.map(a => a.assessmentType || a.category).filter(Boolean));
+    return Array.from(types) as string[];
+  }, [assessments]);
+
+  // Apply filters
+  const filtered = useMemo(() => {
+    let result = tabAssessments;
+
+    if (filters.search) {
+      const q = filters.search.toLowerCase();
+      result = result.filter(a =>
+        (a.title || '').toLowerCase().includes(q) ||
+        (a.category || '').toLowerCase().includes(q) ||
+        (a.assessmentType || '').toLowerCase().includes(q)
+      );
+    }
+    if (filters.status !== 'all') {
+      result = result.filter(a => a.status === filters.status);
+    }
+    if (filters.type !== 'all') {
+      result = result.filter(a => (a.assessmentType || a.category) === filters.type);
+    }
+
+    return sortAssessments(result, filters.sortBy);
+  }, [tabAssessments, filters]);
+
+  // Paginate
+  const totalCount = filtered.length;
+  const paginated = filtered.slice(page * pageSize, page * pageSize + pageSize);
+
+  // Reset page when filters or tab change
+  const handleFiltersChange = useCallback((newFilters: FilterState) => {
+    setFilters(newFilters);
+    setPage(0);
+  }, []);
+
+  const handleTabChange = (_: React.SyntheticEvent, v: number) => {
+    setTab(v);
+    setPage(0);
+  };
+
+  const handlePageSizeChange = (newSize: number) => {
+    setPageSize(newSize);
+    setPage(0);
+  };
 
   return (
     <Box>
@@ -74,78 +148,72 @@ export default function Dashboard() {
         ))}
       </Grid>
 
-      {/* Tabs */}
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
-        <Tab label={`In Progress (${inProgress.length})`} />
-        <Tab label={`Completed (${completed.length})`} />
-      </Tabs>
+      {/* Tabs + View toggle */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
+        <Tabs value={tab} onChange={handleTabChange}>
+          <Tab label={`In Progress (${inProgress.length})`} />
+          <Tab label={`Completed (${completed.length})`} />
+        </Tabs>
+        <ViewModeToggle value={viewMode} onChange={setViewMode} />
+      </Box>
+
+      {/* Filters */}
+      <Box sx={{ mb: 2 }}>
+        <AssessmentFilters
+          filters={filters}
+          onChange={handleFiltersChange}
+          availableTypes={availableTypes}
+        />
+      </Box>
 
       {/* Assessment list */}
-      {displayedAssessments.length === 0 ? (
+      {paginated.length === 0 ? (
         <Paper elevation={0} sx={{ p: 4, textAlign: 'center', border: `1px solid ${tokens.colors.outlineVariant}`, borderRadius: 2 }}>
           <Typography color="text.secondary" sx={{ mb: 2 }}>
             {tab === 0 ? 'No assessments in progress.' : 'No completed assessments yet.'}
           </Typography>
-          {tab === 0 && canCreateAssessment && (
+          {tab === 0 && canCreateAssessment && !filters.search && filters.status === 'all' && (
             <Button variant="outlined" onClick={() => navigate('/assessment/new')}>
               Start Your First Assessment
             </Button>
           )}
         </Paper>
       ) : (
-        <Grid container spacing={2}>
-          {displayedAssessments.map((assessment) => (
-            <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={assessment.id}>
-              <AssessmentCard
-                assessment={assessment}
-                canEdit={canEditAssessment}
-                onView={() => navigate(`/assessment/review/${assessment.id}`)}
-              />
-            </Grid>
-          ))}
-        </Grid>
+        <AssessmentViewRenderer
+          viewMode={viewMode}
+          assessments={paginated}
+          canEdit={canEditAssessment}
+          onView={handleView}
+        />
+      )}
+
+      {/* Pagination */}
+      {totalCount > 0 && (
+        <AssessmentPagination
+          totalCount={totalCount}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={handlePageSizeChange}
+        />
       )}
     </Box>
   );
 }
 
-function AssessmentCard({ assessment, canEdit, onView }: {
-  assessment: Assessment;
+function AssessmentViewRenderer({ viewMode, assessments, canEdit, onView }: {
+  viewMode: ViewMode;
+  assessments: Assessment[];
   canEdit: boolean;
-  onView: () => void;
+  onView: (id: string) => void;
 }) {
-  return (
-    <Card elevation={0} sx={{ border: `1px solid ${tokens.colors.outlineVariant}`, borderRadius: 2 }}>
-      <CardContent sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-          <Typography variant="subtitle1" fontWeight={600} sx={{ flex: 1 }}>
-            {assessment.title || assessment.category || 'Assessment'}
-          </Typography>
-          <Chip
-            label={assessment.status}
-            size="small"
-            color={STATUS_COLORS[assessment.status] || 'default'}
-            variant="outlined"
-          />
-        </Box>
-        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-          {assessment.assessmentType || assessment.category}
-        </Typography>
-        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2 }}>
-          Last updated: {new Date(assessment.lastUpdated || assessment.created).toLocaleDateString()}
-        </Typography>
-
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button size="small" variant="outlined" startIcon={<VisibilityIcon />} onClick={onView}>
-            View
-          </Button>
-          {canEdit && assessment.status !== 'completed' && assessment.status !== 'submitted' && (
-            <Button size="small" variant="contained" startIcon={<EditIcon />} onClick={onView}>
-              Continue
-            </Button>
-          )}
-        </Box>
-      </CardContent>
-    </Card>
-  );
+  switch (viewMode) {
+    case 'list':
+      return <AssessmentListView assessments={assessments} canEdit={canEdit} onView={onView} />;
+    case 'table':
+      return <AssessmentTableView assessments={assessments} canEdit={canEdit} onView={onView} />;
+    case 'card':
+    default:
+      return <AssessmentCardView assessments={assessments} canEdit={canEdit} onView={onView} />;
+  }
 }
