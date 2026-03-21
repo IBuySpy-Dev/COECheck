@@ -72,7 +72,7 @@ jobs:
 
       - name: Upload coverage reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-reports
           path: app/coverage/
@@ -98,7 +98,7 @@ jobs:
       - run: npm run lint
       - run: npm run test -- --reporter=verbose
       - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: react-build
           path: app/client/dist/
@@ -233,7 +233,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-${{ steps.test-env.outputs.test_environment }}
           path: app/test-results/
