@@ -1,0 +1,13 @@
+version: v0.1
+testId: coecheck-smoke
+displayName: COECheck Smoke Test
+description: "Quick validation of all GET endpoints. CI-friendly, runs in under 30 seconds."
+testType: JMX
+testPlan: smoke.jmx
+engineInstances: 1
+failureCriteria:
+  - p95(response_time_ms) > 2000
+  - percentage(error) > 0
+env:
+  - name: TARGET_URL
+    value: ${TARGET_URL}

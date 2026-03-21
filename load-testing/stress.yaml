@@ -1,0 +1,13 @@
+version: v0.1
+testId: coecheck-stress
+displayName: COECheck Stress Test
+description: "Stress test with 50 concurrent users over 5 minutes to find breaking points."
+testType: JMX
+testPlan: stress.jmx
+engineInstances: 1
+failureCriteria:
+  - p99(response_time_ms) > 10000
+  - percentage(error) > 5
+env:
+  - name: TARGET_URL
+    value: ${TARGET_URL}

@@ -7,11 +7,25 @@ on:
         description: GitHub Environment (dev, prod, etc.)
         required: true
         type: environment
-      test_url:
-        description: Target URL to load test (e.g., CDN URL)
+      profile:
+        description: "Test profile: smoke (quick CI), load (standard), stress (breaking points), soak (memory leaks)"
+        required: true
+        type: choice
+        options:
+          - smoke
+          - load
+          - stress
+          - soak
+        default: smoke
+      target_url:
+        description: Target URL to load test (e.g., CDN URL). Falls back to CDN_ENDPOINT_URL secret.
         required: false
         default: ""
         type: string
+  pull_request:
+    paths:
+      - "app/**"
+    types: [opened, synchronize, reopened]
 
 permissions:
   id-token: write
@@ -20,11 +34,11 @@ permissions:
 jobs:
   loadtest:
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
+    # PR triggers always use smoke profile; manual triggers use selected environment
+    environment: ${{ github.event_name == 'pull_request' && 'dev' || inputs.environment }}
     env:
       LOADTEST_ARTIFACT_DIR: ./.loadtest
-      LOADTEST_CONFIG_FILE: test.yaml
-      LOADTEST_TESTPLAN_FILE: test.jmx
+      PROFILE: ${{ github.event_name == 'pull_request' && 'smoke' || inputs.profile }}
     steps:
       - uses: actions/checkout@v4
 
@@ -35,46 +49,67 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Display test profile
+        run: |
+          echo "## Load Test Profile: \`${{ env.PROFILE }}\`" >> $GITHUB_STEP_SUMMARY
+          case "${{ env.PROFILE }}" in
+            smoke)  echo "Quick validation — 1 user, ~30s, all GET endpoints" >> $GITHUB_STEP_SUMMARY ;;
+            load)   echo "Standard load — 10 users, 2 min, 70/20/10 read/create/update mix" >> $GITHUB_STEP_SUMMARY ;;
+            stress) echo "Stress test — 50 users, 5 min, find breaking points" >> $GITHUB_STEP_SUMMARY ;;
+            soak)   echo "Soak test — 5 users, 30 min, memory leak detection" >> $GITHUB_STEP_SUMMARY ;;
+          esac
+
       - name: Stage load test assets
         run: |
           mkdir -p "$LOADTEST_ARTIFACT_DIR"
-          cp "load-testing/${{ env.LOADTEST_TESTPLAN_FILE }}" "$LOADTEST_ARTIFACT_DIR/${{ env.LOADTEST_TESTPLAN_FILE }}"
+          cp "load-testing/${{ env.PROFILE }}.jmx" "$LOADTEST_ARTIFACT_DIR/${{ env.PROFILE }}.jmx"
 
       - name: Resolve target URL
         id: url
         shell: bash
         run: |
-          if [[ -n "${{ inputs.test_url }}" ]]; then echo "url=${{ inputs.test_url }}" >> $GITHUB_OUTPUT; exit 0; fi
+          if [[ -n "${{ inputs.target_url }}" ]]; then echo "url=${{ inputs.target_url }}" >> $GITHUB_OUTPUT; exit 0; fi
           if [[ -n "${{ secrets.CDN_ENDPOINT_URL }}" ]]; then echo "url=${{ secrets.CDN_ENDPOINT_URL }}" >> $GITHUB_OUTPUT; exit 0; fi
-          echo "No test_url provided and CDN_ENDPOINT_URL secret not set" >&2; exit 1
+          echo "No target_url provided and CDN_ENDPOINT_URL secret not set" >&2; exit 1
 
-      - name: Write load test configuration
+      - name: Prepare load test configuration
         run: |
-          cat > "$LOADTEST_ARTIFACT_DIR/${{ env.LOADTEST_CONFIG_FILE }}" << YAML
-          version: v0.1
-          testId: milepost-smoke
-          displayName: Milepost smoke
-          description: "Simple smoke load test"
-          testType: JMX
-          testPlan: ${LOADTEST_TESTPLAN_FILE}
-          engineInstances: 1
-          failureCriteria:
-            - avg(requests_per_sec) < 1
-            - p95(response_time_ms) > 5000
-          env:
-            - name: TARGET_URL
-              value: "${{ steps.url.outputs.url }}"
-          YAML
+          cp "load-testing/${{ env.PROFILE }}.yaml" "$LOADTEST_ARTIFACT_DIR/${{ env.PROFILE }}.yaml"
+          sed -i "s|\${TARGET_URL}|${{ steps.url.outputs.url }}|g" "$LOADTEST_ARTIFACT_DIR/${{ env.PROFILE }}.yaml"
 
       - name: Run Azure Load Testing
         uses: azure/load-testing@v2
         with:
-          loadtestConfigFile: ${{ env.LOADTEST_ARTIFACT_DIR }}/${{ env.LOADTEST_CONFIG_FILE }}
+          loadtestConfigFile: ${{ env.LOADTEST_ARTIFACT_DIR }}/${{ env.PROFILE }}.yaml
           loadtestResource: ${{ secrets.LOAD_TEST_RESOURCE_NAME }}
           resourceGroup: ${{ secrets.AZURE_RESOURCE_GROUP }}
 
+      - name: Test results summary
+        if: always()
+        run: |
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Results" >> $GITHUB_STEP_SUMMARY
+          if [ -d "${{ github.workspace }}/results" ]; then
+            echo "Load test results have been uploaded as artifacts." >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            # Display any CSV results if present
+            for f in ${{ github.workspace }}/results/*.csv; do
+              if [ -f "$f" ]; then
+                echo "<details><summary>$(basename $f)</summary>" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo '```' >> $GITHUB_STEP_SUMMARY
+                head -20 "$f" >> $GITHUB_STEP_SUMMARY
+                echo '```' >> $GITHUB_STEP_SUMMARY
+                echo "</details>" >> $GITHUB_STEP_SUMMARY
+              fi
+            done
+          else
+            echo "No results directory found." >> $GITHUB_STEP_SUMMARY
+          fi
+
       - name: Publish results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: loadtest-results
+          name: loadtest-results-${{ env.PROFILE }}
           path: ${{ github.workspace }}/results/**

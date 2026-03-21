@@ -1,0 +1,13 @@
+version: v0.1
+testId: coecheck-load
+displayName: COECheck Load Test
+description: "Standard load test with 10 concurrent users over 2 minutes. Traffic mix: 70% reads, 20% creates, 10% updates."
+testType: JMX
+testPlan: load.jmx
+engineInstances: 1
+failureCriteria:
+  - p95(response_time_ms) > 3000
+  - percentage(error) > 1
+env:
+  - name: TARGET_URL
+    value: ${TARGET_URL}

@@ -1,0 +1,13 @@
+version: v0.1
+testId: coecheck-soak
+displayName: COECheck Soak Test
+description: "Long-running soak test with 5 concurrent users over 30 minutes for memory leak detection."
+testType: JMX
+testPlan: soak.jmx
+engineInstances: 1
+failureCriteria:
+  - p95(response_time_ms) > 5000
+  - percentage(error) > 0.1
+env:
+  - name: TARGET_URL
+    value: ${TARGET_URL}
