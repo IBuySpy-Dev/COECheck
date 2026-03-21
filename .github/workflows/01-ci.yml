@@ -188,7 +188,6 @@ jobs:
         if: steps.test-env.outputs.skip_local_server == 'false'
         run: |
           echo "🚀 Starting Node.js server on port ${{ steps.test-env.outputs.port }}"
-          cd app
           PORT=${{ steps.test-env.outputs.port }} node server.js &
           echo $! > server.pid
           # Wait for server to be ready (max 90s)
@@ -224,7 +223,6 @@ jobs:
       - name: Stop local server
         if: always() && steps.test-env.outputs.skip_local_server == 'false'
         run: |
-          cd app
           if [ -f server.pid ]; then
             kill $(cat server.pid) || true
             rm server.pid
