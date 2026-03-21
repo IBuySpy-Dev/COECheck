@@ -1,279 +1,238 @@
-# COECheck 
+# COECheck
 
-## A tool for evaluating the maturity of an Azure practice
+**Azure Practice Maturity Assessment Platform**
 
-The COECheck tool was created to aid in the regular evaluation of Azure practices at solutions integrators around the world. It is a web application that when deployed to Azure will allow an evaluator to complete regular snapshots of a given practice's maturity level.
+COECheck helps organizations evaluate and track the maturity of their Azure practices. Evaluators complete structured assessments across readiness, delivery, and business development dimensions, then receive personalized recommendations and curated learning paths.
 
-![COECheck Screenshot](https://github.com/ivegamsft/COECheck/raw/master/media/coecheck-screenshot-02.png)
+![COECheck Home](media/screenshot-home.png)
 
-# Project Structure
+## Features
 
-COECheck has recently been restructured for better maintainability:
+| Feature | Description |
+|---|---|
+| **Multiple Assessment Types** | 7 built-in assessment schemas covering COE readiness, GitHub skills, SE specializations, and management capabilities |
+| **Role-Based Access** | Three roles — Admin, Contributor, Reader — with granular permissions via Azure AD |
+| **Dashboard & Tracking** | Track in-progress and completed assessments with summary statistics |
+| **Admin Panel** | Manage assessment types, publish/unpublish, set defaults |
+| **Responsive Design** | Full desktop, tablet, and mobile layouts with bottom navigation on small screens |
+| **Dynamic UI System** | JSON-driven content definitions — customize pages without code changes |
 
-- **`app/`**: Contains all Node.js backend application code
-  - `server.js`: Main application entry point
-  - `config/`: Application configuration files
-  - `routes/`: Express route handlers
-  - `utility/`: Helper functions and utilities
-  - **`client/`**: React frontend application (primary UI)
-    - `src/`: React + TypeScript source code (MUI, MSAL-React)
-    - `dist/`: Production build output (served by Express)
-    - `tests/`: Vitest unit tests and Playwright E2E tests
-  - `public/`: Legacy AngularJS application (fallback during migration)
-    - `app/`: AngularJS components and modules
-    - `lib/`: Compiled legacy frontend assets
-    - `stylesheets/`: SCSS source files
-- **`iac/`**: Infrastructure as Code
-  - `TF/`: Terraform configuration files for Azure deployment
-  - `_ARMTemplate/`: Legacy ARM templates (deprecated)
+### Screenshots
 
-# Deployment Options
+| Dashboard | New Assessment | Admin Panel | Mobile |
+|---|---|---|---|
+| ![Dashboard](media/screenshot-dashboard.png) | ![New Assessment](media/screenshot-new-assessment.png) | ![Admin](media/screenshot-admin.png) | ![Mobile](media/screenshot-mobile-home.png) |
 
-COECheck can be deployed in two ways:
+---
 
-1. **Modern Deployment (Recommended)**: Using Terraform to deploy both the backend API (App Service) and frontend (Static Website + CDN)
-2. **Legacy Deployment**: Using the ARM Template (deprecated)
+## Tech Stack
 
-## Modern Deployment with Terraform
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 18 · TypeScript · Vite 6 · MUI (Material UI) v6 |
+| **Auth** | MSAL-React + MSAL-Browser (Azure AD) · Mock auth for local dev |
+| **Backend** | Node.js · Express.js |
+| **Database** | Azure Cosmos DB (with local JSON fallbacks) |
+| **Monitoring** | Application Insights (OpenTelemetry) |
+| **Infrastructure** | Terraform · Bicep · Docker · GitHub Actions CI/CD |
+| **Testing** | Vitest + React Testing Library (unit) · Playwright (E2E + screenshots) · Jest (backend) |
+
+---
+
+## Project Structure
+
+```
+COECheck/
+├── app/                          # Application root
+│   ├── server.js                 # Express entry point
+│   ├── config/                   # Assessment schemas, auth, branding
+│   │   ├── assessment-types/     # Assessment type definitions (7 types)
+│   │   ├── assessment-common/    # Shared schemas, UI configs, branding
+│   │   └── dev-fallback/         # Local JSON data for development
+│   ├── routes/                   # Express API routes
+│   ├── middleware/               # Auth, RBAC, JWT validation
+│   ├── client/                   # React frontend (primary UI)
+│   │   ├── src/                  # React + TypeScript source
+│   │   │   ├── components/       # Layout, navigation, shared components
+│   │   │   ├── pages/            # Home, Dashboard, Admin, Help, etc.
+│   │   │   ├── auth/             # MSAL auth provider + hooks
+│   │   │   └── api/              # Typed API client (Axios)
+│   │   ├── tests/                # Vitest unit + Playwright E2E
+│   │   └── dist/                 # Production build (served by Express)
+│   └── public/                   # Legacy AngularJS app (fallback)
+├── iac/                          # Infrastructure as Code
+│   └── TF/                       # Terraform for Azure deployment
+├── .github/workflows/            # CI/CD pipelines
+├── scripts/                      # Build, deploy, and utility scripts
+├── media/                        # Screenshots and branding assets
+└── guides/                       # Architecture and development guides
+```
+
+---
+
+## Getting Started
 
 ### Prerequisites
 
-- [Terraform](https://www.terraform.io/downloads.html) v1.0.0 or later
-- [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli) v2.30.0 or later
-- [Node.js](https://nodejs.org/) v18 or later
-- An Azure subscription
-
-### Step 1: Create an application in Azure AD
-
-1. Sign in to the Azure management portal.
-2. Navigate to Azure Active Directory > App registrations.
-3. Click "New registration".
-4. Enter a friendly name for the application, for example "COECheck".
-5. Select "Web" as the platform type.
-6. For the redirect URI, enter the base URL for the app, which is by default `https://localhost:1337`.
-7. For the App ID URI, enter `https://<your_tenant_name>/COECheck`, replacing `<your_tenant_name>` with the name of your Azure AD tenant.
-8. Save the configuration and note the Client ID (Application ID) for the next step.
-
-### Step 2: Configure Environment Variables
-
-1. Create a `.env` file in the root directory based on the provided `.env.example`:
-
-```bash
-# Copy the example file
-cp .env.example .env
-
-# Edit the file with your values
-```
-
-2. Create a `.env` file in the app directory based on the provided `.env.example` in that directory:
-
-```bash
-# Copy the example file
-cp app/.env.example app/.env
-
-# Edit the file with your values
-```
-
-### Step 3: Deploy Infrastructure with Terraform
-
-1. Navigate to the Terraform directory:
-
-```bash
-cd iac/TF
-```
-
-2. Initialize Terraform:
-
-```bash
-terraform init
-```
-
-3. Review the deployment plan:
-
-```bash
-terraform plan
-```
-
-4. Apply the configuration to create the Azure resources:
-
-```bash
-terraform apply
-```
-
-5. After deployment completes, Terraform will output the URLs and keys needed for your application. Save these values to update your environment files:
-
-```bash
-terraform output
-```
-
-### Step 4: Configure and Deploy the Application
-
-1. Install dependencies for the backend:
-
-```bash
-cd app
-npm install
-```
-
-2. Install dependencies for the frontend:
-
-```bash
-cd ../public
-npm install
-```
-
-3. Build the frontend assets:
-
-```bash
-cd ..
-npm run build
-```
-
-4. Deploy the backend to App Service using Azure CLI:
-
-```bash
-cd app
-zip -r ../app.zip .
-az webapp deployment source config-zip --resource-group <your-resource-group> --name <your-app-service-name> --src ../app.zip
-```
-
-5. Deploy the frontend to the static website storage:
-
-```bash
-cd ../public/lib
-az storage blob upload-batch --account-name <your-storage-account> --auth-mode login --destination '$web' --source .
-```
-
-6. Purge the CDN endpoint to update the content:
-
-```bash
-az cdn endpoint purge --resource-group <your-resource-group> --name <your-cdn-endpoint-name> --profile-name <your-cdn-profile-name> --content-paths '/*'
-```
-
-7. Update the reply URL in your Azure AD application registration to include the App Service URL (e.g. `https://app-REDACTED.azurewebsites.net`).
-
-## Legacy Deployment with ARM Template (Deprecated)
-
-This method is deprecated but still supported for backwards compatibility.
-
-The ARM Template uses two parameters for deployment:
-
-`appName` is a name that will be used across all of the resources. Suggested: "coecheck" or "contosocoecheck". Since this name needs to be globally unique, the parameter is consumed by a variable in the ARM Template that adds some random characters to the end.
-
-`aadClientId` is the Client ID from the previous Step 1 section. This will store the ID in an environmental variable, used by the application to establish authentication with your AzureAD Application.
-
-Once deployed, add the web app's URL (for example `https://coecheckz3c.azurewebsites.net/`) to "Reply URL" list in your Azure AD Application configuration window.
-
-> Note: The App Service Plan is configured to use a Basic app. Feel free to scale that down to Shared or Free after deployment. If you attempt to deploy as a Shared or Free, you may run into an [issue](https://github.com/Azure/azure-sdk-for-node/issues/1740)
-
-# Development Environment Setup
-
-## Prerequisites
-
-- [Node.js](https://nodejs.org/) v18 or later
-- [npm](https://www.npmjs.com/) v8 or later
+- [Node.js](https://nodejs.org/) v20 or later
+- [npm](https://www.npmjs.com/) v9 or later
 - [Git](https://git-scm.com/)
 
-## Local Development Steps
+### Local Development
 
-1. Clone the repository:
-
-```bash
-git clone https://github.com/yourusername/COECheck.git
-cd COECheck
-```
-
-2. Create local environment files based on the examples:
+> **Important**: All commands run from the `app/` directory.
 
 ```bash
+# 1. Clone and navigate
+git clone https://github.com/ivegamsft/COECheck.git
+cd COECheck/app
+
+# 2. Create environment file
 cp .env.example .env
-cp app/.env.example app/.env
+# Edit .env with your Azure AD client ID and tenant ID
+
+# 3. Install dependencies (backend + React frontend)
+npm install
+cd client && npm install && cd ..
+
+# 4. Build the React frontend
+cd client && npm run build && cd ..
+
+# 5. Start the server in development mode
+NODE_ENV=development PORT=3001 node server.js
 ```
 
-3. Update the environment files with your development values.
-
-4. Install dependencies:
-
-```bash
-npm install
-cd app
-npm install
-cd ../public
-npm install
-cd ..
-```
-
-5. Run the application in development mode:
-
-```bash
-npm run dev
-```
-
-This will start the backend server in the app directory and watch for changes.
-
-## GitHub Secrets from Terraform Outputs
-
-Use the provided script to populate repository or environment secrets used by the GitHub Actions workflows.
-
-Prereqs: Terraform applied in `iac/TF`, Azure CLI logged in (az login), GitHub CLI authenticated (gh auth login).
-
-Windows note: If `gh` is not on PATH, it’s typically installed at one of:
-- `C:\\Program Files\\GitHub CLI\\gh.exe`
-- `%LOCALAPPDATA%\\Programs\\GitHub CLI\\gh.exe`
-
-The secrets script now resolves and uses the full path to `gh.exe` automatically. If you invoke `gh` yourself, prefer the full path to avoid PATH issues.
-
-- Dry run (preview values): from `app/` run
-   - npm run secrets:update
-- Apply to repo (no environment):
-   - pwsh -NoProfile -ExecutionPolicy Bypass -File ./iac/TF/scripts/set-github-secrets-from-terraform.ps1
-- Scope to an environment (e.g., prod):
-   - pwsh -NoProfile -ExecutionPolicy Bypass -File ./iac/TF/scripts/set-github-secrets-from-terraform.ps1 -Environment prod
-
-Optional: Full-path `gh` examples (PowerShell):
+**PowerShell (Windows):**
 
 ```powershell
-# Authenticate with GitHub CLI using full path
-& "C:\\Program Files\\GitHub CLI\\gh.exe" auth login
-
-# View a workflow run log with full path
-& "$env:LOCALAPPDATA\\Programs\\GitHub CLI\\gh.exe" run view --repo ivegamsft/COECheck --log
+cd COECheck\app
+$env:NODE_ENV="development"; $env:PORT="3001"; node server.js
 ```
 
-Sets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_RESOURCE_GROUP, ACR_NAME, ACR_LOGIN_SERVER.
+The app will be available at **http://localhost:3001**. In development mode, mock authentication is used — no Azure AD configuration required.
+
+### React Frontend Development
+
+For hot-reload during frontend development:
+
+```bash
+cd app/client
+npm run dev          # Vite dev server on port 5173
+npm run build        # Production build → dist/
+npm test             # Run Vitest unit tests
+npm run test:e2e     # Run Playwright E2E tests
+```
+
+---
+
+## Environment Modes
+
+| Mode | `NODE_ENV` | Auth | Database | Use Case |
+|---|---|---|---|---|
+| **Development** | `development` | Mock (auto-login as Admin) | Local JSON fallbacks | Local development |
+| **Production-Local** | `production-local` | Azure AD (MSAL) | Cosmos DB | Testing with real auth locally |
+| **Production** | `production` | Azure AD (MSAL) | Cosmos DB | Deployed environment |
+
+---
+
+## Roles & Permissions
+
+| Permission | Admin | Contributor | Reader |
+|---|---|---|---|
+| View assessments | ✅ | ✅ | ✅ |
+| Create assessments | ✅ | ✅ | ❌ |
+| Edit own assessments | ✅ | ✅ | ❌ |
+| Delete assessments | ✅ | ❌ | ❌ |
+| Manage assessment types | ✅ | ❌ | ❌ |
+| Admin panel access | ✅ | ❌ | ❌ |
+| Export data | ✅ | ❌ | ❌ |
+
+Roles are assigned via Azure AD app roles: `Assessment.Admin`, `Assessment.Contributor`, `Assessment.Reader`.
+
+See [ROUTES_AND_ROLES.md](ROUTES_AND_ROLES.md) for the complete API route and permission matrix.
+
+---
+
+## Deployment
+
+### Azure Deployment with Terraform
+
+```bash
+# 1. Deploy infrastructure
+cd iac/TF
+terraform init && terraform plan && terraform apply
+
+# 2. Set GitHub secrets from Terraform outputs
+pwsh -File ./scripts/set-github-secrets-from-terraform.ps1 -Environment prod
+```
+
+Required GitHub secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `ACR_NAME`, `ACR_LOGIN_SERVER`.
+
+### CI/CD Pipelines
+
+| Workflow | Trigger | Description |
+|---|---|---|
+| `01-ci.yml` | Push / PR | Unit tests, React build, E2E tests, quality gate |
+| `20-build-zip.yml` | Manual | Build deployment ZIP with React frontend |
+| `build-azure-deployment.yml` | Manual | Build + deploy to Azure App Service |
+| `deploy-app-service-direct.yml` | Manual | Direct ZIP deploy to App Service |
+
+### Docker
+
+```bash
+cd app
+docker build -t coecheck .
+docker run -p 3001:3001 -e NODE_ENV=production coecheck
+```
+
+The Dockerfile uses a multi-stage build: React frontend is built in a `react-build` stage, then the output is copied into the production Node.js image.
+
+---
+
+## Azure AD App Registration
+
+1. Navigate to **Azure AD → App registrations → New registration**
+2. Name: `COECheck` (or your preferred name)
+3. Redirect URI: `https://your-app-url` (add `http://localhost:3001` for local dev)
+4. Under **API permissions**, add Microsoft Graph `User.Read`
+5. Under **App roles**, create: `Assessment.Admin`, `Assessment.Contributor`, `Assessment.Reader`
+6. Under **Expose an API**, set App ID URI to `api://<client-id>`
+7. Copy the Client ID and Tenant ID to your `.env` file
+
+---
+
+## Assessment Types
+
+COECheck ships with 7 assessment types:
+
+| Assessment | Sections | Description |
+|---|---|---|
+| COE Readiness | 3 | Organizational, technical, and business development maturity |
+| GitHub Skills | 3 | GitHub platform and development practices |
+| Apps SE Skills | 4 | App Solutions Engineer capabilities |
+| Data SE Skills | 4 | Data Solutions Engineer expertise |
+| Infrastructure SE Skills | 4 | Infrastructure SE cloud architecture and security |
+| SE Manager Skills | 4 | Solutions Engineering Manager leadership |
+| FY26 Azure SE Skills | 6 | FY26 Azure Solutions Engineering framework |
+
+Assessment schemas support two formats:
+- **Levels-based**: Progression through levels (100→200→300→400) with suggested actions and resources
+- **Options-based**: Multiple-choice categories with scored options
+
+---
 
 ## Troubleshooting
 
-1. **Authentication Issues**
+**Authentication errors** — Ensure your Azure AD app registration has the correct redirect URIs. Add `http://localhost:3001` for local development.
 
-   If you see an error like "The reply address does not match the reply addresses configured for the application", ensure that the Reply URL value in your Azure AD application includes the URL for your Azure Web App and any local development URLs.
+**Blank page after deploy** — Verify the React build (`client/dist/`) is included in the deployment package. Check that the deployment workflow includes the React build step.
 
-   In the Azure portal, open up Azure AD > App registrations > Your Custom Application and ensure that the Reply URL value under the Authentication section includes the URL for your Azure Web App (ex. "https://app-REDACTED.azurewebsites.net"). You must register any URL that is used with Azure AD authentication.
+**API returns 401** — Check that `AAD_CLIENT_ID` and `AAD_TENANT_ID` are set in the App Service configuration. In development mode, set `NODE_ENV=development` for mock auth.
 
-   > Tip: If you are developing locally, add `http://localhost:1337` to enable authentication
+**Port conflicts** — Check for existing processes: `netstat -ano | findstr :3001`
 
-2. **Deployment Failures**
+---
 
-   Re-deploy the Terraform configuration a second time to see if that clears up the issue. Sometimes a re-deployment will correct any initial errors.
-
-3. **Environment Variable Issues**
-
-   Ensure that all required environment variables are set correctly in both `.env` files. The application requires several Azure resource connections to function properly.
-
-4. **CORS Issues**
-
-   If the frontend can't connect to the backend, check that the CORS settings in the App Service are configured correctly to allow your frontend domain.
-
-# Architecture
-
-COECheck consists of:
-
-1. **Frontend**: AngularJS single-page application hosted on Azure Storage static website and delivered through Azure CDN
-2. **Backend API**: Node.js Express application hosted on Azure App Service
-3. **Database**: Azure Cosmos DB for storing assessment data
-4. **Search**: Azure Search for search functionality
-5. **Monitoring**: Application Insights for telemetry and monitoring
-
-# License
+## License
 
 See the [LICENSE](LICENSE) file for license rights and limitations.
