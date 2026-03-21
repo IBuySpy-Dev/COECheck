@@ -1,0 +1,606 @@
+const express = require('express');
+const router = express.Router();
+const path = require('path');
+const fs = require('fs');
+const { v4: uuidv4 } = require('uuid');
+
+// Dev mode file path
+const DEV_DATA_PATH = path.join(__dirname, '../config/dev-fallback/coecheck/data/assessment-types.json');
+
+// ── Middleware: require admin role ──────────────────────────────────────────
+
+function requireAdmin(req, res, next) {
+  if (process.env.NODE_ENV === 'development') return next();
+  const roles = req.user?.roles || [];
+  if (!roles.includes('Assessment.Admin')) {
+    return res.status(403).json({ error: 'Admin role required' });
+  }
+  next();
+}
+
+router.use(requireAdmin);
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function readTypesFromFile() {
+  try {
+    if (fs.existsSync(DEV_DATA_PATH)) {
+      return JSON.parse(fs.readFileSync(DEV_DATA_PATH, 'utf8'));
+    }
+  } catch (err) {
+    console.error('Error reading assessment types file:', err);
+  }
+  return [];
+}
+
+function writeTypesToFile(types) {
+  fs.writeFileSync(DEV_DATA_PATH, JSON.stringify(types, null, 2), 'utf8');
+}
+
+function findTypeById(types, id) {
+  return types.find(t => t.id === id);
+}
+
+function makeDefaultSchema() {
+  return {
+    version: 1,
+    scoring: {
+      scale: { min: 100, max: 400, divideBy: 1 },
+      labels: {
+        '100': 'Ad Hoc (L100)',
+        '200': 'Establishing (L200)',
+        '300': 'Optimizing (L300)',
+        '400': 'Leading (L400)',
+      },
+    },
+    values: {},
+  };
+}
+
+function makeDefaultLevel(value) {
+  return {
+    value,
+    description: '',
+    suggestedActions: [],
+    resources: [],
+  };
+}
+
+function makeDefaultQuestion(name) {
+  return {
+    name: name || 'New Question',
+    description: '',
+    level_100: makeDefaultLevel(100),
+    level_200: makeDefaultLevel(200),
+    level_300: makeDefaultLevel(300),
+    level_400: makeDefaultLevel(400),
+  };
+}
+
+// ── Cosmos helpers (production) ────────────────────────────────────────────
+
+let cosmosManager = null;
+const COLLECTION = 'AssessmentTypes';
+
+async function getCosmosManager() {
+  if (!cosmosManager) {
+    const CosmosConnectionManager = require('../config/cosmos-connection-manager');
+    cosmosManager = new CosmosConnectionManager();
+  }
+  return cosmosManager;
+}
+
+// ── POST / — Create new assessment type ────────────────────────────────────
+
+router.post('/', async (req, res) => {
+  try {
+    const { title, description, icon, sections, schema } = req.body;
+    if (!title) return res.status(400).json({ error: 'Title is required' });
+
+    const id = req.body.id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const now = new Date().toISOString();
+
+    const newType = {
+      id,
+      title,
+      description: description || '',
+      icon: icon || '',
+      isDefault: false,
+      isActive: false,
+      status: 'draft',
+      created: now,
+      lastModified: now,
+      creator: req.user?.displayName || 'dev-user',
+      sections: sections || [],
+      schema: schema || makeDefaultSchema(),
+    };
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      if (findTypeById(types, id)) {
+        return res.status(409).json({ error: `Assessment type '${id}' already exists` });
+      }
+      types.push(newType);
+      writeTypesToFile(types);
+      return res.status(201).json(newType);
+    }
+
+    // Production: Cosmos DB
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    await mgr.createDocument(COLLECTION, newType);
+    return res.status(201).json(newType);
+  } catch (err) {
+    console.error('Error creating assessment type:', err);
+    return res.status(500).json({ error: 'Failed to create assessment type', details: err.message });
+  }
+});
+
+// ── PUT /:id — Update assessment type ──────────────────────────────────────
+
+router.put('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updates = req.body;
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const idx = types.findIndex(t => t.id === id);
+      if (idx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      // Merge updates (don't overwrite id)
+      const existing = types[idx];
+      types[idx] = {
+        ...existing,
+        ...updates,
+        id: existing.id,
+        lastModified: new Date().toISOString(),
+      };
+      writeTypesToFile(types);
+      return res.json(types[idx]);
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const existing = await mgr.readDocument(COLLECTION, id, id);
+    if (!existing) return res.status(404).json({ error: 'Assessment type not found' });
+
+    const updated = {
+      ...existing,
+      ...updates,
+      id: existing.id,
+      lastModified: new Date().toISOString(),
+    };
+    await mgr.replaceDocument(COLLECTION, id, updated, id);
+    return res.json(updated);
+  } catch (err) {
+    console.error('Error updating assessment type:', err);
+    return res.status(500).json({ error: 'Failed to update assessment type', details: err.message });
+  }
+});
+
+// ── DELETE /:id — Soft delete ──────────────────────────────────────────────
+
+router.delete('/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const idx = types.findIndex(t => t.id === id);
+      if (idx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      types[idx].deleted = true;
+      types[idx].isActive = false;
+      types[idx].lastModified = new Date().toISOString();
+      writeTypesToFile(types);
+      return res.json({ message: `Assessment type '${id}' deleted` });
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const existing = await mgr.readDocument(COLLECTION, id, id);
+    if (!existing) return res.status(404).json({ error: 'Assessment type not found' });
+
+    existing.deleted = true;
+    existing.isActive = false;
+    existing.lastModified = new Date().toISOString();
+    await mgr.replaceDocument(COLLECTION, id, existing, id);
+    return res.json({ message: `Assessment type '${id}' deleted` });
+  } catch (err) {
+    console.error('Error deleting assessment type:', err);
+    return res.status(500).json({ error: 'Failed to delete assessment type', details: err.message });
+  }
+});
+
+// ── POST /:id/publish — Publish draft → active ────────────────────────────
+
+router.post('/:id/publish', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const idx = types.findIndex(t => t.id === id);
+      if (idx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      types[idx].isActive = true;
+      types[idx].status = 'active';
+      types[idx].publishedAt = new Date().toISOString();
+      types[idx].lastModified = new Date().toISOString();
+      writeTypesToFile(types);
+      return res.json(types[idx]);
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const existing = await mgr.readDocument(COLLECTION, id, id);
+    if (!existing) return res.status(404).json({ error: 'Assessment type not found' });
+
+    existing.isActive = true;
+    existing.status = 'active';
+    existing.publishedAt = new Date().toISOString();
+    existing.lastModified = new Date().toISOString();
+    await mgr.replaceDocument(COLLECTION, id, existing, id);
+    return res.json(existing);
+  } catch (err) {
+    console.error('Error publishing assessment type:', err);
+    return res.status(500).json({ error: 'Failed to publish assessment type', details: err.message });
+  }
+});
+
+// ── GET /:id/draft — Get draft version with full schema ───────────────────
+
+router.get('/:id/draft', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const type = findTypeById(types, id);
+      if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+      // If no inline schema, try loading from file
+      if (!type.schema || !type.schema.values) {
+        const schemaPath = path.join(
+          __dirname, '../config/assessment-types', id, 'schemas/schema.json'
+        );
+        if (fs.existsSync(schemaPath)) {
+          type.schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+        } else {
+          type.schema = makeDefaultSchema();
+        }
+      }
+      return res.json(type);
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const type = await mgr.readDocument(COLLECTION, id, id);
+    if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+    return res.json(type);
+  } catch (err) {
+    console.error('Error getting draft:', err);
+    return res.status(500).json({ error: 'Failed to get draft', details: err.message });
+  }
+});
+
+// ── POST /:id/sections — Add section ──────────────────────────────────────
+
+router.post('/:id/sections', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { key, title, description } = req.body;
+    if (!title) return res.status(400).json({ error: 'Section title is required' });
+
+    const sectionKey = key || title.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const newSection = {
+      key: sectionKey,
+      title,
+      description: description || '',
+      questionKeys: [],
+    };
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const idx = types.findIndex(t => t.id === id);
+      if (idx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      if (!types[idx].sections) types[idx].sections = [];
+      if (types[idx].sections.find(s => s.key === sectionKey)) {
+        return res.status(409).json({ error: `Section '${sectionKey}' already exists` });
+      }
+      types[idx].sections.push(newSection);
+      types[idx].lastModified = new Date().toISOString();
+      writeTypesToFile(types);
+      return res.status(201).json(newSection);
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const type = await mgr.readDocument(COLLECTION, id, id);
+    if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+    if (!type.sections) type.sections = [];
+    if (type.sections.find(s => s.key === sectionKey)) {
+      return res.status(409).json({ error: `Section '${sectionKey}' already exists` });
+    }
+    type.sections.push(newSection);
+    type.lastModified = new Date().toISOString();
+    await mgr.replaceDocument(COLLECTION, id, type, id);
+    return res.status(201).json(newSection);
+  } catch (err) {
+    console.error('Error adding section:', err);
+    return res.status(500).json({ error: 'Failed to add section', details: err.message });
+  }
+});
+
+// ── PUT /:id/sections/:sectionId — Update section ─────────────────────────
+
+router.put('/:id/sections/:sectionId', async (req, res) => {
+  try {
+    const { id, sectionId } = req.params;
+    const updates = req.body;
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const typeIdx = types.findIndex(t => t.id === id);
+      if (typeIdx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      const secIdx = (types[typeIdx].sections || []).findIndex(s => s.key === sectionId);
+      if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+      types[typeIdx].sections[secIdx] = {
+        ...types[typeIdx].sections[secIdx],
+        ...updates,
+        key: types[typeIdx].sections[secIdx].key, // preserve key
+      };
+      types[typeIdx].lastModified = new Date().toISOString();
+      writeTypesToFile(types);
+      return res.json(types[typeIdx].sections[secIdx]);
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const type = await mgr.readDocument(COLLECTION, id, id);
+    if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+    const secIdx = (type.sections || []).findIndex(s => s.key === sectionId);
+    if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+    type.sections[secIdx] = { ...type.sections[secIdx], ...updates, key: type.sections[secIdx].key };
+    type.lastModified = new Date().toISOString();
+    await mgr.replaceDocument(COLLECTION, id, type, id);
+    return res.json(type.sections[secIdx]);
+  } catch (err) {
+    console.error('Error updating section:', err);
+    return res.status(500).json({ error: 'Failed to update section', details: err.message });
+  }
+});
+
+// ── DELETE /:id/sections/:sectionId — Remove section ──────────────────────
+
+router.delete('/:id/sections/:sectionId', async (req, res) => {
+  try {
+    const { id, sectionId } = req.params;
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const typeIdx = types.findIndex(t => t.id === id);
+      if (typeIdx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      const secIdx = (types[typeIdx].sections || []).findIndex(s => s.key === sectionId);
+      if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+      // Remove associated questions from schema
+      const removedSection = types[typeIdx].sections[secIdx];
+      if (removedSection.questionKeys && types[typeIdx].schema?.values) {
+        for (const qKey of removedSection.questionKeys) {
+          delete types[typeIdx].schema.values[qKey];
+        }
+      }
+
+      types[typeIdx].sections.splice(secIdx, 1);
+      types[typeIdx].lastModified = new Date().toISOString();
+      writeTypesToFile(types);
+      return res.json({ message: `Section '${sectionId}' removed` });
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const type = await mgr.readDocument(COLLECTION, id, id);
+    if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+    const secIdx = (type.sections || []).findIndex(s => s.key === sectionId);
+    if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+    const removedSection = type.sections[secIdx];
+    if (removedSection.questionKeys && type.schema?.values) {
+      for (const qKey of removedSection.questionKeys) {
+        delete type.schema.values[qKey];
+      }
+    }
+
+    type.sections.splice(secIdx, 1);
+    type.lastModified = new Date().toISOString();
+    await mgr.replaceDocument(COLLECTION, id, type, id);
+    return res.json({ message: `Section '${sectionId}' removed` });
+  } catch (err) {
+    console.error('Error removing section:', err);
+    return res.status(500).json({ error: 'Failed to remove section', details: err.message });
+  }
+});
+
+// ── POST /:id/sections/:sectionId/questions — Add question ────────────────
+
+router.post('/:id/sections/:sectionId/questions', async (req, res) => {
+  try {
+    const { id, sectionId } = req.params;
+    const { key, name, description, level_100, level_200, level_300, level_400 } = req.body;
+    if (!name) return res.status(400).json({ error: 'Question name is required' });
+
+    const questionKey = key || name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const question = {
+      ...makeDefaultQuestion(name),
+      name,
+      description: description || '',
+      ...(level_100 && { level_100 }),
+      ...(level_200 && { level_200 }),
+      ...(level_300 && { level_300 }),
+      ...(level_400 && { level_400 }),
+    };
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const typeIdx = types.findIndex(t => t.id === id);
+      if (typeIdx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      const secIdx = (types[typeIdx].sections || []).findIndex(s => s.key === sectionId);
+      if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+      if (!types[typeIdx].schema) types[typeIdx].schema = makeDefaultSchema();
+      if (!types[typeIdx].schema.values) types[typeIdx].schema.values = {};
+
+      if (types[typeIdx].schema.values[questionKey]) {
+        return res.status(409).json({ error: `Question '${questionKey}' already exists` });
+      }
+
+      types[typeIdx].schema.values[questionKey] = question;
+      if (!types[typeIdx].sections[secIdx].questionKeys) {
+        types[typeIdx].sections[secIdx].questionKeys = [];
+      }
+      types[typeIdx].sections[secIdx].questionKeys.push(questionKey);
+      types[typeIdx].lastModified = new Date().toISOString();
+      writeTypesToFile(types);
+      return res.status(201).json({ key: questionKey, ...question });
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const type = await mgr.readDocument(COLLECTION, id, id);
+    if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+    const secIdx = (type.sections || []).findIndex(s => s.key === sectionId);
+    if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+    if (!type.schema) type.schema = makeDefaultSchema();
+    if (!type.schema.values) type.schema.values = {};
+
+    if (type.schema.values[questionKey]) {
+      return res.status(409).json({ error: `Question '${questionKey}' already exists` });
+    }
+
+    type.schema.values[questionKey] = question;
+    if (!type.sections[secIdx].questionKeys) type.sections[secIdx].questionKeys = [];
+    type.sections[secIdx].questionKeys.push(questionKey);
+    type.lastModified = new Date().toISOString();
+    await mgr.replaceDocument(COLLECTION, id, type, id);
+    return res.status(201).json({ key: questionKey, ...question });
+  } catch (err) {
+    console.error('Error adding question:', err);
+    return res.status(500).json({ error: 'Failed to add question', details: err.message });
+  }
+});
+
+// ── PUT /:id/sections/:sectionId/questions/:qId — Update question ─────────
+
+router.put('/:id/sections/:sectionId/questions/:qId', async (req, res) => {
+  try {
+    const { id, sectionId, qId } = req.params;
+    const updates = req.body;
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const typeIdx = types.findIndex(t => t.id === id);
+      if (typeIdx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      const secIdx = (types[typeIdx].sections || []).findIndex(s => s.key === sectionId);
+      if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+      if (!types[typeIdx].schema?.values?.[qId]) {
+        return res.status(404).json({ error: 'Question not found' });
+      }
+
+      types[typeIdx].schema.values[qId] = {
+        ...types[typeIdx].schema.values[qId],
+        ...updates,
+      };
+      types[typeIdx].lastModified = new Date().toISOString();
+      writeTypesToFile(types);
+      return res.json({ key: qId, ...types[typeIdx].schema.values[qId] });
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const type = await mgr.readDocument(COLLECTION, id, id);
+    if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+    const secIdx = (type.sections || []).findIndex(s => s.key === sectionId);
+    if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+    if (!type.schema?.values?.[qId]) {
+      return res.status(404).json({ error: 'Question not found' });
+    }
+
+    type.schema.values[qId] = { ...type.schema.values[qId], ...updates };
+    type.lastModified = new Date().toISOString();
+    await mgr.replaceDocument(COLLECTION, id, type, id);
+    return res.json({ key: qId, ...type.schema.values[qId] });
+  } catch (err) {
+    console.error('Error updating question:', err);
+    return res.status(500).json({ error: 'Failed to update question', details: err.message });
+  }
+});
+
+// ── DELETE /:id/sections/:sectionId/questions/:qId — Remove question ──────
+
+router.delete('/:id/sections/:sectionId/questions/:qId', async (req, res) => {
+  try {
+    const { id, sectionId, qId } = req.params;
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const typeIdx = types.findIndex(t => t.id === id);
+      if (typeIdx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      const secIdx = (types[typeIdx].sections || []).findIndex(s => s.key === sectionId);
+      if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+      if (!types[typeIdx].schema?.values?.[qId]) {
+        return res.status(404).json({ error: 'Question not found' });
+      }
+
+      delete types[typeIdx].schema.values[qId];
+      // Remove from section's questionKeys
+      const qKeys = types[typeIdx].sections[secIdx].questionKeys || [];
+      types[typeIdx].sections[secIdx].questionKeys = qKeys.filter(k => k !== qId);
+      types[typeIdx].lastModified = new Date().toISOString();
+      writeTypesToFile(types);
+      return res.json({ message: `Question '${qId}' removed` });
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const type = await mgr.readDocument(COLLECTION, id, id);
+    if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+    const secIdx = (type.sections || []).findIndex(s => s.key === sectionId);
+    if (secIdx === -1) return res.status(404).json({ error: 'Section not found' });
+
+    if (!type.schema?.values?.[qId]) {
+      return res.status(404).json({ error: 'Question not found' });
+    }
+
+    delete type.schema.values[qId];
+    const qKeys = type.sections[secIdx].questionKeys || [];
+    type.sections[secIdx].questionKeys = qKeys.filter(k => k !== qId);
+    type.lastModified = new Date().toISOString();
+    await mgr.replaceDocument(COLLECTION, id, type, id);
+    return res.json({ message: `Question '${qId}' removed` });
+  } catch (err) {
+    console.error('Error removing question:', err);
+    return res.status(500).json({ error: 'Failed to remove question', details: err.message });
+  }
+});
+
+module.exports = router;

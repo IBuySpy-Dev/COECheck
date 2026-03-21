@@ -81,6 +81,9 @@ module.exports = function (app) {
     app.use("/api/admin", require("../routes/admin-users"));
     // Admin data management routes (development — no auth required)
     app.use("/api/admin", require("../routes/admin-data"));
+
+    // Admin assessment type authoring routes (development — no auth required)
+    v1.use("/admin/assessment-types", require("../routes/assessment-type-authoring"));
     // Admin system configuration routes (development — no auth required)
     app.use("/api/admin", require("../routes/admin-config"));
 
@@ -137,6 +140,9 @@ module.exports = function (app) {
     // Admin user management & activity log (production — admin only)
     const authorize = require("../middleware/authorize");
     app.use("/api/admin", authenticate, authorize.requireAdmin, require("../routes/admin-users"));
+
+    // Admin assessment type authoring routes (production — requires authentication)
+    v1.use("/admin/assessment-types", authenticate, require("../routes/assessment-type-authoring"));
     // Admin system configuration routes (production — admin only)
     app.use("/api/admin", authenticate, authorize.requireAdmin, require("../routes/admin-config"));
 

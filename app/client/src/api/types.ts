@@ -22,3 +22,39 @@ export const assessmentTypeApi = {
 
   delete: (id: string) => apiClient.delete(`/assessment-types/${id}`).then(r => r.data),
 };
+
+// Admin authoring API for full assessment type editing (sections, questions, rubric levels)
+export const assessmentTypeAuthoringApi = {
+  create: (data: Record<string, unknown>) =>
+    apiClient.post('/admin/assessment-types', data).then(r => r.data),
+
+  update: (id: string, data: Record<string, unknown>) =>
+    apiClient.put(`/admin/assessment-types/${id}`, data).then(r => r.data),
+
+  delete: (id: string) =>
+    apiClient.delete(`/admin/assessment-types/${id}`).then(r => r.data),
+
+  publish: (id: string) =>
+    apiClient.post(`/admin/assessment-types/${id}/publish`).then(r => r.data),
+
+  getDraft: (id: string) =>
+    apiClient.get(`/admin/assessment-types/${id}/draft`).then(r => r.data),
+
+  addSection: (id: string, data: Record<string, unknown>) =>
+    apiClient.post(`/admin/assessment-types/${id}/sections`, data).then(r => r.data),
+
+  updateSection: (id: string, sectionId: string, data: Record<string, unknown>) =>
+    apiClient.put(`/admin/assessment-types/${id}/sections/${sectionId}`, data).then(r => r.data),
+
+  deleteSection: (id: string, sectionId: string) =>
+    apiClient.delete(`/admin/assessment-types/${id}/sections/${sectionId}`).then(r => r.data),
+
+  addQuestion: (id: string, sectionId: string, data: Record<string, unknown>) =>
+    apiClient.post(`/admin/assessment-types/${id}/sections/${sectionId}/questions`, data).then(r => r.data),
+
+  updateQuestion: (id: string, sectionId: string, qId: string, data: Record<string, unknown>) =>
+    apiClient.put(`/admin/assessment-types/${id}/sections/${sectionId}/questions/${qId}`, data).then(r => r.data),
+
+  deleteQuestion: (id: string, sectionId: string, qId: string) =>
+    apiClient.delete(`/admin/assessment-types/${id}/sections/${sectionId}/questions/${qId}`).then(r => r.data),
+};

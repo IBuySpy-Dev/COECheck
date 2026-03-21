@@ -13,6 +13,7 @@ import StarIcon from '@mui/icons-material/Star';
 import PublishIcon from '@mui/icons-material/Publish';
 import UnpublishedIcon from '@mui/icons-material/Unpublished';
 import EditIcon from '@mui/icons-material/Edit';
+import EditNoteIcon from '@mui/icons-material/EditNote';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { assessmentTypeApi } from '@/api/types';
 import { useRbac } from '@/hooks/useRbac';
@@ -240,6 +241,10 @@ export default function AssessmentTypes() {
         <MenuItem onClick={() => menuAnchor && openEditDialog(menuAnchor.type)}>
           <ListItemIcon><EditIcon fontSize="small" /></ListItemIcon>
           <ListItemText>Edit</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => { if (menuAnchor) { navigate(`/admin/assessment-types/${menuAnchor.type.id}/edit`); setMenuAnchor(null); } }}>
+          <ListItemIcon><EditNoteIcon fontSize="small" /></ListItemIcon>
+          <ListItemText>Edit Schema</ListItemText>
         </MenuItem>
         <MenuItem onClick={() => menuAnchor && handleSetDefault(menuAnchor.type)}>
           <ListItemIcon><StarIcon fontSize="small" /></ListItemIcon>
