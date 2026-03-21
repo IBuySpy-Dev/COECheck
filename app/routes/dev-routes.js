@@ -439,8 +439,8 @@ function getDocumentation(req, res) {
 // Development fallback for help content
 function getHelp(req, res) {
     const helpContent = `
-        <h2>COECheck Assessment Tool Help</h2>
-        <p>Welcome to the COECheck assessment tool. This tool helps you evaluate your Azure Center of Excellence capabilities across three key areas:</p>
+        <h2>Milepost Assessment Tool Help</h2>
+        <p>Welcome to the Milepost assessment tool. This tool helps you evaluate your Azure Center of Excellence capabilities across three key areas:</p>
         
         <h3>Assessment Areas</h3>
         <ul>

@@ -24,13 +24,13 @@ Assessment-specific UI files should extend common components using this pattern:
 // In assessment-specific UI file (e.g., coecheck/ui/login-ui.json)
 {
   "extends": "/common/ui/login-common.json",
-  "title": "Sign In to COECheck",
+  "title": "Sign In to Milepost",
   "branding": {
     "logo": "/images/coe-logo.png",
-    "title": "COECheck"
+    "title": "Milepost"
   },
   "welcome_message": {
-    "title": "Welcome to COECheck",
+    "title": "Welcome to Milepost",
     "content": ["Assessment-specific welcome content"]
   }
   // Common authentication, security, footer, etc. inherited
@@ -96,7 +96,7 @@ Assessment-specific UI files should extend common components using this pattern:
 ### Phase 2: Refactor Existing Assessments
 Update existing assessment UI files to extend common components:
 
-1. **COECheck Assessment**
+1. **Milepost Assessment**
    - Modify existing UI files to use `"extends": "/common/ui/{component}-common.json"`
    - Keep assessment-specific branding and content
    - Remove duplicated common functionality
@@ -128,4 +128,4 @@ By consolidating common patterns:
 4. Create documentation for adding new assessment types
 5. Add validation to ensure consistency across assessments
 
-This common component system enables scalable assessment management while maintaining consistency and reducing duplication across the COECheck platform.
+This common component system enables scalable assessment management while maintaining consistency and reducing duplication across the Milepost platform.

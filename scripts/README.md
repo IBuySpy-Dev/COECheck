@@ -1,6 +1,6 @@
-# COECheck Scripts Directory
+# Milepost Scripts Directory
 
-This directory contains operational, maintenance, and infrastructure helper scripts for the COECheck project.
+This directory contains operational, maintenance, and infrastructure helper scripts for the Milepost project.
 
 ## 🔁 Recent Changes
 

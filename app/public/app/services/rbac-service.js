@@ -1,4 +1,4 @@
-// Role-based Access Control (RBAC) Service for COECheck
+// Role-based Access Control (RBAC) Service for Milepost
 // Handles app roles from Azure AD and provides authorization methods
 (function () {
     'use strict';

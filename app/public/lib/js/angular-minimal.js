@@ -1,6 +1,6 @@
 /* 
  * Minimal Angular.js stub for offline environments
- * This provides the basic Angular structure needed for the COECheck app
+ * This provides the basic Angular structure needed for the Milepost app
  * to load when external CDN dependencies are blocked.
  */
 

@@ -16,7 +16,7 @@ describe('HelpController', () => {
       get: jest.fn(() => Promise.resolve({
         data: {
           title: 'Help & Documentation',
-          description: 'Get help and learn how to use COECheck',
+          description: 'Get help and learn how to use Milepost',
           sections: {
             gettingStarted: 'Getting Started',
             createAssessment: 'Creating Assessments',
@@ -28,11 +28,11 @@ describe('HelpController', () => {
 
     DocumentationFactory = {
       getHelp: jest.fn(() => Promise.resolve({
-        title: 'COECheck Help Documentation',
+        title: 'Milepost Help Documentation',
         sections: [
           {
             title: 'Getting Started',
-            content: 'Welcome to COECheck. This tool helps you evaluate Azure practice maturity.'
+            content: 'Welcome to Milepost. This tool helps you evaluate Azure practice maturity.'
           },
           {
             title: 'Creating Assessments',
@@ -40,7 +40,7 @@ describe('HelpController', () => {
           },
           {
             title: 'Managing Users',
-            content: 'Learn how to manage user access and permissions in COECheck.'
+            content: 'Learn how to manage user access and permissions in Milepost.'
           }
         ],
         lastUpdated: '2025-08-05'
@@ -75,7 +75,7 @@ describe('HelpController', () => {
           .catch(function(error) {
             $scope.ui = {
               title: 'Help & Documentation',
-              description: 'Get help and learn how to use COECheck',
+              description: 'Get help and learn how to use Milepost',
               sections: {
                 gettingStarted: 'Getting Started',
                 createAssessment: 'Creating Assessments',
@@ -114,7 +114,7 @@ describe('HelpController', () => {
         get: jest.fn(() => Promise.resolve({
           data: {
             title: 'Help & Documentation',
-            description: 'Get help and learn how to use COECheck'
+            description: 'Get help and learn how to use Milepost'
           }
         }))
       };
@@ -143,7 +143,7 @@ describe('HelpController', () => {
           .catch(function(error) {
             $scope.ui = {
               title: 'Help',
-              description: 'Get help and guidance for using the COECheck assessment tool'
+              description: 'Get help and guidance for using the Milepost assessment tool'
             };
             $scope.loading = false;
           });
@@ -186,7 +186,7 @@ describe('HelpController', () => {
       await new Promise(resolve => setTimeout(resolve, 0));
       
       expect($scope.help).toBeDefined();
-      expect($scope.help.title).toBe('COECheck Help Documentation');
+      expect($scope.help.title).toBe('Milepost Help Documentation');
       expect($scope.help.sections).toHaveLength(3);
       expect($scope.loading).toBe(false);
     });
@@ -274,11 +274,11 @@ describe('HelpController', () => {
   describe('Help Content Structure', () => {
     test('should load help content with expected structure', async () => {
       const expectedHelpContent = {
-        title: 'COECheck Help Documentation',
+        title: 'Milepost Help Documentation',
         sections: [
           {
             title: 'Getting Started',
-            content: 'Welcome to COECheck. This tool helps you evaluate Azure practice maturity.',
+            content: 'Welcome to Milepost. This tool helps you evaluate Azure practice maturity.',
             order: 1
           },
           {
@@ -303,7 +303,7 @@ describe('HelpController', () => {
       new HelpController($scope, $log, DocumentationFactory);
       await new Promise(resolve => setTimeout(resolve, 0));
 
-      expect($scope.helpContent.title).toBe('COECheck Help Documentation');
+      expect($scope.helpContent.title).toBe('Milepost Help Documentation');
       expect($scope.helpContent.sections).toHaveLength(2);
       expect($scope.helpContent.version).toBe('1.0');
       expect($scope.helpContent.lastUpdated).toBe('2025-08-05');
@@ -366,13 +366,13 @@ describe('HelpController', () => {
   describe('Integration Tests', () => {
     test('should work with realistic help content', async () => {
       const realisticHelpContent = {
-        title: 'COECheck User Guide',
-        description: 'Complete guide for using COECheck assessment tool',
+        title: 'Milepost User Guide',
+        description: 'Complete guide for using Milepost assessment tool',
         sections: [
           {
             id: 'overview',
             title: 'Overview',
-            content: 'COECheck is a comprehensive assessment tool for evaluating Azure practice maturity.',
+            content: 'Milepost is a comprehensive assessment tool for evaluating Azure practice maturity.',
             subsections: [
               { title: 'Purpose', content: 'Evaluate current state of Azure practices' },
               { title: 'Benefits', content: 'Identify improvement areas and track progress' }
@@ -381,7 +381,7 @@ describe('HelpController', () => {
           {
             id: 'getting-started',
             title: 'Getting Started',
-            content: 'Follow these steps to begin using COECheck.',
+            content: 'Follow these steps to begin using Milepost.',
             steps: [
               'Log in with your Azure AD credentials',
               'Select an assessment type',
@@ -412,7 +412,7 @@ describe('HelpController', () => {
       new HelpController($scope, $log, DocumentationFactory);
       await new Promise(resolve => setTimeout(resolve, 0));
 
-      expect($scope.helpContent.title).toBe('COECheck User Guide');
+      expect($scope.helpContent.title).toBe('Milepost User Guide');
       expect($scope.helpContent.sections).toHaveLength(2);
       expect($scope.helpContent.faqs).toHaveLength(1);
       expect($scope.helpContent.version).toBe('2.1');

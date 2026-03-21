@@ -1,7 +1,7 @@
-# Rubric Content Review Brief — COECheck Assessments
+# Rubric Content Review Brief — Milepost Assessments
 
 ## Purpose
-This document provides a structured process for subject matter experts (SMEs) to review and update the **suggested next steps** and **learning resources** in each COECheck assessment schema. The goal is to ensure all content is current, actionable, and links to valid resources.
+This document provides a structured process for subject matter experts (SMEs) to review and update the **suggested next steps** and **learning resources** in each Milepost assessment schema. The goal is to ensure all content is current, actionable, and links to valid resources.
 
 ## Scope
 
@@ -71,7 +71,7 @@ For each assessment, review every level/option and evaluate:
 - Start with a verb (Complete, Build, Practice, Lead, Design, Mentor)
 - Include specific certifications, tools, or platforms when applicable
 
-**For Options-type schemas** (COECheck):
+**For Options-type schemas** (Milepost):
 ```json
 "suggested": [
   { "title": "Establish a formal COE charter with defined mission and goals." },
@@ -92,7 +92,7 @@ For each assessment, review every level/option and evaluate:
 ]
 ```
 
-**COECheck** uses object arrays:
+**Milepost** uses object arrays:
 ```json
 "resources": [
   {

@@ -1,7 +1,7 @@
-# COECheck Application Routes and Role Requirements
+# Milepost Application Routes and Role Requirements
 
 ## Overview
-This document lists all routes in the COECheck application and their minimum required roles for access. The application uses Azure AD app roles for authorization:
+This document lists all routes in the Milepost application and their minimum required roles for access.The application uses Azure AD app roles for authorization:
 
 - **Assessment.Admin** - Full administrative access
 - **Assessment.Contributor** - Can create and edit assessments  

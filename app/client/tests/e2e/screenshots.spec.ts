@@ -4,8 +4,8 @@ const BASE = process.env.TEST_URL || 'http://localhost:3001';
 
 // All routes to screenshot
 const PAGES = [
-  { name: 'login', path: '/#/login', title: /coecheck|sign in|continue/i },
-  { name: 'home', path: '/#/home', title: /welcome|home|coecheck/i },
+  { name: 'login', path: '/#/login', title: /milepost|sign in|continue/i },
+  { name: 'home', path: '/#/home', title: /welcome|home|milepost/i },
   { name: 'dashboard', path: '/#/dashboard', title: /dashboard/i },
   { name: 'new-assessment', path: '/#/assessment/new', title: /new assessment|assessment/i },
   { name: 'admin', path: '/#/admin', title: /admin/i },

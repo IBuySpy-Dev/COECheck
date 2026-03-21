@@ -1,6 +1,6 @@
 # New Assessment Template
 
-This is a complete template for creating new assessment types in COECheck. 
+This is a complete template for creating new assessment types in Milepost. 
 
 ## Instructions
 

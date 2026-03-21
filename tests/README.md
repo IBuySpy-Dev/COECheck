@@ -1,6 +1,6 @@
 # Tests Directory
 
-This directory contains all tests for the COECheck application, organized by test type and purpose.
+This directory contains all tests for the Milepost application, organized by test type and purpose.
 
 ## Directory Structure
 

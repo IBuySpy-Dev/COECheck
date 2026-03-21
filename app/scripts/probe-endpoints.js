@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Simple endpoint probe for deployed COECheck app
+// Simple endpoint probe for deployed Milepost app
 // Usage: node scripts/probe-endpoints.js https://your-app.azurewebsites.net
 
 const base = process.argv[2] || process.env.TARGET_URL || 'http://localhost:3001';

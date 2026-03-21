@@ -52,8 +52,8 @@ jobs:
         run: |
           cat > "$LOADTEST_ARTIFACT_DIR/${{ env.LOADTEST_CONFIG_FILE }}" << YAML
           version: v0.1
-          testId: coecheck-smoke
-          displayName: COECheck smoke
+          testId: milepost-smoke
+          displayName: Milepost smoke
           description: "Simple smoke load test"
           testType: JMX
           testPlan: ${LOADTEST_TESTPLAN_FILE}

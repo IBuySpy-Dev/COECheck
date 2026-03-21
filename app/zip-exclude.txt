@@ -1,4 +1,4 @@
-# Zip exclusion patterns for COECheck application deployment
+# Zip exclusion patterns for Milepost application deployment
 # This file is used by multiple workflows to maintain consistent exclusion patterns
 # when creating deployment zip archives
 

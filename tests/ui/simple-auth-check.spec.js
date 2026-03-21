@@ -76,7 +76,7 @@ test('Simple authentication status check', async ({ page }) => {
 
     // Check if we're in an authenticated state by looking at the current page
     const currentPageAnalysis = await page.evaluate(() => {
-      // Look for specific COECheck application elements
+      // Look for specific Milepost application elements
       const appElements = {
         hasAssessmentContent: !!document.querySelector('[ng-controller*="Assessment"], .assessment'),
         hasHomeContent: !!document.querySelector('[ng-controller*="Home"], .home'),

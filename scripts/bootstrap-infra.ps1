@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    COECheck Infrastructure Bootstrap — single-command setup.
+    Milepost Infrastructure Bootstrap — single-command setup.
 
 .DESCRIPTION
     Creates Terraform remote state storage, generates configuration files,

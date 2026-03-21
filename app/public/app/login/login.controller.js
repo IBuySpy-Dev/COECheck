@@ -50,7 +50,7 @@
                     console.error('LoginController - UI API failed, using fallback:', error);
                     // Comprehensive fallback data including all common files structure
                     $scope.ui = {
-                        title: 'Sign In to COECheck',
+                        title: 'Sign In to Milepost',
                         description: 'Welcome to the Center of Excellence Assessment Tool',
                         subtitle: 'Microsoft 365 Center of Excellence',
                         instructions: 'Click the button below to sign in with your Microsoft 365 account.',
@@ -65,7 +65,7 @@
                             }
                         },
                         branding: {
-                            appName: 'COECheck',
+                            appName: 'Milepost',
                             tagline: 'Azure Center of Excellence Assessment Tool',
                             companyName: 'Microsoft'
                         },
@@ -85,7 +85,7 @@
                             loginDescription: 'Use your organizational account to access the assessment tool'
                         },
                         features: {
-                            title: 'What you can do with COECheck:',
+                            title: 'What you can do with Milepost:',
                             items: [
                                 'Assess your Azure practice maturity',
                                 'Track improvement over time',

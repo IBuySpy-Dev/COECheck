@@ -50,7 +50,7 @@ function testCdnEndpoint(url) {
     const request = https.get(url, {
       timeout: 10000,
       headers: {
-        'User-Agent': 'COECheck-CDN-Tester/1.0'
+        'User-Agent': 'Milepost-CDN-Tester/1.0'
       }
     }, (response) => {
       const responseTime = Date.now() - startTime;

@@ -1,6 +1,6 @@
 # Assessment Schema Standardization Framework
 
-This directory contains the tools and templates for standardizing assessment schemas in COECheck to a unified v2.0 format.
+This directory contains the tools and templates for standardizing assessment schemas in Milepost to a unified v2.0 format.
 
 ## Overview
 
@@ -147,7 +147,7 @@ const validation = validator.validateBatch([schema1, schema2, schema3]);
 }
 ```
 
-## Integration with COECheck
+## Integration with Milepost
 
 ### Controller Updates Required
 Controllers need updates to handle v2.0 format while maintaining v1.0 compatibility:

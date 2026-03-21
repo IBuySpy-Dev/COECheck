@@ -1,16 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('COECheck React App', () => {
+test.describe('Milepost React App', () => {
   test('loads login page when not authenticated', async ({ page }) => {
     // In dev mode with Vite proxy, the app should load
     await page.goto('/');
-    // Should see the COECheck branding somewhere
+    // Should see the Milepost branding somewhere
     await expect(page.locator('body')).toBeVisible();
   });
 
   test('login page has correct branding', async ({ page }) => {
     await page.goto('/#/login');
-    await expect(page.getByText('COECheck')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Milepost')).toBeVisible({ timeout: 10000 });
   });
 
   test('login page has sign-in button', async ({ page }) => {

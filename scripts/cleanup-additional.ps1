@@ -1,5 +1,5 @@
 #!/usr/bin/env powershell
-# Additional Cleanup Script for COECheck
+# Additional Cleanup Script for Milepost
 # Removes redundant scripts and fixes hardcoded paths
 
 param(
@@ -9,7 +9,7 @@ param(
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
-Write-Host "🧹 COECheck Additional Cleanup" -ForegroundColor Green
+Write-Host "🧹 Milepost Additional Cleanup" -ForegroundColor Green
 Write-Host "Repository: $repoRoot" -ForegroundColor Cyan
 
 if ($DryRun) {

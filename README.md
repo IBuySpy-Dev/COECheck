@@ -195,8 +195,8 @@ Required GitHub secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTI
 
 ```bash
 cd app
-docker build -t coecheck .
-docker run -p 3001:3001 -e NODE_ENV=production coecheck
+docker build -t milepost .
+docker run -p 3001:3001 -e NODE_ENV=production milepost
 ```
 
 The Dockerfile uses a multi-stage build: React frontend is built in a `react-build` stage, then the output is copied into the production Node.js image.

@@ -1,5 +1,5 @@
 {
-  "name": "COECheck Dev Container",
+  "name": "Milepost Dev Container",
   "dockerFile": "Dockerfile",
   "context": "..",
   "settings": {

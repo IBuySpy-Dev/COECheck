@@ -12,7 +12,7 @@ on:
       image_name:
         description: 'Name of the container image'
         required: false
-        default: 'coecheck'
+        default: 'milepost'
       image_tag:
         description: 'Image tag to deploy'
         required: true
@@ -24,7 +24,7 @@ permissions:
 
 env:
   AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name }}
-  IMAGE_NAME: ${{ github.event.inputs.image_name || 'coecheck' }}
+  IMAGE_NAME: ${{ github.event.inputs.image_name || 'milepost' }}
 
 jobs:
   deploy:

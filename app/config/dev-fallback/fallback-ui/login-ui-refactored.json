@@ -1,12 +1,12 @@
 {
   "pageKey": "login-refactored",
-  "title": "Sign In - COECheck",
-  "description": "Streamlined authentication for COECheck assessments",
+  "title": "Sign In - Milepost",
+  "description": "Streamlined authentication for Milepost assessments",
   "extends": [
     "/common/ui/login-common.json"
   ],
   "authentication": {
-    "title": "Welcome to COECheck",
+    "title": "Welcome to Milepost",
     "subtitle": "Sign in to access your assessment dashboard",
     "description": "Evaluate your organizational capabilities and accelerate your professional development.",
     "loginButton": {

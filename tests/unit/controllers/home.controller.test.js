@@ -7,7 +7,7 @@ describe('HomeController', () => {
       Promise.resolve({
         json: () => Promise.resolve({
           pageKey: 'home',
-          title: 'Welcome to the COECheck Tool',
+          title: 'Welcome to the Milepost Tool',
           description: 'Test description',
           instructions: 'Test instructions',
           table: {
@@ -41,7 +41,7 @@ describe('HomeController', () => {
     $http = {
       get: jest.fn(() => Promise.resolve({
         data: {
-          title: 'Welcome to COECheck',
+          title: 'Welcome to Milepost',
           description: 'Your assessment dashboard',
           table: {
             title: 'Your Recent Assessments',
@@ -136,7 +136,7 @@ describe('HomeController', () => {
           })
           .catch(function(error) {
             $scope.ui = {
-              title: 'Welcome to the COECheck Tool',
+              title: 'Welcome to the Milepost Tool',
               description: 'Microsoft 365 Center of Excellence Assessment Tool',
               instructions: 'Welcome to the assessment dashboard',
               table: {

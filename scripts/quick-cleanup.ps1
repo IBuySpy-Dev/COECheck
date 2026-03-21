@@ -8,7 +8,7 @@ param(
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 
-Write-Host "🧹 Quick COECheck Cleanup - Safe Files Only" -ForegroundColor Cyan
+Write-Host "🧹 Quick Milepost Cleanup - Safe Files Only" -ForegroundColor Cyan
 
 if ($WhatIf) {
     Write-Host "🔍 WHATIF MODE: Showing what would be removed" -ForegroundColor Yellow

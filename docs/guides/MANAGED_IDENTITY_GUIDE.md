@@ -1,6 +1,6 @@
 # Cosmos DB Managed Identity Configuration Guide
 
-This guide explains how to configure Azure Managed Identity for Cosmos DB access in the COECheck application, eliminating the need to store connection strings in your application configuration.
+This guide explains how to configure Azure Managed Identity for Cosmos DB access in the Milepost application, eliminating the need to store connection strings in your application configuration.
 
 ## Overview
 

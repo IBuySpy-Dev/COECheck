@@ -1,6 +1,6 @@
 version: v0.1
-testId: coecheck-smoke
-displayName: COECheck smoke
+testId: milepost-smoke
+displayName: Milepost smoke
 description: "Simple smoke load test"
 testType: JMX
 testPlan: test.jmx

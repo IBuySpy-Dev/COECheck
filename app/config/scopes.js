@@ -7,7 +7,7 @@ const ENV = {
     AAD_TENANT_ID: process.env.AAD_TENANT_ID || 'REDACTED-TENANT-ID'
 };
 
-// Application-specific scopes for our COECheck API
+// Application-specific scopes for our Milepost API
 const APP_SCOPES = {
     // Scope for accessing our backend API (used by frontend)
     ACCESS_AS_USER: `api://${ENV.AAD_CLIENT_ID}/access_as_user`,

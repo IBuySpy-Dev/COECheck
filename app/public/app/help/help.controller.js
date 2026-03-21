@@ -59,12 +59,12 @@
                             errors: { load_failed: "Failed to load data. Please refresh the page." }
                         }
                     },
-                    branding: { title: "COECheck" },
+                    branding: { title: "Milepost" },
                     table: { headers: { actions: "Actions" } },
                     pageHeader: { title: "Help" },
                     help: {
                         title: 'Help',
-                        description: 'Get help and guidance for using the COECheck assessment tool',
+                        description: 'Get help and guidance for using the Milepost assessment tool',
                         githubLink: {
                             text: 'https://github.com/GSIAzureCOE/COECheck',
                             url: 'https://github.com/GSIAzureCOE/COECheck'

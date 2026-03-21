@@ -1,17 +1,17 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    Configure Azure Managed Identity for COECheck Cosmos DB access
+    Configure Azure Managed Identity for Milepost Cosmos DB access
 
 .DESCRIPTION
-    This script helps configure Azure Managed Identity for the COECheck application
+    This script helps configure Azure Managed Identity for the Milepost application
     to access Cosmos DB without using connection strings.
 
 .PARAMETER ResourceGroupName
     The name of the Azure resource group containing your resources
 
 .PARAMETER AppServiceName
-    The name of the Azure App Service where COECheck is deployed
+    The name of the Azure App Service where Milepost is deployed
 
 .PARAMETER CosmosAccountName
     The name of the Cosmos DB account

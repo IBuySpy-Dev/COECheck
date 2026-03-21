@@ -1,7 +1,7 @@
 # Configurable Scoring System
 
 ## Overview
-The COECheck assessment platform now supports configurable scoring systems to handle different assessment types with varying score scales and labels.
+The Milepost assessment platform now supports configurable scoring systems to handle different assessment types with varying score scales and labels.
 
 ## Scoring Configuration Structure
 

@@ -110,7 +110,7 @@
                             }
                         },
                         branding: {
-                            appName: 'COECheck',
+                            appName: 'Milepost',
                             tagline: 'Azure Center of Excellence Assessment Tool',
                             companyName: 'Microsoft',
                             page_titles: {

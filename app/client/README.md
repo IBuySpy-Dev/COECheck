@@ -1,6 +1,6 @@
-# COECheck React Frontend
+# Milepost React Frontend
 
-The modern React frontend for COECheck, replacing the legacy AngularJS app.
+The modern React frontend for Milepost, replacing the legacy AngularJS app.
 
 ## Stack
 

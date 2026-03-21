@@ -34,7 +34,7 @@ test.describe('Dynamic UI Pages', () => {
     // Verify dynamic content is displayed
     await expect(page.locator('h1')).toContainText('Administration Panel');
     await expect(page.locator('h3')).toContainText('System Management');
-    await expect(page.locator('p[ng-if="ui.description"]')).toContainText('Manage assessments and system settings for the COECheck assessment tool');
+    await expect(page.locator('p[ng-if="ui.description"]')).toContainText('Manage assessments and system settings for the Milepost assessment tool');
     
   // Verify assessments section has dynamic content
   await expect(page.locator('h2:has-text("Assessments Management")')).toBeVisible();
@@ -71,7 +71,7 @@ test.describe('Dynamic UI Pages', () => {
     
     // Verify dynamic content is displayed
     await expect(page.locator('h1')).toContainText('Help & Documentation');
-    await expect(page.locator('p').first()).toContainText('Get help and guidance for using the COECheck assessment tool');
+    await expect(page.locator('p').first()).toContainText('Get help and guidance for using the Milepost assessment tool');
     
     // Verify GitHub link is dynamic
     await expect(page.locator('a[href*="github.com"]')).toBeVisible();

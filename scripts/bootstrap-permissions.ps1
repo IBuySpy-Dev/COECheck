@@ -1,4 +1,4 @@
-# Bootstrap script to grant necessary permissions for COECheck deployment
+# Bootstrap script to grant necessary permissions for Milepost deployment
 # This script must be run by an Azure administrator before running Terraform
 
 param(
@@ -93,7 +93,7 @@ function Set-AzureADRole {
 
 # Main function
 function Main {
-    Write-Host "🚀 COECheck Deployment Permission Bootstrap" -ForegroundColor Blue
+    Write-Host "🚀 Milepost Deployment Permission Bootstrap" -ForegroundColor Blue
     Write-Host "==========================================" -ForegroundColor Blue
     
     # Check authentication

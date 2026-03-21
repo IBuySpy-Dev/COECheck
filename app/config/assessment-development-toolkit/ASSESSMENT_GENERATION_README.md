@@ -4,7 +4,7 @@ This guide explains how to generate assessment and UI structures for different s
 
 ## Overview
 
-The COECheck system supports multiple assessment types based on different skill domains:
+The Milepost system supports multiple assessment types based on different skill domains:
 
 - **appseskills**: Application Solutions Engineering Skills
 - **dataseskills**: Data Solutions Engineering Skills  

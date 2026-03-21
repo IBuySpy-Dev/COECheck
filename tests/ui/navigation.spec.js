@@ -10,8 +10,8 @@ test.describe('Navigation', () => {
     // Check navbar is visible
     await expect(page.locator('nav.navbar')).toBeVisible();
     
-  // Check brand link (brand shows as COECheck subtitle text)
-  await expect(page.locator('a.navbar-brand:has-text("COECheck")')).toBeVisible();
+  // Check brand link (brand shows as Milepost subtitle text)
+  await expect(page.locator('a.navbar-brand:has-text("Milepost")')).toBeVisible();
   });
 
   test('should show navigation items when authenticated', async ({ page }) => {

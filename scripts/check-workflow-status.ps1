@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 # Quick workflow status check
-Write-Host "🚀 COECheck Workflow Status Check" -ForegroundColor Green
+Write-Host "🚀 Milepost Workflow Status Check" -ForegroundColor Green
 Write-Host "=================================" -ForegroundColor Green
 Write-Host ""
 

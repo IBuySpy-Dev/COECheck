@@ -402,7 +402,7 @@ flake.lock
 /package-lock.json
 /node_modules/
 
-# COECheck hygiene: ignore app-root temp debug/test HTML (public assets live under app/public/)
+# Milepost hygiene: ignore app-root temp debug/test HTML (public assets live under app/public/)
 /app/*.html
 
 # Duplicate public directory at root (app/public/ contains actual files)

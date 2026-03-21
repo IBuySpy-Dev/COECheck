@@ -212,7 +212,7 @@
             },
             debug: { rbac_summary_title: "🔍 RBAC Debug Summary:" }
           },
-          branding: { title: "COECheck" },
+          branding: { title: "Milepost" },
           table: { headers: { actions: "Actions" } },
           pageHeader: { title: "Navigation" }
         };
@@ -628,7 +628,7 @@
           // Comprehensive fallback data for navigation
           $scope.ui = {
             brand: {
-              title: "COECheck",
+              title: "Milepost",
               subtitle: "Assessment Tool",
             },
             navigation: {

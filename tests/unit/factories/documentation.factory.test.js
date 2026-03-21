@@ -78,7 +78,7 @@ describe('DocumentationFactory', () => {
       const mockResponse = { 
         data: {
           sections: [
-            { id: 'intro', title: 'Introduction', content: 'Welcome to COECheck' },
+            { id: 'intro', title: 'Introduction', content: 'Welcome to Milepost' },
             { id: 'faq', title: 'FAQ', content: 'Frequently asked questions' },
             { id: 'guide', title: 'User Guide', content: 'How to use the application' }
           ]
@@ -119,7 +119,7 @@ describe('DocumentationFactory', () => {
         data: {
           id: 'intro',
           title: 'Introduction',
-          content: 'Welcome to COECheck application. This tool helps assess...',
+          content: 'Welcome to Milepost application. This tool helps assess...',
           lastModified: '2024-01-15T10:00:00Z'
         }
       };
@@ -253,13 +253,13 @@ describe('DocumentationFactory', () => {
       const mockResponse = { 
         data: {
           results: [
-            { id: 'intro', title: 'Introduction', snippet: 'Welcome to COECheck...' },
-            { id: 'faq', title: 'FAQ', snippet: 'Question about COECheck...' }
+            { id: 'intro', title: 'Introduction', snippet: 'Welcome to Milepost...' },
+            { id: 'faq', title: 'FAQ', snippet: 'Question about Milepost...' }
           ],
           totalCount: 2
         }
       };
-      const query = 'COECheck';
+      const query = 'Milepost';
       $http.get.mockResolvedValue(mockResponse);
 
       const result = await DocumentationFactory.searchContent(query);
@@ -355,9 +355,9 @@ describe('DocumentationFactory', () => {
 
     test('should handle complex content with markdown and HTML', async () => {
       const complexContent = `
-        # Introduction to COECheck
+        # Introduction to Milepost
         
-        COECheck is a **comprehensive** assessment tool that helps organizations:
+        Milepost is a **comprehensive** assessment tool that helps organizations:
         
         - Evaluate current practices
         - Identify improvement areas
@@ -365,7 +365,7 @@ describe('DocumentationFactory', () => {
         
         ## Getting Started
         
-        To begin using COECheck:
+        To begin using Milepost:
         
         1. Create an account
         2. Select an assessment template

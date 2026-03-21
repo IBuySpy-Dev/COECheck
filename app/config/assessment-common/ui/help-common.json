@@ -90,7 +90,7 @@
         },
         {
           "question": "What are the different assessment types?",
-          "answer": "COECheck includes multiple assessment types covering different skill areas: COE Readiness, GitHub Skills, SE Skills for Apps/Data/Infrastructure specializations, SE Manager capabilities, and FY26 Azure SE Skills."
+          "answer": "Milepost includes multiple assessment types covering different skill areas: COE Readiness, GitHub Skills, SE Skills for Apps/Data/Infrastructure specializations, SE Manager capabilities, and FY26 Azure SE Skills."
         },
         {
           "question": "What do the proficiency levels mean?",
@@ -106,7 +106,7 @@
         },
         {
           "question": "What browsers are supported?",
-          "answer": "COECheck works best in modern browsers: Microsoft Edge, Google Chrome, Firefox, and Safari. The interface is fully responsive across desktop, tablet, and mobile devices."
+          "answer": "Milepost works best in modern browsers: Microsoft Edge, Google Chrome, Firefox, and Safari. The interface is fully responsive across desktop, tablet, and mobile devices."
         }
       ]
     },

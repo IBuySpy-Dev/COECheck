@@ -2,7 +2,7 @@
   "pageKey": "admin",
   "title": "Administration Panel",
   "subtitle": "System Management",
-  "description": "Manage assessments and system settings for the COECheck assessment tool",
+  "description": "Manage assessments and system settings for the Milepost assessment tool",
   "assessments": {
     "title": "Assessments Management",
     "table": {

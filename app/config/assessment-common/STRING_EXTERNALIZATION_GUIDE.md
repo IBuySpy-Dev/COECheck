@@ -1,7 +1,7 @@
-# COECheck String Externalization Implementation
+# Milepost String Externalization Implementation
 
 ## 🎯 Overview
-This document describes the implementation of string externalization to address hardcoded strings throughout the COECheck application.
+This document describes the implementation of string externalization to address hardcoded strings throughout the Milepost application.
 
 ## 📁 New Common UI Files Created
 
@@ -21,12 +21,12 @@ $scope.ui.messages.confirmations.delete_assessment
 
 ### 2. `branding-common.json`
 **Purpose**: Application name, titles, headers, and branding elements
-**Usage**: Replace hardcoded "COECheck", page titles, and headers
+**Usage**: Replace hardcoded "Milepost", page titles, and headers
 
 ```javascript
 // Before (hardcoded)
 title: 'Assessment Review'
-'COECheck'
+'Milepost'
 
 // After (externalized) 
 $scope.ui.branding.page_titles.assessment_review

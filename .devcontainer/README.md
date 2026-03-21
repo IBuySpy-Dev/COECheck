@@ -1,6 +1,6 @@
-# Dev Container for COECheck
+# Dev Container for Milepost
 
-This folder contains the configuration files for the development container used in the COECheck project.
+This folder contains the configuration files for the development container used in the Milepost project.
 
 ## Features
 - Node.js 18

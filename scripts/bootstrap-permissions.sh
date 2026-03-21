@@ -1,5 +1,5 @@
 #!/bin/bash
-# Bootstrap script to grant necessary permissions for COECheck deployment
+# Bootstrap script to grant necessary permissions for Milepost deployment
 # This script must be run by an Azure administrator before running Terraform
 
 set -e
@@ -101,7 +101,7 @@ EOF
 }
 
 main() {
-    echo "🚀 COECheck Deployment Permission Bootstrap"
+    echo "🚀 Milepost Deployment Permission Bootstrap"
     echo "=========================================="
     
     # Check authentication

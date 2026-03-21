@@ -1,11 +1,11 @@
 {
   "extends": "/common/ui/navigation-common.json",
   "brand": {
-    "title": "COECheck",
+    "title": "Milepost",
     "subtitle": "Center of Excellence Assessment Tool",
     "logo": {
       "url": "/images/coe-logo.png",
-      "alt": "COECheck",
+      "alt": "Milepost",
       "width": "150px"
     }
   },

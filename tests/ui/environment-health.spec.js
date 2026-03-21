@@ -9,7 +9,7 @@ test.describe('Environment Health Check', () => {
     await page.waitForLoadState('networkidle');
     
     // Check that the page title is correct
-    await expect(page).toHaveTitle(/Assessment Center|COECheck/);
+    await expect(page).toHaveTitle(/Assessment Center|Milepost/);
     
     // Check that key elements are present
     await expect(page.locator('h1')).toContainText(/Welcome to the Assessment Center/i);
