@@ -97,7 +97,7 @@ describe('AssessmentTypeEditor', () => {
     mockGetDraft.mockResolvedValue({ ...MOCK_DRAFT });
     mockCreate.mockResolvedValue({ id: 'new-type', title: 'New Type' });
     mockUpdate.mockResolvedValue({ ...MOCK_DRAFT });
-    mockPublish.mockResolvedValue({ ...MOCK_DRAFT, isActive: true, status: 'active' });
+    mockPublish.mockResolvedValue({ ...MOCK_DRAFT, isActive: true, status: 'active', versionHistory: [] });
   });
 
   // --- Rendering ---
@@ -240,10 +240,15 @@ describe('AssessmentTypeEditor', () => {
     const user = userEvent.setup();
     renderEditor('test-type');
     await waitFor(() => screen.getByText(/Edit: Test Assessment/));
+    // Click toolbar Publish button to open the confirmation dialog
     await user.click(screen.getByText('Publish'));
+    // Wait for the dialog to appear, then click the dialog's Publish button
+    const dialog = await screen.findByRole('dialog');
+    const dialogPublishBtn = dialog.querySelector('button[class*="contained"]') as HTMLElement;
+    await user.click(dialogPublishBtn);
     await waitFor(() => {
       expect(mockUpdate).toHaveBeenCalled();
-      expect(mockPublish).toHaveBeenCalledWith('test-type');
+      expect(mockPublish).toHaveBeenCalledWith('test-type', undefined);
     });
   });
 
@@ -251,7 +256,12 @@ describe('AssessmentTypeEditor', () => {
     const user = userEvent.setup();
     renderEditor('test-type');
     await waitFor(() => screen.getByText(/Edit: Test Assessment/));
+    // Click toolbar Publish button to open the confirmation dialog
     await user.click(screen.getByText('Publish'));
+    // Wait for the dialog to appear, then click the dialog's Publish button
+    const dialog = await screen.findByRole('dialog');
+    const dialogPublishBtn = dialog.querySelector('button[class*="contained"]') as HTMLElement;
+    await user.click(dialogPublishBtn);
     await waitFor(() => {
       expect(screen.getByText('Assessment type published')).toBeInTheDocument();
     });
