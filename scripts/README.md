@@ -26,6 +26,8 @@ pwsh -File scripts/tests/test-fix-aad.ps1
 | `cleanup-codebase.ps1` | Full cleanup of test/debug/temp files + .gitignore update | `-WhatIf`, `-Force`, `-Verbose` | Yes (destructive if forced) | Adds ignore patterns |
 | `bootstrap-permissions.ps1` | Assign RBAC roles for deployment | `-SubscriptionId`, `-ServicePrincipalId` | Partial | Directory roles still manual |
 | `bootstrap-permissions.sh` | Linux/macOS variant of above | env vars | Partial | Same behavior |
+| `setup-github-oidc.ps1` | Create Azure AD federated credentials for OIDC | `-SubscriptionId`, `-TenantId`, `-AppName`, `-GitHubRepo`, `-DryRun` | Yes | Idempotent; creates app + federated creds |
+| `setup-github-oidc.sh` | Linux/macOS variant of above | `--subscription-id`, `--tenant-id`, `--app-name`, `--github-repo`, `--dry-run` | Yes | Same behavior |
 | `guard-public-ui-json.ps1` | CI guard for misplaced UI json | `-Quiet` | Yes | Fails build if legacy UI defs found |
 | `purge-gh-artifacts.ps1` | Delete GitHub Actions artifacts by pattern | `-NamePattern`, `-KeepLatest`, `-PerPage` | Yes (deletes artifacts) | Requires gh auth |
 | `check-workflow-status.ps1` | Quick local status & helpful links | (none) | Yes | Informational |
@@ -188,6 +190,71 @@ pwsh -File scripts/purge-gh-artifacts.ps1 -NamePattern '*' -KeepLatest 5
 - No client secrets are stored or manipulated here (SPA uses public auth flow)
 - Always review `git diff` after running cleanup scripts
 - Role assignment scripts require elevated privileges
+
+## 🔑 OIDC Setup for GitHub Actions
+
+The `setup-github-oidc` scripts automate Azure AD federated credential setup so GitHub Actions
+can authenticate to Azure without long-lived secrets.
+
+### What it does
+
+1. Creates (or reuses) an Azure AD app registration
+2. Ensures a service principal exists
+3. Configures federated identity credentials for:
+   - **Environments**: `prod`, `dev`
+   - **Branches**: `master`
+   - **Pull requests**
+4. Outputs the `AZURE_CLIENT_ID` needed for workflows
+
+### PowerShell
+
+```powershell
+# Dry run first
+pwsh -File scripts/setup-github-oidc.ps1 `
+  -SubscriptionId "<YOUR_SUBSCRIPTION_ID>" `
+  -TenantId "<YOUR_TENANT_ID>" `
+  -AppName "COECheck" `
+  -GitHubRepo "your-org/COECheck" `
+  -DryRun
+
+# Apply
+pwsh -File scripts/setup-github-oidc.ps1 `
+  -SubscriptionId "<YOUR_SUBSCRIPTION_ID>" `
+  -TenantId "<YOUR_TENANT_ID>" `
+  -AppName "COECheck" `
+  -GitHubRepo "your-org/COECheck"
+```
+
+### Bash
+
+```bash
+# Dry run first
+./scripts/setup-github-oidc.sh \
+  --subscription-id "<YOUR_SUBSCRIPTION_ID>" \
+  --tenant-id "<YOUR_TENANT_ID>" \
+  --app-name "COECheck" \
+  --github-repo "your-org/COECheck" \
+  --dry-run
+
+# Apply
+./scripts/setup-github-oidc.sh \
+  --subscription-id "<YOUR_SUBSCRIPTION_ID>" \
+  --tenant-id "<YOUR_TENANT_ID>" \
+  --app-name "COECheck" \
+  --github-repo "your-org/COECheck"
+```
+
+### After OIDC setup
+
+Populate the remaining GitHub secrets from Terraform outputs:
+
+```powershell
+pwsh -File iac/TF/scripts/set-github-secrets-from-terraform.ps1
+```
+
+> **Note:** The `set-github-secrets-from-terraform.ps1` script now reads the TF state storage
+> account from `backend.hcl` instead of using a hardcoded value. You can also pass it explicitly
+> via `-TfStateStorageAccount <name>`.
 
 ## 📦 Common Module
 

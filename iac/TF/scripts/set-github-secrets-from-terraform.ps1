@@ -99,6 +99,18 @@ function Get-OutVal {
   return $null
 }
 
+function Resolve-TfStateStorageAccount {
+  param([string]$Explicit, [string]$TfDir)
+  if ($Explicit) { return $Explicit }
+  # Try to read from backend.hcl next to the TF directory
+  $backendFile = Join-Path $TfDir 'backend.hcl'
+  if (Test-Path $backendFile) {
+    $match = Select-String -Path $backendFile -Pattern 'storage_account_name\s*=\s*"([^"]+)"' | Select-Object -First 1
+    if ($match) { return $match.Matches.Groups[1].Value }
+  }
+  return $null
+}
+
 function Set-RepoSecret {
   param(
     [string]$Slug,
@@ -173,6 +185,12 @@ if (Get-Command az -ErrorAction SilentlyContinue) {
   else { throw "Azure CLI not found. Please install and login (az login)." }
 }
 
+# Resolve the TF state storage account from parameter or backend.hcl
+$resolvedStateAccount = Resolve-TfStateStorageAccount -Explicit $TfStateStorageAccount -TfDir $tfDir
+if (-not $resolvedStateAccount) {
+  Write-Warning "TF_STATE_STORAGE_ACCOUNT could not be resolved. Pass -TfStateStorageAccount or ensure backend.hcl exists in $tfDir."
+}
+
 $map = [ordered]@{
   # Core Azure Authentication (for OIDC)
   'AZURE_CLIENT_ID'       = (Get-OutVal $outs 'app_client_id')
@@ -180,8 +198,8 @@ $map = [ordered]@{
   'AZURE_SUBSCRIPTION_ID' = $subscriptionId
   'AZURE_RESOURCE_GROUP'  = (Get-OutVal $outs 'resource_group_name')
   
-  # Terraform State Management (from backend.hcl)
-  'TF_STATE_STORAGE_ACCOUNT' = 'strgcoecheck86950state01'
+  # Terraform State Management (from backend.hcl or -TfStateStorageAccount parameter)
+  'TF_STATE_STORAGE_ACCOUNT' = $resolvedStateAccount
   'TF_STATE_CONTAINER'       = 'tfstate'
   'TF_STATE_KEY'            = 'coecheck/terraform.tfstate'
   

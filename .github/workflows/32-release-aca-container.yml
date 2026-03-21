@@ -30,6 +30,25 @@ jobs:
       IMAGE_NAME: ${{ github.event.inputs.image_name || 'milepost' }}
       IMAGE_TAG: ${{ github.event.inputs.image_tag || github.sha }}
     steps:
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          missing=""
+          [ -z "$AZURE_CLIENT_ID" ] && missing="$missing AZURE_CLIENT_ID"
+          [ -z "$AZURE_TENANT_ID" ] && missing="$missing AZURE_TENANT_ID"
+          [ -z "$AZURE_SUBSCRIPTION_ID" ] && missing="$missing AZURE_SUBSCRIPTION_ID"
+          [ -z "$AZURE_RESOURCE_GROUP" ] && missing="$missing AZURE_RESOURCE_GROUP"
+          [ -z "$ACR_NAME" ] && missing="$missing ACR_NAME"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required secrets:$missing. Run scripts/setup-github-oidc.sh and set-github-secrets-from-terraform.ps1 to configure them."
+            exit 1
+          fi
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          ACR_NAME: ${{ secrets.ACR_NAME }}
       - uses: actions/checkout@v4
       - name: Azure login (OIDC)
         uses: azure/login@v2
