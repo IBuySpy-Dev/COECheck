@@ -1,7 +1,7 @@
 # Milepost Platform Roadmap
 
 > **Project Board**: [Milepost Roadmap](https://github.com/users/ivegamsft/projects/4)
-> **26 issues** across **6 phases**, dependency-mapped with critical path analysis.
+> **28 issues** across **6 phases**, dependency-mapped with critical path analysis.
 
 ---
 
@@ -10,9 +10,9 @@
 | Phase | Focus | Issues | Starts When |
 |-------|-------|:------:|-------------|
 | **M1: Foundation** | Rename, bug fixes, doc cleanup | 7 | Immediately — no blockers |
-| **M2: Infrastructure** | TF bootstrap, CI/CD, remove Bicep | 5 | M1 rename (#52) complete |
+| **M2: Infrastructure** | TF bootstrap, CI/CD, Bicep, AI Foundry | 6 | M1 rename (#52) complete |
 | **M3: Core Platform** | API versioning, seed data, user mgmt | 4 | M2 CI/CD (#71) fixed |
-| **M4: Admin Tools** | Assessment authoring, editor, versioning | 4 | API versioning (#65) + seed data (#67) |
+| **M4: Admin Tools** | Assessment authoring, editor, versioning, groups | 5 | API versioning (#65) + seed data (#67) |
 | **M5: Advanced & AI** | AI prompt generation, FAQs, view options | 4 | Authoring toolkit (#68) done |
 | **M6: Polish & Scale** | Static publishing, load testing | 2 | CI/CD (#71) + API versioning (#65) |
 
@@ -47,8 +47,9 @@ Stabilize the deployment pipeline and infrastructure tooling.
 | 60 | Configure GitHub repository OIDC and secrets | P1: High | #59 |
 | 63 | Remove Bicep files, standardize on Terraform | P1: High | #59 |
 | 72 | Update dev container for Milepost development | P2: Medium | #52 |
+| 77 | Deploy Azure AI Foundry endpoint + model deployments | P2: Medium | #59, #71 |
 
-**Critical path**: #59 (TF bootstrap) unblocks #60 and #63. #71 (CI/CD audit) unblocks most of M3.
+**Critical path**: #59 (TF bootstrap) unblocks #60 and #63. #71 (CI/CD audit) unblocks most of M3. #77 (AI Foundry) is needed before AI features in M5.
 
 ---
 
@@ -77,8 +78,9 @@ Full assessment lifecycle management from the UI.
 | 55 | Assessment CRUD, editor, preview, import/export | P1: High | #51 |
 | 68 | Assessment authoring toolkit UI | P1: High | #51, #67 |
 | 66 | Complete assessment type versioning support | P2: Medium | #55 |
+| 76 | Group Coordinator — groups, invitations, metrics, O365 | P1: High | #53, #57, #65, #66 |
 
-**Chain**: #51 → #55 → #66 is a linear dependency. #68 also needs #67 (seed data).
+**Chain**: #51 → #55 → #66 is a linear dependency. #68 also needs #67 (seed data). #76 (Group Coordinator) needs user management (#53), RBAC (#57), API versioning (#65), and assessment versioning (#66).
 
 ---
 
@@ -93,7 +95,7 @@ Intelligence layer and enhanced user experiences.
 | 61 | Admin-managed FAQs stored in Cosmos DB | P3: Low | #54 |
 | 62 | Help Center UI — Cosmos or static site | P3: Low | #61 |
 
-**AI track**: #75 is the capstone — uses the authoring toolkit (#68) with Azure OpenAI to generate assessments from natural language.
+**AI track**: #75 is the capstone — uses the authoring toolkit (#68) with Azure OpenAI (#77) to generate assessments from natural language.
 
 ---
 
