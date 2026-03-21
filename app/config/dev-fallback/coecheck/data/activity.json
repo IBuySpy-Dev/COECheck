@@ -1,0 +1,39 @@
+[
+  {
+    "id": "seed-activity-1",
+    "userId": "dev-admin-id",
+    "action": "LOGIN",
+    "details": {
+      "displayName": "Admin User"
+    },
+    "timestamp": "2024-06-01T14:30:00Z",
+    "correlationId": null,
+    "ip": null
+  },
+  {
+    "id": "seed-activity-2",
+    "userId": "dev-admin-id",
+    "action": "ROLE_CHANGE",
+    "details": {
+      "targetUserId": "dev-reader-id",
+      "targetUserName": "Reader User",
+      "oldRole": "Assessment.Reader",
+      "newRole": "Assessment.Contributor"
+    },
+    "timestamp": "2024-05-15T10:00:00Z",
+    "correlationId": null,
+    "ip": null
+  },
+  {
+    "id": "5122bfc0-c9e8-4c0c-8339-35682a5eb13d",
+    "userId": "local-dev-oid",
+    "action": "USER_REGISTER",
+    "details": {
+      "displayName": "Local Developer",
+      "email": "dev.user@example.com"
+    },
+    "timestamp": "2026-03-21T13:48:39.062Z",
+    "correlationId": "0617fb44-e315-4daf-a634-fa2d55c153a2",
+    "ip": "127.0.0.1"
+  }
+]
