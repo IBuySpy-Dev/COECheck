@@ -13,9 +13,8 @@
           "Complete Microsoft manager training programs"
         ],
         "resources": [
-          "https://learn.microsoft.com/manager-coaching",
-          "https://hbr.org/2019/10/the-leader-as-coach",
-          "https://aka.ms/FY26-SE-Manager-Skilling"
+          "https://learn.microsoft.com/en-us/manager-coaching",
+          "https://hbr.org/2019/11/the-leader-as-coach"
         ]
       },
       "level_200": {
@@ -27,9 +26,8 @@
           "Create individual development plans with clear skilling goals"
         ],
         "resources": [
-          "https://learn.microsoft.com/manager-coaching",
-          "https://docs.microsoft.com/learn/",
-          "https://aka.ms/FY26-SE-Manager-Skilling"
+          "https://learn.microsoft.com/en-us/manager-coaching",
+          "https://learn.microsoft.com/learn/"
         ]
       },
       "level_300": {
@@ -41,9 +39,8 @@
           "Set and track quarterly team skilling goals with measurable outcomes"
         ],
         "resources": [
-          "https://hbr.org/2019/10/the-leader-as-coach",
-          "https://docs.microsoft.com/learn/",
-          "https://aka.ms/FY26-SE-Manager-Skilling"
+          "https://hbr.org/2019/11/the-leader-as-coach",
+          "https://learn.microsoft.com/learn/"
         ]
       },
       "level_400": {
@@ -55,9 +52,8 @@
           "Drive strategic initiatives for technical skills advancement across the organization"
         ],
         "resources": [
-          "https://hbr.org/2019/10/the-leader-as-coach",
-          "https://aka.ms/FY26-SE-Manager-Skilling",
-          "https://docs.microsoft.com/learn/"
+          "https://hbr.org/2019/11/the-leader-as-coach",
+          "https://learn.microsoft.com/learn/"
         ]
       }
     },
@@ -73,9 +69,7 @@
           "Study basic pipeline management principles for technical sales"
         ],
         "resources": [
-          "https://aka.ms/MSX-Manager-Guide",
-          "https://techcommunity.microsoft.com/t5/azure-partner-customer-succes/cloud-consumption-dashboard-for-csps/ba-p/1253707",
-          "https://aka.ms/DealCoachingPlaybook"
+          "https://techcommunity.microsoft.com/blog/-/cloud-consumption-dashboard-for-csps/1253707"
         ]
       },
       "level_200": {
@@ -87,8 +81,7 @@
           "Coordinate with account teams when consumption targets are at risk"
         ],
         "resources": [
-          "https://aka.ms/MSX-Manager-Guide",
-          "https://techcommunity.microsoft.com/t5/azure-partner-customer-succes/cloud-consumption-dashboard-for-csps/ba-p/1253707",
+          "https://techcommunity.microsoft.com/blog/-/cloud-consumption-dashboard-for-csps/1253707",
           "https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/how-to-achieve-100-predictability-in-your-sales-forecast"
         ]
       },
@@ -101,9 +94,7 @@
           "Implement proactive executive engagement for at-risk opportunities"
         ],
         "resources": [
-          "https://aka.ms/DealCoachingPlaybook",
-          "https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/how-to-achieve-100-predictability-in-your-sales-forecast",
-          "https://aka.ms/MSX-Manager-Guide"
+          "https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/how-to-achieve-100-predictability-in-your-sales-forecast"
         ]
       },
       "level_400": {
@@ -115,8 +106,6 @@
           "Drive innovation in pipeline management and revenue optimization"
         ],
         "resources": [
-          "https://aka.ms/DealCoachingPlaybook",
-          "https://aka.ms/MSX-Manager-Guide",
           "https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/how-to-achieve-100-predictability-in-your-sales-forecast"
         ]
       }
@@ -133,9 +122,7 @@
           "Study One Microsoft orchestration principles"
         ],
         "resources": [
-          "https://partner.microsoft.com/en-US/campaigns/co-sell-guide",
-          "https://aka.ms/MCEM-guidelines",
-          "https://aka.ms/HandoffChecklist"
+          "https://partner.microsoft.com/en-US/campaigns/co-sell-guide"
         ]
       },
       "level_200": {
@@ -147,9 +134,7 @@
           "Coordinate smooth handoffs between sales and Customer Success"
         ],
         "resources": [
-          "https://partner.microsoft.com/en-US/campaigns/co-sell-guide",
-          "https://aka.ms/IndustrySolutionMap",
-          "https://aka.ms/HandoffChecklist"
+          "https://partner.microsoft.com/en-US/campaigns/co-sell-guide"
         ]
       },
       "level_300": {
@@ -161,8 +146,6 @@
           "Orchestrate complex multi-party customer engagements"
         ],
         "resources": [
-          "https://aka.ms/MCEM-guidelines",
-          "https://aka.ms/HandoffChecklist",
           "https://partner.microsoft.com/en-US/campaigns/co-sell-guide"
         ]
       },
@@ -175,9 +158,7 @@
           "Mentor other managers on effective partner and cross-org collaboration"
         ],
         "resources": [
-          "https://aka.ms/MCEM-guidelines",
-          "https://partner.microsoft.com/en-US/campaigns/co-sell-guide",
-          "https://aka.ms/IndustrySolutionMap"
+          "https://partner.microsoft.com/en-US/campaigns/co-sell-guide"
         ]
       }
     },
@@ -192,11 +173,7 @@
           "Understand how technical roadmaps align with business objectives",
           "Study customer success planning principles"
         ],
-        "resources": [
-          "https://aka.ms/AccountPlanTemplate",
-          "https://aka.ms/FY26-Priorities",
-          "https://aka.ms/AccountPlanScorecard"
-        ]
+        "resources": []
       },
       "level_200": {
         "value": 200,
@@ -207,9 +184,7 @@
           "Monitor progress of technical initiatives in account plans"
         ],
         "resources": [
-          "https://aka.ms/AccountPlanTemplate",
-          "https://aka.ms/AccountPlanScorecard",
-          "https://hbr.org/2011/09/managing-risk-in-an-uncertain-world"
+          "https://hbr.org/topic/risk-management"
         ]
       },
       "level_300": {
@@ -221,9 +196,7 @@
           "Proactively engage with customer executives to ensure initiative success"
         ],
         "resources": [
-          "https://aka.ms/AccountPlanTemplate",
-          "https://aka.ms/FY26-Priorities",
-          "https://hbr.org/2011/09/managing-risk-in-an-uncertain-world"
+          "https://hbr.org/topic/risk-management"
         ]
       },
       "level_400": {
@@ -234,11 +207,7 @@
           "Lead complex multi-year customer transformation initiatives",
           "Drive strategic customer relationships at the executive level"
         ],
-        "resources": [
-          "https://aka.ms/AccountPlanTemplate",
-          "https://aka.ms/AccountPlanScorecard",
-          "https://aka.ms/FY26-Priorities"
-        ]
+        "resources": []
       }
     },
     "sales_strategy_negotiation": {
@@ -253,9 +222,7 @@
           "Study the relationship between technical decisions and commercial outcomes"
         ],
         "resources": [
-          "https://aka.ms/Negotiation-eBook",
-          "https://aka.ms/AzurePricing101",
-          "https://learn.microsoft.com/azure/architecture/cloud-adoption/calculator"
+          "https://learn.microsoft.com/en-us/azure/architecture/cloud-adoption/calculator"
         ]
       },
       "level_200": {
@@ -267,9 +234,7 @@
           "Coach team members on basic commercial awareness"
         ],
         "resources": [
-          "https://aka.ms/CompeteOnValue",
-          "https://aka.ms/AzurePricing101",
-          "https://learn.microsoft.com/azure/architecture/cloud-adoption/calculator"
+          "https://learn.microsoft.com/en-us/azure/architecture/cloud-adoption/calculator"
         ]
       },
       "level_300": {
@@ -280,11 +245,7 @@
           "Join key customer meetings and Executive Briefings during negotiations",
           "Run coaching sessions on commercial skills for technical teams"
         ],
-        "resources": [
-          "https://aka.ms/Negotiation-eBook",
-          "https://aka.ms/CompeteOnValue",
-          "https://aka.ms/AzurePricing101"
-        ]
+        "resources": []
       },
       "level_400": {
         "value": 400,
@@ -295,9 +256,7 @@
           "Drive strategic sales transformation initiatives"
         ],
         "resources": [
-          "https://aka.ms/Negotiation-eBook",
-          "https://aka.ms/CompeteOnValue",
-          "https://learn.microsoft.com/azure/architecture/cloud-adoption/calculator"
+          "https://learn.microsoft.com/en-us/azure/architecture/cloud-adoption/calculator"
         ]
       }
     },
@@ -313,8 +272,8 @@
           "Understand how to measure business value in IT projects"
         ],
         "resources": [
-          "https://www2.deloitte.com/us/en/insights/industry.html",
-          "https://cloudblogs.microsoft.com/industry-blog",
+          "https://www.deloitte.com/us/en/insights/industry.html",
+          "https://www.microsoft.com/en-us/industry/blog/",
           "https://www.gartner.com/en/documents/measuring-business-value-it"
         ]
       },
@@ -327,9 +286,8 @@
           "Focus project success metrics on business value delivery"
         ],
         "resources": [
-          "https://cloudblogs.microsoft.com/industry-blog",
-          "https://www.gartner.com/en/documents/measuring-business-value-it",
-          "https://aka.ms/AzureOutcomesDB"
+          "https://www.microsoft.com/en-us/industry/blog/",
+          "https://www.gartner.com/en/documents/measuring-business-value-it"
         ]
       },
       "level_300": {
@@ -341,9 +299,8 @@
           "Guide customers on competitive positioning using business intelligence"
         ],
         "resources": [
-          "https://www2.deloitte.com/us/en/insights/industry.html",
-          "https://www.gartner.com/en/documents/measuring-business-value-it",
-          "https://aka.ms/AzureOutcomesDB"
+          "https://www.deloitte.com/us/en/insights/industry.html",
+          "https://www.gartner.com/en/documents/measuring-business-value-it"
         ]
       },
       "level_400": {
@@ -355,8 +312,8 @@
           "Drive thought leadership in business-driven technology strategy"
         ],
         "resources": [
-          "https://www2.deloitte.com/us/en/insights/industry.html",
-          "https://cloudblogs.microsoft.com/industry-blog",
+          "https://www.deloitte.com/us/en/insights/industry.html",
+          "https://www.microsoft.com/en-us/industry/blog/",
           "https://www.gartner.com/en/documents/measuring-business-value-it"
         ]
       }

@@ -13,9 +13,9 @@
           "Understand Azure Arc overview and hybrid cloud scenarios"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/cloud-adoption-framework/",
-          "https://learn.microsoft.com/azure/azure-arc/overview",
-          "https://learn.microsoft.com/azure/architecture/hybrid/"
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/azure-arc/overview",
+          "https://learn.microsoft.com/en-us/azure/architecture/hybrid/"
         ]
       },
       "level_200": {
@@ -27,9 +27,9 @@
           "Plan and execute simple VM migration scenarios"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/",
-          "https://learn.microsoft.com/azure/migrate/migrate-overview",
-          "https://learn.microsoft.com/azure/azure-vmware/quickstart-create-vmware-solution"
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/",
+          "https://learn.microsoft.com/en-us/azure/migrate/migrate-overview",
+          "https://learn.microsoft.com/en-us/azure/azure-vmware/quickstart-create-vmware-solution"
         ]
       },
       "level_300": {
@@ -41,9 +41,9 @@
           "Execute complex enterprise migration projects including SAP and Oracle workloads"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/cloud-adoption-framework/migrate/",
-          "https://learn.microsoft.com/azure/architecture/example-scenario/infrastructure/",
-          "https://azure.microsoft.com/migration/"
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migrate/",
+          "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/infrastructure/",
+          "https://azure.microsoft.com/en-us/solutions/migration/"
         ]
       },
       "level_400": {
@@ -55,9 +55,9 @@
           "Mentor teams on advanced infrastructure patterns and best practices"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/architecture/framework/",
-          "https://azure.microsoft.com/solutions/hybrid-cloud/",
-          "https://techcommunity.microsoft.com/category/azure-infrastructure"
+          "https://learn.microsoft.com/azure/architecture/framework/",
+          "https://azure.microsoft.com/en-us/solutions/hybrid-cloud/",
+          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-infrastructure"
         ]
       }
     },
@@ -73,9 +73,9 @@
           "Study basic cost optimization techniques for infrastructure workloads"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/cost-management-billing/",
-          "https://azure.microsoft.com/pricing/",
-          "https://learn.microsoft.com/azure/cost-management-billing/reservations/"
+          "https://learn.microsoft.com/en-us/azure/cost-management-billing/",
+          "https://azure.microsoft.com/en-us/pricing/",
+          "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/"
         ]
       },
       "level_200": {
@@ -87,9 +87,9 @@
           "Implement automated cost optimization policies"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices",
-          "https://learn.microsoft.com/azure/cost-management-billing/costs/manage-budgets",
-          "https://learn.microsoft.com/azure/architecture/framework/cost/overview"
+          "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/cost-mgt-best-practices",
+          "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/manage-budgets",
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/cost/overview"
         ]
       },
       "level_300": {
@@ -101,9 +101,9 @@
           "Develop business cases for infrastructure modernization initiatives"
         ],
         "resources": [
-          "https://azure.microsoft.com/resources/videos/migrate-on-premises-to-azure/",
-          "https://learn.microsoft.com/azure/site-recovery/",
-          "https://azure.microsoft.com/solutions/backup-and-disaster-recovery/"
+          "https://azure.microsoft.com/en-us/resources/videos/migrate-on-premises-to-azure/",
+          "https://learn.microsoft.com/en-us/azure/site-recovery/",
+          "https://azure.microsoft.com/en-us/solutions/resiliency"
         ]
       },
       "level_400": {
@@ -115,9 +115,9 @@
           "Develop industry-specific infrastructure consumption strategies"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/cloud-adoption-framework/govern/cost-management/",
-          "https://azure.microsoft.com/solutions/",
-          "https://docs.microsoft.com/azure/architecture/framework/cost/"
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/govern/cost-management/",
+          "https://azure.microsoft.com/en-us/solutions/",
+          "https://learn.microsoft.com/azure/architecture/framework/cost/"
         ]
       }
     },
@@ -133,8 +133,8 @@
           "Understand partner solution deployment and licensing models"
         ],
         "resources": [
-          "https://azuremarketplace.microsoft.com/",
-          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps/category/security",
+          "https://marketplace.microsoft.com/",
+          "https://marketplace.microsoft.com/en-us/marketplace/apps/category/security",
           "https://azure.microsoft.com/partners/"
         ]
       },
@@ -147,9 +147,9 @@
           "Integrate third-party monitoring and management tools"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/virtual-machines/workloads/fw-deployment-guide",
-          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps?filters=networking",
-          "https://docs.microsoft.com/azure/marketplace/"
+          "https://learn.microsoft.com/en-us/azure/virtual-machines/workloads/fw-deployment-guide",
+          "https://marketplace.microsoft.com/en-us/marketplace/apps?filters=networking",
+          "https://learn.microsoft.com/azure/marketplace/"
         ]
       },
       "level_300": {
@@ -162,8 +162,8 @@
         ],
         "resources": [
           "https://partner.microsoft.com/en-US/co-sell/overview",
-          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps?filters=networking",
-          "https://docs.microsoft.com/partner-center/"
+          "https://marketplace.microsoft.com/en-us/marketplace/apps?filters=networking",
+          "https://learn.microsoft.com/partner-center/"
         ]
       },
       "level_400": {
@@ -176,8 +176,8 @@
         ],
         "resources": [
           "https://partner.microsoft.com/solutions/",
-          "https://azure.microsoft.com/partner/programs/",
-          "https://docs.microsoft.com/partner-center/co-sell-overview"
+          "https://azure.microsoft.com/en-us/partner/programs/",
+          "https://learn.microsoft.com/partner-center/co-sell-overview"
         ]
       }
     },
@@ -193,9 +193,9 @@
           "Explore AI Ops concepts and Azure Monitor insights"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview",
-          "https://learn.microsoft.com/azure/automation/",
-          "https://learn.microsoft.com/azure/azure-monitor/"
+          "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+          "https://learn.microsoft.com/en-us/azure/automation/",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/"
         ]
       },
       "level_200": {
@@ -207,9 +207,9 @@
           "Use GitHub Copilot for infrastructure script development"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview",
-          "https://learn.microsoft.com/azure/automation/automation-runbook-execution",
-          "https://github.blog/2023-04-03-using-github-copilot-to-automate-infrastructure-tasks/"
+          "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+          "https://learn.microsoft.com/en-us/azure/automation/automation-runbook-execution",
+          "https://github.blog/engineering/using-github-copilot-to-automate-infrastructure-tasks/"
         ]
       },
       "level_300": {
@@ -221,9 +221,9 @@
           "Demonstrate infrastructure automation value through customer pilots"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/azure-monitor/insights/insights-overview",
-          "https://learn.microsoft.com/azure/architecture/framework/devops/automation-infrastructure",
-          "https://azure.microsoft.com/solutions/devops/"
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/insights/insights-overview",
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/devops/automation-infrastructure",
+          "https://azure.microsoft.com/en-us/solutions/devops/"
         ]
       },
       "level_400": {
@@ -235,9 +235,9 @@
           "Establish infrastructure automation best practices and governance frameworks"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/architecture/framework/devops/overview",
-          "https://azure.microsoft.com/solutions/intelligent-operations/",
-          "https://techcommunity.microsoft.com/category/azure-devops"
+          "https://learn.microsoft.com/azure/architecture/framework/devops/overview",
+          "https://azure.microsoft.com/en-us/solutions/intelligent-operations/",
+          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-devops"
         ]
       }
     },
@@ -253,9 +253,9 @@
           "Practice storytelling techniques for infrastructure solutions"
         ],
         "resources": [
-          "https://microsoft.github.io/PartnerResources/Infrastructure-Value",
-          "https://learn.microsoft.com/partner-center/azure-consumption-commitment",
-          "https://techcommunity.microsoft.com/t5/educator-developer-blog/storytelling-for-technical-audiences/ba-p/1987746"
+          "https://microsoft.github.io/PartnerResources/azure/",
+          "https://learn.microsoft.com/en-us/partner-center/azure-consumption-commitment",
+          "https://techcommunity.microsoft.com/blog/-/storytelling-for-technical-audiences/1987746"
         ]
       },
       "level_200": {
@@ -267,9 +267,9 @@
           "Create compelling infrastructure transformation case studies"
         ],
         "resources": [
-          "https://www.microsoft.com/en-us/azure/azure-cost-management/calculator",
-          "https://azure.microsoft.com/resources/",
-          "https://customers.microsoft.com/"
+          "https://azure.microsoft.com/en-us/pricing/tco/calculator/",
+          "https://azure.microsoft.com/en-us/resources/research/",
+          "https://www.microsoft.com/customers"
         ]
       },
       "level_300": {
@@ -281,9 +281,9 @@
           "Present infrastructure solutions to C-level executives with clear business impact"
         ],
         "resources": [
-          "https://www.pluralsight.com/courses/it-professional-negotiation-skills",
-          "https://azure.microsoft.com/solutions/",
-          "https://docs.microsoft.com/azure/architecture/"
+          "https://www.pluralsight.com/browse/business-professional",
+          "https://azure.microsoft.com/en-us/solutions/",
+          "https://learn.microsoft.com/azure/architecture/"
         ]
       },
       "level_400": {
@@ -295,9 +295,9 @@
           "Establish thought leadership in infrastructure modernization and cloud adoption"
         ],
         "resources": [
-          "https://azure.microsoft.com/solutions/",
-          "https://docs.microsoft.com/azure/cloud-adoption-framework/",
-          "https://techcommunity.microsoft.com/category/azure-infrastructure"
+          "https://azure.microsoft.com/en-us/solutions/",
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/",
+          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-infrastructure"
         ]
       }
     },
@@ -313,9 +313,9 @@
           "Understand different industries' infrastructure compliance needs"
         ],
         "resources": [
-          "https://azure.microsoft.com/blog/tag/industry/",
+          "https://azure.microsoft.com/en-us/blog/tag/industry/",
           "https://www.gartner.com/smarterwithgartner/top-trends-impacting-infrastructure-operations",
-          "https://azure.microsoft.com/industries/"
+          "https://www.microsoft.com/industry"
         ]
       },
       "level_200": {
@@ -327,9 +327,9 @@
           "Understand compliance and regulatory impact on infrastructure decisions"
         ],
         "resources": [
-          "https://hbr.org/2020/09/how-to-link-technology-to-business-outcomes",
-          "https://azure.microsoft.com/solutions/industries/",
-          "https://learn.microsoft.com/azure/compliance/"
+          "https://hbr.org/topic/technology",
+          "https://www.microsoft.com/en-us/industry",
+          "https://learn.microsoft.com/en-us/azure/compliance/"
         ]
       },
       "level_300": {
@@ -341,9 +341,9 @@
           "Facilitate quarterly business reviews with infrastructure focus"
         ],
         "resources": [
-          "https://www.microsoft.com/en-us/azure/azure-cost-management/calculator",
-          "https://azure.microsoft.com/solutions/",
-          "https://docs.microsoft.com/azure/architecture/"
+          "https://azure.microsoft.com/en-us/pricing/tco/calculator/",
+          "https://azure.microsoft.com/en-us/solutions/",
+          "https://learn.microsoft.com/azure/architecture/"
         ]
       },
       "level_400": {
@@ -355,8 +355,8 @@
           "Drive thought leadership in business-driven infrastructure strategy"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/cloud-adoption-framework/",
-          "https://azure.microsoft.com/solutions/digital-transformation/",
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/",
+          "https://azure.microsoft.com/en-us/solutions/digital-transformation/",
           "https://www.mckinsey.com/business-functions/mckinsey-digital/"
         ]
       }

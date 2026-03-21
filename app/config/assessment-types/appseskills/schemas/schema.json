@@ -13,9 +13,9 @@
           "Understand Azure OpenAI and Cognitive Services overview"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/app-service/",
-          "https://learn.microsoft.com/azure/azure-functions/",
-          "https://learn.microsoft.com/azure/cognitive-services/"
+          "https://learn.microsoft.com/en-us/azure/app-service/",
+          "https://learn.microsoft.com/en-us/azure/azure-functions/",
+          "https://learn.microsoft.com/en-us/azure/cognitive-services/"
         ]
       },
       "level_200": {
@@ -27,9 +27,9 @@
           "Integrate Azure OpenAI into simple applications"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/app-service/quickstart-dotnetcore",
-          "https://learn.microsoft.com/azure/cognitive-services/openai/chatgpt-quickstart",
-          "https://learn.microsoft.com/azure/architecture/patterns/"
+          "https://learn.microsoft.com/en-us/azure/app-service/quickstart-dotnetcore",
+          "https://learn.microsoft.com/en-us/azure/cognitive-services/openai/chatgpt-quickstart",
+          "https://learn.microsoft.com/en-us/azure/architecture/patterns/"
         ]
       },
       "level_300": {
@@ -41,8 +41,8 @@
           "Implement containerized solutions using AKS"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/architecture/example-scenario/apps/microservices-dotnet",
-          "https://learn.microsoft.com/azure/aks/",
+          "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/apps/microservices-dotnet",
+          "https://learn.microsoft.com/en-us/azure/aks/",
           "https://github.com/Azure-Samples/openai-dotnet-samples"
         ]
       },
@@ -55,9 +55,9 @@
           "Contribute to Azure application development communities and standards"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/architecture/",
+          "https://learn.microsoft.com/azure/architecture/",
           "https://github.com/Azure/azure-quickstart-templates",
-          "https://techcommunity.microsoft.com/category/azure-platform"
+          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-platform"
         ]
       }
     },
@@ -73,9 +73,9 @@
           "Study Azure Functions consumption and premium plans"
         ],
         "resources": [
-          "https://azure.microsoft.com/pricing/",
-          "https://learn.microsoft.com/azure/cost-management-billing/",
-          "https://azure.microsoft.com/pricing/calculator/"
+          "https://azure.microsoft.com/en-us/pricing/",
+          "https://learn.microsoft.com/en-us/azure/cost-management-billing/",
+          "https://azure.microsoft.com/en-us/pricing/calculator/"
         ]
       },
       "level_200": {
@@ -87,9 +87,9 @@
           "Use Azure Cost Management tools effectively"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/app-service/manage-cost-optimize",
-          "https://learn.microsoft.com/azure/azure-functions/manage-cost#optimizing-and-scaling",
-          "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices-paasservices"
+          "https://learn.microsoft.com/en-us/azure/app-service/manage-cost-optimize",
+          "https://learn.microsoft.com/en-us/azure/azure-functions/manage-cost",
+          "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/cost-mgt-best-practices-paasservices"
         ]
       },
       "level_300": {
@@ -101,9 +101,9 @@
           "Demonstrate ROI and cost benefits of Azure migration"
         ],
         "resources": [
-          "https://customers.microsoft.com/en-us/story/app-modernization-business-value",
-          "https://learn.microsoft.com/devops/plan/modernization-guide",
-          "https://azure.microsoft.com/migration/"
+          "https://azure.microsoft.com/en-us/solutions/application-and-database-modernization/",
+          "https://learn.microsoft.com/en-us/devops/plan/modernization-guide",
+          "https://azure.microsoft.com/en-us/solutions/migration/"
         ]
       },
       "level_400": {
@@ -115,8 +115,8 @@
           "Mentor teams on consumption optimization best practices"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/cloud-adoption-framework/",
-          "https://azure.microsoft.com/solutions/business-critical-applications/",
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/",
+          "https://azure.microsoft.com/en-us/solutions/migration/",
           "https://partner.microsoft.com/solutions/azure-modernization"
         ]
       }
@@ -133,9 +133,9 @@
           "Understand co-selling opportunities with partners"
         ],
         "resources": [
-          "https://azuremarketplace.microsoft.com/",
+          "https://marketplace.microsoft.com/",
           "https://partner.microsoft.com/en-us/solutions/",
-          "https://docs.microsoft.com/azure/marketplace/"
+          "https://learn.microsoft.com/azure/marketplace/"
         ]
       },
       "level_200": {
@@ -147,9 +147,9 @@
           "Understand marketplace billing and procurement processes"
         ],
         "resources": [
-          "https://auth0.com/docs/integrations/azure-marketplace",
-          "https://azure.microsoft.com/features/api-management/partners/",
-          "https://docs.microsoft.com/azure/marketplace/purchase-software-on-appsource"
+          "https://auth0.com/docs/",
+          "https://azure.microsoft.com/en-us/features/api-management/partners/",
+          "https://learn.microsoft.com/azure/marketplace/purchase-software-on-appsource"
         ]
       },
       "level_300": {
@@ -163,7 +163,7 @@
         "resources": [
           "https://partner.microsoft.com/en-us/solutions/azure-app-modernization",
           "https://partner.microsoft.com/en-US/campaigns/azure-apps-and-infra",
-          "https://azure.microsoft.com/partner/"
+          "https://azure.microsoft.com/en-us/partner/"
         ]
       },
       "level_400": {
@@ -176,8 +176,8 @@
         ],
         "resources": [
           "https://partner.microsoft.com/solutions/",
-          "https://azure.microsoft.com/partner/programs/",
-          "https://docs.microsoft.com/partner-center/"
+          "https://azure.microsoft.com/en-us/partner/programs/",
+          "https://learn.microsoft.com/partner-center/"
         ]
       }
     },
@@ -193,9 +193,9 @@
           "Explore GitHub Copilot and AI-assisted development tools"
         ],
         "resources": [
-          "https://docs.microsoft.com/devops/",
-          "https://learn.microsoft.com/azure/devops/",
-          "https://docs.github.com/copilot"
+          "https://learn.microsoft.com/devops/",
+          "https://learn.microsoft.com/en-us/azure/devops/",
+          "https://docs.github.com/en/copilot"
         ]
       },
       "level_200": {
@@ -207,9 +207,9 @@
           "Use GitHub Copilot for code development and reviews"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/developer/github/github-actions",
-          "https://learn.microsoft.com/azure/developer/terraform/create-infrastructure",
-          "https://learn.microsoft.com/azure/azure-resource-manager/bicep/"
+          "https://learn.microsoft.com/en-us/azure/developer/github/github-actions",
+          "https://learn.microsoft.com/en-us/azure/developer/terraform/create-infrastructure",
+          "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/"
         ]
       },
       "level_300": {
@@ -221,9 +221,9 @@
           "Show developer productivity improvements using AI tools"
         ],
         "resources": [
-          "https://azure.microsoft.com/solutions/devops/",
-          "https://learn.microsoft.com/azure/architecture/example-scenario/devops/devops-dotnet-webapp",
-          "https://azure.microsoft.com/blog/ai-assisting-development-azure"
+          "https://azure.microsoft.com/en-us/solutions/devops/",
+          "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/devops/devops-dotnet-webapp",
+          "https://azure.microsoft.com/en-us/blog/ai-assisting-development-azure"
         ]
       },
       "level_400": {
@@ -235,9 +235,9 @@
           "Contribute to DevOps tooling and methodology development"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/architecture/framework/devops/overview",
+          "https://learn.microsoft.com/azure/architecture/framework/devops/overview",
           "https://platformengineering.org/",
-          "https://learn.microsoft.com/azure/architecture/framework/"
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/"
         ]
       }
     },
@@ -254,8 +254,8 @@
         ],
         "resources": [
           "https://www.youtube.com/watch?v=9M3Rfy7Zdko",
-          "https://azure.microsoft.com/pricing/calculator/",
-          "https://docs.microsoft.com/learn/modules/plan-manage-azure-costs/"
+          "https://azure.microsoft.com/en-us/pricing/calculator/",
+          "https://learn.microsoft.com/learn/modules/plan-manage-azure-costs/"
         ]
       },
       "level_200": {
@@ -267,9 +267,9 @@
           "Practice objection handling for common cost concerns"
         ],
         "resources": [
-          "https://customers.microsoft.com/en-us/search?industries=Retail&products=Azure%20App%20Service",
-          "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-best-practices-paasservices",
-          "https://azure.microsoft.com/case-studies/"
+          "https://www.microsoft.com/en-us/customers/search?industries=Retail&products=Azure%20App%20Service",
+          "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/cost-mgt-best-practices-paasservices",
+          "https://azure.microsoft.com/en-us/case-studies/"
         ]
       },
       "level_300": {
@@ -281,9 +281,9 @@
           "Present comprehensive cost-benefit analyses"
         ],
         "resources": [
-          "https://azure.microsoft.com/roi-calculator/",
-          "https://customers.microsoft.com/",
-          "https://docs.microsoft.com/azure/architecture/framework/cost/"
+          "https://azure.microsoft.com/en-us/roi-calculator/",
+          "https://www.microsoft.com/customers",
+          "https://learn.microsoft.com/azure/architecture/framework/cost/"
         ]
       },
       "level_400": {
@@ -295,9 +295,9 @@
           "Mentor junior sales engineers on consultative selling approaches"
         ],
         "resources": [
-          "https://azure.microsoft.com/solutions/",
+          "https://azure.microsoft.com/en-us/solutions/",
           "https://partner.microsoft.com/solutions/",
-          "https://docs.microsoft.com/azure/cloud-adoption-framework/business-value/"
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/business-value/"
         ]
       }
     },
@@ -313,9 +313,9 @@
           "Understand how different business functions operate"
         ],
         "resources": [
-          "https://cloudblogs.microsoft.com/industry-blog/",
-          "https://www.infoworld.com/article/3271978/how-to-identify-business-use-cases-for-new-applications.html",
-          "https://azure.microsoft.com/industries/"
+          "https://www.microsoft.com/en-us/industry/blog/",
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/strategy/business-outcomes/",
+          "https://www.microsoft.com/industry"
         ]
       },
       "level_200": {
@@ -328,8 +328,8 @@
         ],
         "resources": [
           "https://www.gartner.com/doc/reprints?id=1-1ZIGSED1&ct=210715",
-          "https://dynamics.microsoft.com/en-us/microsoft-catalyst/",
-          "https://azure.microsoft.com/blog/"
+          "https://www.microsoft.com/en-us/dynamics-365",
+          "https://azure.microsoft.com/en-us/blog/"
         ]
       },
       "level_300": {
@@ -341,9 +341,9 @@
           "Facilitate business value workshops and discovery sessions"
         ],
         "resources": [
-          "https://azure.microsoft.com/resources/",
-          "https://customers.microsoft.com/",
-          "https://docs.microsoft.com/azure/architecture/industries/"
+          "https://azure.microsoft.com/en-us/resources/research/",
+          "https://www.microsoft.com/customers",
+          "https://learn.microsoft.com/azure/architecture/industries/"
         ]
       },
       "level_400": {
@@ -355,8 +355,8 @@
           "Mentor teams on business-technology alignment approaches"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/cloud-adoption-framework/",
-          "https://azure.microsoft.com/solutions/digital-transformation/",
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/",
+          "https://azure.microsoft.com/en-us/solutions/digital-transformation/",
           "https://www.mckinsey.com/business-functions/mckinsey-digital/"
         ]
       }

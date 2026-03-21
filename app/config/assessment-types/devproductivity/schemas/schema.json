@@ -26,7 +26,7 @@
           "Implement trunk-based development or short-lived feature branches"
         ],
         "resources": [
-          "https://dora.dev/guides/dora-metrics-four-keys/",
+          "https://dora.dev/guides/dora-metrics/",
           "https://learn.microsoft.com/en-us/devops/develop/how-microsoft-develops-devops"
         ]
       },
@@ -39,7 +39,7 @@
           "Track releases per month and set team improvement targets"
         ],
         "resources": [
-          "https://docs.github.com/en/actions/use-cases-and-examples/deploying/deploying-with-github-actions",
+          "https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments",
           "https://learn.microsoft.com/en-us/devops/operate/achieving-no-downtime-versioned-service-updates"
         ]
       },
@@ -53,7 +53,7 @@
         ],
         "resources": [
           "https://learn.microsoft.com/en-us/devops/operate/safe-deployment-practices",
-          "https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment"
+          "https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments"
         ]
       },
       "level_400": {
@@ -82,8 +82,8 @@
           "Automate basic CI checks to reduce manual testing gates"
         ],
         "resources": [
-          "https://dora.dev/guides/dora-metrics-four-keys/",
-          "https://learn.microsoft.com/en-us/devops/plan/what-is-value-stream-mapping"
+          "https://dora.dev/guides/dora-metrics/",
+          "https://learn.microsoft.com/en-us/devops/plan/strive-for-flow"
         ]
       },
       "level_200": {
@@ -109,7 +109,7 @@
         ],
         "resources": [
           "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
-          "https://github.blog/engineering/engineering-principles/how-to-improve-developer-productivity-with-smaller-pull-requests/"
+          "https://github.blog/engineering/engineering-principles/"
         ]
       },
       "level_400": {
@@ -138,7 +138,7 @@
           "Establish a blameless post-incident review process"
         ],
         "resources": [
-          "https://dora.dev/guides/dora-metrics-four-keys/",
+          "https://dora.dev/guides/dora-metrics/",
           "https://learn.microsoft.com/en-us/devops/operate/achieving-no-downtime-versioned-service-updates"
         ]
       },
@@ -165,7 +165,7 @@
         ],
         "resources": [
           "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview",
-          "https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment"
+          "https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments"
         ]
       },
       "level_400": {
@@ -194,8 +194,8 @@
           "Set up basic monitoring and alerting"
         ],
         "resources": [
-          "https://dora.dev/guides/dora-metrics-four-keys/",
-          "https://learn.microsoft.com/en-us/azure/azure-monitor/overview"
+          "https://dora.dev/guides/dora-metrics/",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview"
         ]
       },
       "level_200": {
@@ -220,7 +220,7 @@
           "Practice game-day exercises to validate recovery procedures"
         ],
         "resources": [
-          "https://learn.microsoft.com/en-us/azure/azure-monitor/app/distributed-tracing-telemetry-correlation",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-map",
           "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview"
         ]
       },
@@ -234,7 +234,7 @@
         ],
         "resources": [
           "https://dora.dev/research/",
-          "https://learn.microsoft.com/en-us/azure/architecture/framework/resiliency/overview"
+          "https://learn.microsoft.com/en-us/azure/well-architected/resiliency/overview"
         ]
       }
     },
@@ -250,7 +250,7 @@
           "Conduct an initial developer survey on tooling satisfaction"
         ],
         "resources": [
-          "https://docs.github.com/en/copilot/about-github-copilot",
+          "https://docs.github.com/en/copilot/get-started",
           "https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/"
         ]
       },
@@ -263,7 +263,7 @@
           "Survey developers quarterly on Copilot satisfaction and use cases"
         ],
         "resources": [
-          "https://docs.github.com/en/copilot/managing-copilot/managing-github-copilot-in-your-organization/reviewing-usage-data-for-github-copilot-in-your-organization",
+          "https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-organization/review-activity/review-user-activity-data",
           "https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/"
         ]
       },
@@ -276,8 +276,8 @@
           "Build custom Copilot extensions for team-specific patterns"
         ],
         "resources": [
-          "https://docs.github.com/en/copilot/using-github-copilot/using-extensions-to-integrate-external-tools-with-copilot-chat",
-          "https://docs.github.com/en/copilot/using-github-copilot/code-review/using-copilot-code-review"
+          "https://docs.github.com/en/copilot/concepts/context/mcp",
+          "https://docs.github.com/en/copilot/how-tos/use-copilot-agents/request-a-code-review/use-code-review"
         ]
       },
       "level_400": {
@@ -289,7 +289,7 @@
           "Share success stories and ROI data with leadership"
         ],
         "resources": [
-          "https://docs.github.com/en/copilot/building-copilot-extensions/about-building-copilot-extensions",
+          "https://docs.github.com/en/copilot/concepts/context/mcp",
           "https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/"
         ]
       }
@@ -306,7 +306,7 @@
           "Optimize CI pipeline to run under 15 minutes"
         ],
         "resources": [
-          "https://docs.github.com/en/actions/writing-workflows",
+          "https://docs.github.com/en/actions/how-tos/write-workflows",
           "https://learn.microsoft.com/en-us/devops/develop/shift-left-make-testing-fast-reliable"
         ]
       },
@@ -319,7 +319,7 @@
           "Track CI pass rate trends by team and set improvement targets"
         ],
         "resources": [
-          "https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/reviewing-deployments",
+          "https://docs.github.com/en/actions/managing-workflow-runs/reviewing-deployments",
           "https://learn.microsoft.com/en-us/devops/develop/shift-left-make-testing-fast-reliable"
         ]
       },
@@ -332,8 +332,8 @@
           "Add performance and load tests to the CI pipeline"
         ],
         "resources": [
-          "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/running-variations-of-jobs-in-a-workflow",
-          "https://docs.github.com/en/copilot/using-github-copilot/using-github-copilot-for-testing"
+          "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations",
+          "https://docs.github.com/en/copilot/using-github-copilot/guides-on-using-github-copilot/writing-tests-with-github-copilot"
         ]
       },
       "level_400": {
@@ -345,7 +345,7 @@
           "Contribute to open-source testing frameworks"
         ],
         "resources": [
-          "https://docs.github.com/en/copilot/using-github-copilot/using-github-copilot-for-testing",
+          "https://docs.github.com/en/copilot/using-github-copilot/guides-on-using-github-copilot/writing-tests-with-github-copilot",
           "https://dora.dev/research/"
         ]
       }
@@ -375,7 +375,7 @@
           "Implement PR templates to improve review consistency"
         ],
         "resources": [
-          "https://docs.github.com/en/copilot/using-github-copilot/code-review/using-copilot-code-review",
+          "https://docs.github.com/en/copilot/how-tos/use-copilot-agents/request-a-code-review/use-code-review",
           "https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository"
         ]
       },
@@ -388,7 +388,7 @@
           "Measure review quality (not just speed) through periodic surveys"
         ],
         "resources": [
-          "https://docs.github.com/en/copilot/using-github-copilot/code-review/using-copilot-code-review",
+          "https://docs.github.com/en/copilot/how-tos/use-copilot-agents/request-a-code-review/use-code-review",
           "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue"
         ]
       },
@@ -401,8 +401,8 @@
           "Mentor teams on effective code review practices"
         ],
         "resources": [
-          "https://docs.github.com/en/copilot/using-github-copilot/code-review/configuring-coding-guidelines",
-          "https://github.blog/engineering/engineering-principles/how-to-improve-developer-productivity-with-smaller-pull-requests/"
+          "https://docs.github.com/en/copilot/using-github-copilot/code-review/using-copilot-code-review",
+          "https://github.blog/engineering/engineering-principles/"
         ]
       }
     },
@@ -419,7 +419,7 @@
         ],
         "resources": [
           "https://getdx.com/research/measuring-developer-productivity-with-the-dx-core-4/",
-          "https://docs.github.com/en/codespaces/overview"
+          "https://docs.github.com/en/codespaces/about-codespaces/what-are-codespaces"
         ]
       },
       "level_200": {
@@ -432,7 +432,7 @@
         ],
         "resources": [
           "https://docs.github.com/en/codespaces/setting-up-your-project-for-codespaces/adding-a-dev-container-configuration",
-          "https://queue.acm.org/detail.cfm?id=3595878"
+          "https://dl.acm.org/doi/10.1145/3595878"
         ]
       },
       "level_300": {
@@ -444,7 +444,7 @@
           "Reduce toil through automation of repetitive tasks"
         ],
         "resources": [
-          "https://queue.acm.org/detail.cfm?id=3595878",
+          "https://dl.acm.org/doi/10.1145/3595878",
           "https://learn.microsoft.com/en-us/devops/develop/how-microsoft-develops-devops"
         ]
       },
@@ -458,7 +458,7 @@
         ],
         "resources": [
           "https://getdx.com/research/measuring-developer-productivity-with-the-dx-core-4/",
-          "https://queue.acm.org/detail.cfm?id=3595878"
+          "https://dl.acm.org/doi/10.1145/3595878"
         ]
       }
     },
@@ -475,7 +475,7 @@
         ],
         "resources": [
           "https://learn.microsoft.com/en-us/devops/plan/what-is-agile-development",
-          "https://dora.dev/guides/dora-metrics-four-keys/"
+          "https://dora.dev/guides/dora-metrics/"
         ]
       },
       "level_200": {
@@ -500,7 +500,7 @@
           "Implement value stream mapping for strategic projects"
         ],
         "resources": [
-          "https://learn.microsoft.com/en-us/devops/plan/what-is-value-stream-mapping",
+          "https://learn.microsoft.com/en-us/devops/plan/strive-for-flow",
           "https://dora.dev/research/"
         ]
       },
@@ -531,7 +531,7 @@
         ],
         "resources": [
           "https://docs.github.com/en/organizations/managing-membership-in-your-organization",
-          "https://docs.github.com/en/billing/managing-the-plan-for-your-github-account/about-billing-for-plans"
+          "https://docs.github.com/en/billing/get-started/how-billing-works"
         ]
       },
       "level_200": {
@@ -543,8 +543,8 @@
           "Measure variance to projected tooling costs"
         ],
         "resources": [
-          "https://docs.github.com/en/actions/administering-github-actions/usage-limits-billing-and-administration",
-          "https://docs.github.com/en/billing/managing-the-plan-for-your-github-account/about-billing-for-plans"
+          "https://docs.github.com/en/actions/concepts/billing-and-usage",
+          "https://docs.github.com/en/billing/get-started/how-billing-works"
         ]
       },
       "level_300": {

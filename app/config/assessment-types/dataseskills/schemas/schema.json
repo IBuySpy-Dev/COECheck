@@ -28,9 +28,9 @@
           "Understand data governance principles and Microsoft Purview overview"
         ],
         "resources": [
-          "https://learn.microsoft.com/fabric/overview",
-          "https://learn.microsoft.com/azure/synapse-analytics/",
-          "https://learn.microsoft.com/azure/purview/purview-overview"
+          "https://learn.microsoft.com/en-us/fabric/overview",
+          "https://learn.microsoft.com/en-us/azure/synapse-analytics/",
+          "https://learn.microsoft.com/en-us/azure/purview/purview-overview"
         ]
       },
       "level_200": {
@@ -42,9 +42,9 @@
           "Create basic analytics workloads in Azure Databricks"
         ],
         "resources": [
-          "https://learn.microsoft.com/fabric/data-engineering/",
-          "https://learn.microsoft.com/azure/databricks/",
-          "https://learn.microsoft.com/azure/purview/quickstart-data-scan"
+          "https://learn.microsoft.com/en-us/fabric/data-engineering/",
+          "https://learn.microsoft.com/en-us/azure/databricks/",
+          "https://learn.microsoft.com/en-us/azure/purview/quickstart-data-scan"
         ]
       },
       "level_300": {
@@ -56,9 +56,9 @@
           "Implement end-to-end data governance and cataloging solutions"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/architecture/data-guide/",
+          "https://learn.microsoft.com/en-us/azure/architecture/data-guide/",
           "https://github.com/Azure/azure-quickstart-templates/tree/master/quickstarts/microsoft.datafactory",
-          "https://learn.microsoft.com/azure/synapse-analytics/sql-data-warehouse/migrate-data-warehouse-to-synapse"
+          "https://learn.microsoft.com/en-us/azure/synapse-analytics/sql-data-warehouse/migrate-data-warehouse-to-synapse"
         ]
       },
       "level_400": {
@@ -70,9 +70,9 @@
           "Mentor teams on unified analytics architecture patterns"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/architecture/data-guide/big-data/",
-          "https://azure.microsoft.com/solutions/data-platform/",
-          "https://techcommunity.microsoft.com/category/azure-data"
+          "https://learn.microsoft.com/azure/architecture/data-guide/big-data/",
+          "https://azure.microsoft.com/en-us/solutions/data-platform/",
+          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-data"
         ]
       }
     },
@@ -88,9 +88,9 @@
           "Study Azure reserved capacity options for data services"
         ],
         "resources": [
-          "https://azure.microsoft.com/pricing/details/sql-database/",
-          "https://azure.microsoft.com/pricing/details/cosmos-db/",
-          "https://azure.microsoft.com/pricing/details/synapse-analytics/"
+          "https://azure.microsoft.com/en-us/pricing/details/azure-sql-database/",
+          "https://azure.microsoft.com/en-us/pricing/details/cosmos-db/autoscale-provisioned/",
+          "https://azure.microsoft.com/en-us/pricing/details/synapse-analytics/"
         ]
       },
       "level_200": {
@@ -102,9 +102,9 @@
           "Optimize database DTU/vCore configurations"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/cost-management-billing/costs/optimize-data-costs",
-          "https://learn.microsoft.com/azure/cost-management-billing/reservations/save-compute-costs-reservations",
-          "https://learn.microsoft.com/azure/azure-sql/database/resource-limits-dtu-single-databases"
+          "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/optimize-data-costs",
+          "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/save-compute-costs-reservations",
+          "https://learn.microsoft.com/en-us/azure/azure-sql/database/resource-limits-dtu-single-databases"
         ]
       },
       "level_300": {
@@ -116,9 +116,9 @@
           "Implement proof-of-concept projects for real-time analytics"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/synapse-analytics/sql-data-warehouse/migrate-data-warehouse-to-synapse",
-          "https://learn.microsoft.com/azure/stream-analytics/stream-analytics-real-time-fraud-detection",
-          "https://azure.microsoft.com/migration/data/"
+          "https://learn.microsoft.com/en-us/azure/synapse-analytics/sql-data-warehouse/migrate-data-warehouse-to-synapse",
+          "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-real-time-fraud-detection",
+          "https://azure.microsoft.com/en-us/migration/data/"
         ]
       },
       "level_400": {
@@ -130,9 +130,9 @@
           "Establish data platform cost governance frameworks"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/cloud-adoption-framework/migrate/azure-best-practices/analytics/analytics-solutions-overview",
-          "https://azure.microsoft.com/solutions/big-data/",
-          "https://docs.microsoft.com/azure/cost-management-billing/cost-management-billing-overview"
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/migrate/azure-best-practices/analytics/analytics-solutions-overview",
+          "https://azure.microsoft.com/en-us/solutions/cloud-scale-analytics/",
+          "https://learn.microsoft.com/azure/cost-management-billing/cost-management-billing-overview"
         ]
       }
     },
@@ -148,9 +148,9 @@
           "Understand partner solution deployment basics"
         ],
         "resources": [
-          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps?filters=data-ai",
-          "https://azuremarketplace.microsoft.com/en-us/marketplace/apps/confluent.confluent-cloud",
-          "https://azure.microsoft.com/partners/directory/?solution=data-analytics"
+          "https://marketplace.microsoft.com/en-us/marketplace/apps?filters=data-ai",
+          "https://marketplace.microsoft.com/en-us/marketplace/apps/confluent.confluent-cloud",
+          "https://azure.microsoft.com/en-us/marketplace/?solution=data-analytics"
         ]
       },
       "level_200": {
@@ -163,8 +163,8 @@
         ],
         "resources": [
           "https://docs.confluent.io/cloud/current/connectors/cc-azure-functions-sink.html",
-          "https://learn.microsoft.com/azure/databricks/",
-          "https://docs.microsoft.com/azure/marketplace/marketplace-virtual-machines"
+          "https://learn.microsoft.com/en-us/azure/databricks/",
+          "https://learn.microsoft.com/azure/marketplace/marketplace-virtual-machines"
         ]
       },
       "level_300": {
@@ -176,9 +176,8 @@
           "Coordinate partner resources for complex data projects"
         ],
         "resources": [
-          "https://partner.microsoft.com/en-US/case-studies/databricks-azure",
-          "https://azure.microsoft.com/partners/directory/",
-          "https://docs.microsoft.com/partner-center/"
+          "https://azure.microsoft.com/en-us/marketplace/",
+          "https://learn.microsoft.com/partner-center/"
         ]
       },
       "level_400": {
@@ -191,8 +190,8 @@
         ],
         "resources": [
           "https://partner.microsoft.com/solutions/",
-          "https://azure.microsoft.com/partner/programs/",
-          "https://docs.microsoft.com/partner-center/co-sell-overview"
+          "https://azure.microsoft.com/en-us/partner/programs/",
+          "https://learn.microsoft.com/partner-center/co-sell-overview"
         ]
       }
     },
@@ -208,9 +207,9 @@
           "Explore Azure OpenAI Service capabilities and use cases"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/cognitive-services/",
-          "https://learn.microsoft.com/azure/machine-learning/",
-          "https://learn.microsoft.com/azure/cognitive-services/openai/overview"
+          "https://learn.microsoft.com/en-us/azure/cognitive-services/",
+          "https://learn.microsoft.com/en-us/azure/machine-learning/",
+          "https://learn.microsoft.com/en-us/azure/cognitive-services/openai/overview"
         ]
       },
       "level_200": {
@@ -222,9 +221,9 @@
           "Integrate Azure OpenAI with data visualization tools"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/cognitive-services/language-service/text-analytics/overview",
-          "https://learn.microsoft.com/azure/machine-learning/tutorial-automate-ml",
-          "https://powerbi.microsoft.com/en-us/blog/using-azure-openai-to-explore-power-bi-datasets/"
+          "https://learn.microsoft.com/en-us/azure/cognitive-services/language-service/text-analytics/overview",
+          "https://learn.microsoft.com/en-us/azure/machine-learning/tutorial-automate-ml",
+          "https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-introduction"
         ]
       },
       "level_300": {
@@ -237,8 +236,8 @@
         ],
         "resources": [
           "https://github.com/Azure-Samples/openai-dotnet-samples",
-          "https://learn.microsoft.com/azure/machine-learning/how-to-deploy-pipelines",
-          "https://docs.microsoft.com/azure/architecture/example-scenario/ai/intelligent-apps-image-processing"
+          "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-deploy-pipelines",
+          "https://learn.microsoft.com/azure/architecture/example-scenario/ai/intelligent-apps-image-processing"
         ]
       },
       "level_400": {
@@ -250,9 +249,9 @@
           "Drive innovation in conversational analytics and AI-powered insights"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/architecture/data-guide/big-data/ai-solutions",
-          "https://learn.microsoft.com/azure/machine-learning/concept-responsible-ai",
-          "https://azure.microsoft.com/solutions/ai/"
+          "https://learn.microsoft.com/azure/architecture/data-guide/big-data/ai-solutions",
+          "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai",
+          "https://azure.microsoft.com/en-us/solutions/ai/"
         ]
       }
     },
@@ -268,9 +267,8 @@
           "Practice translating technical features into business benefits"
         ],
         "resources": [
-          "https://aka.ms/azuresellinganalyticsvalue",
           "https://azure.microsoft.com/resources/azure-aws-comparison/",
-          "https://hbr.org/2012/04/good-data-wont-guarantee-good"
+          "https://hbr.org/2012/04/good-data-wont-guarantee-good-decisions"
         ]
       },
       "level_200": {
@@ -283,8 +281,7 @@
         ],
         "resources": [
           "https://azure.microsoft.com/resources/azure-aws-comparison/",
-          "https://microsoft.sharepoint.com/compete/GCP-analytics",
-          "https://azure.microsoft.com/overview/trusted-cloud/"
+          "https://azure.microsoft.com/en-us/explore/trusted-cloud/"
         ]
       },
       "level_300": {
@@ -296,9 +293,9 @@
           "Coordinate technical and business stakeholders throughout sales cycles"
         ],
         "resources": [
-          "https://azure.microsoft.com/roi-calculator/",
-          "https://customers.microsoft.com/",
-          "https://dynamics.microsoft.com/ai/customerinsights/microsoft-catalyst/"
+          "https://azure.microsoft.com/en-us/roi-calculator/",
+          "https://www.microsoft.com/customers",
+          "https://www.microsoft.com/dynamics-365/"
         ]
       },
       "level_400": {
@@ -310,9 +307,9 @@
           "Contribute to data analytics thought leadership and industry recognition"
         ],
         "resources": [
-          "https://azure.microsoft.com/solutions/",
-          "https://docs.microsoft.com/azure/architecture/data-guide/",
-          "https://techcommunity.microsoft.com/category/azure-data"
+          "https://azure.microsoft.com/en-us/solutions/",
+          "https://learn.microsoft.com/azure/architecture/data-guide/",
+          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-data"
         ]
       }
     },
@@ -328,9 +325,9 @@
           "Understand data governance and regulatory considerations"
         ],
         "resources": [
-          "https://learn.microsoft.com/azure/compliance/offerings/",
-          "https://cloudblogs.microsoft.com/industry-blog/en-us/tag/data-analytics/",
-          "https://azure.microsoft.com/industries/"
+          "https://learn.microsoft.com/en-us/azure/compliance/offerings/",
+          "https://www.microsoft.com/en-us/industry/blog/en-us/tag/data-analytics/",
+          "https://www.microsoft.com/industry"
         ]
       },
       "level_200": {
@@ -343,8 +340,8 @@
         ],
         "resources": [
           "https://azure.microsoft.com/solutions/industries/healthcare/",
-          "https://azure.microsoft.com/solutions/industries/financial/",
-          "https://docs.microsoft.com/azure/architecture/industries/"
+          "https://www.microsoft.com/industry/financial-services/microsoft-cloud-for-financial-services",
+          "https://learn.microsoft.com/azure/architecture/industries/"
         ]
       },
       "level_300": {
@@ -357,8 +354,8 @@
         ],
         "resources": [
           "https://www.forbes.com/sites/forbestechcouncil/2022/01/31/aligning-your-data-strategy-with-your-business-strategy/",
-          "https://dynamics.microsoft.com/ai/customerinsights/microsoft-catalyst/",
-          "https://azure.microsoft.com/solutions/digital-transformation/"
+          "https://www.microsoft.com/dynamics-365/",
+          "https://azure.microsoft.com/en-us/solutions/digital-transformation/"
         ]
       },
       "level_400": {
@@ -370,9 +367,9 @@
           "Drive industry thought leadership in data-driven business transformation"
         ],
         "resources": [
-          "https://docs.microsoft.com/azure/cloud-adoption-framework/migrate/azure-best-practices/analytics/analytics-solutions-overview",
+          "https://learn.microsoft.com/azure/cloud-adoption-framework/migrate/azure-best-practices/analytics/analytics-solutions-overview",
           "https://www.mckinsey.com/business-functions/mckinsey-analytics/",
-          "https://azure.microsoft.com/solutions/data-platform/"
+          "https://azure.microsoft.com/en-us/solutions/data-platform/"
         ]
       }
     }
