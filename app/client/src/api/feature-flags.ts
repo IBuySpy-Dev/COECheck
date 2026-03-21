@@ -26,8 +26,8 @@ export const featureFlagApi = {
     apiClient.get<FeatureFlag[]>('flags').then(r => r.data),
 
   getAdminFlags: () =>
-    apiClient.get<FeatureFlagConfig>('admin/flags').then(r => r.data),
+    apiClient.get<FeatureFlagConfig>('flags/admin').then(r => r.data),
 
   updateFlag: (flagId: string, data: Partial<{ enabled: boolean; status: string; label: string }>) =>
-    apiClient.put<FlagUpdateResponse>(`admin/flags/${flagId}`, data).then(r => r.data),
+    apiClient.put<FlagUpdateResponse>(`flags/admin/${flagId}`, data).then(r => r.data),
 };

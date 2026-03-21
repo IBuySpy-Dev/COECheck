@@ -139,4 +139,13 @@ router.post('/reset-defaults', async (req, res) => {
   }
 });
 
+// ── GET /api/admin/app-insights-status ──────────────────────────────────────
+
+router.get('/app-insights-status', async (_req, res) => {
+  res.json({
+    configured: !!process.env.APPLICATIONINSIGHTS_CONNECTION_STRING,
+    instrumentationKey: process.env.APPINSIGHTS_INSTRUMENTATIONKEY ? '***configured***' : null,
+  });
+});
+
 module.exports = router;

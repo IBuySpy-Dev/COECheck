@@ -182,7 +182,7 @@ export default function SectionBuilder({
                     {section.title || 'Untitled Section'}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {section.weight}%
+                    {section.questions.length} Q · {section.weight}%
                   </Typography>
                 </Box>
               </AccordionSummary>

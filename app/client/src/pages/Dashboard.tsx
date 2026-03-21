@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Grid, Button,
@@ -18,6 +18,7 @@ import type { FilterState } from '@/components/assessment/AssessmentFilters';
 import AssessmentPagination, { getStoredPageSize } from '@/components/assessment/AssessmentPagination';
 import { tokens } from '@/theme/theme';
 import type { Assessment } from '@/types/assessment';
+import { adminConfigApi } from '@/api/admin-config';
 
 function sortAssessments(items: Assessment[], sortBy: string): Assessment[] {
   return [...items].sort((a, b) => {
@@ -49,6 +50,21 @@ export default function Dashboard() {
   });
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(getStoredPageSize);
+
+  // Use system config default view mode if no user preference is stored
+  useEffect(() => {
+    const stored = localStorage.getItem('milepost_viewMode');
+    if (!stored) {
+      adminConfigApi.getConfig()
+        .then(config => {
+          const defaultMode = config?.display?.defaultViewMode;
+          if (defaultMode === 'card' || defaultMode === 'list' || defaultMode === 'table') {
+            setViewMode(defaultMode);
+          }
+        })
+        .catch(() => { /* keep fallback */ });
+    }
+  }, []);
 
   const handleView = useCallback((id: string) => {
     const assessment = assessments.find(a => a.id === id);

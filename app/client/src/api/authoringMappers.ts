@@ -72,10 +72,96 @@ const SCORING_LABELS: Record<string, string> = {
   '400': 'Leading (L400)',
 };
 
+/* ── V1 → V2 client-side fallback ─────────────────────────────────────── */
+
+const V1_LEVEL_MAP: Record<number, number> = { 1: 100, 2: 200, 3: 300, 4: 400 };
+
+interface V1LevelEntry {
+  value: number;
+  title?: string;
+  suggested?: Array<{ title: string } | string>;
+  resources?: Array<{ title: string; url: string }>;
+}
+
+/**
+ * Detect V1 nested schema: values[sectionKey][questionKey] = [ {value, title, ...}, ... ]
+ */
+function isV1Nested(values: Record<string, unknown>): boolean {
+  for (const val of Object.values(values)) {
+    if (typeof val !== 'object' || val === null || Array.isArray(val)) continue;
+    const obj = val as Record<string, unknown>;
+    if ('level_100' in obj || 'name' in obj) continue;
+    for (const subVal of Object.values(obj)) {
+      if (Array.isArray(subVal) && subVal.length > 0 && typeof (subVal[0] as Record<string, unknown>)?.value === 'number') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Flatten V1 nested values to V2 flat format, also returns questionKeys per section.
+ */
+function flattenV1Values(values: Record<string, unknown>): {
+  flat: Record<string, ApiQuestion>;
+  questionKeysBySection: Record<string, string[]>;
+} {
+  const flat: Record<string, ApiQuestion> = {};
+  const questionKeysBySection: Record<string, string[]> = {};
+
+  for (const [sectionKey, sectionData] of Object.entries(values)) {
+    if (typeof sectionData !== 'object' || sectionData === null || Array.isArray(sectionData)) continue;
+    const section = sectionData as Record<string, unknown>;
+    if ('level_100' in section || 'name' in section) continue;
+
+    const flatSectionKey = sectionKey.replace(/ /g, '_');
+    const keys: string[] = [];
+
+    for (const [questionKey, levels] of Object.entries(section)) {
+      if (!Array.isArray(levels)) continue;
+      const flatId = `${flatSectionKey}_${questionKey}`;
+      keys.push(flatId);
+
+      const apiQ: Record<string, unknown> = {
+        name: questionKey.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()),
+        description: '',
+        helpText: '',
+        required: true,
+      };
+
+      for (const levelObj of levels as V1LevelEntry[]) {
+        const newVal = V1_LEVEL_MAP[levelObj.value] ?? levelObj.value * 100;
+        apiQ[`level_${newVal}`] = {
+          value: newVal,
+          description: levelObj.title || '',
+          suggestedActions: (levelObj.suggested || []).map((s) =>
+            typeof s === 'string' ? s : s.title,
+          ),
+          resources: (levelObj.resources || []).map((r) => ({ title: r.title || '', url: r.url || '' })),
+        };
+      }
+
+      flat[flatId] = apiQ as unknown as ApiQuestion;
+    }
+    questionKeysBySection[sectionKey] = keys;
+  }
+
+  return { flat, questionKeysBySection };
+}
+
 /* ── API → Toolkit ─────────────────────────────────────────────────────── */
 
 export function apiToToolkit(api: ApiAssessmentType): AuthoringAssessment {
-  const values = api.schema?.values || {};
+  let values: Record<string, ApiQuestion> = (api.schema?.values || {}) as Record<string, ApiQuestion>;
+  let sectionKeyMap: Record<string, string[]> | undefined;
+
+  // Fallback: if schema values look like V1 nested format, flatten on the fly
+  if (Object.keys(values).length > 0 && isV1Nested(values as unknown as Record<string, unknown>)) {
+    const { flat, questionKeysBySection } = flattenV1Values(values as unknown as Record<string, unknown>);
+    values = flat;
+    sectionKeyMap = questionKeysBySection;
+  }
 
   return {
     id: api.id,
@@ -87,38 +173,42 @@ export function apiToToolkit(api: ApiAssessmentType): AuthoringAssessment {
     versionHistory: (((api as unknown as Record<string, unknown>).versionHistory) as AuthoringAssessment['versionHistory']) || [],
     created: api.created || new Date().toISOString(),
     lastModified: api.lastModified || new Date().toISOString(),
-    sections: (api.sections || []).map(s => ({
-      id: s.key,
-      title: s.title,
-      description: s.description || '',
-      weight: s.weight || 0,
-      questions: (s.questionKeys || [])
-        .filter(qKey => qKey in values)
-        .map(qKey => {
-          const q = values[qKey]!;
-          const rubricLevels: AuthoringRubricLevel[] = [];
-          for (const v of LEVEL_VALUES) {
-            const level = q[`level_${v}` as keyof ApiQuestion] as ApiRubricLevel | undefined;
-            if (level) {
-              rubricLevels.push({
-                id: crypto.randomUUID(),
-                value: v,
-                label: LEVEL_LABELS[v] || `L${v}`,
-                description: level.description || '',
-                resources: (level.resources || []).map(r => ({ title: r.title || '', url: r.url || '' })),
-              });
+    sections: (api.sections || []).map(s => {
+      // Use sectionKeyMap if we flattened V1, otherwise use existing questionKeys
+      const questionKeys = sectionKeyMap?.[s.key] ?? s.questionKeys ?? [];
+      return {
+        id: s.key,
+        title: s.title,
+        description: s.description || '',
+        weight: s.weight || 0,
+        questions: questionKeys
+          .filter(qKey => qKey in values)
+          .map(qKey => {
+            const q = values[qKey]!;
+            const rubricLevels: AuthoringRubricLevel[] = [];
+            for (const v of LEVEL_VALUES) {
+              const level = q[`level_${v}` as keyof ApiQuestion] as ApiRubricLevel | undefined;
+              if (level) {
+                rubricLevels.push({
+                  id: crypto.randomUUID(),
+                  value: v,
+                  label: LEVEL_LABELS[v] || `L${v}`,
+                  description: level.description || '',
+                  resources: (level.resources || []).map(r => ({ title: r.title || '', url: r.url || '' })),
+                });
+              }
             }
-          }
-          return {
-            id: qKey,
-            title: q.name || '',
-            description: q.description || '',
-            helpText: q.helpText || '',
-            required: q.required !== false,
-            rubricLevels,
-          };
-        }),
-    })),
+            return {
+              id: qKey,
+              title: q.name || '',
+              description: q.description || '',
+              helpText: q.helpText || '',
+              required: q.required !== false,
+              rubricLevels,
+            };
+          }),
+      };
+    }),
   };
 }
 

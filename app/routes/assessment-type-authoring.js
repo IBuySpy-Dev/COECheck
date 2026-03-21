@@ -66,6 +66,113 @@ function makeDefaultLevel(value) {
   };
 }
 
+// ── V1 → V2 on-the-fly migration ────────────────────────────────────────────
+
+const V1_LEVEL_MAP = { 1: 100, 2: 200, 3: 300, 4: 400 };
+
+/**
+ * Detect V1 nested schema format:
+ * values[sectionKey][questionKey] = [ { value, title, suggested, resources }, ... ]
+ */
+function isV1NestedSchema(schema) {
+  if (!schema || !schema.values) return false;
+  for (const key of Object.keys(schema.values)) {
+    const val = schema.values[key];
+    if (typeof val !== 'object' || val === null || Array.isArray(val)) continue;
+    if ('level_100' in val || 'name' in val) continue;
+    for (const subKey of Object.keys(val)) {
+      if (Array.isArray(val[subKey]) && val[subKey].length > 0 && typeof val[subKey][0].value === 'number') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Migrate a V1 nested schema to V2 flat format on the fly.
+ * Returns { schema, questionKeysBySection }.
+ */
+function migrateSchemaV1ToV2(schema) {
+  const oldValues = schema.values || {};
+  const newValues = {};
+  const questionKeysBySection = {};
+  const needsScaleRemap = schema.scoring?.scale?.min === 1 && schema.scoring?.scale?.max === 4;
+
+  for (const sectionKey of Object.keys(oldValues)) {
+    const sectionData = oldValues[sectionKey];
+    if (typeof sectionData !== 'object' || sectionData === null || Array.isArray(sectionData)) continue;
+
+    const flatSectionKey = sectionKey.replace(/ /g, '_');
+    const sectionQuestionKeys = [];
+
+    for (const questionKey of Object.keys(sectionData)) {
+      const levels = sectionData[questionKey];
+      if (!Array.isArray(levels)) continue;
+
+      const flatId = `${flatSectionKey}_${questionKey}`;
+      sectionQuestionKeys.push(flatId);
+
+      const question = {
+        name: questionKey.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+        description: '',
+        helpText: '',
+        required: true,
+      };
+
+      for (const levelObj of levels) {
+        const newVal = needsScaleRemap ? (V1_LEVEL_MAP[levelObj.value] || levelObj.value * 100) : levelObj.value;
+        question[`level_${newVal}`] = {
+          value: newVal,
+          description: levelObj.title || '',
+          suggestedActions: (levelObj.suggested || []).map(s => s.title || s),
+          resources: (levelObj.resources || []).map(r => ({ title: r.title || '', url: r.url || '' })),
+        };
+      }
+      newValues[flatId] = question;
+    }
+    questionKeysBySection[sectionKey] = sectionQuestionKeys;
+  }
+
+  const oldLabels = schema.scoring?.labels || {};
+  const newLabels = {};
+  if (needsScaleRemap) {
+    for (const [k, v] of Object.entries(oldLabels)) {
+      newLabels[String(V1_LEVEL_MAP[parseInt(k)] || parseInt(k) * 100)] = v;
+    }
+  } else {
+    Object.assign(newLabels, oldLabels);
+  }
+
+  return {
+    schema: {
+      version: 2,
+      scoring: {
+        type: 'rubric',
+        scale: { min: needsScaleRemap ? 100 : (schema.scoring?.scale?.min || 100), max: needsScaleRemap ? 400 : (schema.scoring?.scale?.max || 400), divideBy: 1 },
+        labels: newLabels,
+      },
+      values: newValues,
+    },
+    questionKeysBySection,
+  };
+}
+
+/**
+ * Ensure sections have questionKeys populated from the schema.
+ */
+function ensureSectionQuestionKeys(type) {
+  if (!type.sections || !type.schema?.values) return;
+  for (const section of type.sections) {
+    if (section.questionKeys && section.questionKeys.length > 0) continue;
+    const prefix = section.key.replace(/ /g, '_') + '_';
+    const matching = Object.keys(type.schema.values).filter(k => k.startsWith(prefix));
+    if (matching.length > 0) {
+      section.questionKeys = matching;
+    }
+  }
+}
+
 function makeDefaultQuestion(name) {
   return {
     name: name || 'New Question',
@@ -319,6 +426,21 @@ router.get('/:id/draft', async (req, res) => {
           type.schema = makeDefaultSchema();
         }
       }
+
+      // Auto-migrate V1 nested schemas on the fly
+      if (isV1NestedSchema(type.schema)) {
+        const { schema: migrated, questionKeysBySection } = migrateSchemaV1ToV2(type.schema);
+        type.schema = migrated;
+        for (const section of (type.sections || [])) {
+          if (questionKeysBySection[section.key]) {
+            section.questionKeys = questionKeysBySection[section.key];
+          }
+        }
+      }
+
+      // Ensure sections have questionKeys
+      ensureSectionQuestionKeys(type);
+
       return res.json(type);
     }
 

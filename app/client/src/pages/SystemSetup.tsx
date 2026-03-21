@@ -3,6 +3,7 @@ import {
   Box, Typography, Paper, Grid, Card, CardContent,
   Button, Alert, CircularProgress, Chip, Dialog,
   DialogTitle, DialogContent, DialogContentText, DialogActions,
+  Link,
 } from '@mui/material';
 import StorageIcon from '@mui/icons-material/Storage';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
@@ -10,11 +11,19 @@ import CategoryIcon from '@mui/icons-material/Category';
 import ViewQuiltIcon from '@mui/icons-material/ViewQuilt';
 import RestoreIcon from '@mui/icons-material/Restore';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { adminApi } from '@/api/admin';
 import type { DatabaseStatus, SeedResponse } from '@/api/admin';
+import apiClient from '@/api/client';
 import { tokens } from '@/theme/theme';
 
 type ConfirmAction = 'seed' | 'seed-types' | 'seed-ui' | 'reset' | null;
+
+interface AppInsightsStatus {
+  configured: boolean;
+  instrumentationKey: string | null;
+}
 
 export default function SystemSetup() {
   const [status, setStatus] = useState<DatabaseStatus | null>(null);
@@ -24,6 +33,8 @@ export default function SystemSetup() {
   const [operating, setOperating] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
   const [resetConfirmed, setResetConfirmed] = useState(false);
+  const [appInsights, setAppInsights] = useState<AppInsightsStatus | null>(null);
+  const [appInsightsLoading, setAppInsightsLoading] = useState(true);
 
   const fetchStatus = useCallback(async () => {
     try {
@@ -39,6 +50,13 @@ export default function SystemSetup() {
   }, []);
 
   useEffect(() => { fetchStatus(); }, [fetchStatus]);
+
+  useEffect(() => {
+    apiClient.get<AppInsightsStatus>('admin/app-insights-status')
+      .then(r => setAppInsights(r.data))
+      .catch(() => setAppInsights(null))
+      .finally(() => setAppInsightsLoading(false));
+  }, []);
 
   const runOperation = async (op: () => Promise<SeedResponse>) => {
     try {
@@ -184,6 +202,50 @@ export default function SystemSetup() {
           <Typography>Running seed operation...</Typography>
         </Box>
       )}
+
+      {/* Application Insights */}
+      <Typography variant="h6" fontWeight={600} sx={{ mt: 4, mb: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <MonitorHeartIcon color="primary" />
+          Application Insights
+        </Box>
+      </Typography>
+      <Paper elevation={0} sx={{ p: 3, border: `1px solid ${tokens.colors.outlineVariant}`, borderRadius: 2 }}>
+        {appInsightsLoading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+            <CircularProgress size={24} />
+          </Box>
+        ) : (
+          <>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+              <Typography variant="body1" fontWeight={600}>Status:</Typography>
+              <Chip
+                label={appInsights?.configured ? 'Connected' : 'Not Configured'}
+                color={appInsights?.configured ? 'success' : 'default'}
+                size="small"
+              />
+              {appInsights?.instrumentationKey && (
+                <Chip label="Instrumentation Key: ***configured***" size="small" variant="outlined" />
+              )}
+            </Box>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+              Reference: <code>APPLICATIONINSIGHTS_CONNECTION_STRING</code> environment variable
+            </Typography>
+            <Alert severity="info" icon={<InfoOutlinedIcon />} sx={{ mt: 2, mb: 2 }}>
+              Application Insights connection is configured via environment variables. Set{' '}
+              <strong>APPLICATIONINSIGHTS_CONNECTION_STRING</strong> in your deployment settings.
+            </Alert>
+            <Link
+              href="https://portal.azure.com/#blade/HubsExtension/BrowseResource/resourceType/microsoft.insights%2Fcomponents"
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="body2"
+            >
+              Open Application Insights in Azure Portal →
+            </Link>
+          </>
+        )}
+      </Paper>
 
       {/* Confirmation Dialog (non-reset actions and first reset confirmation) */}
       <Dialog open={confirmAction !== null && !resetConfirmed} onClose={() => setConfirmAction(null)}>

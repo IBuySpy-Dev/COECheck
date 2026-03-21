@@ -23,17 +23,41 @@
       {
         "key": "readiness",
         "title": "Readiness",
-        "description": "Activities that support ongoing technical readiness across the organization"
+        "description": "Activities that support ongoing technical readiness across the organization",
+        "questionKeys": [
+          "readiness_organizational_support",
+          "readiness_training",
+          "readiness_certification",
+          "readiness_feedback",
+          "readiness_roadmap"
+        ],
+        "weight": 34
       },
       {
         "key": "delivery",
         "title": "Delivery",
-        "description": "Activities that enhance delivery capability through reusable IP and processes"
+        "description": "Activities that enhance delivery capability through reusable IP and processes",
+        "questionKeys": [
+          "delivery_best_practices",
+          "delivery_reference_architectures",
+          "delivery_automation",
+          "delivery_architecture_review",
+          "delivery_support"
+        ],
+        "weight": 33
       },
       {
         "key": "business development",
         "title": "Business Development",
-        "description": "Activities that strengthen business development capabilities"
+        "description": "Activities that strengthen business development capabilities",
+        "questionKeys": [
+          "business_development_technical_presales",
+          "business_development_wins",
+          "business_development_solution_areas",
+          "business_development_lighthouse_wins",
+          "business_development_feedback"
+        ],
+        "weight": 33
       }
     ]
   },
@@ -61,17 +85,23 @@
       {
         "key": "git_fundamentals",
         "title": "Git Fundamentals",
-        "description": "Basic Git operations and version control concepts"
+        "description": "Basic Git operations and version control concepts",
+        "questionKeys": [],
+        "weight": 34
       },
       {
         "key": "github_features",
         "title": "GitHub Features",
-        "description": "GitHub-specific features and collaboration tools"
+        "description": "GitHub-specific features and collaboration tools",
+        "questionKeys": [],
+        "weight": 33
       },
       {
         "key": "advanced_workflows",
         "title": "Advanced Workflows",
-        "description": "Complex Git workflows and enterprise practices"
+        "description": "Complex Git workflows and enterprise practices",
+        "questionKeys": [],
+        "weight": 33
       }
     ],
     "updated": "2025-08-08T04:29:31.255Z"
@@ -100,22 +130,30 @@
       {
         "key": "azure_app_services",
         "title": "Azure App Services",
-        "description": "Azure App Service, Functions, and container technologies"
+        "description": "Azure App Service, Functions, and container technologies",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "development_tools",
         "title": "Development Tools",
-        "description": "Development frameworks, CI/CD, and debugging tools"
+        "description": "Development frameworks, CI/CD, and debugging tools",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "customer_engagement",
         "title": "Customer Engagement",
-        "description": "Customer interaction and solution design skills"
+        "description": "Customer interaction and solution design skills",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "business_skills",
         "title": "Business Skills",
-        "description": "Business acumen and strategic thinking"
+        "description": "Business acumen and strategic thinking",
+        "questionKeys": [],
+        "weight": 25
       }
     ]
   },
@@ -143,22 +181,30 @@
       {
         "key": "azure_data_services",
         "title": "Azure Data Services",
-        "description": "Azure data platform services and analytics tools"
+        "description": "Azure data platform services and analytics tools",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "ai_ml_services",
         "title": "AI/ML Services",
-        "description": "Azure AI and Machine Learning capabilities"
+        "description": "Azure AI and Machine Learning capabilities",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "data_engineering",
         "title": "Data Engineering",
-        "description": "Data pipeline design and implementation"
+        "description": "Data pipeline design and implementation",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "customer_engagement",
         "title": "Customer Engagement",
-        "description": "Customer solution design and engagement skills"
+        "description": "Customer solution design and engagement skills",
+        "questionKeys": [],
+        "weight": 25
       }
     ]
   },
@@ -186,22 +232,32 @@
       {
         "key": "azure_infrastructure",
         "title": "Azure Infrastructure",
-        "description": "Core Azure infrastructure services and architecture"
+        "description": "Core Azure infrastructure services and architecture",
+        "questionKeys": [
+          "azure_infrastructure_hybrid_cloud"
+        ],
+        "weight": 25
       },
       {
         "key": "security_compliance",
         "title": "Security & Compliance",
-        "description": "Azure security services and compliance frameworks"
+        "description": "Azure security services and compliance frameworks",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "networking_hybrid",
         "title": "Networking & Hybrid",
-        "description": "Azure networking and hybrid cloud solutions"
+        "description": "Azure networking and hybrid cloud solutions",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "customer_engagement",
         "title": "Customer Engagement",
-        "description": "Architecture design and customer engagement skills"
+        "description": "Architecture design and customer engagement skills",
+        "questionKeys": [],
+        "weight": 25
       }
     ]
   },
@@ -229,22 +285,30 @@
       {
         "key": "leadership_management",
         "title": "Leadership & Management",
-        "description": "Team leadership and people management skills"
+        "description": "Team leadership and people management skills",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "technical_oversight",
         "title": "Technical Oversight",
-        "description": "Technical guidance and solution architecture oversight"
+        "description": "Technical guidance and solution architecture oversight",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "business_strategy",
         "title": "Business Strategy",
-        "description": "Strategic planning and business development"
+        "description": "Strategic planning and business development",
+        "questionKeys": [],
+        "weight": 25
       },
       {
         "key": "stakeholder_management",
         "title": "Stakeholder Management",
-        "description": "Customer and internal stakeholder relationship management"
+        "description": "Customer and internal stakeholder relationship management",
+        "questionKeys": [],
+        "weight": 25
       }
     ]
   },
@@ -272,32 +336,47 @@
       {
         "key": "general_purpose_compute",
         "title": "General Purpose Compute",
-        "description": "Linux and Windows compute services, virtual machines, and containerization"
+        "description": "Linux and Windows compute services, virtual machines, and containerization",
+        "questionKeys": [
+          "general_purpose_compute_linux",
+          "general_purpose_compute_windows"
+        ],
+        "weight": 17
       },
       {
         "key": "infrastructure_monitoring",
         "title": "Infrastructure & Monitoring",
-        "description": "Infrastructure services, monitoring, observability, and operational excellence"
+        "description": "Infrastructure services, monitoring, observability, and operational excellence",
+        "questionKeys": [],
+        "weight": 17
       },
       {
         "key": "specialized_workloads",
         "title": "Specialized Workloads",
-        "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads"
+        "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads",
+        "questionKeys": [],
+        "weight": 17
       },
       {
         "key": "data_ai_services",
         "title": "Data & AI Services",
-        "description": "Artificial intelligence, analytics platforms, and database services"
+        "description": "Artificial intelligence, analytics platforms, and database services",
+        "questionKeys": [],
+        "weight": 17
       },
       {
         "key": "application_development",
         "title": "Application Development & Modernization",
-        "description": "App development, developer platform, and application modernization"
+        "description": "App development, developer platform, and application modernization",
+        "questionKeys": [],
+        "weight": 16
       },
       {
         "key": "security_compliance",
         "title": "Security & Compliance",
-        "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel"
+        "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel",
+        "questionKeys": [],
+        "weight": 16
       }
     ]
   }
