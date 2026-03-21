@@ -58,19 +58,17 @@ export default function Admin() {
     },
     {
       title: 'User Management',
-      description: 'Manage user roles and permissions via Azure AD.',
+      description: 'Manage user roles, permissions, and account status.',
       icon: PeopleIcon,
-      path: '#',
+      path: '/admin/users',
       color: tokens.colors.tertiary,
-      disabled: true,
     },
     {
       title: 'System Configuration',
-      description: 'Environment settings, database, and deployment configuration.',
+      description: 'Database status, seed data management, and system setup.',
       icon: SettingsIcon,
-      path: '#',
+      path: '/admin/system',
       color: tokens.colors.error,
-      disabled: true,
     },
   ];
 
@@ -97,19 +95,17 @@ export default function Admin() {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
       <Grid container spacing={3}>
-        {adminCards.map(({ title, description, icon: Icon, path, color, disabled }) => (
+        {adminCards.map(({ title, description, icon: Icon, path, color }) => (
           <Grid size={{ xs: 12, sm: 6 }} key={title}>
             <Card
               elevation={0}
               sx={{
                 border: `1px solid ${tokens.colors.outlineVariant}`,
-                opacity: disabled ? 0.6 : 1,
                 height: '100%',
               }}
             >
               <CardActionArea
-                onClick={() => !disabled && navigate(path)}
-                disabled={disabled}
+                onClick={() => navigate(path)}
                 sx={{ height: '100%' }}
               >
                 <CardContent sx={{ p: 3 }}>
@@ -124,11 +120,6 @@ export default function Admin() {
                   </Box>
                   <Typography variant="h6" fontWeight={600} gutterBottom>{title}</Typography>
                   <Typography variant="body2" color="text.secondary">{description}</Typography>
-                  {disabled && (
-                    <Typography variant="caption" color="text.disabled" sx={{ mt: 1, display: 'block' }}>
-                      Coming soon — managed via Azure AD
-                    </Typography>
-                  )}
                 </CardContent>
               </CardActionArea>
             </Card>

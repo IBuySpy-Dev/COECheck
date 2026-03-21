@@ -22,6 +22,7 @@
     "check-updates": "npx npm-check-updates",
     "apply-updates": "npx npm-check-updates -u && npm install",
   "build": "gulp",
+  "seed": "node scripts/seed-database.js",
   "guard:public-ui": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/guard-public-ui-json.ps1"
   },
   "dependencies": {

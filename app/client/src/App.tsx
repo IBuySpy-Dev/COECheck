@@ -14,6 +14,9 @@ import AssessmentReview from './pages/AssessmentReview';
 import AssessmentPrint from './pages/AssessmentPrint';
 import Admin from './pages/Admin';
 import AssessmentTypes from './pages/AssessmentTypes';
+import UserManagement from './pages/UserManagement';
+import ActivityLog from './pages/ActivityLog';
+import SystemSetup from './pages/SystemSetup';
 
 
 function App() {
@@ -72,6 +75,27 @@ function App() {
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
                     <AssessmentTypes />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/system" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <SystemSetup />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/users" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <UserManagement />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/activity" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <ActivityLog />
                   </AppLayout>
                 </ProtectedRoute>
               } />

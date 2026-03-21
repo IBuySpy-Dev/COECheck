@@ -8,6 +8,9 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import SettingsIcon from '@mui/icons-material/Settings';
+import StorageIcon from '@mui/icons-material/Storage';
+import PeopleIcon from '@mui/icons-material/People';
+import HistoryIcon from '@mui/icons-material/History';
 import { useRbac } from '@/hooks/useRbac';
 import { tokens } from '@/theme/theme';
 
@@ -32,7 +35,12 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
 
   const items = NAV_ITEMS
     .filter(item => item.path !== '/assessment/new' || canCreateAssessment)
-    .concat(canManageUsers ? [{ path: '/admin', label: 'Admin', icon: SettingsIcon }] : []);
+    .concat(canManageUsers ? [
+      { path: '/admin', label: 'Admin', icon: SettingsIcon },
+      { path: '/admin/users', label: 'User Management', icon: PeopleIcon },
+      { path: '/admin/activity', label: 'Activity Log', icon: HistoryIcon },
+      { path: '/admin/system', label: 'System Setup', icon: StorageIcon },
+    ] : []);
 
   const width = collapsed ? tokens.layout.sidebarCollapsedWidth : tokens.layout.sidebarWidth;
 

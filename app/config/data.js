@@ -5,10 +5,11 @@ const CosmosConnectionManager = require('./cosmos-connection-manager');
 const connectionManager = new CosmosConnectionManager();
 
 // Define collection names and starter JSON documents
+// Seed data lives in dev-fallback/coecheck/data/ and assessment-types/*/schemas/
 const collectionDefinitions = [
-    { body: { id: "Assessments" }, docsRef: __dirname + '/documents/assessments.json' },
-    { body: { id: "Groups" }, docsRef: __dirname + '/documents/groups.json' },
-    { body: { id: "Schema" }, docsRef: __dirname + '/documents/schema.json' },
+    { body: { id: "Assessments" }, docsRef: __dirname + '/dev-fallback/coecheck/data/assessments.json' },
+    { body: { id: "Groups" }, docsRef: __dirname + '/dev-fallback/coecheck/data/groups.json' },
+    { body: { id: "Schema" }, docsRef: __dirname + '/assessment-types/coecheck/schemas/schema.json' },
 ];
 
 module.exports = {
