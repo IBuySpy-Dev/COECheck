@@ -263,7 +263,7 @@ describe('AssessmentTypeEditor', () => {
     const user = userEvent.setup();
     renderEditor('test-type');
     await waitFor(() => screen.getByText(/Edit: Test Assessment/));
-    await user.click(screen.getByText('Preview'));
+    await user.click(screen.getByRole('button', { name: /Preview/i }));
     await waitFor(() => {
       expect(screen.getByText(/Preview: Test Assessment/)).toBeInTheDocument();
     });

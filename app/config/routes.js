@@ -77,6 +77,9 @@ module.exports = function (app) {
       });
     });
 
+    // Feature flags (public — no auth required)
+    v1.use("/flags", require("../routes/feature-flags"));
+
     // Admin routes (development — no auth required)
     v1.use("/admin", require("../routes/admin-users"));
     v1.use("/admin", require("../routes/admin-data"));
@@ -129,6 +132,9 @@ module.exports = function (app) {
         require("path").join(__dirname, "../public/debug-rbac.html")
       );
     });
+
+    // Feature flags (public — no auth required)
+    v1.use("/flags", require("../routes/feature-flags"));
 
     // Admin routes (production — requires authentication + admin role)
     const authorize = require("../middleware/authorize");

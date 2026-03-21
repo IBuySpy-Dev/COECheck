@@ -16,6 +16,24 @@ vi.mock('../../../src/hooks/useRbac', () => ({
   useRbac: () => mockRbac,
 }));
 
+vi.mock('../../../src/hooks/useFeatureFlags', () => ({
+  useFeatureFlags: () => ({
+    isEnabled: () => true,
+    getStatus: (name: string) => {
+      const statuses: Record<string, string> = {
+        'authoring-toolkit': 'preview',
+        'user-management': 'experimental',
+        'activity-log': 'preview',
+        'system-setup': 'ga',
+        'system-config': 'ga',
+      };
+      return statuses[name] || 'ga';
+    },
+    flags: [],
+    loading: false,
+  }),
+}));
+
 describe('Sidebar', () => {
   const defaultProps = {
     open: true,

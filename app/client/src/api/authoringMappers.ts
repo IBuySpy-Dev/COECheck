@@ -93,28 +93,29 @@ export function apiToToolkit(api: ApiAssessmentType): AuthoringAssessment {
       description: s.description || '',
       weight: s.weight || 0,
       questions: (s.questionKeys || [])
-        .filter(qKey => values[qKey])
+        .filter(qKey => qKey in values)
         .map(qKey => {
-          const q = values[qKey];
+          const q = values[qKey]!;
+          const rubricLevels: AuthoringRubricLevel[] = [];
+          for (const v of LEVEL_VALUES) {
+            const level = q[`level_${v}` as keyof ApiQuestion] as ApiRubricLevel | undefined;
+            if (level) {
+              rubricLevels.push({
+                id: crypto.randomUUID(),
+                value: v,
+                label: LEVEL_LABELS[v] || `L${v}`,
+                description: level.description || '',
+                resources: (level.resources || []).map(r => ({ title: r.title || '', url: r.url || '' })),
+              });
+            }
+          }
           return {
             id: qKey,
             title: q.name || '',
             description: q.description || '',
             helpText: q.helpText || '',
             required: q.required !== false,
-            rubricLevels: LEVEL_VALUES
-              .map(v => {
-                const level = q[`level_${v}` as keyof ApiQuestion] as ApiRubricLevel | undefined;
-                if (!level) return null;
-                return {
-                  id: crypto.randomUUID(),
-                  value: v,
-                  label: LEVEL_LABELS[v] || `L${v}`,
-                  description: level.description || '',
-                  resources: (level.resources || []).map(r => ({ title: r.title || '', url: r.url || '' })),
-                } satisfies AuthoringRubricLevel;
-              })
-              .filter((l): l is AuthoringRubricLevel => l !== null),
+            rubricLevels,
           };
         }),
     })),
@@ -147,7 +148,7 @@ export function toolkitToApi(assessment: AuthoringAssessment): Record<string, un
         }
       }
 
-      values[question.id] = apiQ as ApiQuestion;
+      values[question.id] = apiQ as unknown as ApiQuestion;
     }
   }
 

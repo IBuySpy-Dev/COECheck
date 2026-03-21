@@ -11,6 +11,7 @@ import PeopleIcon from '@mui/icons-material/People';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { adminUsersApi, type ManagedUser } from '@/api/admin-users';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import StatusBadge from '@/components/common/StatusBadge';
 import { tokens } from '@/theme/theme';
 
 const VALID_ROLES = ['Assessment.Admin', 'Assessment.Contributor', 'Assessment.Reader'];
@@ -99,6 +100,7 @@ export default function UserManagement() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <PeopleIcon sx={{ fontSize: 32, color: tokens.colors.primary }} />
           <Typography variant="h4" fontWeight={700}>User Management</Typography>
+          <StatusBadge status="experimental" />
         </Box>
         <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
           Manage user roles and account status. Users are auto-registered on first login.

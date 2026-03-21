@@ -13,7 +13,10 @@ import PeopleIcon from '@mui/icons-material/People';
 import HistoryIcon from '@mui/icons-material/History';
 import TuneIcon from '@mui/icons-material/Tune';
 import BuildIcon from '@mui/icons-material/Build';
+import FlagIcon from '@mui/icons-material/Flag';
 import { useRbac } from '@/hooks/useRbac';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
+import StatusBadge from '@/components/common/StatusBadge';
 import { tokens } from '@/theme/theme';
 
 interface SidebarProps {
@@ -23,28 +26,41 @@ interface SidebarProps {
   onClose: () => void;
 }
 
-const NAV_ITEMS = [
+interface NavItem {
+  path: string;
+  label: string;
+  icon: typeof HomeIcon;
+  flag?: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
   { path: '/', label: 'Home', icon: HomeIcon },
   { path: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
   { path: '/assessment/new', label: 'New Assessment', icon: AddCircleOutlineIcon },
   { path: '/help', label: 'Help', icon: HelpOutlineIcon },
 ];
 
+const ADMIN_NAV_ITEMS: NavItem[] = [
+  { path: '/admin', label: 'Admin', icon: SettingsIcon },
+  { path: '/admin/toolkit', label: 'Authoring Toolkit', icon: BuildIcon, flag: 'authoring-toolkit' },
+  { path: '/admin/users', label: 'User Management', icon: PeopleIcon, flag: 'user-management' },
+  { path: '/admin/activity', label: 'Activity Log', icon: HistoryIcon, flag: 'activity-log' },
+  { path: '/admin/system', label: 'System Setup', icon: StorageIcon, flag: 'system-setup' },
+  { path: '/admin/config', label: 'Configuration', icon: TuneIcon, flag: 'system-config' },
+  { path: '/admin/flags', label: 'Feature Flags', icon: FlagIcon },
+];
+
 export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { canManageUsers, canCreateAssessment } = useRbac();
+  const { isEnabled, getStatus } = useFeatureFlags();
 
   const items = NAV_ITEMS
     .filter(item => item.path !== '/assessment/new' || canCreateAssessment)
-    .concat(canManageUsers ? [
-      { path: '/admin', label: 'Admin', icon: SettingsIcon },
-      { path: '/admin/toolkit', label: 'Authoring Toolkit', icon: BuildIcon },
-      { path: '/admin/users', label: 'User Management', icon: PeopleIcon },
-      { path: '/admin/activity', label: 'Activity Log', icon: HistoryIcon },
-      { path: '/admin/system', label: 'System Setup', icon: StorageIcon },
-      { path: '/admin/config', label: 'Configuration', icon: TuneIcon },
-    ] : []);
+    .concat(canManageUsers
+      ? ADMIN_NAV_ITEMS.filter(item => !item.flag || isEnabled(item.flag))
+      : []);
 
   const width = collapsed ? tokens.layout.sidebarCollapsedWidth : tokens.layout.sidebarWidth;
 
@@ -69,7 +85,9 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
       }}
     >
       <List sx={{ flex: 1, px: collapsed ? 0.5 : 1 }}>
-        {items.map(({ path, label, icon: Icon }) => (
+        {items.map(({ path, label, icon: Icon, flag }) => {
+          const status = flag ? getStatus(flag) : 'ga';
+          return (
           <Tooltip key={path} title={collapsed ? label : ''} placement="right" arrow>
             <ListItemButton
               onClick={() => handleNavigate(path)}
@@ -102,17 +120,23 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
                 <Icon />
               </ListItemIcon>
               {!collapsed && (
-                <ListItemText
-                  primary={label}
-                  primaryTypographyProps={{
-                    fontWeight: isActive(path) ? 600 : 400,
-                    fontSize: '0.875rem',
-                  }}
-                />
+                <>
+                  <ListItemText
+                    primary={label}
+                    primaryTypographyProps={{
+                      fontWeight: isActive(path) ? 600 : 400,
+                      fontSize: '0.875rem',
+                    }}
+                  />
+                  {(status === 'preview' || status === 'experimental') && (
+                    <StatusBadge status={status as 'preview' | 'experimental'} />
+                  )}
+                </>
               )}
             </ListItemButton>
           </Tooltip>
-        ))}
+          );
+        })}
       </List>
     </Box>
   );

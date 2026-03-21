@@ -11,6 +11,7 @@ import HistoryIcon from '@mui/icons-material/History';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { adminUsersApi, type ActivityRecord } from '@/api/admin-users';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import StatusBadge from '@/components/common/StatusBadge';
 import { tokens } from '@/theme/theme';
 
 const ACTION_TYPES = [
@@ -106,6 +107,7 @@ export default function ActivityLog() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <HistoryIcon sx={{ fontSize: 32, color: tokens.colors.tertiary }} />
           <Typography variant="h4" fontWeight={700}>Activity Log</Typography>
+          <StatusBadge status="preview" />
         </Box>
         <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
           Track user activity including logins, role changes, and assessment operations.

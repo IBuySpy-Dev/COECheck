@@ -2,7 +2,9 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import theme from './theme/theme';
 import { AuthProvider } from './auth/AuthProvider';
+import { FeatureFlagProvider } from './contexts/FeatureFlagContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
+import FeatureFlag from './components/common/FeatureFlag';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import AppLayout from './components/layout/AppLayout';
 import Login from './pages/Login';
@@ -22,6 +24,7 @@ import ActivityLog from './pages/ActivityLog';
 import SystemSetup from './pages/SystemSetup';
 import SystemConfig from './pages/SystemConfig';
 import AuthoringToolkit from './pages/AuthoringToolkit';
+import FeatureFlags from './pages/FeatureFlags';
 
 
 function App() {
@@ -30,6 +33,7 @@ function App() {
       <CssBaseline />
       <ErrorBoundary>
         <AuthProvider>
+          <FeatureFlagProvider>
           <HashRouter>
             <Routes>
               <Route path="/login" element={<Login />} />
@@ -58,14 +62,18 @@ function App() {
               <Route path="/assessment/:id" element={
                 <ProtectedRoute>
                   <AppLayout>
-                    <AssessmentDetail />
+                    <FeatureFlag name="assessment-detail">
+                      <AssessmentDetail />
+                    </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
               } />
               <Route path="/assessment/:id/edit" element={
                 <ProtectedRoute requiredRole="Assessment.Contributor">
                   <AppLayout>
-                    <AssessmentEditor />
+                    <FeatureFlag name="assessment-editor">
+                      <AssessmentEditor />
+                    </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
               } />
@@ -100,56 +108,79 @@ function App() {
               <Route path="/admin/assessment-types/new" element={
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
-                    <AssessmentTypeEditor />
+                    <FeatureFlag name="type-editor">
+                      <AssessmentTypeEditor />
+                    </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
               } />
               <Route path="/admin/assessment-types/:id/edit" element={
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
-                    <AssessmentTypeEditor />
+                    <FeatureFlag name="type-editor">
+                      <AssessmentTypeEditor />
+                    </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
               } />
               <Route path="/admin/system" element={
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
-                    <SystemSetup />
+                    <FeatureFlag name="system-setup">
+                      <SystemSetup />
+                    </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
               } />
               <Route path="/admin/users" element={
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
-                    <UserManagement />
+                    <FeatureFlag name="user-management">
+                      <UserManagement />
+                    </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
               } />
               <Route path="/admin/config" element={
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
-                    <SystemConfig />
+                    <FeatureFlag name="system-config">
+                      <SystemConfig />
+                    </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
               } />
               <Route path="/admin/toolkit" element={
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
-                    <AuthoringToolkit />
+                    <FeatureFlag name="authoring-toolkit">
+                      <AuthoringToolkit />
+                    </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
               } />
               <Route path="/admin/toolkit/:id" element={
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
-                    <AuthoringToolkit />
+                    <FeatureFlag name="authoring-toolkit">
+                      <AuthoringToolkit />
+                    </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
               } />
               <Route path="/admin/activity" element={
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
-                    <ActivityLog />
+                    <FeatureFlag name="activity-log">
+                      <ActivityLog />
+                    </FeatureFlag>
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/flags" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <FeatureFlags />
                   </AppLayout>
                 </ProtectedRoute>
               } />
@@ -163,6 +194,7 @@ function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </HashRouter>
+          </FeatureFlagProvider>
         </AuthProvider>
       </ErrorBoundary>
     </ThemeProvider>

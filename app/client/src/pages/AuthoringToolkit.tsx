@@ -1,8 +1,9 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Button, Paper, Chip,
   Divider, ToggleButton, ToggleButtonGroup, Tooltip,
+  Snackbar, Alert, CircularProgress,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import SaveIcon from '@mui/icons-material/Save';
@@ -21,33 +22,95 @@ import {
   validateAssessment,
 } from '@/components/authoring';
 import type { AuthoringAssessment, AuthoringSection, ValidationWarning } from '@/components/authoring/types';
+import { assessmentTypeAuthoringApi } from '@/api/types';
+import { toolkitToApi, apiToToolkit } from '@/api/authoringMappers';
+
+const AUTOSAVE_DELAY = 5000;
 
 export default function AuthoringToolkit() {
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
 
-  const [assessment, setAssessment] = useState<AuthoringAssessment>(() => {
-    const base = createAssessment();
-    return id ? { ...base, id } : base;
-  });
+  // -- State --
+  const [assessment, setAssessment] = useState<AuthoringAssessment>(() => createAssessment());
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [warnings, setWarnings] = useState<ValidationWarning[]>([]);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [loading, setLoading] = useState(!!id);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false, message: '', severity: 'success',
+  });
+  const [persistedId, setPersistedId] = useState<string | null>(id || null);
 
-  // Validate on changes
+  // -- Refs (for auto-save without stale closures) --
+  const isDirtyRef = useRef(false);
+  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const assessmentRef = useRef(assessment);
+  assessmentRef.current = assessment;
+  const persistedIdRef = useRef(persistedId);
+  persistedIdRef.current = persistedId;
+
+  // -- Load existing assessment on mount --
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
+    assessmentTypeAuthoringApi.getDraft(id)
+      .then((data) => {
+        if (cancelled) return;
+        setAssessment(apiToToolkit(data));
+        setPersistedId(id);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setLoadError(err instanceof Error ? err.message : 'Failed to load assessment type');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [id]);
+
+  // -- Validate on changes --
   useEffect(() => {
     setWarnings(validateAssessment(assessment));
   }, [assessment]);
 
+  // -- Auto-save (debounced) --
+  useEffect(() => {
+    if (!isDirtyRef.current || !persistedId) return;
+    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    autoSaveTimerRef.current = setTimeout(async () => {
+      setSaveStatus('saving');
+      try {
+        const apiData = toolkitToApi(assessmentRef.current);
+        await assessmentTypeAuthoringApi.update(persistedIdRef.current!, apiData);
+        isDirtyRef.current = false;
+        setSaveStatus('saved');
+        setTimeout(() => setSaveStatus('idle'), 2000);
+      } catch {
+        setSaveStatus('idle');
+      }
+    }, AUTOSAVE_DELAY);
+    return () => {
+      if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    };
+  }, [assessment, persistedId]);
+
+  // -- Computed --
   const selectedSection = assessment.sections.find(s => s.id === selectedSectionId) || null;
 
+  // -- Handlers --
   const handleSectionsChange = useCallback((sections: AuthoringSection[]) => {
     setAssessment(prev => ({
       ...prev,
       sections,
       lastModified: new Date().toISOString(),
     }));
+    isDirtyRef.current = true;
   }, []);
 
   const handleSectionChange = useCallback((updated: AuthoringSection) => {
@@ -56,10 +119,10 @@ export default function AuthoringToolkit() {
       sections: prev.sections.map(s => s.id === updated.id ? updated : s),
       lastModified: new Date().toISOString(),
     }));
+    isDirtyRef.current = true;
   }, []);
 
   const handleImport = useCallback((imported: AuthoringAssessment) => {
-    // Ensure every section/question/level has an id
     const ensureIds = (a: AuthoringAssessment): AuthoringAssessment => ({
       ...a,
       sections: a.sections.map(s => ({
@@ -78,31 +141,67 @@ export default function AuthoringToolkit() {
     });
     setAssessment(ensureIds(imported));
     setSelectedSectionId(null);
+    isDirtyRef.current = true;
   }, []);
 
   const handleSaveDraft = useCallback(async () => {
+    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     setSaveStatus('saving');
-    // Local-only save simulation — the authoring API (#51) will provide real persistence
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setAssessment(prev => ({ ...prev, lastModified: new Date().toISOString() }));
-    setSaveStatus('saved');
-    setTimeout(() => setSaveStatus('idle'), 2000);
-  }, []);
+    try {
+      const apiData = toolkitToApi(assessmentRef.current);
+      if (persistedIdRef.current) {
+        await assessmentTypeAuthoringApi.update(persistedIdRef.current, apiData);
+      } else {
+        const created = await assessmentTypeAuthoringApi.create(apiData);
+        setPersistedId(created.id);
+        navigate(`/admin/toolkit/${created.id}`, { replace: true });
+      }
+      isDirtyRef.current = false;
+      setAssessment(prev => ({ ...prev, lastModified: new Date().toISOString() }));
+      setSaveStatus('saved');
+      setSnackbar({ open: true, message: 'Draft saved', severity: 'success' });
+      setTimeout(() => setSaveStatus('idle'), 2000);
+    } catch (err) {
+      setSaveStatus('idle');
+      setSnackbar({
+        open: true,
+        message: err instanceof Error ? err.message : 'Failed to save',
+        severity: 'error',
+      });
+    }
+  }, [navigate]);
 
   const handlePublish = useCallback(async () => {
     const errs = warnings.filter(w => w.type === 'error');
     if (errs.length > 0) return;
+    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     setSaveStatus('saving');
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setAssessment(prev => ({
-      ...prev,
-      status: 'published',
-      lastModified: new Date().toISOString(),
-    }));
-    setSaveStatus('saved');
-    setTimeout(() => setSaveStatus('idle'), 2000);
-  }, [warnings]);
+    try {
+      const apiData = toolkitToApi(assessmentRef.current);
+      let currentId = persistedIdRef.current;
+      if (!currentId) {
+        const created = await assessmentTypeAuthoringApi.create(apiData);
+        currentId = created.id;
+        setPersistedId(created.id);
+      } else if (isDirtyRef.current) {
+        await assessmentTypeAuthoringApi.update(currentId, apiData);
+      }
+      await assessmentTypeAuthoringApi.publish(currentId!);
+      isDirtyRef.current = false;
+      setSnackbar({ open: true, message: 'Assessment type published', severity: 'success' });
+      setSaveStatus('saved');
+      setTimeout(() => navigate('/admin/types'), 1500);
+    } catch (err) {
+      setSaveStatus('idle');
+      setSnackbar({
+        open: true,
+        message: err instanceof Error ? err.message : 'Failed to publish',
+        severity: 'error',
+      });
+    }
+  }, [warnings, navigate]);
 
+  // -- Stats --
   const errorCount = warnings.filter(w => w.type === 'error').length;
   const warningCount = warnings.filter(w => w.type === 'warning').length;
   const wordCount = [
@@ -119,7 +218,29 @@ export default function AuthoringToolkit() {
 
   const totalWeight = assessment.sections.reduce((sum, s) => sum + s.weight, 0);
 
+  // -- Early returns (all hooks above - React rules of hooks) --
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 'calc(100vh - 100px)' }}>
+        <CircularProgress />
+        <Typography sx={{ ml: 2 }} color="text.secondary">Loading assessment type...</Typography>
+      </Box>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8, gap: 2 }}>
+        <Alert severity="error">{loadError}</Alert>
+        <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/admin/types')}>
+          Back to Assessment Types
+        </Button>
+      </Box>
+    );
+  }
+
   return (
+    <>
     <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 100px)' }}>
       {/* Top toolbar */}
       <Paper
@@ -157,10 +278,13 @@ export default function AuthoringToolkit() {
           }}
           contentEditable={viewMode === 'edit'}
           suppressContentEditableWarning
-          onBlur={e => setAssessment(prev => ({
-            ...prev,
-            title: e.currentTarget.textContent || 'Untitled Assessment',
-          }))}
+          onBlur={e => {
+            setAssessment(prev => ({
+              ...prev,
+              title: e.currentTarget.textContent || 'Untitled Assessment',
+            }));
+            isDirtyRef.current = true;
+          }}
           data-testid="assessment-title"
         >
           {assessment.title}
@@ -223,7 +347,7 @@ export default function AuthoringToolkit() {
       <Box sx={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         {viewMode === 'edit' ? (
           <>
-            {/* Left sidebar — Section list */}
+            {/* Left sidebar -- Section list */}
             <Paper
               elevation={0}
               sx={{
@@ -244,7 +368,7 @@ export default function AuthoringToolkit() {
               />
             </Paper>
 
-            {/* Main content — Questions */}
+            {/* Main content -- Questions */}
             <Box sx={{ flex: 1, overflow: 'auto', p: 2.5 }}>
               {selectedSection ? (
                 <QuestionBuilder
@@ -316,5 +440,21 @@ export default function AuthoringToolkit() {
         </Typography>
       </Paper>
     </Box>
+
+    <Snackbar
+      open={snackbar.open}
+      autoHideDuration={4000}
+      onClose={() => setSnackbar(prev => ({ ...prev, open: false }))}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+    >
+      <Alert
+        severity={snackbar.severity}
+        onClose={() => setSnackbar(prev => ({ ...prev, open: false }))}
+        variant="filled"
+      >
+        {snackbar.message}
+      </Alert>
+    </Snackbar>
+    </>
   );
 }
