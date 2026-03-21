@@ -197,7 +197,7 @@ describe('Design Tokens (_design-tokens.scss)', () => {
   // -------------------------------------------------------------------------
   describe('Layout', () => {
     test('should define sidebar dimensions', () => {
-      expect(tokenFileContent).toContain('--sidebar-width: 280px');
+      expect(tokenFileContent).toContain('--sidebar-width: 220px');
       expect(tokenFileContent).toContain('--sidebar-collapsed-width: 80px');
     });
 

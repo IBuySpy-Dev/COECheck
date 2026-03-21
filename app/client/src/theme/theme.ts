@@ -47,8 +47,8 @@ const tokens = {
   },
   layout: {
     navbarHeight: 60,
-    sidebarWidth: 240,
-    sidebarCollapsedWidth: 72,
+    sidebarWidth: 200,
+    sidebarCollapsedWidth: 64,
     bottomNavHeight: 64,
   },
 } as const;

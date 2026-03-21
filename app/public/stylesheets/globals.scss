@@ -1948,7 +1948,7 @@ ol {
 
 @media (min-width: 769px) {
   .page-wrapper .ng-view-container.main-content { 
-    margin-left: 280px; // Full sidebar width alignment
+    margin-left: 220px; // Full sidebar width alignment
   }
   .page-wrapper.sidebar-collapsed .ng-view-container.main-content { 
     margin-left: 80px; // Mini sidebar width alignment
@@ -1956,7 +1956,7 @@ ol {
   
   // Add specific styles for when sidebar is being hovered (temporarily expanded)
   .sidebar:hover ~ .ng-view-container.main-content {
-    margin-left: 280px; // Temporarily align with expanded sidebar
+    margin-left: 220px; // Temporarily align with expanded sidebar
   }
 }
 

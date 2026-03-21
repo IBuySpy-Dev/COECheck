@@ -6,7 +6,7 @@
   top: 60px; // Start below the fixed top navigation
   left: 0;
   height: calc(100vh - 60px); // Subtract top navigation height
-  width: 280px;
+  width: 220px;
   /* Visual alignment with modern navbar gradient via shared token */
   background: var(--brand-gradient);
   color: #ffffff;
@@ -42,7 +42,7 @@
       
       // Hover to expand temporarily
       &:hover {
-        width: 280px;
+        width: 220px;
         transition: width var(--transition-normal);
         
         .brand-text,
@@ -576,8 +576,8 @@
   padding-top: var(--space-6);
   background-color: var(--m3-background);
   transition: margin-left var(--transition-normal);
-  padding-left: var(--space-3);
-  padding-right: var(--space-4);
+  padding-left: var(--space-2);
+  padding-right: var(--space-3);
   padding-bottom: var(--space-6);
 
   .page-wrapper.sidebar-collapsed & {
@@ -586,7 +586,7 @@
 
   @media (max-width: 991px) {
     margin-left: 0;
-    padding: var(--space-4) var(--space-2);
+    padding: var(--space-4) var(--space-2) calc(var(--bottom-nav-height) + var(--space-4));
   }
 }
 
