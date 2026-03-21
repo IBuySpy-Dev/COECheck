@@ -22,11 +22,6 @@ on:
 permissions:
   contents: read
 
-env:
-  PROD_URL: 'https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io'
-  STAGING_URL: 'https://aca-coecheck-staging.azurecontainerapps.io'
-  DEV_URL: 'https://aca-coecheck-dev.azurecontainerapps.io'
-
 jobs:
   health-check:
     runs-on: ubuntu-latest
@@ -38,22 +33,12 @@ jobs:
         run: |
           URL="${{ github.event.inputs.deployment_url }}"
           if [ -z "$URL" ]; then
-            # Default URLs for each environment
-            case "${{ github.event.inputs.environment }}" in
-              "prod")
-                URL="${{ env.PROD_URL }}"
-                ;;
-              "staging")
-                URL="${{ env.STAGING_URL }}"
-                ;;
-              "dev")
-                URL="${{ env.DEV_URL }}"
-                ;;
-              *)
-                echo "Unknown environment: ${{ github.event.inputs.environment }}"
-                exit 1
-                ;;
-            esac
+            # Resolve URL from DEPLOYMENT_URL secret set on the GitHub environment
+            URL="${{ secrets.DEPLOYMENT_URL }}"
+          fi
+          if [ -z "$URL" ]; then
+            echo "❌ No deployment URL provided. Set inputs.deployment_url or the DEPLOYMENT_URL secret on the '${{ github.event.inputs.environment }}' environment."
+            exit 1
           fi
           echo "url=$URL" >> $GITHUB_OUTPUT
           echo "🌐 Checking health of: $URL"

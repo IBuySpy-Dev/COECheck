@@ -101,6 +101,9 @@ jobs:
               terraform init -reconfigure -input=false
             fi
           fi
-      - name: Terraform Apply (Auto-Approve)
+      - name: Terraform Plan
         working-directory: ${{ env.TF_WORKING_DIR }}
-        run: terraform apply -input=false -auto-approve
+        run: terraform plan -input=false -out=tfplan
+      - name: Terraform Apply
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform apply -input=false tfplan

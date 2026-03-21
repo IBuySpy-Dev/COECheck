@@ -7,7 +7,7 @@ infra:
   path: iac/TF
 
 services:
-  coecheck-app:
+  milepost-app:
     project: app
     host: containerapp
     language: js
@@ -15,7 +15,7 @@ services:
       path: Dockerfile
       context: ./
   
-  coecheck-webapp:
+  milepost-webapp:
     project: app
     host: appservice
     language: js

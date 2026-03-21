@@ -1,6 +1,6 @@
 name: 01 - CI (Build and Test)
 env:
-  NODE_VERSION: "22"
+  NODE_VERSION: "20"
 
 on:
   push:
@@ -9,6 +9,8 @@ on:
       - "iac/**"
       - ".github/workflows/10-*.yml"
       - ".github/workflows/11-*.yml"
+      - "docs/**"
+      - "*.md"
   pull_request:
     branches: ["**"]
   workflow_dispatch:
