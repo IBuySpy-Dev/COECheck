@@ -17,7 +17,7 @@ import { tokens } from '@/theme/theme';
 interface DevUser {
   key: string;
   name: string;
-  roles: string;
+  roles: string[];
   isCurrent: boolean;
 }
 
@@ -101,7 +101,7 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
           }}
           onClick={() => navigate('/')}
         >
-          COECheck
+          Milepost
         </Typography>
 
         <Box sx={{ flex: 1 }} />
@@ -178,7 +178,7 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
                       </ListItemIcon>
                       <ListItemText
                         primary={u.name}
-                        secondary={u.roles.replace('Assessment.', '')}
+                        secondary={Array.isArray(u.roles) ? u.roles.map(r => r.replace('Assessment.', '')).join(', ') : String(u.roles || '')}
                         primaryTypographyProps={{ variant: 'body2' }}
                         secondaryTypographyProps={{ variant: 'caption' }}
                       />

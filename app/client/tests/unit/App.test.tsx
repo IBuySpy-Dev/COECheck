@@ -18,7 +18,7 @@ describe('App', () => {
   it('renders the Home page after auth initializes', async () => {
     render(<App />);
     await waitFor(() => {
-      expect(screen.getByText(/Welcome to COECheck/)).toBeInTheDocument();
+      expect(screen.getByText(/Welcome to Milepost/)).toBeInTheDocument();
     });
   });
 

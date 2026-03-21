@@ -69,7 +69,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
             flexDirection: 'column',
           }}
         >
-          <Box sx={{ flex: 1, px: { xs: 2, md: 3 }, py: { xs: 1.5, md: 2 } }}>
+          <Box sx={{ flex: 1, px: { xs: 2, md: 2.5 }, py: { xs: 1.5, md: 2 } }}>
             {children}
           </Box>
           {!isMobile && <Footer />}

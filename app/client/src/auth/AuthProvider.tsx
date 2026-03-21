@@ -158,20 +158,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ userType: userKey }),
       });
       const data = await res.json();
-      if (data.user) {
-        const roleMap: Record<string, AppRole> = {
-          'Assessment.Admin': 'Assessment.Admin',
-          'Assessment.Contributor': 'Assessment.Contributor',
-          'Assessment.Reader': 'Assessment.Reader',
-        };
-        const role = roleMap[data.user.roles] || 'Assessment.Reader';
+      const u = data.userInfo || data.user;
+      if (u) {
+        const rawRoles: string[] = Array.isArray(u.roles) ? u.roles : [String(u.roles || 'Assessment.Reader')];
+        const roles = rawRoles.map(r => {
+          if (r === 'Assessment.Admin' || r === 'Assessment.Contributor' || r === 'Assessment.Reader') return r as AppRole;
+          return 'Assessment.Reader' as AppRole;
+        });
         setUserInfo({
           profile: {
-            name: data.user.name || data.user.displayName || userKey,
-            email: data.user.email || `${userKey}.user@example.com`,
-            upn: data.user.upn || data.user.email || `${userKey}.user@example.com`,
+            name: u.displayName || u.name || userKey,
+            email: u.email || `${userKey}.user@example.com`,
+            upn: u.upn || u.email || `${userKey}.user@example.com`,
           },
-          roles: [role],
+          roles,
         });
       }
     } catch (error) {

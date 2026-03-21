@@ -27,7 +27,7 @@ describe('MUI Theme', () => {
 describe('Design Tokens', () => {
   it('has layout dimensions', () => {
     expect(tokens.layout.navbarHeight).toBe(60);
-    expect(tokens.layout.sidebarWidth).toBe(280);
+    expect(tokens.layout.sidebarWidth).toBe(240);
     expect(tokens.layout.sidebarCollapsedWidth).toBe(72);
     expect(tokens.layout.bottomNavHeight).toBe(64);
   });

@@ -72,7 +72,7 @@ export default function Home() {
           {greeting()}, {userInfo?.profile?.name?.split(' ')[0] || 'there'}!
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ mb: 3, maxWidth: 600 }}>
-          Welcome to COECheck — your Azure practice maturity assessment platform.
+          Welcome to Milepost — your Azure practice maturity assessment platform.
           Evaluate your team's capabilities and get personalized recommendations.
         </Typography>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
@@ -162,7 +162,7 @@ export default function Home() {
 
       {/* Highlights */}
       <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
-        What COECheck Offers
+        What Milepost Offers
       </Typography>
       <Grid container spacing={2}>
         {HIGHLIGHTS.map(({ icon: Icon, label, description }) => (

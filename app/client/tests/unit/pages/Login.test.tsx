@@ -17,9 +17,9 @@ vi.mock('../../../src/auth/AuthProvider', () => ({
 }));
 
 describe('Login', () => {
-  it('renders COECheck branding', () => {
+  it('renders Milepost branding', () => {
     render(<MemoryRouter><Login /></MemoryRouter>);
-    expect(screen.getByText('COECheck')).toBeInTheDocument();
+    expect(screen.getByText('Milepost')).toBeInTheDocument();
     expect(screen.getByText(/Azure Practice/)).toBeInTheDocument();
   });
 

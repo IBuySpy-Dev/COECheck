@@ -561,6 +561,169 @@ function getDefaultAssessmentType(req, res) {
     }
 }
 
+// Assessment Types CRUD - Development mode (file-based storage)
+function readAssessmentTypes() {
+    const typesPath = path.join(__dirname, '../config/dev-fallback/coecheck/data/assessment-types.json');
+    if (fs.existsSync(typesPath)) {
+        return JSON.parse(fs.readFileSync(typesPath, 'utf8'));
+    }
+    return [];
+}
+
+function writeAssessmentTypes(types) {
+    const typesPath = path.join(__dirname, '../config/dev-fallback/coecheck/data/assessment-types.json');
+    fs.writeFileSync(typesPath, JSON.stringify(types, null, 2), 'utf8');
+}
+
+function createAssessmentType(req, res) {
+    try {
+        const { id, title, description, isActive, isDefault, sections } = req.body;
+        console.log('📝 Creating assessment type:', { id, title });
+
+        if (!title) {
+            return res.status(400).json({ error: 'Title is required' });
+        }
+
+        const types = readAssessmentTypes();
+        const typeId = id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+        if (types.find(t => t.id === typeId)) {
+            return res.status(409).json({ error: 'Assessment type with this ID already exists' });
+        }
+
+        if (isDefault) {
+            types.forEach(t => { t.isDefault = false; });
+        }
+
+        const newType = {
+            id: typeId,
+            title,
+            description: description || '',
+            schema: `${typeId}/schemas/schema.json`,
+            isDefault: isDefault || false,
+            isActive: isActive !== undefined ? isActive : false,
+            created: new Date().toISOString(),
+            creator: 'admin@test.com',
+            sections: sections || []
+        };
+
+        types.push(newType);
+        writeAssessmentTypes(types);
+        console.log('✅ Assessment type created:', typeId);
+        res.status(201).json(newType);
+    } catch (error) {
+        console.error('❌ Error creating assessment type:', error);
+        res.status(500).json({ error: 'Failed to create assessment type: ' + error.message });
+    }
+}
+
+function updateAssessmentType(req, res) {
+    try {
+        const { id } = req.params;
+        const updates = req.body;
+        console.log('📝 Updating assessment type:', id, Object.keys(updates));
+
+        const types = readAssessmentTypes();
+        const index = types.findIndex(t => t.id === id);
+
+        if (index === -1) {
+            return res.status(404).json({ error: 'Assessment type not found' });
+        }
+
+        // Prevent changing the ID
+        delete updates.id;
+        delete updates.created;
+        delete updates.creator;
+
+        if (updates.isDefault) {
+            types.forEach(t => { t.isDefault = false; });
+        }
+
+        types[index] = { ...types[index], ...updates, updated: new Date().toISOString() };
+        writeAssessmentTypes(types);
+        console.log('✅ Assessment type updated:', id);
+        res.json({ message: 'Assessment type updated successfully', assessmentType: types[index] });
+    } catch (error) {
+        console.error('❌ Error updating assessment type:', error);
+        res.status(500).json({ error: 'Failed to update assessment type: ' + error.message });
+    }
+}
+
+function publishAssessmentType(req, res) {
+    try {
+        const { id } = req.params;
+        console.log('📢 Publishing assessment type:', id);
+
+        const types = readAssessmentTypes();
+        const index = types.findIndex(t => t.id === id);
+
+        if (index === -1) {
+            return res.status(404).json({ error: 'Assessment type not found' });
+        }
+
+        if (types[index].isActive) {
+            return res.status(400).json({ error: 'Assessment type is already published' });
+        }
+
+        types[index].isActive = true;
+        types[index].status = 'published';
+        types[index].publishedDate = new Date().toISOString();
+        types[index].publishedBy = 'admin@test.com';
+        writeAssessmentTypes(types);
+        console.log('✅ Assessment type published:', id);
+        res.json({ message: 'Assessment type published successfully', assessmentType: types[index] });
+    } catch (error) {
+        console.error('❌ Error publishing assessment type:', error);
+        res.status(500).json({ error: 'Failed to publish assessment type: ' + error.message });
+    }
+}
+
+function setDefaultAssessmentType(req, res) {
+    try {
+        const { id } = req.params;
+        console.log('⭐ Setting default assessment type:', id);
+
+        const types = readAssessmentTypes();
+        const index = types.findIndex(t => t.id === id);
+
+        if (index === -1) {
+            return res.status(404).json({ error: 'Assessment type not found' });
+        }
+
+        types.forEach(t => { t.isDefault = false; });
+        types[index].isDefault = true;
+        types[index].updated = new Date().toISOString();
+        writeAssessmentTypes(types);
+        console.log('✅ Default assessment type set:', id);
+        res.json({ message: `${types[index].title} set as default`, assessmentType: types[index] });
+    } catch (error) {
+        console.error('❌ Error setting default assessment type:', error);
+        res.status(500).json({ error: 'Failed to set default assessment type: ' + error.message });
+    }
+}
+
+function deleteAssessmentType(req, res) {
+    try {
+        const { id } = req.params;
+        console.log('🗑️ Deleting assessment type:', id);
+
+        const types = readAssessmentTypes();
+        const index = types.findIndex(t => t.id === id);
+
+        if (index === -1) {
+            return res.status(404).json({ error: 'Assessment type not found' });
+        }
+
+        const deleted = types.splice(index, 1)[0];
+        writeAssessmentTypes(types);
+        console.log('✅ Assessment type deleted:', id);
+        res.json({ message: `${deleted.title} deleted successfully` });
+    } catch (error) {
+        console.error('❌ Error deleting assessment type:', error);
+        res.status(500).json({ error: 'Failed to delete assessment type: ' + error.message });
+    }
+}
+
 // Mock users for development testing
 let currentMockUser = 'admin'; // Default to admin user
 
@@ -669,6 +832,11 @@ module.exports = {
     getAssessmentTypes,
     getAvailableAssessmentTypes,
     getDefaultAssessmentType,
+    createAssessmentType,
+    updateAssessmentType,
+    publishAssessmentType,
+    setDefaultAssessmentType,
+    deleteAssessmentType,
     getUserInfo,
     switchMockUser,
     getMockUsers

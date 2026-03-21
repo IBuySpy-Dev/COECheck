@@ -23,6 +23,7 @@ module.exports = function (app) {
     app.post("/api/assessments", devRoutes.createAssessment);
     app.delete("/api/assessments/:id", devRoutes.deleteAssessment);
     app.get("/api/assessment-types", devRoutes.getAssessmentTypes);
+    app.post("/api/assessment-types", devRoutes.createAssessmentType);
     app.get(
       "/api/assessment-types/available",
       devRoutes.getAvailableAssessmentTypes
@@ -31,6 +32,10 @@ module.exports = function (app) {
       "/api/assessment-types/default",
       devRoutes.getDefaultAssessmentType
     );
+    app.put("/api/assessment-types/:id/set-default", devRoutes.setDefaultAssessmentType);
+    app.post("/api/assessment-types/:id/publish", devRoutes.publishAssessmentType);
+    app.put("/api/assessment-types/:id", devRoutes.updateAssessmentType);
+    app.delete("/api/assessment-types/:id", devRoutes.deleteAssessmentType);
     app.get("/api/documentation", devRoutes.getDocumentation);
     app.get("/api/documentation/help", devRoutes.getHelp);
     app.get("/api/user", devRoutes.getUserInfo); // Override user info for development

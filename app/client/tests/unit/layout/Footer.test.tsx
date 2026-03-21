@@ -5,7 +5,7 @@ import Footer from '../../../src/components/layout/Footer';
 describe('Footer', () => {
   it('renders copyright text', () => {
     render(<Footer />);
-    expect(screen.getByText(/COECheck/)).toBeInTheDocument();
+    expect(screen.getByText(/Milepost/)).toBeInTheDocument();
     expect(screen.getByText(/Azure Practice Maturity Assessment/)).toBeInTheDocument();
   });
 

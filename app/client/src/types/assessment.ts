@@ -81,7 +81,7 @@ export interface Resource {
   type?: 'documentation' | 'training' | 'tool' | 'video' | 'article';
 }
 
-// Options-based schema (COECheck style)
+// Options-based schema (Milepost style)
 export interface OptionsSchemaItem {
   value: number;
   title: string;

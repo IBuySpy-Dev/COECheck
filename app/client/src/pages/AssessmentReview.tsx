@@ -28,17 +28,86 @@ function scoreToProficiency(score: number, schema: AssessmentSchema | null): str
     const normMatch = labels[normalized];
     if (normMatch) return normMatch;
   }
-  // Fallback for levels-based (L0-L400) schemas without scoring config
   if (score >= 400) return 'Expert (L400)';
   if (score >= 300) return 'Advanced (L300)';
   if (score >= 200) return 'Intermediate (L200)';
   if (score >= 100) return 'Foundational (L100)';
-  // Fallback for traditional 1-4 scale
   if (score <= 4) {
     const fallback: Record<number, string> = { 1: 'Beginning', 2: 'Developing', 3: 'Defined', 4: 'Optimized' };
     return fallback[Math.round(score)] || `Score: ${score.toFixed(1)}`;
   }
   return `Score: ${score.toFixed(1)}`;
+}
+
+function formatTitle(key: string): string {
+  return key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+interface SectionRecommendation {
+  actions: string[];
+  resources: Array<{ title: string; url: string }>;
+}
+
+interface LevelEntry {
+  key: string;
+  value?: number;
+  suggestedActions?: string[];
+  resources?: Array<string | { title?: string; url?: string }>;
+  [k: string]: unknown;
+}
+
+function getSectionRecommendation(
+  sectionKey: string,
+  assessment: Assessment,
+  schema: AssessmentSchema | null,
+): SectionRecommendation {
+  if (!schema?.values?.[sectionKey]) return { actions: [], resources: [] };
+
+  const sectionSchema = schema.values[sectionKey];
+  const userSection = assessment.sections?.[sectionKey];
+  if (!userSection?.scores || typeof sectionSchema !== 'object') return { actions: [], resources: [] };
+
+  const userScore = Object.values(userSection.scores)[0] ?? 0;
+  const actions: string[] = [];
+  const resources: Array<{ title: string; url: string }> = [];
+
+  const levelEntries: LevelEntry[] = Object.entries(sectionSchema as Record<string, unknown>)
+    .filter(([k]) => k.startsWith('level_'))
+    .map(([k, v]) => ({ key: k, ...(v as Record<string, unknown>) } as LevelEntry))
+    .sort((a, b) => (a.value ?? 0) - (b.value ?? 0));
+
+  if (levelEntries.length > 0) {
+    const nextLevel = levelEntries.find(l => (l.value ?? 0) > userScore);
+    const targetLevel = nextLevel ?? levelEntries[levelEntries.length - 1];
+    if (targetLevel?.suggestedActions) actions.push(...targetLevel.suggestedActions);
+    if (targetLevel?.resources) {
+      for (const r of targetLevel.resources) {
+        if (typeof r === 'string') {
+          resources.push({ title: r.split('/').pop()?.replace(/-/g, ' ') || r, url: r });
+        } else if (r.url) {
+          resources.push({ title: r.title || r.url, url: r.url });
+        }
+      }
+    }
+  } else {
+    for (const [, itemData] of Object.entries(sectionSchema as Record<string, unknown>)) {
+      if (!Array.isArray(itemData)) continue;
+      for (const opt of itemData as Array<Record<string, unknown>>) {
+        if (opt.suggestedActions) actions.push(...(opt.suggestedActions as string[]));
+        if (opt.suggested) {
+          actions.push(...(opt.suggested as Array<{ title: string }>).map(s => s.title));
+        }
+        if (opt.resources) {
+          for (const r of opt.resources as Array<string | { title?: string; url?: string }>) {
+            if (typeof r === 'string') resources.push({ title: r.split('/').pop()?.replace(/-/g, ' ') || r, url: r });
+            else if (r.url) resources.push({ title: r.title || r.url, url: r.url });
+          }
+        }
+      }
+    }
+  }
+
+  return { actions: actions.slice(0, 5), resources: resources.slice(0, 3) };
 }
 
 export default function AssessmentReview() {
@@ -62,7 +131,7 @@ export default function AssessmentReview() {
             const schemaData = await schemaApi.getByType(data.assessmentType || data.category);
             setSchema(schemaData);
           } catch {
-            // Schema load failure is non-fatal — we still show scores
+            // Schema load failure is non-fatal
           }
         }
       })
@@ -78,9 +147,7 @@ export default function AssessmentReview() {
   const overallScores = sectionEntries.map(([key, section]) => ({
     key,
     title: section?.title || formatTitle(key),
-    average: section?.scores
-      ? calculateSectionAverage(section.scores)
-      : 0,
+    average: section?.scores ? calculateSectionAverage(section.scores) : 0,
   }));
   const overallAverage =
     overallScores.length > 0
@@ -90,22 +157,9 @@ export default function AssessmentReview() {
   return (
     <Box>
       {/* Header */}
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          mb: 3,
-          flexWrap: 'wrap',
-          gap: 2,
-        }}
-      >
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3, flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Button
-            startIcon={<ArrowBackIcon />}
-            onClick={() => navigate('/dashboard')}
-            sx={{ mb: 1 }}
-          >
+          <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/dashboard')} sx={{ mb: 1 }}>
             Back to Dashboard
           </Button>
           <Typography variant="h4" fontWeight={700}>
@@ -113,18 +167,10 @@ export default function AssessmentReview() {
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
             <Chip label={assessment.status} color="success" size="small" />
-            <Chip
-              label={assessment.assessmentType || assessment.category}
-              variant="outlined"
-              size="small"
-            />
+            <Chip label={assessment.assessmentType || assessment.category} variant="outlined" size="small" />
           </Box>
         </Box>
-        <Button
-          variant="outlined"
-          startIcon={<PrintIcon />}
-          onClick={() => navigate(`/assessment/print/${id}`)}
-        >
+        <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => navigate(`/assessment/print/${id}`)}>
           Print View
         </Button>
       </Box>
@@ -133,11 +179,8 @@ export default function AssessmentReview() {
       <Paper
         elevation={0}
         sx={{
-          p: 3,
-          mb: 3,
-          borderRadius: 3,
+          p: 3, mb: 3, borderRadius: 3, textAlign: 'center',
           background: `linear-gradient(135deg, ${tokens.colors.primaryContainer} 0%, ${tokens.colors.surface} 100%)`,
-          textAlign: 'center',
         }}
       >
         <Typography variant="h2" fontWeight={800} color="primary">
@@ -148,184 +191,69 @@ export default function AssessmentReview() {
         </Typography>
       </Paper>
 
-      {/* Per-section scores */}
+      {/* Per-section scores with inline recommendations */}
       <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
-        Section Scores
+        Section Scores &amp; Recommendations
       </Typography>
-      <Grid container spacing={2} sx={{ mb: 4 }}>
-        {overallScores.map(({ key, title, average }) => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={key}>
-            <Card
-              elevation={0}
-              sx={{ border: `1px solid ${tokens.colors.outlineVariant}` }}
-            >
-              <CardContent>
-                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                  {title}
-                </Typography>
-                <Typography variant="h5" fontWeight={700} color="primary">
-                  {scoreToProficiency(average, schema)}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {average.toFixed(1)}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
+      <Grid container spacing={2}>
+        {overallScores.map(({ key, title, average }) => {
+          const rec = getSectionRecommendation(key, assessment, schema);
+          const hasRec = rec.actions.length > 0 || rec.resources.length > 0;
+          return (
+            <Grid size={{ xs: 12, md: 6 }} key={key}>
+              <Card elevation={0} sx={{ border: `1px solid ${tokens.colors.outlineVariant}`, height: '100%' }}>
+                <CardContent>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1 }}>
+                    <Typography variant="subtitle1" fontWeight={600}>{title}</Typography>
+                    <Typography variant="body2" color="text.secondary">{average.toFixed(1)}</Typography>
+                  </Box>
+                  <Typography variant="h5" fontWeight={700} color="primary" gutterBottom>
+                    {scoreToProficiency(average, schema)}
+                  </Typography>
+                  {hasRec && (
+                    <>
+                      <Divider sx={{ my: 1.5 }} />
+                      <Typography variant="caption" fontWeight={600} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                        Next Steps
+                      </Typography>
+                      {rec.actions.length > 0 && (
+                        <List dense disablePadding>
+                          {rec.actions.map((action, i) => (
+                            <ListItem key={i} sx={{ px: 0, py: 0.25 }}>
+                              <ListItemIcon sx={{ minWidth: 28 }}>
+                                <LightbulbIcon sx={{ fontSize: 16 }} color="primary" />
+                              </ListItemIcon>
+                              <ListItemText primary={action} primaryTypographyProps={{ variant: 'body2' }} />
+                            </ListItem>
+                          ))}
+                        </List>
+                      )}
+                      {rec.resources.length > 0 && (
+                        <List dense disablePadding>
+                          {rec.resources.map((resource, i) => (
+                            <ListItem key={i} sx={{ px: 0, py: 0.25 }}>
+                              <ListItemIcon sx={{ minWidth: 28 }}>
+                                <LinkIcon sx={{ fontSize: 16 }} color="secondary" />
+                              </ListItemIcon>
+                              <ListItemText
+                                primary={
+                                  <Link href={resource.url} target="_blank" rel="noopener" variant="body2">
+                                    {resource.title}
+                                  </Link>
+                                }
+                              />
+                            </ListItem>
+                          ))}
+                        </List>
+                      )}
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </Grid>
+          );
+        })}
       </Grid>
-
-      {/* Recommendations */}
-      <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
-        Recommended Next Steps
-      </Typography>
-      {renderRecommendations(assessment, schema)}
     </Box>
   );
-}
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function formatTitle(key: string): string {
-  return key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-}
-
-interface Recommendation {
-  section: string;
-  actions: string[];
-  resources: Array<{ title: string; url: string }>;
-}
-
-interface LevelEntry {
-  key: string;
-  value?: number;
-  suggestedActions?: string[];
-  resources?: Array<string | { title?: string; url?: string }>;
-  [k: string]: unknown;
-}
-
-function renderRecommendations(assessment: Assessment, schema: AssessmentSchema | null) {
-  const recommendations: Recommendation[] = [];
-
-  if (schema) {
-    for (const [sectionKey, sectionSchema] of Object.entries(schema.values)) {
-      const userSection = assessment.sections?.[sectionKey];
-      if (!userSection?.scores || typeof sectionSchema !== 'object') continue;
-
-      const userScore = Object.values(userSection.scores)[0] ?? 0;
-      const actions: string[] = [];
-      const resources: Array<{ title: string; url: string }> = [];
-
-      // Levels-based schemas: find the user's current level and the next level up
-      const levelEntries: LevelEntry[] = Object.entries(sectionSchema as Record<string, unknown>)
-        .filter(([k]) => k.startsWith('level_'))
-        .map(([k, v]) => ({ key: k, ...(v as Record<string, unknown>) } as LevelEntry))
-        .sort((a, b) => (a.value ?? 0) - (b.value ?? 0));
-
-      if (levelEntries.length > 0) {
-        // Find the next level above the user's current score
-        const nextLevel = levelEntries.find(l => (l.value ?? 0) > userScore);
-        const targetLevel = nextLevel ?? levelEntries[levelEntries.length - 1];
-
-        if (targetLevel?.suggestedActions) {
-          actions.push(...targetLevel.suggestedActions);
-        }
-        if (targetLevel?.resources) {
-          for (const r of targetLevel.resources) {
-            if (typeof r === 'string') {
-              const name = r.split('/').pop()?.replace(/-/g, ' ') || r;
-              resources.push({ title: name, url: r });
-            } else if (r.url) {
-              resources.push({ title: r.title || r.url, url: r.url });
-            }
-          }
-        }
-      } else {
-        // Options-based schemas: look for arrays of option items
-        for (const [, itemData] of Object.entries(sectionSchema as Record<string, unknown>)) {
-          if (!Array.isArray(itemData)) continue;
-          for (const opt of itemData as Array<Record<string, unknown>>) {
-            if (opt.suggestedActions) actions.push(...(opt.suggestedActions as string[]));
-            if (opt.suggested) {
-              actions.push(...(opt.suggested as Array<{ title: string }>).map(s => s.title));
-            }
-            if (opt.resources) {
-              for (const r of opt.resources as Array<string | { title?: string; url?: string }>) {
-                if (typeof r === 'string') resources.push({ title: r.split('/').pop()?.replace(/-/g, ' ') || r, url: r });
-                else if (r.url) resources.push({ title: r.title || r.url, url: r.url });
-              }
-            }
-          }
-        }
-      }
-
-      if (actions.length > 0 || resources.length > 0) {
-        recommendations.push({
-          section: (sectionSchema as Record<string, unknown>).name as string || formatTitle(sectionKey),
-          actions: actions.slice(0, 5),
-          resources: resources.slice(0, 3),
-        });
-      }
-    }
-  }
-
-  if (recommendations.length === 0) {
-    return (
-      <Typography variant="body2" color="text.secondary">
-        Complete an assessment to see personalized recommendations based on your results.
-      </Typography>
-    );
-  }
-
-  return recommendations.map(({ section, actions, resources }) => (
-    <Card
-      key={section}
-      elevation={0}
-      sx={{ mb: 2, border: `1px solid ${tokens.colors.outlineVariant}` }}
-    >
-      <CardContent>
-        <Typography variant="subtitle1" fontWeight={600} gutterBottom>
-          {section}
-        </Typography>
-        {actions.length > 0 && (
-          <List dense>
-            {actions.map((action, i) => (
-              <ListItem key={i} sx={{ pl: 0 }}>
-                <ListItemIcon sx={{ minWidth: 32 }}>
-                  <LightbulbIcon fontSize="small" color="primary" />
-                </ListItemIcon>
-                <ListItemText
-                  primary={action}
-                  primaryTypographyProps={{ variant: 'body2' }}
-                />
-              </ListItem>
-            ))}
-          </List>
-        )}
-        {resources.length > 0 && (
-          <>
-            <Divider sx={{ my: 1 }} />
-            <List dense>
-              {resources.map((resource, i) => (
-                <ListItem key={i} sx={{ pl: 0 }}>
-                  <ListItemIcon sx={{ minWidth: 32 }}>
-                    <LinkIcon fontSize="small" color="secondary" />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={
-                      <Link href={resource.url} target="_blank" rel="noopener" variant="body2">
-                        {resource.title}
-                      </Link>
-                    }
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  ));
 }
