@@ -14,10 +14,12 @@ import AssessmentReview from './pages/AssessmentReview';
 import AssessmentPrint from './pages/AssessmentPrint';
 import Admin from './pages/Admin';
 import AssessmentTypes from './pages/AssessmentTypes';
+import AssessmentTypeEditor from './pages/AssessmentTypeEditor';
 import UserManagement from './pages/UserManagement';
 import ActivityLog from './pages/ActivityLog';
 import SystemSetup from './pages/SystemSetup';
 import SystemConfig from './pages/SystemConfig';
+import AuthoringToolkit from './pages/AuthoringToolkit';
 
 
 function App() {
@@ -79,6 +81,20 @@ function App() {
                   </AppLayout>
                 </ProtectedRoute>
               } />
+              <Route path="/admin/assessment-types/new" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <AssessmentTypeEditor />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/assessment-types/:id/edit" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <AssessmentTypeEditor />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
               <Route path="/admin/system" element={
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
@@ -97,6 +113,20 @@ function App() {
                 <ProtectedRoute requiredRole="Assessment.Admin">
                   <AppLayout>
                     <SystemConfig />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/toolkit" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <AuthoringToolkit />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/toolkit/:id" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <AuthoringToolkit />
                   </AppLayout>
                 </ProtectedRoute>
               } />

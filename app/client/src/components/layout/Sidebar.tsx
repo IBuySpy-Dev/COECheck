@@ -12,6 +12,7 @@ import StorageIcon from '@mui/icons-material/Storage';
 import PeopleIcon from '@mui/icons-material/People';
 import HistoryIcon from '@mui/icons-material/History';
 import TuneIcon from '@mui/icons-material/Tune';
+import BuildIcon from '@mui/icons-material/Build';
 import { useRbac } from '@/hooks/useRbac';
 import { tokens } from '@/theme/theme';
 
@@ -38,6 +39,7 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
     .filter(item => item.path !== '/assessment/new' || canCreateAssessment)
     .concat(canManageUsers ? [
       { path: '/admin', label: 'Admin', icon: SettingsIcon },
+      { path: '/admin/toolkit', label: 'Authoring Toolkit', icon: BuildIcon },
       { path: '/admin/users', label: 'User Management', icon: PeopleIcon },
       { path: '/admin/activity', label: 'Activity Log', icon: HistoryIcon },
       { path: '/admin/system', label: 'System Setup', icon: StorageIcon },
