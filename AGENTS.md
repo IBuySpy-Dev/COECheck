@@ -1,15 +1,19 @@
-# Agent Skills
+# Agent Skills — Impeccable
 
-This project uses agent skills from `.agents/skills/`.
+> Source: [pbakaus/impeccable](https://github.com/pbakaus/impeccable) · 1 skill, 20 commands
+> Install: `npx skills add pbakaus/impeccable` or copy `.agents/` from the repo
 
-## Available Skills
+This project uses the [Impeccable](https://impeccable.style) frontend-design skill system.
+Skills are installed at `.agents/skills/` following the [Agent Skills spec](https://agentskills.io/specification).
+
+## Skills
 
 ### frontend-design
-Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when building web components, pages, or applications. Generates creative, polished code that avoids generic AI aesthetics.
+The core design skill with 7 reference guides. Auto-loaded when doing UI work.
 
-**Usage**: Reference `.agents/skills/frontend-design/SKILL.md` when doing any frontend UI work. Consult the reference guides in `.agents/skills/frontend-design/reference/` for typography, color, spatial design, motion, interaction, responsive design, and UX writing guidance.
-
-**Commands**: 20 design commands available in `.agents/skills/frontend-design/commands/`. When a user types a single command name (e.g., `critique`, `polish`, `extract`), load the corresponding command file and execute its workflow.
+### User-Invocable Commands (20)
+Each command is a standalone skill at `.agents/skills/{name}/SKILL.md` with `user-invocable: true`.
+When a user types a command name, load and execute the corresponding skill.
 
 | Category | Commands |
 |----------|----------|
@@ -20,10 +24,19 @@ Create distinctive, production-grade frontend interfaces with high design qualit
 | Enhancement | `animate`, `colorize`, `delight`, `onboard`, `typeset`, `arrange`, `overdrive` |
 | System | `teach-impeccable`, `extract` |
 
+**Recommended flows:**
+```
+New project:     teach-impeccable → critique → normalize → polish
+Design overhaul: audit → arrange → typeset → colorize → polish
+Pre-ship:        audit → harden → optimize → polish
+```
+
 ## Design Context
 
-- **Target audience**: Enterprise IT teams, practice leads, and engineering managers assessing organizational maturity
-- **Use cases**: Running maturity assessments, viewing scores/progress, authoring assessment rubrics, managing users/roles
-- **Brand personality/tone**: Professional, trustworthy, clean — like a modern internal tool. Not playful, not corporate-stiff. Think "Notion meets Azure DevOps."
-- **Framework**: React 18 + MUI (Material UI) v6 + Emotion
-- **Theme**: Custom MUI theme at `app/client/src/theme/theme.ts`
+See `.impeccable.md` at project root for full design context. Summary:
+
+- **Product**: NextRung — multi-framework maturity assessment platform
+- **Audience**: Enterprise IT practice leads, engineering managers
+- **Tone**: Professional, trustworthy, clean. "Notion meets Azure DevOps."
+- **Stack**: React 18 + MUI v6 + Emotion
+- **Theme**: `app/client/src/theme/theme.ts` (M3 tokens)
