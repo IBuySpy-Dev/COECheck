@@ -41,7 +41,7 @@ function App() {
                 </ProtectedRoute>
               } />
               <Route path="/assessment/new" element={
-                <ProtectedRoute>
+                <ProtectedRoute requiredRole="Assessment.Contributor">
                   <AppLayout>
                     <NewAssessment />
                   </AppLayout>

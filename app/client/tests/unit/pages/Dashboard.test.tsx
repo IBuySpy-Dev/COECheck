@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import Dashboard from '../../../src/pages/Dashboard';
 
@@ -16,14 +16,17 @@ vi.mock('../../../src/auth/AuthProvider', () => ({
   }),
 }));
 
+let mockRbac = {
+  canCreateAssessment: true,
+  canEditAssessment: true,
+  canDeleteAssessment: true,
+  canManageUsers: true,
+  privilegeLevel: 'admin' as const,
+  isInitialized: true,
+};
+
 vi.mock('../../../src/hooks/useRbac', () => ({
-  useRbac: () => ({
-    canCreateAssessment: true,
-    canDeleteAssessment: true,
-    canManageUsers: true,
-    privilegeLevel: 'admin',
-    isInitialized: true,
-  }),
+  useRbac: () => mockRbac,
 }));
 
 vi.mock('../../../src/hooks/useAssessments', () => ({
@@ -37,6 +40,17 @@ vi.mock('../../../src/hooks/useAssessments', () => ({
 }));
 
 describe('Dashboard', () => {
+  beforeEach(() => {
+    mockRbac = {
+      canCreateAssessment: true,
+      canEditAssessment: true,
+      canDeleteAssessment: true,
+      canManageUsers: true,
+      privilegeLevel: 'admin' as const,
+      isInitialized: true,
+    };
+  });
+
   it('renders dashboard title', () => {
     render(<MemoryRouter><Dashboard /></MemoryRouter>);
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
@@ -47,8 +61,22 @@ describe('Dashboard', () => {
     expect(screen.getByText(/No assessments in progress/)).toBeInTheDocument();
   });
 
-  it('shows New Assessment button', () => {
+  it('shows New Assessment button for admin', () => {
     render(<MemoryRouter><Dashboard /></MemoryRouter>);
     expect(screen.getByText('New Assessment')).toBeInTheDocument();
+  });
+
+  it('hides New Assessment button for Reader role', () => {
+    mockRbac = {
+      canCreateAssessment: false,
+      canEditAssessment: false,
+      canDeleteAssessment: false,
+      canManageUsers: false,
+      privilegeLevel: 'reader' as const,
+      isInitialized: true,
+    };
+    render(<MemoryRouter><Dashboard /></MemoryRouter>);
+    expect(screen.queryByText('New Assessment')).not.toBeInTheDocument();
+    expect(screen.queryByText('Start Your First Assessment')).not.toBeInTheDocument();
   });
 });

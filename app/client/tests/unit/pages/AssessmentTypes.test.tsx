@@ -24,6 +24,18 @@ vi.mock('../../../src/api/types', () => ({
   },
 }));
 
+let mockRbac = {
+  canManageUsers: true,
+  canDeleteAssessment: true,
+  canCreateAssessment: true,
+  privilegeLevel: 'admin' as const,
+  isInitialized: true,
+};
+
+vi.mock('../../../src/hooks/useRbac', () => ({
+  useRbac: () => mockRbac,
+}));
+
 const MOCK_TYPES = [
   { id: 'coecheck', title: 'COE Readiness', description: 'Test', isDefault: true, isActive: true, sections: [{ key: 'readiness', title: 'Readiness', description: '' }] },
   { id: 'draft-type', title: 'Draft Type', description: 'A draft', isDefault: false, isActive: false, sections: [] },
@@ -33,6 +45,13 @@ describe('AssessmentTypes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetAll.mockResolvedValue(MOCK_TYPES);
+    mockRbac = {
+      canManageUsers: true,
+      canDeleteAssessment: true,
+      canCreateAssessment: true,
+      privilegeLevel: 'admin' as const,
+      isInitialized: true,
+    };
   });
 
   // --- Positive Tests ---
@@ -150,5 +169,25 @@ describe('AssessmentTypes', () => {
     mockGetAll.mockReturnValue(new Promise(() => {})); // never resolves
     render(<MemoryRouter><AssessmentTypes /></MemoryRouter>);
     expect(screen.getByText('Loading assessment types...')).toBeInTheDocument();
+  });
+
+  // --- RBAC Tests ---
+
+  it('hides admin actions when user lacks manage permission', async () => {
+    mockRbac = {
+      canManageUsers: false,
+      canDeleteAssessment: false,
+      canCreateAssessment: false,
+      privilegeLevel: 'reader' as const,
+      isInitialized: true,
+    };
+    render(<MemoryRouter><AssessmentTypes /></MemoryRouter>);
+    await waitFor(() => {
+      expect(screen.getByText('COE Readiness')).toBeInTheDocument();
+    });
+    // New Assessment Type button should be hidden
+    expect(screen.queryByRole('button', { name: /New Assessment Type/i })).not.toBeInTheDocument();
+    // Actions column header should be hidden
+    expect(screen.queryByText('Actions')).not.toBeInTheDocument();
   });
 });

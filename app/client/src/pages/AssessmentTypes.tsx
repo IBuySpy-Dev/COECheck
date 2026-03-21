@@ -15,12 +15,14 @@ import UnpublishedIcon from '@mui/icons-material/Unpublished';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { assessmentTypeApi } from '@/api/types';
+import { useRbac } from '@/hooks/useRbac';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { tokens } from '@/theme/theme';
 import type { AssessmentType } from '@/types/assessment';
 
 export default function AssessmentTypes() {
   const navigate = useNavigate();
+  const { canManageUsers } = useRbac();
   const [types, setTypes] = useState<AssessmentType[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -151,13 +153,15 @@ export default function AssessmentTypes() {
             {types.length} assessment type(s) configured
           </Typography>
         </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => { setFormData({ title: '', description: '', id: '' }); setCreateDialog(true); }}
-        >
-          New Assessment Type
-        </Button>
+        {canManageUsers && (
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => { setFormData({ title: '', description: '', id: '' }); setCreateDialog(true); }}
+          >
+            New Assessment Type
+          </Button>
+        )}
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
@@ -171,7 +175,7 @@ export default function AssessmentTypes() {
               <TableCell><strong>Description</strong></TableCell>
               <TableCell><strong>Status</strong></TableCell>
               <TableCell><strong>Sections</strong></TableCell>
-              <TableCell align="right"><strong>Actions</strong></TableCell>
+              {canManageUsers && <TableCell align="right"><strong>Actions</strong></TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -179,9 +183,11 @@ export default function AssessmentTypes() {
               <TableRow>
                 <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
                   <Typography color="text.secondary">No assessment types found.</Typography>
-                  <Button startIcon={<AddIcon />} sx={{ mt: 1 }} onClick={() => { setFormData({ title: '', description: '', id: '' }); setCreateDialog(true); }}>
-                    Create your first assessment type
-                  </Button>
+                  {canManageUsers && (
+                    <Button startIcon={<AddIcon />} sx={{ mt: 1 }} onClick={() => { setFormData({ title: '', description: '', id: '' }); setCreateDialog(true); }}>
+                      Create your first assessment type
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
@@ -211,11 +217,13 @@ export default function AssessmentTypes() {
                     />
                   </TableCell>
                   <TableCell>{type.sections?.length || 0}</TableCell>
-                  <TableCell align="right">
-                    <IconButton onClick={(e) => setMenuAnchor({ el: e.currentTarget, type })}>
-                      <MoreVertIcon />
-                    </IconButton>
-                  </TableCell>
+                  {canManageUsers && (
+                    <TableCell align="right">
+                      <IconButton onClick={(e) => setMenuAnchor({ el: e.currentTarget, type })}>
+                        <MoreVertIcon />
+                      </IconButton>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             )}

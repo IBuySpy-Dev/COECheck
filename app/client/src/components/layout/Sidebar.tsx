@@ -28,11 +28,11 @@ const NAV_ITEMS = [
 export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { canManageUsers } = useRbac();
+  const { canManageUsers, canCreateAssessment } = useRbac();
 
-  const items = canManageUsers
-    ? [...NAV_ITEMS, { path: '/admin', label: 'Admin', icon: SettingsIcon }]
-    : NAV_ITEMS;
+  const items = NAV_ITEMS
+    .filter(item => item.path !== '/assessment/new' || canCreateAssessment)
+    .concat(canManageUsers ? [{ path: '/admin', label: 'Admin', icon: SettingsIcon }] : []);
 
   const width = collapsed ? tokens.layout.sidebarCollapsedWidth : tokens.layout.sidebarWidth;
 

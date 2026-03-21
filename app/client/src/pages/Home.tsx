@@ -47,7 +47,7 @@ const HIGHLIGHTS = [
 export default function Home() {
   const navigate = useNavigate();
   const { userInfo } = useAuthContext();
-  const { canManageUsers } = useRbac();
+  const { canManageUsers, canCreateAssessment } = useRbac();
 
   const greeting = () => {
     const hour = new Date().getHours();
@@ -76,16 +76,18 @@ export default function Home() {
           Evaluate your team's capabilities and get personalized recommendations.
         </Typography>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+          {canCreateAssessment && (
+            <Button
+              variant="contained"
+              size="large"
+              startIcon={<AddCircleOutlineIcon />}
+              onClick={() => navigate('/assessment/new')}
+            >
+              New Assessment
+            </Button>
+          )}
           <Button
-            variant="contained"
-            size="large"
-            startIcon={<AddCircleOutlineIcon />}
-            onClick={() => navigate('/assessment/new')}
-          >
-            New Assessment
-          </Button>
-          <Button
-            variant="outlined"
+            variant={canCreateAssessment ? 'outlined' : 'contained'}
             size="large"
             startIcon={<DashboardIcon />}
             onClick={() => navigate('/dashboard')}
@@ -97,7 +99,9 @@ export default function Home() {
 
       {/* Feature cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        {FEATURES.map(({ title, description, icon: Icon, path, color }) => (
+        {FEATURES
+          .filter(f => f.path !== '/assessment/new' || canCreateAssessment)
+          .map(({ title, description, icon: Icon, path, color }) => (
           <Grid size={{ xs: 12, sm: 6, md: 4 }} key={title}>
             <Card elevation={0} sx={{ height: '100%', border: `1px solid ${tokens.colors.outlineVariant}` }}>
               <CardActionArea onClick={() => navigate(path)} sx={{ height: '100%' }}>

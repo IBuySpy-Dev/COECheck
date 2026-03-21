@@ -23,7 +23,7 @@ const STATUS_COLORS: Record<string, 'warning' | 'info' | 'success' | 'default'> 
 export default function Dashboard() {
   const navigate = useNavigate();
   const { assessments, loading, error, refresh } = useMyAssessments();
-  const { canCreateAssessment } = useRbac();
+  const { canCreateAssessment, canEditAssessment } = useRbac();
   const [tab, setTab] = useState(0);
 
   if (loading) return <LoadingSpinner message="Loading your assessments..." />;
@@ -98,6 +98,7 @@ export default function Dashboard() {
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={assessment.id}>
               <AssessmentCard
                 assessment={assessment}
+                canEdit={canEditAssessment}
                 onView={() => navigate(`/assessment/review/${assessment.id}`)}
               />
             </Grid>
@@ -108,8 +109,9 @@ export default function Dashboard() {
   );
 }
 
-function AssessmentCard({ assessment, onView }: {
+function AssessmentCard({ assessment, canEdit, onView }: {
   assessment: Assessment;
+  canEdit: boolean;
   onView: () => void;
 }) {
   return (
@@ -137,7 +139,7 @@ function AssessmentCard({ assessment, onView }: {
           <Button size="small" variant="outlined" startIcon={<VisibilityIcon />} onClick={onView}>
             View
           </Button>
-          {assessment.status !== 'completed' && assessment.status !== 'submitted' && (
+          {canEdit && assessment.status !== 'completed' && assessment.status !== 'submitted' && (
             <Button size="small" variant="contained" startIcon={<EditIcon />} onClick={onView}>
               Continue
             </Button>
