@@ -9,6 +9,17 @@ Create distinctive, production-grade frontend interfaces with high design qualit
 
 **Usage**: Reference `.agents/skills/frontend-design/SKILL.md` when doing any frontend UI work. Consult the reference guides in `.agents/skills/frontend-design/reference/` for typography, color, spatial design, motion, interaction, responsive design, and UX writing guidance.
 
+**Commands**: 20 design commands available in `.agents/skills/frontend-design/commands/`. When a user types a single command name (e.g., `critique`, `polish`, `extract`), load the corresponding command file and execute its workflow.
+
+| Category | Commands |
+|----------|----------|
+| Diagnostic | `audit`, `critique` |
+| Quality | `normalize`, `polish`, `optimize`, `harden` |
+| Intensity | `quieter`, `bolder` |
+| Adaptation | `clarify`, `distill`, `adapt` |
+| Enhancement | `animate`, `colorize`, `delight`, `onboard`, `typeset`, `arrange`, `overdrive` |
+| System | `teach-impeccable`, `extract` |
+
 ## Design Context
 
 - **Target audience**: Enterprise IT teams, practice leads, and engineering managers assessing organizational maturity
