@@ -5389,5 +5389,65 @@
       "business development": 2.5
     },
     "id": "61309e01-b7b9-44b2-840c-19c5bd0cf504"
+  },
+  {
+    "title": "Infrastructure SE Skills Assessment — 3/20/2026",
+    "category": "infraeskills",
+    "assessmentType": "infraeskills",
+    "status": "completed",
+    "author": {
+      "userName": "contributor.user@example.com",
+      "name": "Contributor User",
+      "upn": "contributor.user@example.com"
+    },
+    "authorEmail": "contributor.user@example.com",
+    "sections": {
+      "team_leadership_talent_development": {
+        "title": "Team Leadership Talent Development",
+        "scores": {
+          "team_leadership_talent_development": 300
+        }
+      },
+      "azure_infrastructure_hybrid_cloud": {
+        "title": "Azure Infrastructure Hybrid Cloud",
+        "scores": {
+          "azure_infrastructure_hybrid_cloud": 300
+        }
+      },
+      "azure_consumed_revenue": {
+        "title": "Azure Consumed Revenue",
+        "scores": {
+          "azure_consumed_revenue": 200
+        }
+      },
+      "azure_marketplace_partner_solutions": {
+        "title": "Azure Marketplace Partner Solutions",
+        "scores": {
+          "azure_marketplace_partner_solutions": 100
+        }
+      },
+      "infrastructure_automation_ai_ops": {
+        "title": "Infrastructure Automation Ai Ops",
+        "scores": {
+          "infrastructure_automation_ai_ops": 300
+        }
+      },
+      "sales_skills": {
+        "title": "Sales Skills",
+        "scores": {
+          "sales_skills": 400
+        }
+      },
+      "business_acumen": {
+        "title": "Business Acumen",
+        "scores": {
+          "business_acumen": 200
+        }
+      }
+    },
+    "created": "2026-03-21T01:46:33.979Z",
+    "lastUpdated": "2026-03-21T01:46:33.649Z",
+    "deleted": false,
+    "id": "857dcdf0-8058-4a17-85c8-e99a14924ea6"
   }
 ]

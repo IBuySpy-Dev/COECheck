@@ -1916,12 +1916,11 @@ ol {
   min-height: calc(100vh - 80px); // Subtract top nav height
   
   .container-fluid {
-    padding: 20px;
+    padding: 12px;
     max-width: 100%;
     
-    // Ensure proper spacing on all screen sizes
     @media (max-width: 768px) {
-      padding: 15px;
+      padding: 10px;
     }
   }
 }

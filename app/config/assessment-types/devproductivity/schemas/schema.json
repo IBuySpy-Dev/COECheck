@@ -1,0 +1,578 @@
+{
+  "version": 1,
+  "scoring": {
+    "scale": {
+      "min": 100,
+      "max": 400,
+      "divideBy": 1
+    },
+    "labels": {
+      "100": "Ad Hoc (L100)",
+      "200": "Establishing (L200)",
+      "300": "Optimizing (L300)",
+      "400": "Leading (L400)"
+    }
+  },
+  "values": {
+    "deployment_frequency": {
+      "name": "Deployment Frequency",
+      "description": "How often the team deploys to production — a core DORA metric that reflects delivery cadence and release confidence.",
+      "level_100": {
+        "value": 100,
+        "description": "Deployments happen monthly or less. Releases are large, manual, and high-risk. No regular release cadence.",
+        "suggestedActions": [
+          "Establish a minimum release cadence target (e.g., bi-weekly)",
+          "Identify and remove manual gates blocking more frequent releases",
+          "Implement trunk-based development or short-lived feature branches"
+        ],
+        "resources": [
+          "https://dora.dev/guides/dora-metrics-four-keys/",
+          "https://learn.microsoft.com/en-us/devops/develop/how-microsoft-develops-devops"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Deployments happen weekly. Some automation exists but releases still require manual coordination. Feature flags are occasionally used.",
+        "suggestedActions": [
+          "Automate release pipelines end-to-end with GitHub Actions",
+          "Adopt feature flags to decouple deployment from release",
+          "Track releases per month and set team improvement targets"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/use-cases-and-examples/deploying/deploying-with-github-actions",
+          "https://learn.microsoft.com/en-us/devops/operate/achieving-no-downtime-versioned-service-updates"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Deployments happen multiple times per week. Fully automated CI/CD. Feature flags used consistently. Canary or blue-green deployments in place.",
+        "suggestedActions": [
+          "Implement progressive delivery (canary, ring-based rollout)",
+          "Add automated rollback triggers based on health signals",
+          "Measure deployment lead time alongside frequency"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/devops/operate/safe-deployment-practices",
+          "https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "On-demand deployment multiple times per day. Zero-downtime releases are the norm. Deployment is a non-event. Continuous delivery is fully realized.",
+        "suggestedActions": [
+          "Share deployment practices as internal reference architecture",
+          "Mentor other teams on continuous delivery adoption",
+          "Contribute to industry knowledge on deployment excellence"
+        ],
+        "resources": [
+          "https://dora.dev/research/",
+          "https://learn.microsoft.com/en-us/devops/deliver/what-is-continuous-delivery"
+        ]
+      }
+    },
+    "lead_time_for_changes": {
+      "name": "Lead Time for Changes",
+      "description": "Time from code commit to production — a DORA metric measuring how quickly value reaches users.",
+      "level_100": {
+        "value": 100,
+        "description": "Lead time is weeks to months. Long review queues, manual testing, and approval chains delay delivery. No visibility into where time is spent.",
+        "suggestedActions": [
+          "Map the value stream from commit to production to identify bottlenecks",
+          "Set PR review SLAs (e.g., first review within 4 hours)",
+          "Automate basic CI checks to reduce manual testing gates"
+        ],
+        "resources": [
+          "https://dora.dev/guides/dora-metrics-four-keys/",
+          "https://learn.microsoft.com/en-us/devops/plan/what-is-value-stream-mapping"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Lead time is days to a week. CI runs automatically. PR reviews happen within a day. Some manual testing or staging gates remain.",
+        "suggestedActions": [
+          "Measure and visualize PR review turnaround time monthly",
+          "Reduce staging environment wait times with parallel environments",
+          "Add integration tests to CI to eliminate manual QA gates"
+        ],
+        "resources": [
+          "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews",
+          "https://learn.microsoft.com/en-us/devops/develop/shift-left-make-testing-fast-reliable"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Lead time is hours to a day. Automated testing provides high confidence. Reviews are fast with clear ownership. Deployment is automated.",
+        "suggestedActions": [
+          "Implement CODEOWNERS for automatic reviewer assignment",
+          "Track and optimize CI pipeline duration",
+          "Use PR size limits to encourage small, reviewable changes"
+        ],
+        "resources": [
+          "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+          "https://github.blog/engineering/engineering-principles/how-to-improve-developer-productivity-with-smaller-pull-requests/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Lead time is under one hour. Commit-to-production is fully automated. Merge queues and auto-merge handle coordination. The team operates in true continuous integration.",
+        "suggestedActions": [
+          "Share lead time optimization techniques across the organization",
+          "Publish internal blog posts on pipeline efficiency",
+          "Contribute to open-source CI/CD tooling improvements"
+        ],
+        "resources": [
+          "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue",
+          "https://dora.dev/research/"
+        ]
+      }
+    },
+    "change_failure_rate": {
+      "name": "Change Failure Rate",
+      "description": "Percentage of deployments that cause failures requiring rollback or hotfix — a DORA metric indicating release quality.",
+      "level_100": {
+        "value": 100,
+        "description": "Failure rate >30%. Deployments frequently cause incidents. Rollbacks are manual and stressful. No post-incident process.",
+        "suggestedActions": [
+          "Track rollback deployments and classify root causes",
+          "Implement pre-deployment smoke tests",
+          "Establish a blameless post-incident review process"
+        ],
+        "resources": [
+          "https://dora.dev/guides/dora-metrics-four-keys/",
+          "https://learn.microsoft.com/en-us/devops/operate/achieving-no-downtime-versioned-service-updates"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Failure rate 15-30%. Some automated testing catches issues. Rollback process is documented. Post-incident reviews happen sporadically.",
+        "suggestedActions": [
+          "Increase CI test coverage for critical paths",
+          "Implement automated rollback capabilities",
+          "Make post-incident reviews a standard practice"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/devops/develop/shift-left-make-testing-fast-reliable",
+          "https://learn.microsoft.com/en-us/devops/operate/safe-deployment-practices"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Failure rate 5-15%. Comprehensive test suites catch most issues. Automated rollback on health signal degradation. Consistent post-incident process with action items.",
+        "suggestedActions": [
+          "Add canary analysis with automatic rollback triggers",
+          "Track mean time to recovery (MTTR) alongside failure rate",
+          "Implement chaos engineering practices to improve resilience"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview",
+          "https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Failure rate <5%. Near-zero rollbacks. Failures are caught in staging or canary. Self-healing systems auto-remediate. Culture of continuous quality improvement.",
+        "suggestedActions": [
+          "Mentor other teams on quality engineering practices",
+          "Contribute to organizational quality playbooks",
+          "Explore formal verification and advanced testing techniques"
+        ],
+        "resources": [
+          "https://dora.dev/research/",
+          "https://learn.microsoft.com/en-us/devops/deliver/what-is-continuous-delivery"
+        ]
+      }
+    },
+    "mttr": {
+      "name": "Mean Time to Recovery (MTTR)",
+      "description": "How quickly the team restores service after a failure — a DORA metric measuring operational resilience.",
+      "level_100": {
+        "value": 100,
+        "description": "Recovery takes days. Incident response is reactive and ad-hoc. No runbooks or on-call rotation. Root cause analysis rarely happens.",
+        "suggestedActions": [
+          "Establish on-call rotation and incident response procedures",
+          "Create runbooks for common failure scenarios",
+          "Set up basic monitoring and alerting"
+        ],
+        "resources": [
+          "https://dora.dev/guides/dora-metrics-four-keys/",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/overview"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Recovery takes hours. Basic monitoring exists. On-call rotation established. Some runbooks available but not comprehensive.",
+        "suggestedActions": [
+          "Implement automated health checks and alerts",
+          "Build rollback automation into the deployment pipeline",
+          "Track MTTR as a team metric and set improvement goals"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview",
+          "https://learn.microsoft.com/en-us/devops/operate/what-is-monitoring"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Recovery takes minutes to under an hour. Automated detection and alerting. Playbook-driven response. Automated rollback available for most services.",
+        "suggestedActions": [
+          "Implement auto-remediation for common failure patterns",
+          "Add distributed tracing for faster root cause identification",
+          "Practice game-day exercises to validate recovery procedures"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/app/distributed-tracing-telemetry-correlation",
+          "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Recovery is automated — self-healing systems detect and remediate most issues without human intervention. Sub-minute recovery for critical services. Proactive problem detection.",
+        "suggestedActions": [
+          "Share self-healing architecture patterns across the organization",
+          "Build AI-powered anomaly detection and auto-remediation",
+          "Contribute to industry resilience engineering practices"
+        ],
+        "resources": [
+          "https://dora.dev/research/",
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/resiliency/overview"
+        ]
+      }
+    },
+    "ai_adoption_impact": {
+      "name": "AI-Assisted Development Adoption",
+      "description": "Adoption and effectiveness of AI coding tools (GitHub Copilot) — measures SPACE satisfaction and DX Core 4 developer experience.",
+      "level_100": {
+        "value": 100,
+        "description": "AI tools not adopted or <25% of team using them. No measurement of impact. Developers unaware of capabilities or skeptical of value.",
+        "suggestedActions": [
+          "Run a GitHub Copilot pilot with a willing team",
+          "Track % of developers with active Copilot licenses",
+          "Conduct an initial developer survey on tooling satisfaction"
+        ],
+        "resources": [
+          "https://docs.github.com/en/copilot/about-github-copilot",
+          "https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "25-50% adoption. Developers using Copilot for code completion. Some tracking of suggestion acceptance rates. Initial positive feedback but inconsistent usage.",
+        "suggestedActions": [
+          "Track % of code suggestions accepted at the team level",
+          "Measure # of PRs involving AI tools (review, summarization)",
+          "Survey developers quarterly on Copilot satisfaction and use cases"
+        ],
+        "resources": [
+          "https://docs.github.com/en/copilot/managing-copilot/managing-github-copilot-in-your-organization/reviewing-usage-data-for-github-copilot-in-your-organization",
+          "https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "50-80% adoption. AI tools integrated into daily workflow — code completion, PR reviews, test generation, documentation. Measurable productivity gains. Regular developer satisfaction surveys.",
+        "suggestedActions": [
+          "Use Copilot for test generation to increase coverage",
+          "Leverage Copilot Chat for code review and architecture questions",
+          "Build custom Copilot extensions for team-specific patterns"
+        ],
+        "resources": [
+          "https://docs.github.com/en/copilot/using-github-copilot/using-extensions-to-integrate-external-tools-with-copilot-chat",
+          "https://docs.github.com/en/copilot/using-github-copilot/code-review/using-copilot-code-review"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": ">80% adoption. AI is embedded in every phase — coding, testing, review, deployment, monitoring. Custom agents for domain-specific tasks. Quantified ROI (time saved, quality improved, tooling costs offset).",
+        "suggestedActions": [
+          "Build AI agents for operational monitoring and incident triage",
+          "Quantify business value: tooling cost offsets, contractor savings",
+          "Share success stories and ROI data with leadership"
+        ],
+        "resources": [
+          "https://docs.github.com/en/copilot/building-copilot-extensions/about-building-copilot-extensions",
+          "https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/"
+        ]
+      }
+    },
+    "ci_quality": {
+      "name": "CI Pipeline Quality & Test Coverage",
+      "description": "First-pass CI success rate and test coverage trends — measures build reliability and shift-left testing maturity.",
+      "level_100": {
+        "value": 100,
+        "description": "CI pass rate <60% on first attempt. Flaky tests common. Test coverage <30% or unmeasured. CI feedback is slow (>30 min).",
+        "suggestedActions": [
+          "Identify and quarantine flaky tests",
+          "Establish test coverage baselines and track over time",
+          "Optimize CI pipeline to run under 15 minutes"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/writing-workflows",
+          "https://learn.microsoft.com/en-us/devops/develop/shift-left-make-testing-fast-reliable"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "CI pass rate 60-80%. Test coverage 30-60%. Most PRs have automated checks. CI runs in 15-30 minutes. Some coverage reporting in PRs.",
+        "suggestedActions": [
+          "Add coverage gates to PRs (fail if coverage drops)",
+          "Implement test impact analysis to run relevant tests faster",
+          "Track CI pass rate trends by team and set improvement targets"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/reviewing-deployments",
+          "https://learn.microsoft.com/en-us/devops/develop/shift-left-make-testing-fast-reliable"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "CI pass rate 80-95%. Test coverage >60%. Fast CI (<10 min for unit tests). Integration and E2E tests run in parallel. Coverage trends visible in dashboards.",
+        "suggestedActions": [
+          "Use Copilot to generate tests and increase coverage",
+          "Implement mutation testing for critical paths",
+          "Add performance and load tests to the CI pipeline"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/running-variations-of-jobs-in-a-workflow",
+          "https://docs.github.com/en/copilot/using-github-copilot/using-github-copilot-for-testing"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "CI pass rate >95%. Test coverage >80%. Sub-5-minute feedback loops. AI-assisted test generation. Zero tolerance for flaky tests. Coverage and quality trends drive engineering decisions.",
+        "suggestedActions": [
+          "Automate test maintenance with AI-generated test updates",
+          "Share CI excellence practices as org-wide standards",
+          "Contribute to open-source testing frameworks"
+        ],
+        "resources": [
+          "https://docs.github.com/en/copilot/using-github-copilot/using-github-copilot-for-testing",
+          "https://dora.dev/research/"
+        ]
+      }
+    },
+    "pr_review_effectiveness": {
+      "name": "PR Review Turnaround & Effectiveness",
+      "description": "Speed and quality of code review — measures collaboration flow (SPACE) and cognitive load reduction (DX Core 4).",
+      "level_100": {
+        "value": 100,
+        "description": "Average PR review takes >48 hours. No CODEOWNERS. Large PRs (500+ lines) are common. Review feedback is inconsistent.",
+        "suggestedActions": [
+          "Set a team SLA for first PR review (e.g., <4 hours)",
+          "Implement CODEOWNERS for automatic reviewer assignment",
+          "Encourage small PRs (<200 lines) with team guidelines"
+        ],
+        "resources": [
+          "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+          "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Average PR review takes 24-48 hours. CODEOWNERS configured. Most PRs are <400 lines. AI-assisted code review used occasionally.",
+        "suggestedActions": [
+          "Use GitHub Copilot code review for initial automated feedback",
+          "Track PR review turnaround time monthly and share with team",
+          "Implement PR templates to improve review consistency"
+        ],
+        "resources": [
+          "https://docs.github.com/en/copilot/using-github-copilot/code-review/using-copilot-code-review",
+          "https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Average PR review takes 4-24 hours. AI code review runs on every PR. Small PRs (<200 lines) are the norm. Review quality is high with actionable feedback.",
+        "suggestedActions": [
+          "Enable Copilot auto-review on all repositories",
+          "Implement merge queues to reduce merge conflicts",
+          "Measure review quality (not just speed) through periodic surveys"
+        ],
+        "resources": [
+          "https://docs.github.com/en/copilot/using-github-copilot/code-review/using-copilot-code-review",
+          "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Average PR review takes <4 hours. AI handles routine review; humans focus on architecture and business logic. Near-zero review bottlenecks. Review is a learning opportunity, not a gate.",
+        "suggestedActions": [
+          "Share review culture and tooling practices across the org",
+          "Build custom review rules for domain-specific patterns",
+          "Mentor teams on effective code review practices"
+        ],
+        "resources": [
+          "https://docs.github.com/en/copilot/using-github-copilot/code-review/configuring-coding-guidelines",
+          "https://github.blog/engineering/engineering-principles/how-to-improve-developer-productivity-with-smaller-pull-requests/"
+        ]
+      }
+    },
+    "developer_experience": {
+      "name": "Developer Experience & Satisfaction",
+      "description": "Developer satisfaction, flow state, and cognitive load — DX Core 4 and SPACE framework dimensions.",
+      "level_100": {
+        "value": 100,
+        "description": "No developer satisfaction measurement. High friction in dev environment setup. Frequent context switching. Developers report frustration with tooling.",
+        "suggestedActions": [
+          "Run a baseline developer experience survey (DX Core 4 questions)",
+          "Identify top 3 developer friction points and address them",
+          "Standardize dev environment setup with codespaces or dev containers"
+        ],
+        "resources": [
+          "https://getdx.com/research/measuring-developer-productivity-with-the-dx-core-4/",
+          "https://docs.github.com/en/codespaces/overview"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Quarterly developer surveys conducted. Dev containers or codespaces available. Some friction points addressed. Developer onboarding takes >1 week.",
+        "suggestedActions": [
+          "Reduce developer onboarding time to <3 days",
+          "Implement dev containers for consistent environments",
+          "Measure and reduce time spent on non-coding tasks (meetings, admin)"
+        ],
+        "resources": [
+          "https://docs.github.com/en/codespaces/setting-up-your-project-for-codespaces/adding-a-dev-container-configuration",
+          "https://queue.acm.org/detail.cfm?id=3595878"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Strong developer satisfaction scores. One-click dev environment setup. Low cognitive load — clear documentation, good abstractions. Developers spend >70% time on coding.",
+        "suggestedActions": [
+          "Track developer flow state metrics (uninterrupted coding time)",
+          "Implement internal developer portal for service discovery",
+          "Reduce toil through automation of repetitive tasks"
+        ],
+        "resources": [
+          "https://queue.acm.org/detail.cfm?id=3595878",
+          "https://learn.microsoft.com/en-us/devops/develop/how-microsoft-develops-devops"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Developer experience is a strategic priority. High satisfaction and retention. Developers have deep flow state. Internal developer platform is mature. Culture of continuous improvement.",
+        "suggestedActions": [
+          "Share developer experience practices at conferences",
+          "Build an internal DX team to continuously improve the platform",
+          "Contribute to industry research on developer productivity"
+        ],
+        "resources": [
+          "https://getdx.com/research/measuring-developer-productivity-with-the-dx-core-4/",
+          "https://queue.acm.org/detail.cfm?id=3595878"
+        ]
+      }
+    },
+    "feature_velocity": {
+      "name": "Feature Velocity & Business Value Delivery",
+      "description": "Speed of delivering business value — measures output dimension of SPACE and business impact alignment.",
+      "level_100": {
+        "value": 100,
+        "description": "No tracking of feature delivery velocity. Unclear connection between engineering work and business outcomes. No release tracking for strategic projects.",
+        "suggestedActions": [
+          "Define and track feature velocity (features shipped per sprint)",
+          "Tag releases to strategic/revenue-generating projects",
+          "Create a short business impact survey for completed features"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/devops/plan/what-is-agile-development",
+          "https://dora.dev/guides/dora-metrics-four-keys/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Feature velocity tracked per team. Some releases tagged to strategic projects. Quarterly business impact reviews happen. Basic delivery-date tracking.",
+        "suggestedActions": [
+          "Track code releases to top-tier/strategic production projects",
+          "Measure delivery dates met vs. planned (schedule variance)",
+          "Implement business impact surveys: time saved, costs offset, strategic alignment"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/devops/plan/what-is-agile-development",
+          "https://learn.microsoft.com/en-us/devops/deliver/what-is-continuous-delivery"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Clear traceability from features to business outcomes. Regular tracking of revenue impact and cost savings. Delivery dates consistently met. ROI measured for key initiatives.",
+        "suggestedActions": [
+          "Track code releases to new revenue-generating products",
+          "Quantify ROI: consulting costs avoided, tooling costs offset",
+          "Implement value stream mapping for strategic projects"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/devops/plan/what-is-value-stream-mapping",
+          "https://dora.dev/research/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Engineering is a strategic business driver. Real-time dashboards show feature impact. Continuous value stream optimization. Engineering productivity directly tied to business growth.",
+        "suggestedActions": [
+          "Share ROI measurement framework across the organization",
+          "Present engineering productivity business cases to leadership",
+          "Build automated business impact tracking into the delivery pipeline"
+        ],
+        "resources": [
+          "https://dora.dev/research/",
+          "https://learn.microsoft.com/en-us/devops/deliver/what-is-continuous-delivery"
+        ]
+      }
+    },
+    "platform_consolidation": {
+      "name": "Platform Consolidation & Tooling ROI",
+      "description": "Efficiency of the development platform — license optimization, tool consolidation, and cost management.",
+      "level_100": {
+        "value": 100,
+        "description": "Multiple overlapping tools with unused licenses. No tracking of tooling costs or utilization. Developers use different tools for the same tasks. No license reclamation process.",
+        "suggestedActions": [
+          "Inventory all development tools and their license costs",
+          "Identify overlapping tools that can be consolidated to GitHub",
+          "Track active vs. inactive licenses and reclaim unused ones"
+        ],
+        "resources": [
+          "https://docs.github.com/en/organizations/managing-membership-in-your-organization",
+          "https://docs.github.com/en/billing/managing-the-plan-for-your-github-account/about-billing-for-plans"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Tool inventory exists. Some consolidation to GitHub for source control and CI/CD. License utilization tracked quarterly. Variance-to-cost analysis started.",
+        "suggestedActions": [
+          "Migrate remaining CI/CD workloads to GitHub Actions",
+          "Track number of licenses retracted/consolidated per quarter",
+          "Measure variance to projected tooling costs"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/administering-github-actions/usage-limits-billing-and-administration",
+          "https://docs.github.com/en/billing/managing-the-plan-for-your-github-account/about-billing-for-plans"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "GitHub is the primary development platform. Most redundant tools eliminated. Regular license optimization reviews. Clear cost savings demonstrated.",
+        "suggestedActions": [
+          "Implement GitHub Advanced Security to replace standalone SAST tools",
+          "Use GitHub Projects to replace separate project management tools",
+          "Build a tooling ROI dashboard for leadership visibility"
+        ],
+        "resources": [
+          "https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security",
+          "https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Fully consolidated platform with demonstrated ROI. Continuous license optimization. Tooling costs are transparent and optimized. Platform team drives ongoing efficiency.",
+        "suggestedActions": [
+          "Share platform consolidation case study with industry peers",
+          "Automate license reclamation based on usage analytics",
+          "Drive platform strategy as a competitive advantage"
+        ],
+        "resources": [
+          "https://github.com/enterprise",
+          "https://dora.dev/research/"
+        ]
+      }
+    }
+  }
+}

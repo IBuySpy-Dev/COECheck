@@ -120,7 +120,7 @@
   },
   {
     "id": "infraeskills",
-    "title": "Infrastructure SE Skills Assessment", 
+    "title": "Infrastructure SE Skills Assessment",
     "description": "Assessment of Infrastructure Solutions Engineer skills in cloud architecture, security, and enterprise solutions",
     "schema": "infraeskills/schemas/schema.json",
     "isDefault": false,
@@ -198,13 +198,13 @@
         "description": "Linux and Windows compute services, virtual machines, and containerization"
       },
       {
-        "key": "infrastructure_monitoring", 
+        "key": "infrastructure_monitoring",
         "title": "Infrastructure & Monitoring",
         "description": "Infrastructure services, monitoring, observability, and operational excellence"
       },
       {
         "key": "specialized_workloads",
-        "title": "Specialized Workloads", 
+        "title": "Specialized Workloads",
         "description": "SAP on Azure, Azure Virtual Desktop, and specialized enterprise workloads"
       },
       {
@@ -218,7 +218,7 @@
         "description": "App development, developer platform, and application modernization"
       },
       {
-        "key": "security_compliance", 
+        "key": "security_compliance",
         "title": "Security & Compliance",
         "description": "Network security, Security Copilot, Defender for Cloud, and Azure Sentinel"
       }
