@@ -70,23 +70,43 @@
       "questions": [
         {
           "question": "How long does the assessment take?",
-          "answer": "The assessment typically takes 15-20 minutes to complete. You can save your progress and return later if needed."
+          "answer": "Most assessments take 15-30 minutes depending on the type. Levels-based assessments are faster since you pick one level per section. Options-based assessments have multiple items per category and may take longer."
         },
         {
           "question": "Can I retake the assessment?",
-          "answer": "Yes, you can retake the assessment after 30 days to track your progress and skill development."
+          "answer": "Yes. You can start a new assessment at any time from the New Assessment page. Previous assessments are preserved in your history so you can track progress over time."
         },
         {
           "question": "Who can see my results?",
-          "answer": "Your individual results are confidential and will only be shared with you and authorized personnel. Aggregate data may be used for organizational skill analysis."
+          "answer": "Your individual results are visible to you and to users with the Admin role. Contributors can only see their own assessments. Aggregate data may be used for organizational skill analysis."
         },
         {
           "question": "What if I don't know the answer to a question?",
-          "answer": "Answer honestly based on your current knowledge. If you're unsure, select the option that best reflects your current skill level."
+          "answer": "Answer honestly based on your current skill level. The assessment identifies growth opportunities, not perfection. Choose the option that best describes where you are today."
         },
         {
           "question": "How are the recommendations generated?",
-          "answer": "Recommendations are generated based on your responses and current proficiency levels, matched against industry best practices and learning paths."
+          "answer": "Recommendations are based on your responses and current proficiency levels. The system identifies skill gaps and surfaces suggested actions and curated learning resources tailored to your areas for improvement."
+        },
+        {
+          "question": "What are the different assessment types?",
+          "answer": "COECheck includes multiple assessment types covering different skill areas: COE Readiness, GitHub Skills, SE Skills for Apps/Data/Infrastructure specializations, SE Manager capabilities, and FY26 Azure SE Skills."
+        },
+        {
+          "question": "What do the proficiency levels mean?",
+          "answer": "Level 100 (Foundational) means basic awareness. Level 200 (Developing) means working knowledge with guidance. Level 300 (Proficient) means independent operation. Level 400 (Expert) means thought leadership and coaching ability."
+        },
+        {
+          "question": "Is my progress saved automatically?",
+          "answer": "Assessment responses are submitted when you complete the assessment. The app does not currently save partial progress mid-assessment, so plan to complete each assessment in one sitting."
+        },
+        {
+          "question": "Can administrators create custom assessment types?",
+          "answer": "Yes. Admins can manage assessment types from the Admin panel including publishing, unpublishing, and setting defaults. Custom schemas can use levels-based or options-based formats."
+        },
+        {
+          "question": "What browsers are supported?",
+          "answer": "COECheck works best in modern browsers: Microsoft Edge, Google Chrome, Firefox, and Safari. The interface is fully responsive across desktop, tablet, and mobile devices."
         }
       ]
     },
