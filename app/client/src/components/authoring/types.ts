@@ -38,8 +38,24 @@ export interface AuthoringAssessment {
   status: 'draft' | 'published';
   sections: AuthoringSection[];
   version: number;
+  publishedVersion: number;
+  versionHistory: VersionHistoryEntry[];
   created: string;
   lastModified: string;
+}
+
+export interface VersionHistoryEntry {
+  version: number;
+  publishedAt: string;
+  publishedBy: string;
+  changeNotes: string;
+  snapshot?: {
+    title: string;
+    description: string;
+    icon: string;
+    sections: AuthoringSection[];
+    schema: unknown;
+  };
 }
 
 export interface ValidationWarning {
@@ -98,6 +114,8 @@ export function createAssessment(): AuthoringAssessment {
     status: 'draft',
     sections: [],
     version: 1,
+    publishedVersion: 0,
+    versionHistory: [],
     created: new Date().toISOString(),
     lastModified: new Date().toISOString(),
   };

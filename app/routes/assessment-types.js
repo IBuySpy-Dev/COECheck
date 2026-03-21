@@ -600,4 +600,68 @@ router.get('/:typeKey/analytics', authenticate, requireAdmin, async (req, res) =
     }
 });
 
+// GET /api/assessment-types/:id/schema — Get schema for a specific version
+router.get('/:id/schema', authenticate, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const requestedVersion = req.query.version ? parseInt(req.query.version, 10) : null;
+
+        if (process.env.NODE_ENV === 'development') {
+            const types = readAssessmentTypesFromFile();
+            const type = types.find(t => t.id === id);
+            if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+            // If no version requested or matches current, return current schema
+            if (!requestedVersion || requestedVersion === (type.version || 1)) {
+                return res.json({
+                    id: type.id,
+                    version: type.version || 1,
+                    schema: type.schema || null,
+                    sections: type.sections || [],
+                });
+            }
+
+            // Look up in version history
+            const entry = (type.versionHistory || []).find(v => v.version === requestedVersion);
+            if (!entry || !entry.snapshot) {
+                return res.status(404).json({ error: `Version ${requestedVersion} not found` });
+            }
+            return res.json({
+                id: type.id,
+                version: entry.version,
+                schema: entry.snapshot.schema || null,
+                sections: entry.snapshot.sections || [],
+            });
+        }
+
+        // Production: Cosmos DB
+        await cosmosManager.getClient();
+        const type = await cosmosManager.readDocument(ASSESSMENT_TYPES_COLLECTION, id, id);
+        if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+        if (!requestedVersion || requestedVersion === (type.version || 1)) {
+            return res.json({
+                id: type.id,
+                version: type.version || 1,
+                schema: type.schema || null,
+                sections: type.sections || [],
+            });
+        }
+
+        const entry = (type.versionHistory || []).find(v => v.version === requestedVersion);
+        if (!entry || !entry.snapshot) {
+            return res.status(404).json({ error: `Version ${requestedVersion} not found` });
+        }
+        return res.json({
+            id: type.id,
+            version: entry.version,
+            schema: entry.snapshot.schema || null,
+            sections: entry.snapshot.sections || [],
+        });
+    } catch (error) {
+        console.error('Error fetching schema version:', error);
+        res.status(500).json({ error: 'Failed to fetch schema version' });
+    }
+});
+
 module.exports = router;

@@ -34,11 +34,20 @@ export const assessmentTypeAuthoringApi = {
   delete: (id: string) =>
     apiClient.delete(`/admin/assessment-types/${id}`).then(r => r.data),
 
-  publish: (id: string) =>
-    apiClient.post(`/admin/assessment-types/${id}/publish`).then(r => r.data),
+  publish: (id: string, changeNotes?: string) =>
+    apiClient.post(`/admin/assessment-types/${id}/publish`, { changeNotes }).then(r => r.data),
 
   getDraft: (id: string) =>
     apiClient.get(`/admin/assessment-types/${id}/draft`).then(r => r.data),
+
+  getVersionHistory: (id: string) =>
+    apiClient.get(`/admin/assessment-types/${id}/versions`).then(r => r.data),
+
+  getVersion: (id: string, version: number) =>
+    apiClient.get(`/admin/assessment-types/${id}/versions/${version}`).then(r => r.data),
+
+  rollback: (id: string, version: number) =>
+    apiClient.post(`/admin/assessment-types/${id}/rollback/${version}`).then(r => r.data),
 
   addSection: (id: string, data: Record<string, unknown>) =>
     apiClient.post(`/admin/assessment-types/${id}/sections`, data).then(r => r.data),

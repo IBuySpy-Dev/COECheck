@@ -77,6 +77,23 @@ function makeDefaultQuestion(name) {
   };
 }
 
+/** Creates a version snapshot from the current state of an assessment type */
+function createVersionSnapshot(type, changeNotes, publishedBy) {
+  return {
+    version: type.version || 1,
+    publishedAt: new Date().toISOString(),
+    publishedBy: publishedBy || 'unknown',
+    changeNotes: changeNotes || '',
+    snapshot: {
+      title: type.title,
+      description: type.description,
+      icon: type.icon || '',
+      sections: JSON.parse(JSON.stringify(type.sections || [])),
+      schema: JSON.parse(JSON.stringify(type.schema || makeDefaultSchema())),
+    },
+  };
+}
+
 // ── Cosmos helpers (production) ────────────────────────────────────────────
 
 let cosmosManager = null;
@@ -108,6 +125,9 @@ router.post('/', async (req, res) => {
       isDefault: false,
       isActive: false,
       status: 'draft',
+      version: 1,
+      publishedVersion: 0,
+      versionHistory: [],
       created: now,
       lastModified: now,
       creator: req.user?.displayName || 'dev-user',
@@ -148,12 +168,16 @@ router.put('/:id', async (req, res) => {
       const idx = types.findIndex(t => t.id === id);
       if (idx === -1) return res.status(404).json({ error: 'Assessment type not found' });
 
-      // Merge updates (don't overwrite id)
       const existing = types[idx];
+      const currentVersion = existing.version || 1;
       types[idx] = {
         ...existing,
         ...updates,
         id: existing.id,
+        version: currentVersion + 1,
+        publishedVersion: existing.publishedVersion || 0,
+        versionHistory: existing.versionHistory || [],
+        status: 'draft',
         lastModified: new Date().toISOString(),
       };
       writeTypesToFile(types);
@@ -165,10 +189,15 @@ router.put('/:id', async (req, res) => {
     const existing = await mgr.readDocument(COLLECTION, id, id);
     if (!existing) return res.status(404).json({ error: 'Assessment type not found' });
 
+    const currentVersion = existing.version || 1;
     const updated = {
       ...existing,
       ...updates,
       id: existing.id,
+      version: currentVersion + 1,
+      publishedVersion: existing.publishedVersion || 0,
+      versionHistory: existing.versionHistory || [],
+      status: 'draft',
       lastModified: new Date().toISOString(),
     };
     await mgr.replaceDocument(COLLECTION, id, updated, id);
@@ -218,18 +247,29 @@ router.delete('/:id', async (req, res) => {
 router.post('/:id/publish', async (req, res) => {
   try {
     const { id } = req.params;
+    const { changeNotes } = req.body || {};
 
     if (process.env.NODE_ENV === 'development') {
       const types = readTypesFromFile();
       const idx = types.findIndex(t => t.id === id);
       if (idx === -1) return res.status(404).json({ error: 'Assessment type not found' });
 
-      types[idx].isActive = true;
-      types[idx].status = 'active';
-      types[idx].publishedAt = new Date().toISOString();
-      types[idx].lastModified = new Date().toISOString();
+      const type = types[idx];
+      const currentVersion = type.version || 1;
+      const publishedBy = req.user?.displayName || req.user?.email || 'dev-user';
+
+      // Create version snapshot
+      const snapshot = createVersionSnapshot(type, changeNotes || `Published version ${currentVersion}`, publishedBy);
+      if (!type.versionHistory) type.versionHistory = [];
+      type.versionHistory.push(snapshot);
+
+      type.isActive = true;
+      type.status = 'active';
+      type.publishedVersion = currentVersion;
+      type.publishedAt = new Date().toISOString();
+      type.lastModified = new Date().toISOString();
       writeTypesToFile(types);
-      return res.json(types[idx]);
+      return res.json(type);
     }
 
     const mgr = await getCosmosManager();
@@ -237,8 +277,16 @@ router.post('/:id/publish', async (req, res) => {
     const existing = await mgr.readDocument(COLLECTION, id, id);
     if (!existing) return res.status(404).json({ error: 'Assessment type not found' });
 
+    const currentVersion = existing.version || 1;
+    const publishedBy = req.user?.displayName || req.user?.email || 'unknown';
+
+    const snapshot = createVersionSnapshot(existing, changeNotes || `Published version ${currentVersion}`, publishedBy);
+    if (!existing.versionHistory) existing.versionHistory = [];
+    existing.versionHistory.push(snapshot);
+
     existing.isActive = true;
     existing.status = 'active';
+    existing.publishedVersion = currentVersion;
     existing.publishedAt = new Date().toISOString();
     existing.lastModified = new Date().toISOString();
     await mgr.replaceDocument(COLLECTION, id, existing, id);
@@ -600,6 +648,142 @@ router.delete('/:id/sections/:sectionId/questions/:qId', async (req, res) => {
   } catch (err) {
     console.error('Error removing question:', err);
     return res.status(500).json({ error: 'Failed to remove question', details: err.message });
+  }
+});
+
+// ── GET /:id/versions — List version history ──────────────────────────────
+
+router.get('/:id/versions', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const type = findTypeById(types, id);
+      if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+      const history = (type.versionHistory || []).map(({ snapshot, ...meta }) => meta);
+      return res.json({
+        id: type.id,
+        currentVersion: type.version || 1,
+        publishedVersion: type.publishedVersion || 0,
+        status: type.status || 'draft',
+        versions: history,
+      });
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const type = await mgr.readDocument(COLLECTION, id, id);
+    if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+    const history = (type.versionHistory || []).map(({ snapshot, ...meta }) => meta);
+    return res.json({
+      id: type.id,
+      currentVersion: type.version || 1,
+      publishedVersion: type.publishedVersion || 0,
+      status: type.status || 'draft',
+      versions: history,
+    });
+  } catch (err) {
+    console.error('Error getting version history:', err);
+    return res.status(500).json({ error: 'Failed to get version history', details: err.message });
+  }
+});
+
+// ── GET /:id/versions/:version — Get specific version snapshot ────────────
+
+router.get('/:id/versions/:version', async (req, res) => {
+  try {
+    const { id, version } = req.params;
+    const versionNum = parseInt(version, 10);
+    if (isNaN(versionNum)) return res.status(400).json({ error: 'Invalid version number' });
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const type = findTypeById(types, id);
+      if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+      const entry = (type.versionHistory || []).find(v => v.version === versionNum);
+      if (!entry) return res.status(404).json({ error: `Version ${versionNum} not found` });
+      return res.json(entry);
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const type = await mgr.readDocument(COLLECTION, id, id);
+    if (!type) return res.status(404).json({ error: 'Assessment type not found' });
+
+    const entry = (type.versionHistory || []).find(v => v.version === versionNum);
+    if (!entry) return res.status(404).json({ error: `Version ${versionNum} not found` });
+    return res.json(entry);
+  } catch (err) {
+    console.error('Error getting version:', err);
+    return res.status(500).json({ error: 'Failed to get version', details: err.message });
+  }
+});
+
+// ── POST /:id/rollback/:version — Rollback to a previous version ──────────
+
+router.post('/:id/rollback/:version', async (req, res) => {
+  try {
+    const { id, version } = req.params;
+    const versionNum = parseInt(version, 10);
+    if (isNaN(versionNum)) return res.status(400).json({ error: 'Invalid version number' });
+
+    if (process.env.NODE_ENV === 'development') {
+      const types = readTypesFromFile();
+      const idx = types.findIndex(t => t.id === id);
+      if (idx === -1) return res.status(404).json({ error: 'Assessment type not found' });
+
+      const type = types[idx];
+      const entry = (type.versionHistory || []).find(v => v.version === versionNum);
+      if (!entry) return res.status(404).json({ error: `Version ${versionNum} not found` });
+      if (!entry.snapshot) return res.status(400).json({ error: 'Version snapshot is missing' });
+
+      // Restore snapshot into a new draft version
+      const currentVersion = type.version || 1;
+      types[idx] = {
+        ...type,
+        title: entry.snapshot.title,
+        description: entry.snapshot.description,
+        icon: entry.snapshot.icon || type.icon,
+        sections: JSON.parse(JSON.stringify(entry.snapshot.sections)),
+        schema: JSON.parse(JSON.stringify(entry.snapshot.schema)),
+        version: currentVersion + 1,
+        status: 'draft',
+        lastModified: new Date().toISOString(),
+      };
+      writeTypesToFile(types);
+      return res.json(types[idx]);
+    }
+
+    const mgr = await getCosmosManager();
+    await mgr.getClient();
+    const existing = await mgr.readDocument(COLLECTION, id, id);
+    if (!existing) return res.status(404).json({ error: 'Assessment type not found' });
+
+    const entry = (existing.versionHistory || []).find(v => v.version === versionNum);
+    if (!entry) return res.status(404).json({ error: `Version ${versionNum} not found` });
+    if (!entry.snapshot) return res.status(400).json({ error: 'Version snapshot is missing' });
+
+    const currentVersion = existing.version || 1;
+    const updated = {
+      ...existing,
+      title: entry.snapshot.title,
+      description: entry.snapshot.description,
+      icon: entry.snapshot.icon || existing.icon,
+      sections: JSON.parse(JSON.stringify(entry.snapshot.sections)),
+      schema: JSON.parse(JSON.stringify(entry.snapshot.schema)),
+      version: currentVersion + 1,
+      status: 'draft',
+      lastModified: new Date().toISOString(),
+    };
+    await mgr.replaceDocument(COLLECTION, id, updated, id);
+    return res.json(updated);
+  } catch (err) {
+    console.error('Error rolling back version:', err);
+    return res.status(500).json({ error: 'Failed to rollback version', details: err.message });
   }
 });
 

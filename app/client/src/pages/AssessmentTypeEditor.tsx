@@ -16,6 +16,9 @@ import PreviewIcon from '@mui/icons-material/Preview';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import { assessmentTypeAuthoringApi } from '@/api/types';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import StatusBadge from '@/components/common/StatusBadge';
+import VersionHistory from '@/components/authoring/VersionHistory';
+import type { VersionHistoryEntry } from '@/components/authoring/types';
 
 interface RubricLevel {
   value: number;
@@ -96,6 +99,14 @@ export default function AssessmentTypeEditor() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
 
+  // Version state
+  const [publishDialog, setPublishDialog] = useState(false);
+  const [changeNotes, setChangeNotes] = useState('');
+  const [versionHistory, setVersionHistory] = useState<VersionHistoryEntry[]>([]);
+  const [versionViewDialog, setVersionViewDialog] = useState(false);
+  const [viewingVersion, setViewingVersion] = useState<VersionHistoryEntry | null>(null);
+  const [versionLoading, setVersionLoading] = useState(false);
+
   // Section dialog
   const [sectionDialog, setSectionDialog] = useState(false);
   const [sectionForm, setSectionForm] = useState({ title: '', description: '' });
@@ -124,6 +135,7 @@ export default function AssessmentTypeEditor() {
         })),
         schema: data.schema || { ...DEFAULT_SCHEMA },
       });
+      setVersionHistory(data.versionHistory || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load assessment type');
     } finally {
@@ -173,7 +185,7 @@ export default function AssessmentTypeEditor() {
     if (isNew || !id) return;
     setSaving(true);
     try {
-      // Save first, then publish
+      // Save first, then publish with change notes
       await assessmentTypeAuthoringApi.update(id, {
         title: draft.title,
         description: draft.description,
@@ -181,13 +193,45 @@ export default function AssessmentTypeEditor() {
         sections: draft.sections,
         schema: draft.schema,
       });
-      await assessmentTypeAuthoringApi.publish(id);
+      const result = await assessmentTypeAuthoringApi.publish(id, changeNotes || undefined);
       setDraft(prev => ({ ...prev, isActive: true, status: 'active' }));
+      setVersionHistory(result.versionHistory || []);
       setSuccess('Assessment type published');
+      setPublishDialog(false);
+      setChangeNotes('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to publish');
     } finally {
       setSaving(false);
+    }
+  };
+
+  // ── Version management ───────────────────────────────────────────────────
+
+  const handleViewVersion = async (version: number) => {
+    setVersionLoading(true);
+    try {
+      const entry = await assessmentTypeAuthoringApi.getVersion(id!, version);
+      setViewingVersion(entry);
+      setVersionViewDialog(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load version');
+    } finally {
+      setVersionLoading(false);
+    }
+  };
+
+  const handleRollback = async (version: number) => {
+    if (!id) return;
+    setVersionLoading(true);
+    try {
+      await assessmentTypeAuthoringApi.rollback(id, version);
+      setSuccess(`Rolled back to version ${version}. A new draft has been created.`);
+      await loadDraft();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to rollback');
+    } finally {
+      setVersionLoading(false);
     }
   };
 
@@ -353,13 +397,24 @@ export default function AssessmentTypeEditor() {
           <Typography variant="h4" fontWeight={700}>
             {isNew ? 'New Assessment Type' : `Edit: ${draft.title}`}
           </Typography>
-          <Box sx={{ display: 'flex', gap: 1, mt: 0.5 }}>
+          <Box sx={{ display: 'flex', gap: 1, mt: 0.5, alignItems: 'center' }}>
+            <StatusBadge status="preview" />
             <Chip
               label={draft.status === 'active' ? 'Published' : 'Draft'}
               color={draft.status === 'active' ? 'success' : 'default'}
               size="small"
               variant="outlined"
             />
+            {!isNew && (
+              <Chip
+                label={draft.status === 'active'
+                  ? `v${versionHistory.length > 0 ? versionHistory[versionHistory.length - 1]?.version ?? 1 : 1} (Published)`
+                  : `v${(versionHistory.length > 0 ? (versionHistory[versionHistory.length - 1]?.version ?? 0) : 0) + 1} (Draft)`}
+                size="small"
+                variant="outlined"
+                color="info"
+              />
+            )}
             <Typography variant="body2" color="text.secondary">
               {draft.sections.length} section(s) · {questionCount} question(s)
             </Typography>
@@ -373,7 +428,7 @@ export default function AssessmentTypeEditor() {
             {saving ? 'Saving...' : 'Save Draft'}
           </Button>
           {!isNew && (
-            <Button startIcon={<PublishIcon />} onClick={handlePublish} variant="contained" disabled={saving || questionCount === 0}>
+            <Button startIcon={<PublishIcon />} onClick={() => setPublishDialog(true)} variant="contained" disabled={saving || questionCount === 0}>
               Publish
             </Button>
           )}
@@ -382,6 +437,20 @@ export default function AssessmentTypeEditor() {
 
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setSuccess(null)}>{success}</Alert>}
+
+      {/* Version History Panel */}
+      {!isNew && (
+        <Box sx={{ mb: 3 }}>
+          <VersionHistory
+            versions={versionHistory}
+            currentVersion={(versionHistory.length > 0 ? (versionHistory[versionHistory.length - 1]?.version ?? 0) : 0) + 1}
+            publishedVersion={versionHistory.length > 0 ? versionHistory[versionHistory.length - 1]?.version ?? 0 : 0}
+            onViewVersion={handleViewVersion}
+            onRollback={handleRollback}
+            loading={versionLoading}
+          />
+        </Box>
+      )}
 
       {/* Tabs */}
       <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)} sx={{ mb: 3 }}>
@@ -714,6 +783,88 @@ export default function AssessmentTypeEditor() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setPreviewOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Publish Dialog with Change Notes */}
+      <Dialog open={publishDialog} onClose={() => setPublishDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Publish Assessment Type</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Publishing will make this assessment type available to all users.
+            Describe what changed in this version.
+          </Typography>
+          <TextField
+            autoFocus
+            label="Change Notes"
+            fullWidth
+            multiline
+            rows={3}
+            value={changeNotes}
+            onChange={e => setChangeNotes(e.target.value)}
+            placeholder="e.g., Added cloud architecture section, updated scoring criteria..."
+            helperText="Brief description of changes in this version"
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPublishDialog(false)}>Cancel</Button>
+          <Button
+            onClick={handlePublish}
+            variant="contained"
+            startIcon={<PublishIcon />}
+            disabled={saving}
+          >
+            {saving ? 'Publishing...' : 'Publish'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Version View Dialog */}
+      <Dialog open={versionViewDialog} onClose={() => setVersionViewDialog(false)} maxWidth="md" fullWidth>
+        <DialogTitle>
+          Version {viewingVersion?.version} — {viewingVersion?.snapshot?.title || 'Snapshot'}
+        </DialogTitle>
+        <DialogContent>
+          {viewingVersion && (
+            <Box>
+              <Box sx={{ display: 'flex', gap: 1, mb: 2, flexWrap: 'wrap' }}>
+                <Chip label={`Published: ${new Date(viewingVersion.publishedAt).toLocaleDateString()}`} size="small" variant="outlined" />
+                <Chip label={`By: ${viewingVersion.publishedBy}`} size="small" variant="outlined" />
+              </Box>
+              {viewingVersion.changeNotes && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                  <Typography variant="body2">{viewingVersion.changeNotes}</Typography>
+                </Alert>
+              )}
+              <Divider sx={{ my: 2 }} />
+              {viewingVersion.snapshot ? (
+                <>
+                  <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+                    {viewingVersion.snapshot.title}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" gutterBottom>
+                    {viewingVersion.snapshot.description}
+                  </Typography>
+                  <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>
+                    Sections ({viewingVersion.snapshot.sections?.length || 0})
+                  </Typography>
+                  {(viewingVersion.snapshot.sections || []).map((section, si) => (
+                    <Paper key={si} variant="outlined" sx={{ p: 2, mb: 1 }}>
+                      <Typography fontWeight={500}>{(section as { title?: string }).title || `Section ${si + 1}`}</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {(section as { description?: string }).description || ''}
+                      </Typography>
+                    </Paper>
+                  ))}
+                </>
+              ) : (
+                <Typography color="text.secondary">No snapshot data available for this version.</Typography>
+              )}
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setVersionViewDialog(false)}>Close</Button>
         </DialogActions>
       </Dialog>
     </Box>

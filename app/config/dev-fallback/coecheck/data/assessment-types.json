@@ -6,6 +6,17 @@
     "schema": "coecheck/schemas/schema.json",
     "isDefault": false,
     "isActive": true,
+    "status": "active",
+    "version": 1,
+    "publishedVersion": 1,
+    "versionHistory": [
+      {
+        "version": 1,
+        "publishedAt": "2024-01-15T10:00:00Z",
+        "publishedBy": "admin@test.com",
+        "changeNotes": "Initial version"
+      }
+    ],
     "created": "2024-01-15T10:00:00Z",
     "creator": "admin@test.com",
     "sections": [
@@ -33,6 +44,17 @@
     "schema": "ghskills/schemas/schema.json",
     "isDefault": true,
     "isActive": true,
+    "status": "active",
+    "version": 1,
+    "publishedVersion": 1,
+    "versionHistory": [
+      {
+        "version": 1,
+        "publishedAt": "2024-01-16T14:30:00Z",
+        "publishedBy": "admin@test.com",
+        "changeNotes": "Initial version"
+      }
+    ],
     "created": "2024-01-16T14:30:00Z",
     "creator": "admin@test.com",
     "sections": [
@@ -61,6 +83,17 @@
     "schema": "appseskills/schemas/schema.json",
     "isDefault": false,
     "isActive": true,
+    "status": "active",
+    "version": 1,
+    "publishedVersion": 1,
+    "versionHistory": [
+      {
+        "version": 1,
+        "publishedAt": "2025-08-08T06:00:00Z",
+        "publishedBy": "admin@test.com",
+        "changeNotes": "Initial version"
+      }
+    ],
     "created": "2025-08-08T06:00:00Z",
     "creator": "admin@test.com",
     "sections": [
@@ -93,6 +126,17 @@
     "schema": "dataseskills/schemas/schema.json",
     "isDefault": false,
     "isActive": true,
+    "status": "active",
+    "version": 1,
+    "publishedVersion": 1,
+    "versionHistory": [
+      {
+        "version": 1,
+        "publishedAt": "2025-08-08T06:00:00Z",
+        "publishedBy": "admin@test.com",
+        "changeNotes": "Initial version"
+      }
+    ],
     "created": "2025-08-08T06:00:00Z",
     "creator": "admin@test.com",
     "sections": [
@@ -125,6 +169,17 @@
     "schema": "infraeskills/schemas/schema.json",
     "isDefault": false,
     "isActive": true,
+    "status": "active",
+    "version": 1,
+    "publishedVersion": 1,
+    "versionHistory": [
+      {
+        "version": 1,
+        "publishedAt": "2025-08-08T06:00:00Z",
+        "publishedBy": "admin@test.com",
+        "changeNotes": "Initial version"
+      }
+    ],
     "created": "2025-08-08T06:00:00Z",
     "creator": "admin@test.com",
     "sections": [
@@ -157,6 +212,17 @@
     "schema": "semanagerskills/schemas/schema.json",
     "isDefault": false,
     "isActive": true,
+    "status": "active",
+    "version": 1,
+    "publishedVersion": 1,
+    "versionHistory": [
+      {
+        "version": 1,
+        "publishedAt": "2025-08-08T06:00:00Z",
+        "publishedBy": "admin@test.com",
+        "changeNotes": "Initial version"
+      }
+    ],
     "created": "2025-08-08T06:00:00Z",
     "creator": "admin@test.com",
     "sections": [
@@ -189,6 +255,17 @@
     "schema": "azureseskills/schemas/schema.json",
     "isDefault": false,
     "isActive": true,
+    "status": "active",
+    "version": 1,
+    "publishedVersion": 1,
+    "versionHistory": [
+      {
+        "version": 1,
+        "publishedAt": "2025-08-28T12:00:00Z",
+        "publishedBy": "admin@test.com",
+        "changeNotes": "Initial version"
+      }
+    ],
     "created": "2025-08-28T12:00:00Z",
     "creator": "admin@test.com",
     "sections": [
