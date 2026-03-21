@@ -59,8 +59,6 @@ export default function Dashboard() {
     }
   }, [navigate, assessments]);
 
-  if (loading) return <LoadingSpinner message="Loading your assessments..." />;
-
   const inProgress = assessments.filter(a => a.status === 'in-progress' || a.status === 'draft');
   const completed = assessments.filter(a => a.status === 'completed' || a.status === 'submitted');
   const tabAssessments = tab === 0 ? inProgress : completed;
@@ -112,6 +110,8 @@ export default function Dashboard() {
     setPageSize(newSize);
     setPage(0);
   };
+
+  if (loading) return <LoadingSpinner message="Loading your assessments..." />;
 
   return (
     <Box>
