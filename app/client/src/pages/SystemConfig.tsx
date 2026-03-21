@@ -123,7 +123,7 @@ export default function SystemConfig() {
   }
 
   const sectionNames = ['display', 'features', 'assessment'] as const;
-  const currentSection = sectionNames[tabIndex];
+  const currentSection = sectionNames[tabIndex] ?? 'display';
 
   return (
     <Box>

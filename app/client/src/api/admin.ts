@@ -25,17 +25,17 @@ export interface SeedResponse {
 
 export const adminApi = {
   getDatabaseStatus: () =>
-    apiClient.get<DatabaseStatus>('/api/admin/database-status').then(r => r.data),
+    apiClient.get<DatabaseStatus>('admin/database-status').then(r => r.data),
 
   seedAll: (options?: { type?: string; dryRun?: boolean }) =>
-    apiClient.post<SeedResponse>('/api/admin/seed', options).then(r => r.data),
+    apiClient.post<SeedResponse>('admin/seed', options).then(r => r.data),
 
   seedAssessmentTypes: (options?: { type?: string; dryRun?: boolean }) =>
-    apiClient.post<SeedResponse>('/api/admin/seed/assessment-types', options).then(r => r.data),
+    apiClient.post<SeedResponse>('admin/seed/assessment-types', options).then(r => r.data),
 
   seedUIDefinitions: (options?: { type?: string; dryRun?: boolean }) =>
-    apiClient.post<SeedResponse>('/api/admin/seed/ui-definitions', options).then(r => r.data),
+    apiClient.post<SeedResponse>('admin/seed/ui-definitions', options).then(r => r.data),
 
   resetDefaults: () =>
-    apiClient.post<SeedResponse>('/api/admin/reset-defaults').then(r => r.data),
+    apiClient.post<SeedResponse>('admin/reset-defaults').then(r => r.data),
 };

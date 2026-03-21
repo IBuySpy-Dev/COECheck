@@ -41,10 +41,10 @@ export interface SectionUpdateResponse {
 
 export const adminConfigApi = {
   getConfig: () =>
-    apiClient.get<SystemConfig>('/api/admin/config').then(r => r.data),
+    apiClient.get<SystemConfig>('admin/config').then(r => r.data),
 
   updateConfig: (config: Partial<SystemConfig>) =>
-    apiClient.put<ConfigUpdateResponse>('/api/admin/config', config).then(r => r.data),
+    apiClient.put<ConfigUpdateResponse>('admin/config', config).then(r => r.data),
 
   getSection: <T = Record<string, unknown>>(section: string) =>
     apiClient.get<T>(`/api/admin/config/${section}`).then(r => r.data),

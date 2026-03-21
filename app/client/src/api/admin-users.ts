@@ -32,17 +32,17 @@ export interface ActivityRecord {
 
 export const adminUsersApi = {
   getUsers: (params?: { page?: number; pageSize?: number; search?: string }) =>
-    apiClient.get<PaginatedResponse<ManagedUser>>('/api/admin/users', { params }).then(r => r.data),
+    apiClient.get<PaginatedResponse<ManagedUser>>('admin/users', { params }).then(r => r.data),
 
   getUser: (id: string) =>
-    apiClient.get<ManagedUser>(`/api/admin/users/${id}`).then(r => r.data),
+    apiClient.get<ManagedUser>(`admin/users/${id}`).then(r => r.data),
 
   updateRole: (id: string, role: string) =>
-    apiClient.put<ManagedUser>(`/api/admin/users/${id}/role`, { role }).then(r => r.data),
+    apiClient.put<ManagedUser>(`admin/users/${id}/role`, { role }).then(r => r.data),
 
   updateStatus: (id: string, status: 'active' | 'inactive') =>
-    apiClient.put<ManagedUser>(`/api/admin/users/${id}/status`, { status }).then(r => r.data),
+    apiClient.put<ManagedUser>(`admin/users/${id}/status`, { status }).then(r => r.data),
 
   getActivity: (params?: { page?: number; pageSize?: number; userId?: string; action?: string; startDate?: string; endDate?: string }) =>
-    apiClient.get<PaginatedResponse<ActivityRecord>>('/api/admin/activity', { params }).then(r => r.data),
+    apiClient.get<PaginatedResponse<ActivityRecord>>('admin/activity', { params }).then(r => r.data),
 };

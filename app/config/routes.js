@@ -77,15 +77,11 @@ module.exports = function (app) {
       });
     });
 
-    // Admin user management & activity log (development — no auth required)
-    app.use("/api/admin", require("../routes/admin-users"));
-    // Admin data management routes (development — no auth required)
-    app.use("/api/admin", require("../routes/admin-data"));
-
-    // Admin assessment type authoring routes (development — no auth required)
+    // Admin routes (development — no auth required)
+    v1.use("/admin", require("../routes/admin-users"));
+    v1.use("/admin", require("../routes/admin-data"));
     v1.use("/admin/assessment-types", require("../routes/assessment-type-authoring"));
-    // Admin system configuration routes (development — no auth required)
-    app.use("/api/admin", require("../routes/admin-config"));
+    v1.use("/admin", require("../routes/admin-config"));
 
     // User auto-registration middleware (development)
     app.use(require("../middleware/user-registration"));
@@ -134,17 +130,12 @@ module.exports = function (app) {
       );
     });
 
-    // Admin data management routes (production - requires authentication)
-    app.use("/api/admin", authenticate, require("../routes/admin-data"));
-
-    // Admin user management & activity log (production — admin only)
+    // Admin routes (production — requires authentication + admin role)
     const authorize = require("../middleware/authorize");
-    app.use("/api/admin", authenticate, authorize.requireAdmin, require("../routes/admin-users"));
-
-    // Admin assessment type authoring routes (production — requires authentication)
+    v1.use("/admin", authenticate, require("../routes/admin-data"));
+    v1.use("/admin", authenticate, authorize.requireAdmin, require("../routes/admin-users"));
     v1.use("/admin/assessment-types", authenticate, require("../routes/assessment-type-authoring"));
-    // Admin system configuration routes (production — admin only)
-    app.use("/api/admin", authenticate, authorize.requireAdmin, require("../routes/admin-config"));
+    v1.use("/admin", authenticate, authorize.requireAdmin, require("../routes/admin-config"));
 
     // User auto-registration middleware (production)
     app.use(require("../middleware/user-registration"));
