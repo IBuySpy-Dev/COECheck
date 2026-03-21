@@ -56,42 +56,42 @@ jobs:
         run: |
           echo "🏗️ Building frontend assets..."
           
-          # Try building, but don't fail if there are SASS warnings
+          # Build legacy AngularJS assets (optional, fallback)
           npm run build || {
-            echo "⚠️ Build had warnings/errors, attempting to continue..."
-            echo "📁 Checking what was built:"
-            find public/lib -type f 2>/dev/null | head -10 || echo "No lib directory found"
-            echo "Continue with existing assets..."
+            echo "⚠️ Legacy build had warnings, continuing..."
           }
+          
+          # Build React frontend (required)
+          echo "🏗️ Building React frontend..."
+          cd client
+          npm ci
+          npm run build
+          cd ..
+          echo "✅ React frontend built to client/dist/"
+          ls -la client/dist/
       
-      - name: Verify build output (optional)
+      - name: Verify build output
         run: |
           echo "🔍 Checking build artifacts..."
           
-          # Check for built CSS (optional)
+          # Check React frontend (required)
+          if [ -d "client/dist" ]; then
+            echo "✅ React frontend built:"
+            ls -la client/dist/
+          else
+            echo "❌ React frontend build missing!"
+            exit 1
+          fi
+          
+          # Check legacy CSS (optional, fallback)
           if [ -d "public/lib/css" ]; then
-            echo "✅ CSS files built:"
+            echo "✅ Legacy CSS files built:"
             ls -la public/lib/css/
           else
-            echo "ℹ️ CSS build directory missing (will use SCSS files directly)"
+            echo "ℹ️ Legacy CSS not built (React frontend is primary)"
           fi
           
-          # Check for built JS (optional)
-          if [ -d "public/lib/js" ]; then
-            echo "✅ JavaScript files built:"
-            ls -la public/lib/js/
-          else
-            echo "ℹ️ JavaScript build directory missing (will use source JS files)"
-          fi
-          
-          # Check for images (optional)
-          if [ -d "public/images" ] || [ -d "public/lib/img" ]; then
-            echo "✅ Images directory found"
-          else
-            echo "ℹ️ No images directory found (optional)"
-          fi
-          
-          echo "✅ Build verification complete (proceeding with available assets)"
+          echo "✅ Build verification complete"
       
       - name: Create deployment package
         run: |
@@ -136,6 +136,16 @@ jobs:
               exit 1
             fi
           done
+          
+          # React frontend build (required)
+          if [ -d "client/dist" ]; then
+            mkdir -p "$STAGING_DIR/client/dist"
+            cp -r client/dist/* "$STAGING_DIR/client/dist/"
+            echo "✅ Copied React frontend: client/dist"
+          else
+            echo "❌ Missing React frontend build: client/dist"
+            exit 1
+          fi
           
           # Optional directories
           OPTIONAL_DIRS=("utility" "scripts")
@@ -215,7 +225,14 @@ jobs:
           
           # Verify package structure
           echo "📂 Package contents verification:"
-          unzip -l ${{ env.ARTIFACT_NAME }}.zip | grep -E "server\.js|package\.json|web\.config|public/" | head -10
+          unzip -l ${{ env.ARTIFACT_NAME }}.zip | grep -E "server\.js|package\.json|web\.config|public/|client/dist/" | head -10
+          
+          # Verify React frontend is in package
+          if unzip -l ${{ env.ARTIFACT_NAME }}.zip | grep -q "client/dist/"; then
+            echo "✅ React frontend included in package"
+          else
+            echo "❌ WARNING: React frontend (client/dist/) missing from package!"
+          fi
       
       - name: Output deployment info
         run: |

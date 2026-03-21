@@ -15,10 +15,14 @@ COECheck has recently been restructured for better maintainability:
   - `config/`: Application configuration files
   - `routes/`: Express route handlers
   - `utility/`: Helper functions and utilities
-- **`public/`**: Frontend AngularJS application
-  - `app/`: AngularJS components and modules
-  - `lib/`: Compiled frontend assets
-  - `stylesheets/`: SCSS source files
+  - **`client/`**: React frontend application (primary UI)
+    - `src/`: React + TypeScript source code (MUI, MSAL-React)
+    - `dist/`: Production build output (served by Express)
+    - `tests/`: Vitest unit tests and Playwright E2E tests
+  - `public/`: Legacy AngularJS application (fallback during migration)
+    - `app/`: AngularJS components and modules
+    - `lib/`: Compiled legacy frontend assets
+    - `stylesheets/`: SCSS source files
 - **`iac/`**: Infrastructure as Code
   - `TF/`: Terraform configuration files for Azure deployment
   - `_ARMTemplate/`: Legacy ARM templates (deprecated)
