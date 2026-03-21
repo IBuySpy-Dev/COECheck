@@ -2,13 +2,75 @@
 
 This directory contains Terraform configuration for deploying COECheck infrastructure to Azure.
 
-## Configuration Setup
+## Quick Start (Recommended)
 
-### 1. Environment Variables
+The bootstrap script handles remote state storage, configuration files, and Terraform initialization in a single command.
 
-The Terraform configuration is now fully configurable for different environments. All resource names must be provided via `terraform.tfvars` or environment variables.
+**Prerequisites:** [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), [Terraform ≥ 1.9](https://developer.hashicorp.com/terraform/downloads), [jq](https://jqlang.github.io/jq/download/) (Bash only)
 
-### 2. Creating Your Configuration
+### Bash (Linux / macOS / WSL)
+
+```bash
+# Preview what will happen (no changes made)
+./scripts/bootstrap-infra.sh --dry-run
+
+# Run the bootstrap — prompts for subscription ID and environment
+./scripts/bootstrap-infra.sh
+
+# Fully non-interactive
+./scripts/bootstrap-infra.sh \
+  --subscription YOUR_SUBSCRIPTION_ID \
+  --env dev \
+  --location "Sweden Central"
+```
+
+### PowerShell (Windows)
+
+```powershell
+# Preview what will happen (no changes made)
+.\scripts\bootstrap-infra.ps1 -DryRun
+
+# Run the bootstrap — prompts for subscription ID and environment
+.\scripts\bootstrap-infra.ps1
+
+# Fully non-interactive
+.\scripts\bootstrap-infra.ps1 `
+  -SubscriptionId "YOUR_SUBSCRIPTION_ID" `
+  -EnvSuffix "dev" `
+  -Location "Sweden Central"
+```
+
+The script will:
+1. Verify prerequisites (az CLI, Terraform, jq)
+2. Log in to Azure (if needed)
+3. Create the state resource group and storage account
+4. Assign RBAC roles for state access
+5. Generate `backend.hcl` and `terraform.tfvars` from templates
+6. Run `terraform init`
+
+After bootstrap completes, review `terraform.tfvars`, then run `terraform plan` and `terraform apply`.
+
+---
+
+## Manual Setup (Alternative)
+
+If you prefer to set up each component manually, follow the steps below.
+
+### 1. Remote State Storage
+
+See [STATE_SETUP.md](STATE_SETUP.md) for detailed instructions, or use the existing script:
+
+```powershell
+.\iac\TF\scripts\bootstrap-remote-state.ps1 `
+  -SubscriptionId "YOUR_SUBSCRIPTION_ID" `
+  -TenantId "YOUR_TENANT_ID" `
+  -ResourceGroupName "rg-coecheck-STATE" `
+  -Location "Sweden Central" `
+  -StorageAccountNames @("stcoecheckstatedev") `
+  -AssignRole
+```
+
+### 2. Configuration Files
 
 1. Copy the example configuration (do not edit the example directly and do not commit your real tfvars):
    ```bash
@@ -22,9 +84,30 @@ The Terraform configuration is now fully configurable for different environments
    - Replace `YOUR_ORG/YOUR_REPO` with your GitHub organization and repository
    - Update IP addresses and hostnames as needed
 
-### 3. Required Variables
+3. Copy and edit `backend.hcl.example` → `backend.hcl` (gitignored):
+   ```bash
+   cp backend.hcl.example backend.hcl
+   # Edit backend.hcl with your state storage values
+   ```
 
-The following variables **must** be provided in `terraform.tfvars`:
+### 3. Initialize and Deploy
+
+```bash
+terraform init -reconfigure -backend-config=backend.hcl
+terraform plan
+terraform apply
+```
+
+### 4. Permissions
+
+Grant deployment RBAC roles (requires admin privileges):
+
+```bash
+./scripts/bootstrap-permissions.sh        # Bash
+.\scripts\bootstrap-permissions.ps1       # PowerShell
+```
+
+## Required Variables
 
 | Variable | Description | Example |
 |----------|-------------|---------|
@@ -43,37 +126,9 @@ The following variables **must** be provided in `terraform.tfvars`:
 | `aca_environment_name` | Container Apps Environment name | `acae-coecheck-dev` |
 | `aca_app_name` | Container App name | `aca-coecheck-dev` |
 
-### 4. GitHub Actions Integration
+## GitHub Actions Integration
 
 GitHub Actions workflows use the `AZURE_RESOURCE_GROUP` secret to reference the resource group. Ensure this secret matches your `resource_group_name` value in `terraform.tfvars`.
-
-## Usage
-
-1. **Initialize Terraform:**
-   ```bash
-   terraform init
-   ```
-
-2. **Plan deployment:**
-   ```bash
-   terraform plan
-   ```
-
-3. **Apply configuration:**
-   ```bash
-   terraform apply
-   ```
-
-## Backend Configuration
-
-For production use, configure remote state storage by (do not commit backend.hcl):
-
-1. Copy `backend.hcl.example` to `backend.hcl` (backend.hcl is gitignored)
-2. Update values in `backend.hcl` for your state storage
-3. Initialize with backend:
-   ```bash
-   terraform init -reconfigure -backend-config=backend.hcl
-   ```
 
 ## Environment-Specific Naming
 
