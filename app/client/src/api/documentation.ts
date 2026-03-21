@@ -10,5 +10,5 @@ export interface HelpContent {
 }
 
 export const documentationApi = {
-  getHelp: () => apiClient.get<HelpContent>('/api/documentation/help').then(r => r.data),
+  getHelp: () => apiClient.get<HelpContent>('/documentation/help').then(r => r.data),
 };

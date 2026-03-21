@@ -2,7 +2,7 @@ import { render, screen, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AuthProvider, useAuthContext } from '../../../src/auth/AuthProvider';
 
-// Mock fetch for /api/environment
+// Mock fetch for /api/v1/environment
 const mockEnvResponse = {
   aad_client_id: 'test-client-id',
   aad_tenant_id: 'test-tenant-id',
@@ -81,11 +81,11 @@ describe('AuthProvider', () => {
   // --- Persona Switcher Tests ---
 
   it('switchUser updates userInfo with correct role from API', async () => {
-    // First call: /api/environment, subsequent: /api/dev/switch-user
+    // First call: /api/v1/environment, subsequent: /api/v1/dev/switch-user
     let callCount = 0;
     global.fetch = vi.fn().mockImplementation((url: string) => {
       callCount++;
-      if (String(url).includes('/api/dev/switch-user')) {
+      if (String(url).includes('/api/v1/dev/switch-user')) {
         return Promise.resolve({
           json: () => Promise.resolve({
             success: true,
@@ -127,7 +127,7 @@ describe('AuthProvider', () => {
 
   it('switchUser handles API errors gracefully', async () => {
     global.fetch = vi.fn().mockImplementation((url: string) => {
-      if (String(url).includes('/api/dev/switch-user')) {
+      if (String(url).includes('/api/v1/dev/switch-user')) {
         return Promise.reject(new Error('Server down'));
       }
       return Promise.resolve({

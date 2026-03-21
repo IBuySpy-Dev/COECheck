@@ -28,7 +28,7 @@ async function screenshot(page, name) {
 test.describe("Assessment Flow - GitHub Skills", () => {
   test.beforeEach(async ({ page }) => {
     // Ensure we are using admin mock user
-    await page.request.post("/api/dev/switch-user", {
+    await page.request.post("/api/v1/dev/switch-user", {
       data: { userType: "admin" },
     });
   });
@@ -220,7 +220,7 @@ test.describe("Assessment Flow - GitHub Skills", () => {
 test.describe("Assessment Flow - RBAC", () => {
   test("reader cannot access new assessment page", async ({ page }) => {
     // Switch to reader user
-    await page.request.post("/api/dev/switch-user", {
+    await page.request.post("/api/v1/dev/switch-user", {
       data: { userType: "reader" },
     });
 
@@ -254,7 +254,7 @@ test.describe("Assessment Flow - RBAC", () => {
 
   test("contributor can access new assessment page", async ({ page }) => {
     // Switch to contributor user
-    await page.request.post("/api/dev/switch-user", {
+    await page.request.post("/api/v1/dev/switch-user", {
       data: { userType: "contributor" },
     });
 
@@ -270,8 +270,8 @@ test.describe("Assessment Flow - RBAC", () => {
 });
 
 test.describe("Assessment API Validation", () => {
-  test("GET /api/assessment-types returns valid types", async ({ request }) => {
-    const response = await request.get("/api/assessment-types");
+  test("GET /api/v1/assessment-types returns valid types", async ({ request }) => {
+    const response = await request.get("/api/v1/assessment-types");
     expect(response.status()).toBe(200);
 
     const types = await response.json();
@@ -287,17 +287,17 @@ test.describe("Assessment API Validation", () => {
     }
   });
 
-  test("GET /api/schema/:type returns valid schema for each type", async ({
+  test("GET /api/v1/schema/:type returns valid schema for each type", async ({
     request,
   }) => {
-    const typesResponse = await request.get("/api/assessment-types");
+    const typesResponse = await request.get("/api/v1/assessment-types");
     const types = await typesResponse.json();
 
     for (const type of types) {
       // Try common key fields
       const typeKey =
         type.typeKey || type.assessmentTypeKey || type.key || type.id;
-      const schemaResponse = await request.get(`/api/schema/${typeKey}`);
+      const schemaResponse = await request.get(`/api/v1/schema/${typeKey}`);
 
       if (schemaResponse.status() === 200) {
         const schema = await schemaResponse.json();
@@ -338,7 +338,7 @@ test.describe("Assessment API Validation", () => {
     }
   });
 
-  test("POST /api/assessments creates assessment and returns valid response", async ({
+  test("POST /api/v1/assessments creates assessment and returns valid response", async ({
     request,
   }) => {
     // Submit a minimal assessment
@@ -359,7 +359,7 @@ test.describe("Assessment API Validation", () => {
       comment: "E2E test assessment",
     };
 
-    const response = await request.post("/api/assessments", {
+    const response = await request.post("/api/v1/assessments", {
       data: assessment,
     });
     expect(response.status()).toBe(200);
@@ -379,7 +379,7 @@ test.describe("Assessment API Validation", () => {
     console.log(`✅ Assessment created with ID: ${created.id}`);
 
     // Verify we can retrieve it
-    const getResponse = await request.get(`/api/assessments/${created.id}`);
+    const getResponse = await request.get(`/api/v1/assessments/${created.id}`);
     expect(getResponse.status()).toBe(200);
 
     const retrieved = await getResponse.json();
@@ -388,14 +388,14 @@ test.describe("Assessment API Validation", () => {
 
     // Clean up - delete the test assessment
     const deleteResponse = await request.delete(
-      `/api/assessments/${created.id}`
+      `/api/v1/assessments/${created.id}`
     );
     expect(deleteResponse.status()).toBe(200);
     console.log(`✅ Assessment deleted successfully`);
   });
 
-  test("GET /api/user returns current mock user info", async ({ request }) => {
-    const response = await request.get("/api/user");
+  test("GET /api/v1/user returns current mock user info", async ({ request }) => {
+    const response = await request.get("/api/v1/user");
     expect(response.status()).toBe(200);
 
     const user = await response.json();

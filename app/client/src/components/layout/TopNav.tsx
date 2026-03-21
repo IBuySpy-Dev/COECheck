@@ -12,6 +12,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { useAuthContext } from '@/auth/AuthProvider';
 import { useRbac } from '@/hooks/useRbac';
+import { API_BASE } from '@/config/api';
 import { tokens } from '@/theme/theme';
 
 interface DevUser {
@@ -35,7 +36,7 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
   // Load dev users when in development mode
   useEffect(() => {
     if (!isDevelopment) return;
-    fetch('/api/dev/users')
+    fetch(`${API_BASE}/dev/users`)
       .then(r => r.json())
       .then(data => setDevUsers(data.users || []))
       .catch(() => {});

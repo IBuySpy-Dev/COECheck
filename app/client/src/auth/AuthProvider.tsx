@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, type React
 import { PublicClientApplication, InteractionRequiredAuthError } from '@azure/msal-browser';
 import { MsalProvider } from '@azure/msal-react';
 import { createMsalConfig, getLoginRequest, getTokenRequest } from './msalConfig';
+import { API_BASE } from '@/config/api';
 import type { EnvironmentConfig, UserInfo, AppRole } from '@/types/user';
 
 interface AuthContextType {
@@ -41,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function init() {
       try {
-        const res = await fetch('/api/environment');
+        const res = await fetch(`${API_BASE}/environment`);
         const config: EnvironmentConfig = await res.json();
         if (cancelled) return;
 
@@ -152,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const switchUser = useCallback(async (userKey: string) => {
     if (!isDevelopment) return;
     try {
-      const res = await fetch('/api/dev/switch-user', {
+      const res = await fetch(`${API_BASE}/dev/switch-user`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userType: userKey }),

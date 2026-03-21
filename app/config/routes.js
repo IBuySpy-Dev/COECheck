@@ -1,4 +1,9 @@
 module.exports = function (app) {
+  var apiVersion = require("../middleware/api-version");
+
+  // Create versioned router — all API routes live under /api/v1
+  var v1 = apiVersion.createVersionedRouter(1);
+
   // In development mode, use the simplified routes without authentication
   // Use production_local to test MSAL authentication locally
   if (process.env.NODE_ENV === "development") {
@@ -7,45 +12,45 @@ module.exports = function (app) {
     const devRoutes = require("../routes/dev-routes");
 
     // Environment route (common to both modes)
-    app.use("/api/environment", require("../routes/environment"));
-    app.use("/api/ui", require("../routes/ui"));
+    v1.use("/environment", require("../routes/environment"));
+    v1.use("/ui", require("../routes/ui"));
 
     // Development-specific routes FIRST (before conflicting middleware)
-    app.get("/api/dev/users", devRoutes.getMockUsers); // Get available mock users
-    app.post("/api/dev/switch-user", devRoutes.switchMockUser); // Switch between mock users
+    v1.get("/dev/users", devRoutes.getMockUsers); // Get available mock users
+    v1.post("/dev/switch-user", devRoutes.switchMockUser); // Switch between mock users
 
     // Override standard routes with development versions
-    app.get("/api/schema", devRoutes.getSchema);
-    app.get("/api/schema/:assessmentType", devRoutes.getSchema);
-    app.get("/api/assessments", devRoutes.getAssessments);
-    app.get("/api/assessments/:id", devRoutes.getAssessment);
-    app.post("/api/assessments/my", devRoutes.getMyAssessments);
-    app.post("/api/assessments", devRoutes.createAssessment);
-    app.delete("/api/assessments/:id", devRoutes.deleteAssessment);
-    app.get("/api/assessment-types", devRoutes.getAssessmentTypes);
-    app.post("/api/assessment-types", devRoutes.createAssessmentType);
-    app.get(
-      "/api/assessment-types/available",
+    v1.get("/schema", devRoutes.getSchema);
+    v1.get("/schema/:assessmentType", devRoutes.getSchema);
+    v1.get("/assessments", devRoutes.getAssessments);
+    v1.get("/assessments/:id", devRoutes.getAssessment);
+    v1.post("/assessments/my", devRoutes.getMyAssessments);
+    v1.post("/assessments", devRoutes.createAssessment);
+    v1.delete("/assessments/:id", devRoutes.deleteAssessment);
+    v1.get("/assessment-types", devRoutes.getAssessmentTypes);
+    v1.post("/assessment-types", devRoutes.createAssessmentType);
+    v1.get(
+      "/assessment-types/available",
       devRoutes.getAvailableAssessmentTypes
     );
-    app.get(
-      "/api/assessment-types/default",
+    v1.get(
+      "/assessment-types/default",
       devRoutes.getDefaultAssessmentType
     );
-    app.put("/api/assessment-types/:id/set-default", devRoutes.setDefaultAssessmentType);
-    app.post("/api/assessment-types/:id/publish", devRoutes.publishAssessmentType);
-    app.put("/api/assessment-types/:id", devRoutes.updateAssessmentType);
-    app.delete("/api/assessment-types/:id", devRoutes.deleteAssessmentType);
-    app.get("/api/documentation", devRoutes.getDocumentation);
-    app.get("/api/documentation/help", devRoutes.getHelp);
-    app.get("/api/user", devRoutes.getUserInfo); // Override user info for development
+    v1.put("/assessment-types/:id/set-default", devRoutes.setDefaultAssessmentType);
+    v1.post("/assessment-types/:id/publish", devRoutes.publishAssessmentType);
+    v1.put("/assessment-types/:id", devRoutes.updateAssessmentType);
+    v1.delete("/assessment-types/:id", devRoutes.deleteAssessmentType);
+    v1.get("/documentation", devRoutes.getDocumentation);
+    v1.get("/documentation/help", devRoutes.getHelp);
+    v1.get("/user", devRoutes.getUserInfo); // Override user info for development
 
     // OBO test routes for development
-    app.use("/api/user-obo", require("../routes/user-obo"));
+    v1.use("/user-obo", require("../routes/user-obo"));
     // CDN diagnostics
-    app.use("/api/cdn", require("../routes/cdn-test"));
+    v1.use("/cdn", require("../routes/cdn-test"));
     // Test routes for MSAL and RBAC testing
-    app.use("/api/test", require("../routes/test"));
+    v1.use("/test", require("../routes/test"));
 
     // Serve the MSAL test page
     app.get("/test/msal-rbac", function (req, res) {
@@ -62,45 +67,53 @@ module.exports = function (app) {
     });
 
     // Assessment instances routes for development (mock responses)
-    app.get("/api/assessment-instances", function (req, res) {
+    v1.get("/assessment-instances", function (req, res) {
       res.json([]); // Return empty array for development
     });
-    app.post("/api/assessment-instances", function (req, res) {
+    v1.post("/assessment-instances", function (req, res) {
       res.json({
         id: "dev-instance-" + Date.now(),
         message: "Mock assessment instance created",
       });
     });
+
+    // Admin user management & activity log (development — no auth required)
+    app.use("/api/admin", require("../routes/admin-users"));
+    // Admin data management routes (development — no auth required)
+    app.use("/api/admin", require("../routes/admin-data"));
+
+    // User auto-registration middleware (development)
+    app.use(require("../middleware/user-registration"));
   } else {
     // In production, use the regular routes with authentication
     console.log("Using production routes with authentication");
     const authenticate = require("../middleware/authenticate");
 
     // Production routes with full authentication and Cosmos DB
-    app.use("/api/schema", authenticate, require("../routes/schema"));
-    app.use("/api/assessments", authenticate, require("../routes/assessments"));
-    app.use(
-      "/api/assessment-types",
+    v1.use("/schema", authenticate, require("../routes/schema"));
+    v1.use("/assessments", authenticate, require("../routes/assessments"));
+    v1.use(
+      "/assessment-types",
       authenticate,
       require("../routes/assessment-types")
     );
-    app.use(
-      "/api/assessment-instances",
+    v1.use(
+      "/assessment-instances",
       authenticate,
       require("../routes/assessment-instances")
     );
-    app.use("/api/documentation", require("../routes/documentation"));
-    app.use("/api/user", authenticate, require("../routes/user"));
-    app.use("/api/user-obo", require("../routes/user-obo"));
+    v1.use("/documentation", require("../routes/documentation"));
+    v1.use("/user", authenticate, require("../routes/user"));
+    v1.use("/user-obo", require("../routes/user-obo"));
 
     // Environment and UI routes (common to both modes)
-    app.use("/api/environment", require("../routes/environment"));
-    app.use("/api/ui", require("../routes/ui"));
+    v1.use("/environment", require("../routes/environment"));
+    v1.use("/ui", require("../routes/ui"));
 
     // CDN diagnostics
-    app.use("/api/cdn", require("../routes/cdn-test"));
+    v1.use("/cdn", require("../routes/cdn-test"));
     // Test routes for MSAL and RBAC testing
-    app.use("/api/test", require("../routes/test"));
+    v1.use("/test", require("../routes/test"));
 
     // Serve the MSAL test page
     app.get("/test/msal-rbac", function (req, res) {
@@ -115,7 +128,26 @@ module.exports = function (app) {
         require("path").join(__dirname, "../public/debug-rbac.html")
       );
     });
+
+    // Admin data management routes (production - requires authentication)
+    app.use("/api/admin", authenticate, require("../routes/admin-data"));
+
+    // Admin user management & activity log (production — admin only)
+    const authorize = require("../middleware/authorize");
+    app.use("/api/admin", authenticate, authorize.requireAdmin, require("../routes/admin-users"));
+
+    // User auto-registration middleware (production)
+    app.use(require("../middleware/user-registration"));
   }
+
+  // Mount versioned API router
+  app.use("/api/v1", v1);
+
+  // Reject unsupported API versions (e.g., /api/v99/...)
+  app.use(apiVersion.rejectUnsupportedVersions());
+
+  // Backward-compatible redirects: /api/* → /api/v1/*
+  app.use(apiVersion.backwardCompatibleRedirect());
 
   // 404 for API routes only; non-API routes fall through to SPA fallback
   app.use(function (req, res, next) {

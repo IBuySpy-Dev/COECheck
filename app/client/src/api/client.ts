@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { API_BASE } from '@/config/api';
 
-// Create axios instance
+// Create axios instance with versioned API base URL
 const apiClient = axios.create({
-  baseURL: '',
+  baseURL: API_BASE,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -18,7 +19,7 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
 // Request interceptor — add Bearer token
 apiClient.interceptors.request.use(async (config) => {
   // Skip auth for environment endpoint
-  if (config.url?.includes('/api/environment')) {
+  if (config.url?.includes('/environment')) {
     return config;
   }
 
