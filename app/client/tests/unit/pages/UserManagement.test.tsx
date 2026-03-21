@@ -11,13 +11,11 @@ const mockUsers = [
 ];
 
 const mockGetUsers = vi.fn().mockResolvedValue({ items: mockUsers, total: 3, page: 1, pageSize: 25, totalPages: 1 });
-const mockUpdateRole = vi.fn().mockResolvedValue(mockUsers[1]);
 const mockUpdateStatus = vi.fn().mockResolvedValue(mockUsers[2]);
 
 vi.mock('../../../src/api/admin-users', () => ({
   adminUsersApi: {
     getUsers: (...args: unknown[]) => mockGetUsers(...args),
-    updateRole: (...args: unknown[]) => mockUpdateRole(...args),
     updateStatus: (...args: unknown[]) => mockUpdateStatus(...args),
     getActivity: vi.fn().mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 50, totalPages: 0 }),
   },
@@ -105,6 +103,49 @@ describe('UserManagement', () => {
     render(<MemoryRouter><UserManagement /></MemoryRouter>);
     await waitFor(() => {
       expect(screen.getByText('Network error')).toBeInTheDocument();
+    });
+  });
+
+  it('shows role as read-only chip (not dropdown)', async () => {
+    render(<MemoryRouter><UserManagement /></MemoryRouter>);
+    await waitFor(() => {
+      expect(screen.getByText('Admin User')).toBeInTheDocument();
+    });
+
+    // Roles should be read-only Chips, no role-change Select dropdowns in table
+    const table = screen.getByRole('table');
+    expect(within(table).getByText('Admin')).toBeInTheDocument();
+    // No Select dropdowns within the table (combobox is the search field outside)
+    expect(within(table).queryAllByRole('combobox')).toHaveLength(0);
+  });
+
+  it('displays info alert about Entra groups', async () => {
+    render(<MemoryRouter><UserManagement /></MemoryRouter>);
+    await waitFor(() => {
+      expect(screen.getByText(/User roles are managed through Entra ID security groups/)).toBeInTheDocument();
+    });
+  });
+
+  it('has Group Mappings navigation button', async () => {
+    render(<MemoryRouter><UserManagement /></MemoryRouter>);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Group Mappings/i })).toBeInTheDocument();
+    });
+  });
+
+  it('status toggle still works', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><UserManagement /></MemoryRouter>);
+    await waitFor(() => {
+      expect(screen.getByText('Admin User')).toBeInTheDocument();
+    });
+
+    // Click on the first active status chip
+    const activeChips = screen.getAllByText('active');
+    await user.click(activeChips[0]);
+
+    await waitFor(() => {
+      expect(mockUpdateStatus).toHaveBeenCalled();
     });
   });
 });

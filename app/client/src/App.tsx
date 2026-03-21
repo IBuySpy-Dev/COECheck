@@ -25,6 +25,7 @@ import SystemSetup from './pages/SystemSetup';
 import SystemConfig from './pages/SystemConfig';
 import AuthoringToolkit from './pages/AuthoringToolkit';
 import FeatureFlags from './pages/FeatureFlags';
+import GroupMappings from './pages/GroupMappings';
 
 
 function App() {
@@ -137,6 +138,15 @@ function App() {
                   <AppLayout>
                     <FeatureFlag name="user-management">
                       <UserManagement />
+                    </FeatureFlag>
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/group-mappings" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <FeatureFlag name="user-management" fallback={<Navigate to="/" />}>
+                      <GroupMappings />
                     </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>

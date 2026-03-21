@@ -54,6 +54,9 @@ function jwtAuthenticate(req, res, next) {
             userRoles = decoded.roles;
         }
         
+        // Extract groups claim if present (Entra security group object IDs)
+        const userGroups = (decoded.groups && Array.isArray(decoded.groups)) ? decoded.groups : [];
+
         // Create user object compatible with existing middleware
         req.user = {
             displayName: decoded.name || decoded.preferred_username,
@@ -64,6 +67,7 @@ function jwtAuthenticate(req, res, next) {
                 upn: decoded.upn,
                 name: decoded.name,
                 roles: userRoles,
+                groups: userGroups,
                 ...decoded
             }
         };

@@ -1,20 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Box, Typography, Paper, TextField, InputAdornment,
+  Box, Typography, Paper, TextField, InputAdornment, Button,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  TablePagination, Select, MenuItem, Chip, IconButton,
+  TablePagination, Chip, IconButton,
   Alert, Snackbar, Tooltip, Breadcrumbs, Link,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import PeopleIcon from '@mui/icons-material/People';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import GroupsIcon from '@mui/icons-material/Groups';
 import { adminUsersApi, type ManagedUser } from '@/api/admin-users';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import StatusBadge from '@/components/common/StatusBadge';
 import { tokens } from '@/theme/theme';
-
-const VALID_ROLES = ['Assessment.Admin', 'Assessment.Contributor', 'Assessment.Reader'];
 
 function getRoleColor(role: string) {
   switch (role) {
@@ -61,16 +60,6 @@ export default function UserManagement() {
 
   useEffect(() => { fetchUsers(); }, [fetchUsers]);
 
-  const handleRoleChange = async (userId: string, newRole: string) => {
-    try {
-      await adminUsersApi.updateRole(userId, newRole);
-      setSnackbar({ open: true, message: 'Role updated successfully', severity: 'success' });
-      fetchUsers();
-    } catch {
-      setSnackbar({ open: true, message: 'Failed to update role', severity: 'error' });
-    }
-  };
-
   const handleStatusToggle = async (user: ManagedUser) => {
     const newStatus = user.status === 'active' ? 'inactive' : 'active';
     try {
@@ -103,9 +92,23 @@ export default function UserManagement() {
           <StatusBadge status="experimental" />
         </Box>
         <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
-          Manage user roles and account status. Users are auto-registered on first login.
+          Manage user accounts and status. Roles are derived from Entra ID group membership.
         </Typography>
       </Paper>
+
+      <Alert severity="info" sx={{ mb: 2 }}>
+        User roles are managed through Entra ID security groups. To change a user's role, add them to the appropriate group in Microsoft Entra admin center.
+        <Box sx={{ mt: 1 }}>
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<GroupsIcon />}
+            onClick={() => navigate('/admin/group-mappings')}
+          >
+            Group Mappings
+          </Button>
+        </Box>
+      </Alert>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
@@ -153,18 +156,13 @@ export default function UserManagement() {
                         <TableCell>{user.displayName}</TableCell>
                         <TableCell>{user.email}</TableCell>
                         <TableCell>
-                          <Select
-                            size="small"
-                            value={user.role}
-                            onChange={(e) => handleRoleChange(user.id, e.target.value)}
-                            sx={{ minWidth: 180 }}
-                          >
-                            {VALID_ROLES.map(role => (
-                              <MenuItem key={role} value={role}>
-                                <Chip label={role.replace('Assessment.', '')} size="small" color={getRoleColor(role)} />
-                              </MenuItem>
-                            ))}
-                          </Select>
+                          <Tooltip title="Role derived from Entra ID group membership" arrow>
+                            <Chip
+                              label={user.role.replace('Assessment.', '')}
+                              size="small"
+                              color={getRoleColor(user.role)}
+                            />
+                          </Tooltip>
                         </TableCell>
                         <TableCell>
                           <Tooltip title={`Click to ${user.status === 'active' ? 'deactivate' : 'activate'}`}>

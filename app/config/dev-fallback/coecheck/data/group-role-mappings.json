@@ -1,0 +1,27 @@
+{
+  "mappings": [
+    {
+      "groupId": "00000000-0000-0000-0000-000000000001",
+      "groupName": "Milepost Admins",
+      "role": "Assessment.Admin",
+      "description": "Full admin access"
+    },
+    {
+      "groupId": "00000000-0000-0000-0000-000000000002",
+      "groupName": "Milepost Contributors",
+      "role": "Assessment.Contributor",
+      "description": "Can create and edit assessments"
+    },
+    {
+      "groupId": "00000000-0000-0000-0000-000000000003",
+      "groupName": "Milepost Readers",
+      "role": "Assessment.Reader",
+      "description": "Read-only access"
+    }
+  ],
+  "settings": {
+    "enabled": true,
+    "source": "groups",
+    "fallbackToDirectRoles": true
+  }
+}

@@ -142,7 +142,10 @@ router.put('/users/:id/role', async function (req, res) {
                 newRole: role,
             }, req);
 
-            return res.json(user);
+            return res.json({
+                ...user,
+                warning: 'Local role updated. Note: In production, roles are derived from Entra ID group memberships. This local change will be overridden by JWT claims on next login.'
+            });
         }
 
         // Production: Cosmos DB
@@ -165,10 +168,61 @@ router.put('/users/:id/role', async function (req, res) {
             newRole: role,
         }, req);
 
-        res.json(user);
+        res.json({
+            ...user,
+            warning: 'Local role updated. Note: In production, roles are derived from Entra ID group memberships. This local change will be overridden by JWT claims on next login.'
+        });
     } catch (error) {
         console.error('Error updating user role:', error);
         res.status(500).json({ error: 'Failed to update user role' });
+    }
+});
+
+// ─── GET /api/admin/users/:id/groups — get user's group-derived roles ──
+
+router.get('/users/:id/groups', async function (req, res) {
+    try {
+        const userId = req.params.id;
+        const { loadMappings } = require('../middleware/enrich-roles');
+        const config = await loadMappings();
+        const mappings = config.mappings || [];
+
+        // In dev mode, return mock group info from local data
+        if (process.env.NODE_ENV === 'development') {
+            const users = readDevUsers();
+            const user = users.find(u => u.id === userId);
+            if (!user) return res.status(404).json({ error: 'User not found' });
+
+            // Find which groups would map to the user's current role
+            const matchingMappings = mappings.filter(m => m.role === user.role);
+            return res.json({
+                userId,
+                displayName: user.displayName,
+                currentRole: user.role,
+                groupMappings: matchingMappings,
+                source: config.settings?.enabled ? 'groups' : 'direct',
+            });
+        }
+
+        // Production: look up the user
+        const data = require('../config/data');
+        const client = await data.docDbClient();
+        const docLink = `dbs/${data.db}/colls/Users/docs/${encodeURIComponent(userId)}`;
+
+        const doc = await client.readDocumentAsync(docLink);
+        const user = doc.resource;
+
+        const matchingMappings = mappings.filter(m => m.role === user.role);
+        res.json({
+            userId,
+            displayName: user.displayName,
+            currentRole: user.role,
+            groupMappings: matchingMappings,
+            source: config.settings?.enabled ? 'groups' : 'direct',
+        });
+    } catch (error) {
+        console.error('Error getting user groups:', error);
+        res.status(error.code === 404 ? 404 : 500).json({ error: 'Failed to get user groups' });
     }
 });
 

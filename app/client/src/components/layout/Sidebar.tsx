@@ -14,6 +14,7 @@ import HistoryIcon from '@mui/icons-material/History';
 import TuneIcon from '@mui/icons-material/Tune';
 import BuildIcon from '@mui/icons-material/Build';
 import FlagIcon from '@mui/icons-material/Flag';
+import GroupsIcon from '@mui/icons-material/Groups';
 import { useRbac } from '@/hooks/useRbac';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import StatusBadge from '@/components/common/StatusBadge';
@@ -44,6 +45,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { path: '/admin', label: 'Admin', icon: SettingsIcon },
   { path: '/admin/toolkit', label: 'Authoring Toolkit', icon: BuildIcon, flag: 'authoring-toolkit' },
   { path: '/admin/users', label: 'User Management', icon: PeopleIcon, flag: 'user-management' },
+  { path: '/admin/group-mappings', label: 'Group Mappings', icon: GroupsIcon, flag: 'user-management' },
   { path: '/admin/activity', label: 'Activity Log', icon: HistoryIcon, flag: 'activity-log' },
   { path: '/admin/system', label: 'System Setup', icon: StorageIcon, flag: 'system-setup' },
   { path: '/admin/config', label: 'Configuration', icon: TuneIcon, flag: 'system-config' },
