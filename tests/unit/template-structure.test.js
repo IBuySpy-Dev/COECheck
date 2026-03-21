@@ -131,7 +131,7 @@ describe('Template Structure', () => {
 
     test('should have brand section', () => {
       expect(topnavContent).toContain('navbar-brand');
-      expect(topnavContent).toContain('COECheck');
+      expect(topnavContent).toContain('Milepost');
     });
 
     test('should have search bar', () => {

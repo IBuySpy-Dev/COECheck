@@ -1,27 +1,36 @@
-# COECheck
+# Milepost
 
-**Azure Practice Maturity Assessment Platform**
+**Multi-Framework Maturity & Skills Assessment Platform**
 
-COECheck helps organizations evaluate and track the maturity of their Azure practices. Evaluators complete structured assessments across readiness, delivery, and business development dimensions, then receive personalized recommendations and curated learning paths.
+Milepost helps organizations evaluate and track the maturity of their Azure practices, developer productivity, and engineering skills. Evaluators complete structured assessments across multiple dimensions — from COE readiness to DORA/SPACE/DevEx metrics — then receive personalized recommendations and curated learning paths.
 
-![COECheck Home](media/screenshot-home.png)
+![Milepost Home](media/screenshot-home.png)
 
 ## Features
 
 | Feature | Description |
 |---|---|
-| **Multiple Assessment Types** | 7 built-in assessment schemas covering COE readiness, GitHub skills, SE specializations, and management capabilities |
+| **Multiple Assessment Types** | 8 built-in assessment schemas covering COE readiness, GitHub skills, developer productivity (DORA/SPACE/DevEx), SE specializations, and management capabilities |
 | **Role-Based Access** | Three roles — Admin, Contributor, Reader — with granular permissions via Azure AD |
 | **Dashboard & Tracking** | Track in-progress and completed assessments with summary statistics |
-| **Admin Panel** | Manage assessment types, publish/unpublish, set defaults |
+| **Admin Panel** | Manage assessment types, publish/unpublish, set defaults, add/edit types |
 | **Responsive Design** | Full desktop, tablet, and mobile layouts with bottom navigation on small screens |
 | **Dynamic UI System** | JSON-driven content definitions — customize pages without code changes |
+| **Schema-Driven Assessments** | Assessment types follow versioned JSON schemas with built-in scoring rubrics |
 
 ### Screenshots
 
-| Dashboard | New Assessment | Admin Panel | Mobile |
-|---|---|---|---|
-| ![Dashboard](media/screenshot-dashboard.png) | ![New Assessment](media/screenshot-new-assessment.png) | ![Admin](media/screenshot-admin.png) | ![Mobile](media/screenshot-mobile-home.png) |
+| Home | Dashboard | Assessment Types |
+|---|---|---|
+| ![Home](media/screenshot-home.png) | ![Dashboard](media/screenshot-dashboard.png) | ![Assessment Types](media/screenshot-assessment-types.png) |
+
+| New Assessment | Admin Panel | Help |
+|---|---|---|
+| ![New Assessment](media/screenshot-new-assessment.png) | ![Admin](media/screenshot-admin.png) | ![Help](media/screenshot-help.png) |
+
+| Mobile | Tablet |
+|---|---|
+| ![Mobile](media/screenshot-mobile-home.png) | ![Tablet](media/screenshot-tablet-home.png) |
 
 ---
 
@@ -46,7 +55,7 @@ COECheck/
 ├── app/                          # Application root
 │   ├── server.js                 # Express entry point
 │   ├── config/                   # Assessment schemas, auth, branding
-│   │   ├── assessment-types/     # Assessment type definitions (7 types)
+│   │   ├── assessment-types/     # Assessment type definitions (8 types)
 │   │   ├── assessment-common/    # Shared schemas, UI configs, branding
 │   │   └── dev-fallback/         # Local JSON data for development
 │   ├── routes/                   # Express API routes
@@ -60,12 +69,17 @@ COECheck/
 │   │   ├── tests/                # Vitest unit + Playwright E2E
 │   │   └── dist/                 # Production build (served by Express)
 │   └── public/                   # Legacy AngularJS app (fallback)
+├── docs/                         # Consolidated documentation
+│   ├── guides/                   # Development & implementation guides
+│   ├── azure-ad/                 # Azure AD configuration
+│   ├── deployment/               # CI/CD & deployment guides
+│   └── infrastructure/           # Bicep IaC templates
 ├── iac/                          # Infrastructure as Code
 │   └── TF/                       # Terraform for Azure deployment
-├── .github/workflows/            # CI/CD pipelines
 ├── scripts/                      # Build, deploy, and utility scripts
-├── media/                        # Screenshots and branding assets
-└── guides/                       # Architecture and development guides
+├── tests/                        # Shared test suites (unit, integration, UI)
+├── .github/workflows/            # CI/CD pipelines
+└── media/                        # Screenshots and branding assets
 ```
 
 ---
@@ -149,7 +163,7 @@ npm run test:e2e     # Run Playwright E2E tests
 
 Roles are assigned via Azure AD app roles: `Assessment.Admin`, `Assessment.Contributor`, `Assessment.Reader`.
 
-See [ROUTES_AND_ROLES.md](ROUTES_AND_ROLES.md) for the complete API route and permission matrix.
+See [docs/ROUTES_AND_ROLES.md](docs/ROUTES_AND_ROLES.md) for the complete API route and permission matrix.
 
 ---
 
@@ -192,7 +206,7 @@ The Dockerfile uses a multi-stage build: React frontend is built in a `react-bui
 ## Azure AD App Registration
 
 1. Navigate to **Azure AD → App registrations → New registration**
-2. Name: `COECheck` (or your preferred name)
+2. Name: `Milepost` (or your preferred name)
 3. Redirect URI: `https://your-app-url` (add `http://localhost:3001` for local dev)
 4. Under **API permissions**, add Microsoft Graph `User.Read`
 5. Under **App roles**, create: `Assessment.Admin`, `Assessment.Contributor`, `Assessment.Reader`
@@ -203,12 +217,13 @@ The Dockerfile uses a multi-stage build: React frontend is built in a `react-bui
 
 ## Assessment Types
 
-COECheck ships with 7 assessment types:
+Milepost ships with 8 assessment types:
 
 | Assessment | Sections | Description |
 |---|---|---|
 | COE Readiness | 3 | Organizational, technical, and business development maturity |
 | GitHub Skills | 3 | GitHub platform and development practices |
+| Developer Productivity | 3 | DORA, SPACE, DevEx & DX Core 4 combined metrics for dev teams |
 | Apps SE Skills | 4 | App Solutions Engineer capabilities |
 | Data SE Skills | 4 | Data Solutions Engineer expertise |
 | Infrastructure SE Skills | 4 | Infrastructure SE cloud architecture and security |

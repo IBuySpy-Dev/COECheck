@@ -1,6 +1,6 @@
 {
   "pageKey": "home",
-  "title": "Welcome to the Assessment Center",
+  "title": "Welcome to Milepost",
   "description": "This tool provides a comprehensive platform for conducting various types of organizational and technical assessments. Choose from multiple assessment types including Center of Excellence maturity, GitHub skills evaluation, and DevOps capabilities assessment. Each assessment type offers tailored questions and scoring to help you understand your organization's strengths and areas for improvement.",
   "instructions": "Below you will find a list of your completed assessments to date. Please click a row for more details, or create a new assessment.",
   "table": {

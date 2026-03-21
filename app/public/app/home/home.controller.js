@@ -33,7 +33,7 @@
 
     // Initialize with fallback UI data IMMEDIATELY
     $scope.ui = {
-      title: "Assessment Center",
+      title: "Welcome to Milepost",
       description: "Welcome to the Multi-Assessment Platform",
       loading: { text: "Loading assessment data..." }
     };
@@ -205,7 +205,7 @@
               console.error('HomeController - Dev-fallback also failed:', fallbackError);
               // Minimal emergency fallback
               $scope.ui = {
-                title: "Assessment Center",
+                title: "Welcome to Milepost",
                 description: "Multi-Assessment Platform",
                 messages: {
                   alerts: {

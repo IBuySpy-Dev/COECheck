@@ -188,12 +188,12 @@
               errors: { user_switch_failed: "❌ Failed to switch user: {error}" }
             }
           },
-          branding: { title: "COECheck" },
+          branding: { title: "Milepost" },
           table: { headers: { actions: "Actions" } },
           pageHeader: { title: "Navigation" },
           sidebar: {
             brand: {
-              title: 'COECheck',
+              title: 'Milepost',
               subtitle: 'Assessment Tool'
             },
             navigation: {

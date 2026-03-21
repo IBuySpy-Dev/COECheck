@@ -1,15 +1,15 @@
 {
   "application": {
-    "name": "COECheck",
-    "full_name": "Center of Excellence Assessment Tool",
+    "name": "Milepost",
+    "full_name": "Milepost Assessment Platform",
     "short_description": "Assessment Tool",
-    "long_description": "Azure Center of Excellence Assessment Tool for measuring organizational maturity",
+    "long_description": "Multi-framework maturity and skills assessment platform for measuring organizational readiness and developer productivity",
     "tagline": "Transform Your Organization with Data-Driven Insights",
     "version": "1.0.0"
   },
   "page_titles": {
-    "home": "Assessment Center",
-    "dashboard": "COECheck Dashboard", 
+    "home": "Milepost",
+    "dashboard": "Milepost Dashboard", 
     "assessments": "My Assessments",
     "new_assessment": "New Assessment",
     "assessment_review": "Assessment Review",
@@ -21,7 +21,7 @@
     "login": "Sign In"
   },
   "page_subtitles": {
-    "home": "Center of Excellence Assessment Platform",
+    "home": "Multi-Framework Assessment Platform",
     "dashboard": "Welcome to your assessment dashboard",
     "admin": "System Administration",
     "assessment_types": "Assessment Type Management",
