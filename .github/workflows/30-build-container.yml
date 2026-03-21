@@ -24,7 +24,7 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
     env:
       IMAGE_TAG: ${{ github.event.inputs.image_tag || github.sha }}
-      IMAGE_NAME: ${{ vars.IMAGE_NAME || 'coecheck' }}
+      IMAGE_NAME: ${{ vars.IMAGE_NAME || 'milepost' }}
     steps:
       - uses: actions/checkout@v4
       - name: Azure login (OIDC)
@@ -52,8 +52,8 @@ jobs:
           file: app/Dockerfile
           push: true
           tags: ${{ steps.acr.outputs.registry }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
-      - name: Also tag and push :latest (if main branch)
-        if: github.ref == 'refs/heads/main'
+      - name: Also tag and push :latest (if default branch)
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         uses: docker/build-push-action@v6
         with:
           context: app

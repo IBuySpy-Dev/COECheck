@@ -10,12 +10,9 @@ coverage/
 tests/
 jest.config.js
 
-# Environment files
+# Environment files (catch all .env variants to prevent leaking secrets)
 .env
-.env.local
-.env.development
-.env.test
-.env.production
+.env.*
 
 # Development tools
 .vscode/
@@ -36,10 +33,12 @@ Thumbs.db
 # Logs
 logs/
 *.log
+server-run.log
 
-# Build artifacts
+# Build artifacts (built inside container, not from context)
 dist/
 build/
+client/node_modules/
 
 # Documentation
 *.md
@@ -54,8 +53,7 @@ Dockerfile*
 docker-compose*
 .dockerignore
 
-# Development scripts
-gulpfile.js
+# Development scripts (gulpfile.js intentionally NOT excluded — needed by server-build stage)
 deploy.cmd
 diagnostic.js
 

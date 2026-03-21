@@ -1,4 +1,4 @@
-# COECheck Application Dockerfile
+# Milepost Application Dockerfile
 # Multi-stage build for production optimization
 
 # Stage 1: Build React frontend
@@ -10,12 +10,22 @@ RUN npm ci
 COPY client/ ./
 RUN npm run build
 
-# Stage 2: Production stage
+# Stage 2: Build legacy AngularJS assets (gulp)
+FROM node:20-alpine AS server-build
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY gulpfile.js ./
+COPY public/ ./public/
+RUN npx gulp
+
+# Stage 3: Production stage
 FROM node:20-alpine AS production
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
-    adduser -S coecheck -u 1001
+    adduser -S milepost -u 1001
 
 # Set working directory
 WORKDIR /app
@@ -24,29 +34,33 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install only production dependencies
-RUN npm ci --only=production && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force
 
 # Copy application files
 COPY . .
 
-# Copy React build output from build stage
+# Copy React build output from stage 1
 COPY --from=react-build /app/client/dist ./client/dist
+
+# Copy gulp-built assets from stage 2
+COPY --from=server-build /app/public/lib ./public/lib
+
+# Remove unnecessary files from the production image
+RUN rm -rf client/src/ client/tests/ client/public/ \
+    client/package*.json client/tsconfig* client/vite.config* \
+    client/eslint* client/index.html client/*.tsbuildinfo \
+    tests/ *.md .env.example jest.config.js gulpfile.js \
+    deploy.cmd diagnostic.js docker-*.ps1 docker-compose.yml \
+    playwright*.js playwright*.config.* run-e2e-manual.ps1 \
+    start-server.bat start-server.ps1 zip-exclude.txt \
+    .ci-trigger .deployment web.config nginx.conf coverage/
 
 # Create necessary directories and set permissions
 RUN mkdir -p /app/logs && \
-    chown -R coecheck:nodejs /app
-
-# Remove unnecessary files for production
-RUN rm -rf tests/ \
-    *.md \
-    .env.example \
-    jest.config.js \
-    gulpfile.js \
-    deploy.cmd \
-    diagnostic.js
+    chown -R milepost:nodejs /app
 
 # Switch to non-root user
-USER coecheck
+USER milepost
 
 # Expose the port (configurable via environment)
 EXPOSE 3001
