@@ -1,73 +1,65 @@
-# React + TypeScript + Vite
+# COECheck React Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The modern React frontend for COECheck, replacing the legacy AngularJS app.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 18** + TypeScript (strict mode)
+- **Vite 8** — build tooling with HMR
+- **MUI v6** — Material Design 3 component library
+- **MSAL-React** — Azure AD authentication (same OBO flow as legacy app)
+- **Axios** — API client with automatic token injection
+- **Vitest** — unit tests · **Playwright** — E2E tests
 
-## React Compiler
+## Structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+src/
+├── auth/           # MSAL config, AuthProvider, useAuth hook
+├── api/            # Typed API client + per-resource modules
+├── components/
+│   ├── common/     # ProtectedRoute, ErrorBoundary, LoadingSpinner
+│   └── layout/     # AppLayout, TopNav, Sidebar, BottomNav, Footer
+├── hooks/          # useRbac, useScoring, useAssessments
+├── pages/          # Login, Home, Dashboard, NewAssessment, Admin, Help, ...
+├── theme/          # MUI theme + M3 design tokens
+├── types/          # TypeScript interfaces (assessment, user, schema)
+├── App.tsx         # Routes + providers
+└── main.tsx        # Entry point
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Development
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm install        # install dependencies
+npm run dev        # start Vite dev server (proxies /api to Express on :3001)
+npm test           # run Vitest in watch mode
+npm run build      # production build → dist/
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The dev server proxies `/api` requests to the Express backend — start it first:
+
+```bash
+cd ../  # app/ directory
+$env:NODE_ENV="development"; $env:PORT="3001"; node server.js
+```
+
+## Auth Modes
+
+- **Development** (`NODE_ENV=development`): Mock auth with hardcoded admin user
+- **Production**: MSAL-React with Azure AD, OBO flow for API tokens
+
+## Roles
+
+| Role | Permissions |
+|------|-------------|
+| `Assessment.Admin` | Full access — CRUD assessments, manage types, admin panel |
+| `Assessment.Contributor` | Create, edit, submit assessments |
+| `Assessment.Reader` | View-only access |
+
+## Tests
+
+```bash
+npm test              # unit tests (Vitest, 53 tests)
+npm run test:e2e      # E2E tests (Playwright, 3 viewports)
 ```
