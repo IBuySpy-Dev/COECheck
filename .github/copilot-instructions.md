@@ -1,403 +1,313 @@
-# Copilot Instructions for COECheck
+# Copilot Instructions for Milepost
 
-> **Repository**: COECheck - Azure practice maturity assessment tool  
-> **Stack**: Angular.js 1.8.3 frontend + Node.js/Express backend  
-> **Database**: Azure Cosmos DB with local JSON fallbacks  
-> **Authentication**: Azure AD (production) / Mock auth (development)
+> **Repository**: Milepost (repo: COECheck) — Azure practice maturity & developer productivity assessment platform  
+> **Stack**: React 19 / MUI (primary) + AngularJS 1.8.3 (legacy fallback) + Node.js/Express backend  
+> **Database**: Azure Cosmos DB with managed identity + local JSON fallbacks  
+> **Infrastructure**: Terraform (azurerm/azuread) with remote state in Azure Blob Storage  
+> **Authentication**: Azure AD via MSAL (production) / Mock auth (development)  
+> **CI/CD**: GitHub Actions with OIDC federated credentials (no stored secrets)
 
 ## 📋 Architecture Overview
 
-COECheck is a **dual-environment Angular.js/Node.js assessment tool** with a **Dynamic UI pattern** that enables runtime content management. The app runs in development mode (mock auth, simplified routes) or production mode (Azure AD auth, full middleware).
+Milepost is a **dual-frontend assessment platform** with a React/MUI primary UI and AngularJS legacy fallback. The Express server serves the React build from `app/client/dist/` and falls back to AngularJS at `app/public/`. Infrastructure is managed by Terraform with 8 modules.
 
 ### Core Components
 
-- **Frontend**: Angular 1.8.3 SPA with Bootstrap UI components and custom modal service
+- **Primary Frontend**: React 19 + MUI (Material Design 3) SPA at `app/client/src/`
+- **Legacy Frontend**: AngularJS 1.8.3 at `app/public/` (fallback only — **SCSS changes here do NOT affect what users see**)
 - **Backend**: Express.js API with environment-aware routing (`dev-routes.js` vs authenticated routes)
-- **Data Layer**: Azure Cosmos DB with connection manager + local JSON fallbacks
+- **Data Layer**: Azure Cosmos DB via managed identity (keys disabled) + local JSON fallbacks
+- **Infrastructure**: Terraform in `iac/TF/` — 8 modules (resource_group, security, cosmos_db, app_service, app_service_plan, app_insights, azure_search, apim)
 - **Dynamic UI System**: JSON-driven content definitions with API endpoints and fallback mechanisms
+
+### Assessment Types (8)
+
+`coecheck`, `ghskills`, `appseskills`, `dataseskills`, `infraeskills`, `semanagerskills`, `azureseskills`, `devproductivity`
+
+Schemas at `app/config/assessment-types/{type}/schemas/schema.json`.
+
+### React Layout Architecture
+
+- **Theme tokens**: `app/client/src/theme/theme.ts` — `sidebarWidth: 200`, `bottomNavHeight: 64`, `navbarHeight: 60`
+- **AppLayout**: `app/client/src/components/layout/AppLayout.tsx` — flex layout, no margin-left (permanent Drawer handles spacing)
+- **Sidebar**: MUI Drawer, permanent (desktop) / temporary (mobile), breakpoint at 992px
+- **BottomNav**: Mobile only, fixed 64px, z-index 1100
 
 ## 🚨 CRITICAL: Working Directory
 
 **ALL development commands must be run from the `app/` directory, not the repository root.**
 
-**🔥 ABSOLUTE RULE: NEVER launch node server.js from the workspace root!**
+**🔥 ABSOLUTE RULE: NEVER launch `node server.js` from the workspace root!**
 
-```bash
-cd /path/to/COECheck/app/  # ← Always work from here
-# CORRECT ✅
-node server.js
-
-# WRONG ❌ - Will fail with "Cannot find module" error
-cd /path/to/COECheck/
-node server.js  # This will fail - server.js is in app/ directory
-```
-
-**PowerShell Commands:**
 ```powershell
-# ALWAYS use this pattern for server startup:
-Set-Location F:\Git\COECheck\app  # Change to app directory FIRST
-$env:NODE_ENV="production-local"; $env:PORT="3001"; node server.js
+# CORRECT ✅
+Set-Location F:\Git\COECheck\app
+$env:NODE_ENV="development"; $env:PORT="3001"; node server.js
 
-# OR use full path specification:
-Push-Location F:\Git\COECheck\app
-$env:NODE_ENV="production-local"; $env:PORT="3001"; node server.js
-Pop-Location
+# WRONG ❌ — Will fail with "Cannot find module"
+Set-Location F:\Git\COECheck
+node server.js
 ```
 
-## 🔐 CRITICAL SECURITY RULES
+## 🔐 SECURITY GUARDRAILS (MANDATORY)
 
-### SECRET PROTECTION (MANDATORY)
+### 🚫 NEVER Expose These Patterns
 
-**🚨 NEVER COMMIT SECRETS TO THE REPOSITORY**
+Copilot must NEVER output, suggest, or include the following in any code, commit message, PR description, issue, comment, or generated content:
 
-#### Pre-Commit Checklist:
+| Category | Patterns to Block |
+|----------|-------------------|
+| **Azure IDs** | Subscription IDs, tenant IDs, resource group names, client IDs, object IDs |
+| **Secrets** | Client secrets, Cosmos DB keys, connection strings, SAS tokens, API keys |
+| **Resource Names** | Storage account names, Cosmos DB account names, App Service names, ACR names |
+| **Endpoints** | Cosmos DB URIs, CDN URLs, App Insights instrumentation keys/connection strings |
+| **IP Addresses** | Firewall allow-list IPs, private endpoints |
+| **File Contents** | `.env`, `.env.*`, `terraform.tfvars`, `backend.hcl`, `*.tfstate` |
 
-- [ ] `.gitignore` is updated with secret patterns
-- [ ] No `.env` files are staged
-- [ ] No connection strings in code
-- [ ] No API keys, passwords, or tokens visible
-- [ ] Run `git diff --cached` to review staged changes
-- [ ] Search for secrets: `grep -r "password\|secret\|key\|token" . --exclude-dir=node_modules`
+### How to Reference Secrets Safely
 
-#### Required .gitignore Patterns:
+```markdown
+# ✅ CORRECT — Use placeholders
+COSMOS_DB_ENDPOINT=https://<your-cosmos-account>.documents.azure.com:443/
+AAD_CLIENT_ID=<your-client-id>
+AZURE_SUBSCRIPTION_ID=<your-subscription-id>
+
+# ❌ WRONG — Never use real values
+COSMOS_DB_ENDPOINT=https://cosmos-REDACTED.documents.azure.com:443/
+```
+
+### Pre-Commit Security Checklist
+
+- [ ] No `.env` files staged (`git diff --cached --name-only | Select-String '\.env'`)
+- [ ] No terraform.tfvars or backend.hcl staged
+- [ ] No GUIDs matching subscription/tenant/client ID patterns
+- [ ] No connection strings or API keys in code
+- [ ] Run: `git diff --cached | Select-String -Pattern 'password|secret|key|token|connectionstring' -CaseSensitive:$false`
+
+### Required .gitignore Patterns
 
 ```gitignore
 # Environment files
 .env
 .env.*
 !.env.example
+!.env.docker.example
 
-# Secrets and keys
+# Terraform secrets
+terraform.tfvars
+backend.hcl
+*.tfstate
+*.tfstate.backup
+*.tfplan
+
+# Keys and certificates
 *.key
 *.pem
+*.pfx
+*.p12
 secrets/
-config/secrets/
-**/appsettings.json
-**/local.settings.json
 
-# Temporary workspace artifacts - organized in .temp/
-.temp/
-**/.temp/
-
-# Azure and deployment
+# Azure
 .azure/
-publish/
-```
-
-### Workspace Organization
-
-**All temporary files, deployment packages, logs, and test artifacts should be organized in the `.temp/` directory:**
-
-- **`.temp/deployments/`** - Deployment packages (ZIP, TAR.GZ files)
-- **`.temp/logs/`** - Azure App Service logs and diagnostic files
-- **`.temp/artifacts/`** - Test results, screenshots, and temporary files
-
-**Never scatter temporary files in the repository root.** Always use the organized `.temp/` structure.
-
-### Development Port Management
-
-**Always kill conflicting processes before starting development:**
-
-```bash
-# Check for processes on common ports
-netstat -ano | findstr :3000
-netstat -ano | findstr :3004
-netstat -ano | findstr :5000
-netstat -ano | findstr :8080
-
-# Kill processes if found
-taskkill /F /PID <process_id>
-
-# Alternative: Kill by port (PowerShell)
-Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force
+local.settings.json
 ```
 
 ## ⚡ Quick Start
 
 ### Development Setup
 
-**🔥 CRITICAL: Always launch from app/ directory**
-
-```bash
-cd app/                    # ALWAYS work from app/ directory
-npm ci                     # Install dependencies (preferred over npm install)
-node server.js            # Start development server (NOT npm start)
-```
-
-**PowerShell Example:**
 ```powershell
-Set-Location F:\Git\COECheck\app  # CRITICAL: Change to app directory first
-$env:NODE_ENV="production-local"; $env:PORT="3001"; node server.js
+Set-Location F:\Git\COECheck\app
+npm ci
+$env:NODE_ENV="development"; $env:PORT="3001"; node server.js
 ```
 
-### Verify Setup
+### Verify
 
-```bash
-# In separate terminal
-curl http://localhost:3001/health  # Should return server status
-npm test                           # Run unit tests (187 tests should pass)
+```powershell
+curl http://localhost:3001/health          # Server status
+Set-Location F:\Git\COECheck\app; npx jest --no-coverage   # 527+ unit tests
 ```
 
-## 🔄 Dynamic UI Pattern (Critical)
+### React Frontend Development
 
-**Every page controller** implements this standardized pattern:
+```powershell
+Set-Location F:\Git\COECheck\app\client
+npm run dev      # Vite dev server with HMR
+npm run build    # Production build to client/dist/
+```
+
+## 🏗️ Infrastructure (Terraform)
+
+### Bootstrap Flow
+
+```
+1. az login → set subscription
+2. scripts/bootstrap-permissions.ps1        → RBAC grants
+3. iac/TF/scripts/run-bootstrap-remote-state.ps1  → create state storage
+4. Copy backend.hcl.example → backend.hcl   → fill values
+5. iac/TF/scripts/terraform-init.ps1        → init with remote backend
+6. terraform plan → terraform apply
+7. iac/TF/scripts/set-github-secrets-from-terraform.ps1  → populate GH secrets
+8. iac/TF/scripts/generate-env-from-terraform.ps1        → generate app/.env
+```
+
+### Key Terraform Files
+
+| File | Purpose |
+|------|---------|
+| `iac/TF/main.tf` | Root module orchestrating 8 child modules |
+| `iac/TF/variables.tf` | All input variables |
+| `iac/TF/outputs.tf` | 63 outputs for app config and CI/CD |
+| `iac/TF/provider.tf` | azurerm + azuread providers, backend config |
+| `iac/TF/terraform.tfvars.example` | Template — copy to `terraform.tfvars` |
+| `iac/TF/backend.hcl.example` | Template — copy to `backend.hcl` |
+
+### ⚠️ Terraform Security Rules
+
+- **NEVER** read, output, or reference values from `terraform.tfvars` or `backend.hcl`
+- **NEVER** include subscription IDs, tenant IDs, or resource names from tfvars in responses
+- Always use `var.subscription_id` references in .tf code, never literal GUIDs
+- Use `terraform.tfvars.example` with placeholder values for documentation
+
+## 🔄 Dynamic UI Pattern
+
+Every AngularJS page controller implements this pattern:
 
 ```javascript
 function fetchUiDefinition() {
-  $http
-    .get("/api/ui/page-key")
+  $http.get("/api/ui/page-key")
     .then(function (response) {
       $scope.ui = response.data;
       $scope.loading = false;
     })
     .catch(function (error) {
-      // REQUIRED: Comprehensive fallback data
-      $scope.ui = { title: "Default Title" /* full structure */ };
+      $scope.ui = { title: "Default Title" /* full fallback */ };
       $scope.loading = false;
     });
 }
 ```
 
-**Templates use**: `{{ ui.title || 'Default' }}` for graceful degradation. UI definitions live under `config/assessment-types/<type>/ui/[page]-ui.json` (shared components in `config/assessment-common/ui/`) and are served via `/api/ui/:pageKey`.
+UI definitions: `config/assessment-types/<type>/ui/[page]-ui.json` (shared: `config/assessment-common/ui/`).
 
 ## 🛠️ Development Workflow
 
-### Environment Setup
+### Making Changes
+
+1. **React UI changes**: Edit files in `app/client/src/`, rebuild with `npm run build` in `app/client/`
+2. **Legacy SCSS changes**: Edit in `app/public/stylesheets/`, compile with `cd app && npx gulp sass` (affects AngularJS fallback only)
+3. **Backend changes**: Edit in `app/routes/`, restart server
+4. **Terraform changes**: Edit in `iac/TF/`, run `terraform plan` then `terraform apply`
+
+### CSS Architecture (Dual Frontend)
+
+| Layer | Location | Affects |
+|-------|----------|---------|
+| React theme tokens | `app/client/src/theme/theme.ts` | **Primary UI** (what users see) |
+| MUI component sx props | `app/client/src/components/` | **Primary UI** |
+| SCSS source files | `app/public/stylesheets/*.scss` | Legacy AngularJS fallback only |
+| Compiled CSS | `app/public/lib/css/main.css` | Auto-generated, gitignored |
+
+**⚠️ CRITICAL**: Editing SCSS files does NOT change the active UI. The React frontend is served from `app/client/dist/`.
+
+### Environment Detection
+
+- `NODE_ENV=development`: Mock auth, `dev-routes.js`, port 3001
+- `NODE_ENV=production-local`: Real auth config, local Cosmos, port 3001
+- `NODE_ENV=production`: Full Azure AD + managed identity
+
+### Mock User Switching (Dev Mode)
 
 ```bash
-cd app/                    # ALWAYS work from app/ directory
-npm ci                     # Install dependencies
-node server.js            # Start server (NOT npm start - doesn't work)
+POST /api/dev/switch-user   { "userType": "admin" | "contributor" | "reader" }
 ```
 
-### Making Changes - Security-First Approach
+## 🧪 Testing
 
-> **⚠️ CRITICAL**: Follow this exact sequence to prevent secrets from being committed
+| Type | Command | Count |
+|------|---------|-------|
+| Unit (Jest) | `cd app && npx jest --no-coverage` | 527+ tests |
+| E2E (Playwright) | `cd app && npx playwright test` | Requires running server |
+| Scoring | `tests/unit/scoring-calculations.test.js` | Scoring calculations + schema validation |
 
-1. **Create a feature branch:**
+### Key Test Patterns
 
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
+- Mock `global.fetch` for UI API calls
+- `$scope.$apply()` for Angular digest cycles
+- Playwright expects server on `localhost:3001` (dev) or `:3004` (CI)
 
-2. **⚠️ CRITICAL: Before making ANY commits:**
-
-   ```bash
-   # Kill conflicting processes first
-   # Node.js (port 3000, 3004)
-   netstat -ano | findstr :3000 | findstr LISTENING
-   netstat -ano | findstr :3004 | findstr LISTENING
-   # Kill any processes found: taskkill /F /PID <process_id>
-
-   # Update .gitignore to prevent secret commits
-   # Ensure these patterns are in .gitignore:
-   # .env, .env.*, *.key, *.pem, secrets/, config/secrets/
-   ```
-
-3. **🔒 SECRET PROTECTION - DO NOT COMMIT SECRETS:**
-
-   ```bash
-   # ALWAYS check for secrets before committing
-   git diff --cached  # Review staged changes
-   grep -r "password\|secret\|key\|token" . --exclude-dir=node_modules
-
-   # Verify .gitignore is updated
-   git status  # Ensure no secret files are staged
-   ```
-
-4. **Make your changes and commit:**
-   ```bash
-   git add .
-   # Double-check no secrets are staged
-   git status
-   git commit -m "feat: add new assessment feature"
-   ```
-
-### 🎨 CSS/SCSS Development Workflow
-
-> **🚨 CRITICAL**: Never edit compiled CSS files directly. Always edit SCSS source files.
-
-#### CSS Build Process
-
-COECheck uses **Gulp + SCSS** for CSS compilation:
-
-**Source Files** (edit these):
-
-- `app/public/stylesheets/main.scss` - Main SCSS entry point
-- `app/public/stylesheets/*.scss` - Component-specific styles
-  - `bootstrap-overrides.scss` - Bootstrap customizations
-  - `globals.scss` - Global variables and styles
-  - `assessment.scss` - Assessment-specific styles
-  - `home.scss` - Home page styles
-  - `table.scss`, `options.scss`, etc.
-
-**Compiled Output** (DO NOT EDIT):
-
-- `app/public/lib/css/main.css` - **Auto-generated, gitignored**
-
-#### Making CSS Changes
-
-1. **Edit SCSS source files** in `app/public/stylesheets/`
-2. **Build CSS**: `npm run build` (compiles SCSS → CSS)
-3. **Test locally**: Start server and verify changes
-4. **Commit source files only** (compiled CSS is gitignored)
-
-```bash
-# Example workflow
-cd app/
-# Edit app/public/stylesheets/home.scss
-npm run build              # Compiles SCSS to CSS
-node server.js             # Test changes
-git add public/stylesheets/  # Only commit source files
-git commit -m "style: improve home page layout"
-```
-
-#### Build Commands
-
-- `npm run build` - Full build (JS + CSS + assets)
-- `gulp sass` - CSS compilation only
-- `gulp watch` - Watch mode for development
-
-#### CSS Architecture
-
-- **Bootstrap 5** base framework with custom overrides
-- **Component-based** SCSS organization
-- **CSS custom properties** for theming
-- **Responsive design** with mobile-first approach
-
-**⚠️ Remember**: The build process runs in CI/CD, so SCSS changes automatically compile in production.
-
-### 🧪 Testing Strategy
-
-- **Unit Tests**: Jest for controllers/factories (`npm test` - 187 tests should pass)
-- **E2E Tests**: Playwright for UI interactions (`npm run test:e2e` - requires running server)
-- **Dynamic UI Tests**: `tests/e2e/dynamic-ui.spec.js` validates API integration
-- **Controller Tests**: Must mock `global.fetch` for UI API calls
-
-### 🔧 Key Development Patterns
-
-1. **Environment Detection**: Server auto-detects via `NODE_ENV` - development uses mock auth and simplified routes
-2. **Factory Pattern**: Data services (`GroupFactory`, `AssessmentFactory`) return promises
-3. **Modal System**: Use `BootstrapModal.open()` service, NOT native Bootstrap modals
-4. **Loading States**: Always implement `$scope.loading` and error handling
-5. **Route Parameters**: Controllers use `$routeParams` for URL parameters
-6. **CSS Development**: Always edit SCSS files in `public/stylesheets/`, never edit compiled CSS in `public/lib/css/`
-
-## 📁 File Organization Conventions
+## 📁 Project Structure
 
 ```
 app/
-├── public/app/[module]/[page].controller.js    # Controllers
-├── public/app/[module]/[page].html             # Templates
-├── config/assessment-types/<type>/ui/[page]-ui.json  # UI definitions per assessment type
-├── routes/[module].js                          # API routes
-├── tests/controllers/[page].test.js            # Unit tests
-└── tests/e2e/[feature].spec.js                # E2E tests
+├── client/                    # React/MUI primary frontend
+│   └── src/
+│       ├── components/layout/ # AppLayout, Sidebar, TopNav, BottomNav
+│       ├── pages/             # Home, Dashboard, Assessment pages
+│       ├── theme/theme.ts     # MUI theme + layout tokens
+│       └── auth/              # MSAL authentication provider
+├── public/                    # AngularJS legacy fallback
+│   ├── app/[module]/          # Controllers + templates
+│   └── stylesheets/           # SCSS source (legacy only)
+├── config/
+│   ├── assessment-types/      # Per-type schemas, UI definitions
+│   └── assessment-common/     # Shared UI definitions
+├── routes/                    # Express API routes
+├── middleware/                # Auth, RBAC middleware
+└── server.js                  # Express entry point
+iac/TF/                        # Terraform infrastructure
+├── main.tf, variables.tf, outputs.tf, provider.tf
+├── modules/                   # 8 Terraform modules
+└── scripts/                   # Bootstrap & helper scripts
+scripts/                       # Repo-level scripts (permissions, SCSS compile)
+tests/                         # Unit + E2E tests
+docs/                          # Consolidated documentation
 ```
 
-## 🔌 Critical Integration Points
+## 🔌 Integration Points
 
 ### Authentication Flow
 
-- **Development**: Mock service returns hardcoded user data
+- **Development**: Mock service returns hardcoded user data, switchable roles
 - **Production**: Azure AD via MSAL with JWT validation middleware
-- **Check**: `userInfo.profile.upn` for user identity
+- **RBAC**: `admin` (full access), `contributor` (create/edit assessments), `reader` (view only)
 
 ### Database Access
 
-- **Primary**: Cosmos DB via `CosmosConnectionManager`
-- **Fallback**: Local JSON files under assessment-type hierarchy (`config/assessment-types/<type>/ui/` and shared `assessment-common/ui/`) plus dev fallbacks
-- **Pattern**: Always implement dual-source data retrieval (legacy `config/documents/` directory removed)
+- **Primary**: Cosmos DB via managed identity (`USE_MANAGED_IDENTITY=true`)
+- **Fallback**: Local JSON files under `config/assessment-types/` hierarchy
+- **Connection**: `CosmosConnectionManager` in `app/config/cosmos-connection-manager.js`
 
-### Angular Dependency Injection
+### CI/CD Pipeline
 
-Standard controller signature:
+| Workflow | Purpose |
+|----------|---------|
+| `01-ci.yml` | Lint, test, build |
+| `10-infra-plan.yml` | Terraform plan |
+| `11-infra-apply.yml` | Terraform apply |
+| `20-build-zip.yml` | Build deployment package |
+| `21a-deploy-appservice-zip.yml` | Deploy to App Service |
+| `30-build-container.yml` | Build Docker image |
+| `32-release-aca-container.yml` | Deploy to Container Apps |
 
-```javascript
-Controller.$inject = ["$scope", "$http", "$log", "$routeParams", "FactoryName"];
-```
+All workflows use **OIDC federated credentials** — no stored Azure secrets.
 
 ## ⚠️ Common Gotchas
 
-1. **🔥 CRITICAL - Working Directory**: Commands must run from `app/` not root - **ALWAYS verify directory before launching server**
-2. **NPM Start**: Broken - use `node server.js` directly
-3. **Module Loading**: Controllers auto-register via `public/index.html` script tags
-4. **Mock Data**: Development mode uses `dev-routes.js` with hardcoded responses
-5. **UI Fallbacks**: Essential for offline/API failure scenarios - never skip fallback data
-6. **🎨 CSS Editing**: Never edit `public/lib/css/main.css` - it's auto-generated. Edit SCSS files in `public/stylesheets/` instead
-7. **🚨 SECRETS ACCIDENTALLY COMMITTED:**
-   ```bash
-   # If you accidentally commit secrets, DO NOT PUSH
-   git reset --soft HEAD~1  # Undo last commit, keep changes
-   # Remove secrets, update .gitignore, then re-commit
-   ```
-8. **🔥 DIRECTORY ERROR - "Cannot find module" means wrong directory:**
+1. **Working Directory**: Commands must run from `app/` — "Cannot find module" means wrong directory
+2. **React vs SCSS**: Editing SCSS does NOT change what users see — edit React theme/components instead
+3. **npm start**: Broken — use `node server.js` directly
+4. **Double margin-left**: MUI permanent Drawer already pushes content via flex — do NOT add `ml` on main content
+5. **Port conflicts**: Always kill existing processes before starting server
+6. **Terraform state**: Backend block in `provider.tf` may be commented out for local dev — uncomment for CI/CD
+7. **Secrets in env files**: NEVER commit `.env`, `.env.local`, `.env.production*`, `terraform.tfvars`, or `backend.hcl`
 
-   ```bash
-   # ❌ WRONG - This will always fail:
-   cd /path/to/COECheck/     # Root directory
-   node server.js            # ERROR: Cannot find module
+## 🎯 Key Principles
 
-   # ✅ CORRECT - Always do this:
-   cd /path/to/COECheck/app/ # App directory  
-   node server.js            # Works correctly
-   ```
-
-9. **Port Already in Use:**
-
-   ```bash
-   # Find and kill process using port 3004
-   netstat -ano | findstr :3004
-   taskkill /F /PID <process_id>
-
-   # PowerShell alternative
-   Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force
-   ```
-
-## 🧪 Testing Best Practices
-
-- **Mock fetch globally**: `global.fetch = jest.fn()` for UI API calls
-- **Async handling**: Use `setTimeout` to wait for promise resolution
-- **Playwright setup**: Tests expect server running on `localhost:3004`
-- **Coverage targets**: Focus on controller logic and UI integration
-
-## 📚 Useful Commands
-
-```bash
-# Development (🔥 ALWAYS run from app/ directory)
-cd app/ && node server.js  # Start development server - NEVER from root!
-npm test                   # Run all tests (187 tests should pass)
-npm run test:e2e          # Run E2E tests with Playwright (requires server)
-
-# 🔒 Security & Port Management
-git diff --cached         # Review staged changes before commit
-grep -r "password\|secret\|key\|token" . --exclude-dir=node_modules  # Find secrets
-netstat -ano | findstr :3004  # Check port usage
-taskkill /F /PID <pid>     # Kill process by PID
-Get-Process -Id (Get-NetTCPConnection -LocalPort 3004).OwningProcess | Stop-Process -Force  # PowerShell port kill
-
-# Build & Quality
-npm run build             # Build frontend assets with Gulp
-npm run test:coverage     # Run tests with coverage report
-npm audit                 # Check for security vulnerabilities
-
-# Azure Deployment
-azd init && azd up         # Deploy to Azure with azd
-
-# 🔥 DIRECTORY DEBUGGING - If you see "Cannot find module" error:
-pwd                       # Check current directory
-cd F:\Git\COECheck\app    # Change to correct directory
-node server.js            # Try again from app/ directory
-```
-
-## 🎯 Summary
-
-This codebase prioritizes **content management flexibility** through the Dynamic UI system while maintaining **backward compatibility** via comprehensive fallback mechanisms. **Security-first development** prevents common credential leaks and port conflicts.
-
-### Key Principles:
-
-- 🔐 **Security First**: Never commit secrets, always check before committing
-- 📁 **Work from app/**: All commands run from the app directory
-- 🔄 **Dynamic UI**: Every page implements the UI definition pattern with fallbacks
-- 🧪 **Test Coverage**: 187 unit tests ensure reliability
-- 🛡️ **Dual Environment**: Development (mock) vs Production (Azure AD) authentication
+- 🔐 **Security First**: Never commit or expose secrets, IDs, or resource names
+- 📁 **Work from app/**: All dev commands run from the app directory
+- ⚛️ **React Primary**: All UI changes go to `app/client/src/`, not SCSS
+- 🔄 **Dynamic UI**: AngularJS pages implement the UI definition pattern with fallbacks
+- 🏗️ **IaC**: All infrastructure managed via Terraform — no manual Azure portal changes
+- 🧪 **Test Coverage**: 527+ unit tests, scoring validation, E2E flows
+- 🤖 **OIDC**: CI/CD uses federated credentials — no stored secrets in GitHub
