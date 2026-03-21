@@ -18,5 +18,7 @@ export const assessmentTypeApi = {
 
   publish: (id: string) => apiClient.post(`/api/assessment-types/${id}/publish`).then(r => r.data),
 
+  unpublish: (id: string) => apiClient.put(`/api/assessment-types/${id}`, { isActive: false, status: 'draft' }).then(r => r.data),
+
   delete: (id: string) => apiClient.delete(`/api/assessment-types/${id}`).then(r => r.data),
 };

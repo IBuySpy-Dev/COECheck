@@ -3,13 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Button, Paper, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Chip, IconButton,
-  Dialog, DialogTitle, DialogContent, DialogActions,
-  Alert, Tooltip, Menu, MenuItem,
+  Dialog, DialogTitle, DialogContent, DialogActions, TextField,
+  Alert, Tooltip, Menu, MenuItem, ListItemIcon, ListItemText,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import StarIcon from '@mui/icons-material/Star';
 import PublishIcon from '@mui/icons-material/Publish';
+import UnpublishedIcon from '@mui/icons-material/Unpublished';
+import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { assessmentTypeApi } from '@/api/types';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -24,6 +27,9 @@ export default function AssessmentTypes() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<{ el: HTMLElement; type: AssessmentType } | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<AssessmentType | null>(null);
+  const [editDialog, setEditDialog] = useState<AssessmentType | null>(null);
+  const [createDialog, setCreateDialog] = useState(false);
+  const [formData, setFormData] = useState({ title: '', description: '', id: '' });
 
   const loadTypes = useCallback(async () => {
     setLoading(true);
@@ -61,6 +67,17 @@ export default function AssessmentTypes() {
     setMenuAnchor(null);
   };
 
+  const handleUnpublish = async (type: AssessmentType) => {
+    try {
+      await assessmentTypeApi.unpublish(type.id);
+      setSuccessMsg(`${type.title} unpublished`);
+      loadTypes();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to unpublish');
+    }
+    setMenuAnchor(null);
+  };
+
   const handleDelete = async () => {
     if (!deleteConfirm) return;
     try {
@@ -72,6 +89,53 @@ export default function AssessmentTypes() {
       setError(err instanceof Error ? err.message : 'Failed to delete');
     }
   };
+
+  const handleCreate = async () => {
+    if (!formData.title.trim()) {
+      setError('Title is required');
+      return;
+    }
+    try {
+      const id = formData.id.trim() || formData.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      await assessmentTypeApi.create({
+        id,
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        isActive: false,
+        isDefault: false,
+        sections: [],
+      });
+      setSuccessMsg(`${formData.title} created`);
+      setCreateDialog(false);
+      setFormData({ title: '', description: '', id: '' });
+      loadTypes();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create');
+    }
+  };
+
+  const handleEdit = async () => {
+    if (!editDialog || !formData.title.trim()) return;
+    try {
+      await assessmentTypeApi.update(editDialog.id, {
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+      });
+      setSuccessMsg(`${formData.title} updated`);
+      setEditDialog(null);
+      loadTypes();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update');
+    }
+  };
+
+  const openEditDialog = (type: AssessmentType) => {
+    setFormData({ title: type.title, description: type.description, id: type.id });
+    setEditDialog(type);
+    setMenuAnchor(null);
+  };
+
+  const isPublished = (type: AssessmentType) => type.isActive;
 
   if (loading) return <LoadingSpinner message="Loading assessment types..." />;
 
@@ -87,6 +151,13 @@ export default function AssessmentTypes() {
             {types.length} assessment type(s) configured
           </Typography>
         </Box>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={() => { setFormData({ title: '', description: '', id: '' }); setCreateDialog(true); }}
+        >
+          New Assessment Type
+        </Button>
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
@@ -108,6 +179,9 @@ export default function AssessmentTypes() {
               <TableRow>
                 <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
                   <Typography color="text.secondary">No assessment types found.</Typography>
+                  <Button startIcon={<AddIcon />} sx={{ mt: 1 }} onClick={() => { setFormData({ title: '', description: '', id: '' }); setCreateDialog(true); }}>
+                    Create your first assessment type
+                  </Button>
                 </TableCell>
               </TableRow>
             ) : (
@@ -130,8 +204,8 @@ export default function AssessmentTypes() {
                   </TableCell>
                   <TableCell>
                     <Chip
-                      label={type.isActive ? 'Active' : 'Inactive'}
-                      color={type.isActive ? 'success' : 'default'}
+                      label={isPublished(type) ? 'Published' : 'Draft'}
+                      color={isPublished(type) ? 'success' : 'default'}
                       size="small"
                       variant="outlined"
                     />
@@ -155,17 +229,94 @@ export default function AssessmentTypes() {
         open={Boolean(menuAnchor)}
         onClose={() => setMenuAnchor(null)}
       >
+        <MenuItem onClick={() => menuAnchor && openEditDialog(menuAnchor.type)}>
+          <ListItemIcon><EditIcon fontSize="small" /></ListItemIcon>
+          <ListItemText>Edit</ListItemText>
+        </MenuItem>
         <MenuItem onClick={() => menuAnchor && handleSetDefault(menuAnchor.type)}>
-          <StarIcon fontSize="small" sx={{ mr: 1 }} /> Set as Default
+          <ListItemIcon><StarIcon fontSize="small" /></ListItemIcon>
+          <ListItemText>Set as Default</ListItemText>
         </MenuItem>
-        <MenuItem onClick={() => menuAnchor && handlePublish(menuAnchor.type)}>
-          <PublishIcon fontSize="small" sx={{ mr: 1 }} /> Publish
-        </MenuItem>
+        {menuAnchor && isPublished(menuAnchor.type) ? (
+          <MenuItem onClick={() => menuAnchor && handleUnpublish(menuAnchor.type)}>
+            <ListItemIcon><UnpublishedIcon fontSize="small" /></ListItemIcon>
+            <ListItemText>Unpublish</ListItemText>
+          </MenuItem>
+        ) : (
+          <MenuItem onClick={() => menuAnchor && handlePublish(menuAnchor.type)}>
+            <ListItemIcon><PublishIcon fontSize="small" /></ListItemIcon>
+            <ListItemText>Publish</ListItemText>
+          </MenuItem>
+        )}
         <MenuItem onClick={() => { setDeleteConfirm(menuAnchor?.type || null); setMenuAnchor(null); }}>
-          <DeleteOutlineIcon fontSize="small" sx={{ mr: 1 }} color="error" />
-          <Typography color="error">Delete</Typography>
+          <ListItemIcon><DeleteOutlineIcon fontSize="small" color="error" /></ListItemIcon>
+          <ListItemText sx={{ color: 'error.main' }}>Delete</ListItemText>
         </MenuItem>
       </Menu>
+
+      {/* Create dialog */}
+      <Dialog open={createDialog} onClose={() => setCreateDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>New Assessment Type</DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            label="Title"
+            fullWidth
+            required
+            value={formData.title}
+            onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))}
+            sx={{ mt: 1, mb: 2 }}
+          />
+          <TextField
+            label="ID (optional — auto-generated from title)"
+            fullWidth
+            value={formData.id}
+            onChange={e => setFormData(prev => ({ ...prev, id: e.target.value }))}
+            helperText="Unique identifier. Leave blank to generate from title."
+            sx={{ mb: 2 }}
+          />
+          <TextField
+            label="Description"
+            fullWidth
+            multiline
+            rows={3}
+            value={formData.description}
+            onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCreateDialog(false)}>Cancel</Button>
+          <Button onClick={handleCreate} variant="contained" disabled={!formData.title.trim()}>Create</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Edit dialog */}
+      <Dialog open={Boolean(editDialog)} onClose={() => setEditDialog(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Edit Assessment Type</DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            label="Title"
+            fullWidth
+            required
+            value={formData.title}
+            onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))}
+            sx={{ mt: 1, mb: 2 }}
+          />
+          <TextField
+            label="Description"
+            fullWidth
+            multiline
+            rows={3}
+            value={formData.description}
+            onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditDialog(null)}>Cancel</Button>
+          <Button onClick={handleEdit} variant="contained" disabled={!formData.title.trim()}>Save</Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Delete confirmation */}
       <Dialog open={Boolean(deleteConfirm)} onClose={() => setDeleteConfirm(null)}>
