@@ -179,6 +179,210 @@ router.post('/', authenticate, function (req, res) {
 
 });
 
+/* PUT assessment */
+router.put('/:id', authenticate, function (req, res) {
+    var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
+    var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
+
+    client
+        .readDocumentAsync(docLink)
+        .then(function (doc) {
+            var updatedDoc = Object.assign({}, doc.resource, req.body);
+            updatedDoc.lastUpdated = new Date().toISOString();
+            updatedDoc.id = req.params.id;
+
+            client
+                .upsertDocumentAsync(colLink, updatedDoc)
+                .then(function (result) {
+                    res.json(result.resource);
+                })
+                .fail(function (error) {
+                    console.error('Error updating assessment:', error);
+                    res.status(500).json({ error: 'Failed to update assessment' });
+                });
+        })
+        .fail(function (error) {
+            console.error('Error reading assessment for update:', error);
+            res.status(404).json({ error: 'Assessment not found' });
+        });
+});
+
+/* PUT assessment status */
+router.put('/:id/status', authenticate, function (req, res) {
+    var validStatuses = ['draft', 'in-progress', 'completed', 'submitted', 'archived'];
+    var newStatus = req.body.status;
+    if (!newStatus || !validStatuses.includes(newStatus)) {
+        return res.status(400).json({ error: 'Invalid status. Must be one of: ' + validStatuses.join(', ') });
+    }
+
+    var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
+    var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
+
+    client
+        .readDocumentAsync(docLink)
+        .then(function (doc) {
+            var updatedDoc = doc.resource;
+            updatedDoc.status = newStatus;
+            updatedDoc.lastUpdated = new Date().toISOString();
+
+            client
+                .upsertDocumentAsync(colLink, updatedDoc)
+                .then(function (result) {
+                    res.json(result.resource);
+                })
+                .fail(function (error) {
+                    console.error('Error updating status:', error);
+                    res.status(500).json({ error: 'Failed to update status' });
+                });
+        })
+        .fail(function (error) {
+            console.error('Error reading assessment for status update:', error);
+            res.status(404).json({ error: 'Assessment not found' });
+        });
+});
+
+/* PUT assessment responses */
+router.put('/:id/responses', authenticate, function (req, res) {
+    var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
+    var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
+
+    client
+        .readDocumentAsync(docLink)
+        .then(function (doc) {
+            var updatedDoc = doc.resource;
+            // Merge incoming section responses
+            var incoming = req.body.sections || req.body.responses || {};
+            if (!updatedDoc.sections) {
+                updatedDoc.sections = {};
+            }
+            Object.keys(incoming).forEach(function (sectionKey) {
+                if (!updatedDoc.sections[sectionKey]) {
+                    updatedDoc.sections[sectionKey] = { title: sectionKey, scores: {} };
+                }
+                if (incoming[sectionKey].scores) {
+                    Object.assign(updatedDoc.sections[sectionKey].scores, incoming[sectionKey].scores);
+                } else {
+                    Object.assign(updatedDoc.sections[sectionKey].scores, incoming[sectionKey]);
+                }
+            });
+            updatedDoc.lastUpdated = new Date().toISOString();
+
+            // Auto-set status to in-progress if still draft
+            if (updatedDoc.status === 'draft') {
+                updatedDoc.status = 'in-progress';
+            }
+
+            client
+                .upsertDocumentAsync(colLink, updatedDoc)
+                .then(function (result) {
+                    res.json(result.resource);
+                })
+                .fail(function (error) {
+                    console.error('Error saving responses:', error);
+                    res.status(500).json({ error: 'Failed to save responses' });
+                });
+        })
+        .fail(function (error) {
+            console.error('Error reading assessment for responses:', error);
+            res.status(404).json({ error: 'Assessment not found' });
+        });
+});
+
+/* GET assessment summary */
+router.get('/:id/summary', authenticate, function (req, res) {
+    var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
+
+    client
+        .readDocumentAsync(docLink)
+        .then(function (doc) {
+            var assessment = doc.resource;
+            var sections = assessment.sections || {};
+            var sectionSummaries = {};
+            var sectionKeys = Object.keys(sections);
+            var totalScore = 0;
+            var totalCount = 0;
+
+            sectionKeys.forEach(function (key) {
+                var section = sections[key];
+                var scores = section.scores || {};
+                var values = Object.values(scores).filter(function (v) { return typeof v === 'number'; });
+                var avg = values.length > 0 ? values.reduce(function (s, v) { return s + v; }, 0) / values.length : 0;
+                sectionSummaries[key] = {
+                    title: section.title || key,
+                    average: Math.round(avg * 100) / 100,
+                    questionCount: values.length,
+                    scores: scores,
+                };
+                totalScore += avg;
+                totalCount++;
+            });
+
+            res.json({
+                id: assessment.id,
+                title: assessment.title,
+                status: assessment.status,
+                overallScore: totalCount > 0 ? Math.round((totalScore / totalCount) * 100) / 100 : 0,
+                sections: sectionSummaries,
+                sectionCount: totalCount,
+                created: assessment.created,
+                lastUpdated: assessment.lastUpdated,
+            });
+        })
+        .fail(function (error) {
+            console.error('Error reading assessment for summary:', error);
+            res.status(404).json({ error: 'Assessment not found' });
+        });
+});
+
+/* POST duplicate assessment */
+router.post('/:id/duplicate', authenticate, function (req, res) {
+    var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
+    var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
+
+    client
+        .readDocumentAsync(docLink)
+        .then(function (doc) {
+            var original = doc.resource;
+            var duplicate = JSON.parse(JSON.stringify(original));
+            duplicate.id = require('crypto').randomUUID();
+            duplicate.title = (original.title || 'Assessment') + ' (Copy)';
+            duplicate.status = 'draft';
+            duplicate.created = new Date().toISOString();
+            duplicate.lastUpdated = new Date().toISOString();
+            duplicate.deleted = false;
+
+            // Override author in production mode
+            if (process.env.NODE_ENV !== 'development' && req.user) {
+                duplicate.author = {
+                    userName: req.user._json?.upn || req.user.emails?.[0]?.value || 'unknown@example.com',
+                    name: req.user.displayName || 'Unknown User',
+                    upn: req.user._json?.upn || req.user.emails?.[0]?.value || 'unknown@example.com'
+                };
+            }
+
+            // Remove Cosmos metadata
+            delete duplicate._rid;
+            delete duplicate._self;
+            delete duplicate._etag;
+            delete duplicate._attachments;
+            delete duplicate._ts;
+
+            client
+                .createDocumentAsync(colLink, duplicate)
+                .then(function (result) {
+                    res.status(201).json(result.resource);
+                })
+                .fail(function (error) {
+                    console.error('Error creating duplicate:', error);
+                    res.status(500).json({ error: 'Failed to duplicate assessment' });
+                });
+        })
+        .fail(function (error) {
+            console.error('Error reading assessment for duplication:', error);
+            res.status(404).json({ error: 'Assessment not found' });
+        });
+});
+
 /* DELETE assessment */
 router.delete('/:id', authenticate, function (req, res) {
 

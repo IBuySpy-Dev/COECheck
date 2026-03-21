@@ -12,6 +12,8 @@ import Help from './pages/Help';
 import NewAssessment from './pages/NewAssessment';
 import AssessmentReview from './pages/AssessmentReview';
 import AssessmentPrint from './pages/AssessmentPrint';
+import AssessmentDetail from './pages/AssessmentDetail';
+import AssessmentEditor from './pages/AssessmentEditor';
 import Admin from './pages/Admin';
 import AssessmentTypes from './pages/AssessmentTypes';
 import AssessmentTypeEditor from './pages/AssessmentTypeEditor';
@@ -50,6 +52,20 @@ function App() {
                 <ProtectedRoute requiredRole="Assessment.Contributor">
                   <AppLayout>
                     <NewAssessment />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/assessment/:id" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <AssessmentDetail />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/assessment/:id/edit" element={
+                <ProtectedRoute requiredRole="Assessment.Contributor">
+                  <AppLayout>
+                    <AssessmentEditor />
                   </AppLayout>
                 </ProtectedRoute>
               } />

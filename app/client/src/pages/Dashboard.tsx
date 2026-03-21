@@ -50,7 +50,14 @@ export default function Dashboard() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(getStoredPageSize);
 
-  const handleView = useCallback((id: string) => navigate(`/assessment/review/${id}`), [navigate]);
+  const handleView = useCallback((id: string) => {
+    const assessment = assessments.find(a => a.id === id);
+    if (assessment && (assessment.status === 'draft' || assessment.status === 'in-progress')) {
+      navigate(`/assessment/${id}/edit`);
+    } else {
+      navigate(`/assessment/${id}`);
+    }
+  }, [navigate, assessments]);
 
   if (loading) return <LoadingSpinner message="Loading your assessments..." />;
 

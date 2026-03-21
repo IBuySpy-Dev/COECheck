@@ -127,3 +127,21 @@ export interface AssessmentSchema {
   };
   values: Record<string, SchemaSection>;
 }
+
+export interface AssessmentSectionSummary {
+  title: string;
+  average: number;
+  questionCount: number;
+  scores: Record<string, number>;
+}
+
+export interface AssessmentSummary {
+  id: string;
+  title: string;
+  status: string;
+  overallScore: number;
+  sections: Record<string, AssessmentSectionSummary>;
+  sectionCount: number;
+  created: string;
+  lastUpdated: string;
+}
