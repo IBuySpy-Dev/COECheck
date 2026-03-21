@@ -30,7 +30,7 @@ Fix broken functionality and establish the Milepost identity.
 | 57 | ~~Enforce RBAC across UI — Reader role restrictions~~ ✅ | P1: High | — |
 | 64 | Update all documentation with Milepost name | P1: High | #52 |
 | 58 | ~~Fix print preview — next steps inline, print styling~~ ✅ | P2: Medium | — |
-| 73 | Remove legacy/AngularJS references + Journey page | P2: Medium | #52 |
+| 73 | ~~Remove legacy/AngularJS references + Journey page~~ ✅ | P2: Medium | #52 |
 
 **Parallel tracks**: #52 (rename) + #46/#56/#57/#58 (bug fixes) can run simultaneously. #64 and #73 wait for the rename.
 
@@ -113,7 +113,7 @@ Optimize for production at scale.
 ## Dependency Graph (Critical Path)
 
 ```
-#52 (Rename) ✅ ──┬──→ #64 (Docs) ──→ #73 (Legacy cleanup)
+#52 (Rename) ✅ ──┬──→ #64 (Docs) ──→ #73 (Legacy cleanup) ✅
                   └──→ #72 (DevContainer) ✅
 
 #59 (TF Bootstrap) ✅ ──┬──→ #60 (OIDC) ✅

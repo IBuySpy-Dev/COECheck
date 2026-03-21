@@ -1,7 +1,7 @@
 # Copilot Instructions for Milepost
 
 > **Repository**: Milepost (repo: COECheck) — Azure practice maturity & developer productivity assessment platform  
-> **Stack**: React 19 / MUI (primary) + AngularJS 1.8.3 (legacy fallback) + Node.js/Express backend  
+> **Stack**: React 19 / MUI + Node.js/Express backend  
 > **Database**: Azure Cosmos DB with managed identity + local JSON fallbacks  
 > **Infrastructure**: Terraform (azurerm/azuread) with remote state in Azure Blob Storage  
 > **Authentication**: Azure AD via MSAL (production) / Mock auth (development)  
@@ -9,12 +9,11 @@
 
 ## 📋 Architecture Overview
 
-Milepost is a **dual-frontend assessment platform** with a React/MUI primary UI and AngularJS legacy fallback. The Express server serves the React build from `app/client/dist/` and falls back to AngularJS at `app/public/`. Infrastructure is managed by Terraform with 8 modules.
+Milepost is a **React/MUI assessment platform**. The Express server serves the React build from `app/client/dist/`. Infrastructure is managed by Terraform with 8 modules. (The app was migrated from AngularJS 1.8.3; `app/public/` contains legacy assets still used in Docker builds.)
 
 ### Core Components
 
-- **Primary Frontend**: React 19 + MUI (Material Design 3) SPA at `app/client/src/`
-- **Legacy Frontend**: AngularJS 1.8.3 at `app/public/` (fallback only — **SCSS changes here do NOT affect what users see**)
+- **Frontend**: React 19 + MUI (Material Design 3) SPA at `app/client/src/`
 - **Backend**: Express.js API with environment-aware routing (`dev-routes.js` vs authenticated routes)
 - **Data Layer**: Azure Cosmos DB via managed identity (keys disabled) + local JSON fallbacks
 - **Infrastructure**: Terraform in `iac/TF/` — 8 modules (resource_group, security, cosmos_db, app_service, app_service_plan, app_insights, azure_search, apim)
@@ -172,21 +171,7 @@ npm run build    # Production build to client/dist/
 
 ## 🔄 Dynamic UI Pattern
 
-Every AngularJS page controller implements this pattern:
-
-```javascript
-function fetchUiDefinition() {
-  $http.get("/api/ui/page-key")
-    .then(function (response) {
-      $scope.ui = response.data;
-      $scope.loading = false;
-    })
-    .catch(function (error) {
-      $scope.ui = { title: "Default Title" /* full fallback */ };
-      $scope.loading = false;
-    });
-}
-```
+UI definitions are JSON-driven and served via API endpoints. The React frontend fetches definitions from `/api/ui/page-key` with local JSON fallbacks.
 
 UI definitions: `config/assessment-types/<type>/ui/[page]-ui.json` (shared: `config/assessment-common/ui/`).
 
@@ -195,20 +180,15 @@ UI definitions: `config/assessment-types/<type>/ui/[page]-ui.json` (shared: `con
 ### Making Changes
 
 1. **React UI changes**: Edit files in `app/client/src/`, rebuild with `npm run build` in `app/client/`
-2. **Legacy SCSS changes**: Edit in `app/public/stylesheets/`, compile with `cd app && npx gulp sass` (affects AngularJS fallback only)
-3. **Backend changes**: Edit in `app/routes/`, restart server
-4. **Terraform changes**: Edit in `iac/TF/`, run `terraform plan` then `terraform apply`
+2. **Backend changes**: Edit in `app/routes/`, restart server
+3. **Terraform changes**: Edit in `iac/TF/`, run `terraform plan` then `terraform apply`
 
-### CSS Architecture (Dual Frontend)
+### CSS Architecture
 
 | Layer | Location | Affects |
 |-------|----------|---------|
-| React theme tokens | `app/client/src/theme/theme.ts` | **Primary UI** (what users see) |
-| MUI component sx props | `app/client/src/components/` | **Primary UI** |
-| SCSS source files | `app/public/stylesheets/*.scss` | Legacy AngularJS fallback only |
-| Compiled CSS | `app/public/lib/css/main.css` | Auto-generated, gitignored |
-
-**⚠️ CRITICAL**: Editing SCSS files does NOT change the active UI. The React frontend is served from `app/client/dist/`.
+| MUI theme tokens | `app/client/src/theme/theme.ts` | All UI styling |
+| MUI component sx props | `app/client/src/components/` | Component-level styling |
 
 ### Environment Detection
 
@@ -233,7 +213,6 @@ POST /api/dev/switch-user   { "userType": "admin" | "contributor" | "reader" }
 ### Key Test Patterns
 
 - Mock `global.fetch` for UI API calls
-- `$scope.$apply()` for Angular digest cycles
 - Playwright expects server on `localhost:3001` (dev) or `:3004` (CI)
 
 ## 📁 Project Structure
@@ -246,9 +225,7 @@ app/
 │       ├── pages/             # Home, Dashboard, Assessment pages
 │       ├── theme/theme.ts     # MUI theme + layout tokens
 │       └── auth/              # MSAL authentication provider
-├── public/                    # AngularJS legacy fallback
-│   ├── app/[module]/          # Controllers + templates
-│   └── stylesheets/           # SCSS source (legacy only)
+├── public/                    # Legacy assets (used in Docker builds)
 ├── config/
 │   ├── assessment-types/      # Per-type schemas, UI definitions
 │   └── assessment-common/     # Shared UI definitions
@@ -306,8 +283,8 @@ All workflows use **OIDC federated credentials** — no stored Azure secrets.
 
 - 🔐 **Security First**: Never commit or expose secrets, IDs, or resource names
 - 📁 **Work from app/**: All dev commands run from the app directory
-- ⚛️ **React Primary**: All UI changes go to `app/client/src/`, not SCSS
-- 🔄 **Dynamic UI**: AngularJS pages implement the UI definition pattern with fallbacks
+- ⚛️ **React Primary**: All UI changes go to `app/client/src/`
+- 🔄 **Dynamic UI**: Pages use JSON-driven UI definitions with API endpoints and fallbacks
 - 🏗️ **IaC**: All infrastructure managed via Terraform — no manual Azure portal changes
 - 🧪 **Test Coverage**: 527+ unit tests, scoring validation, E2E flows
 - 🤖 **OIDC**: CI/CD uses federated credentials — no stored secrets in GitHub

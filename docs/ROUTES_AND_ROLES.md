@@ -13,7 +13,7 @@ This document lists all routes in the Milepost application and their minimum req
 
 ---
 
-## Frontend Routes (Angular.js)
+## Frontend Routes (Legacy AngularJS — deprecated, kept for Docker fallback)
 
 | Route | Template | Controller | Min Role Required | Description |
 |-------|----------|------------|------------------|-------------|

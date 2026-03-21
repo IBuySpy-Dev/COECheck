@@ -32,5 +32,5 @@ Modify the Milepost React/MUI frontend.
 ## Important
 
 - The Express server serves `app/client/dist/` — always rebuild after React changes
-- SCSS files in `app/public/stylesheets/` affect ONLY the AngularJS legacy fallback
+- SCSS files in `app/public/stylesheets/` are legacy (not used by the React frontend)
 - MUI uses `sx` props and theme tokens, not CSS classes

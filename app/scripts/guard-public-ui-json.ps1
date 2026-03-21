@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 # Guard: Prevent new UI JSON definitions from being added to public/
-# During React migration, new UI content should go through the API/Cosmos DB,
+# New UI content goes through the API/Cosmos DB,
 # not as static JSON files in the legacy AngularJS public/ directory.
 
 $ErrorActionPreference = 'Stop'

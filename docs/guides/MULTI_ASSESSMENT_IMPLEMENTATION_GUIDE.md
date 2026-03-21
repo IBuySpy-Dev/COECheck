@@ -378,7 +378,7 @@ For implementation assistance or questions:
 
 **System Requirements:**
 - Node.js 16+
-- Angular 1.8.3
+- React 18+ (frontend)
 - Azure Cosmos DB
 - Azure Entra ID
 - Modern web browser
