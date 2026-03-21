@@ -10,7 +10,8 @@ interface ScoringConfig {
 export function useScoring() {
   const configCache = useRef<Map<string, ScoringConfig>>(new Map());
 
-  const getScoringConfig = useCallback((schema: AssessmentSchema): ScoringConfig => {
+  const getScoringConfig = useCallback((schema: AssessmentSchema): ScoringConfig | null => {
+    if (!schema.scoring) return null;
     const cacheKey = `${schema.scoring.type}-${schema.version}`;
     if (configCache.current.has(cacheKey)) {
       return configCache.current.get(cacheKey)!;

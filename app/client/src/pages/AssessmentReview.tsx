@@ -15,10 +15,36 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { tokens } from '@/theme/theme';
 import type { Assessment, AssessmentSchema } from '@/types/assessment';
 
+/** Map a numeric score to a human-readable proficiency label. */
+function scoreToProficiency(score: number, schema: AssessmentSchema | null): string {
+  const scoring = schema?.scoring;
+  if (scoring?.labels) {
+    const labels = scoring.labels;
+    const rounded = String(Math.round(score));
+    const match = labels[rounded];
+    if (match) return match;
+    const divideBy = scoring.scale?.divideBy ?? 1;
+    const normalized = String(Math.round(score / divideBy));
+    const normMatch = labels[normalized];
+    if (normMatch) return normMatch;
+  }
+  // Fallback for levels-based (L0-L400) schemas without scoring config
+  if (score >= 400) return 'Expert (L400)';
+  if (score >= 300) return 'Advanced (L300)';
+  if (score >= 200) return 'Intermediate (L200)';
+  if (score >= 100) return 'Foundational (L100)';
+  // Fallback for traditional 1-4 scale
+  if (score <= 4) {
+    const fallback: Record<number, string> = { 1: 'Beginning', 2: 'Developing', 3: 'Defined', 4: 'Optimized' };
+    return fallback[Math.round(score)] || `Score: ${score.toFixed(1)}`;
+  }
+  return `Score: ${score.toFixed(1)}`;
+}
+
 export default function AssessmentReview() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { calculateSectionAverage, getScoreLabel, getScoringConfig } = useScoring();
+  const { calculateSectionAverage } = useScoring();
 
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [schema, setSchema] = useState<AssessmentSchema | null>(null);
@@ -51,6 +77,7 @@ export default function AssessmentReview() {
   const sectionEntries = Object.entries(assessment.sections || {});
   const overallScores = sectionEntries.map(([key, section]) => ({
     key,
+    title: section?.title || formatTitle(key),
     average: section?.scores
       ? calculateSectionAverage(section.scores)
       : 0,
@@ -59,8 +86,6 @@ export default function AssessmentReview() {
     overallScores.length > 0
       ? overallScores.reduce((sum, s) => sum + s.average, 0) / overallScores.length
       : 0;
-
-  const scoringConfig = schema ? getScoringConfig(schema) : null;
 
   return (
     <Box>
@@ -116,11 +141,10 @@ export default function AssessmentReview() {
         }}
       >
         <Typography variant="h2" fontWeight={800} color="primary">
-          {overallAverage.toFixed(1)}
+          {scoreToProficiency(overallAverage, schema)}
         </Typography>
         <Typography variant="h6" color="text.secondary">
-          Overall Score
-          {scoringConfig && ` — ${getScoreLabel(Math.round(overallAverage), scoringConfig)}`}
+          Overall Score — {overallAverage.toFixed(1)}
         </Typography>
       </Paper>
 
@@ -129,7 +153,7 @@ export default function AssessmentReview() {
         Section Scores
       </Typography>
       <Grid container spacing={2} sx={{ mb: 4 }}>
-        {overallScores.map(({ key, average }) => (
+        {overallScores.map(({ key, title, average }) => (
           <Grid size={{ xs: 12, sm: 6, md: 4 }} key={key}>
             <Card
               elevation={0}
@@ -137,9 +161,12 @@ export default function AssessmentReview() {
             >
               <CardContent>
                 <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                  {formatTitle(key)}
+                  {title}
                 </Typography>
-                <Typography variant="h4" fontWeight={700} color="primary">
+                <Typography variant="h5" fontWeight={700} color="primary">
+                  {scoreToProficiency(average, schema)}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
                   {average.toFixed(1)}
                 </Typography>
               </CardContent>
@@ -149,14 +176,10 @@ export default function AssessmentReview() {
       </Grid>
 
       {/* Recommendations */}
-      {schema && (
-        <>
-          <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
-            Recommended Next Steps
-          </Typography>
-          {renderRecommendations(assessment, schema)}
-        </>
-      )}
+      <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
+        Recommended Next Steps
+      </Typography>
+      {renderRecommendations(assessment, schema)}
     </Box>
   );
 }
@@ -175,56 +198,83 @@ interface Recommendation {
   resources: Array<{ title: string; url: string }>;
 }
 
-function renderRecommendations(assessment: Assessment, schema: AssessmentSchema) {
+interface LevelEntry {
+  key: string;
+  value?: number;
+  suggestedActions?: string[];
+  resources?: Array<string | { title?: string; url?: string }>;
+  [k: string]: unknown;
+}
+
+function renderRecommendations(assessment: Assessment, schema: AssessmentSchema | null) {
   const recommendations: Recommendation[] = [];
 
-  for (const [sectionKey, sectionData] of Object.entries(schema.values)) {
-    const userSection = assessment.sections?.[sectionKey];
-    if (!userSection || typeof sectionData !== 'object') continue;
+  if (schema) {
+    for (const [sectionKey, sectionSchema] of Object.entries(schema.values)) {
+      const userSection = assessment.sections?.[sectionKey];
+      if (!userSection?.scores || typeof sectionSchema !== 'object') continue;
 
-    const actions: string[] = [];
-    const resources: Array<{ title: string; url: string }> = [];
+      const userScore = Object.values(userSection.scores)[0] ?? 0;
+      const actions: string[] = [];
+      const resources: Array<{ title: string; url: string }> = [];
 
-    for (const [, itemData] of Object.entries(sectionData)) {
-      if (!Array.isArray(itemData)) continue;
+      // Levels-based schemas: find the user's current level and the next level up
+      const levelEntries: LevelEntry[] = Object.entries(sectionSchema as Record<string, unknown>)
+        .filter(([k]) => k.startsWith('level_'))
+        .map(([k, v]) => ({ key: k, ...(v as Record<string, unknown>) } as LevelEntry))
+        .sort((a, b) => (a.value ?? 0) - (b.value ?? 0));
 
-      // Options-type items
-      for (const opt of itemData as unknown as Array<Record<string, unknown>>) {
-        const score = userSection.scores
-          ? Object.values(userSection.scores).find(v => v === opt.value)
-          : undefined;
-        if (score === undefined) continue;
+      if (levelEntries.length > 0) {
+        // Find the next level above the user's current score
+        const nextLevel = levelEntries.find(l => (l.value ?? 0) > userScore);
+        const targetLevel = nextLevel ?? levelEntries[levelEntries.length - 1];
 
-        if (opt.suggested) {
-          actions.push(
-            ...(opt.suggested as Array<{ title: string }>).map(s => s.title),
-          );
+        if (targetLevel?.suggestedActions) {
+          actions.push(...targetLevel.suggestedActions);
         }
-        if (opt.suggestedActions) {
-          actions.push(...(opt.suggestedActions as string[]));
+        if (targetLevel?.resources) {
+          for (const r of targetLevel.resources) {
+            if (typeof r === 'string') {
+              const name = r.split('/').pop()?.replace(/-/g, ' ') || r;
+              resources.push({ title: name, url: r });
+            } else if (r.url) {
+              resources.push({ title: r.title || r.url, url: r.url });
+            }
+          }
         }
-        if (opt.resources) {
-          for (const r of opt.resources as Array<{ title?: string; url?: string } | string>) {
-            if (typeof r === 'string') resources.push({ title: r, url: r });
-            else if (r.url) resources.push({ title: r.title || r.url, url: r.url });
+      } else {
+        // Options-based schemas: look for arrays of option items
+        for (const [, itemData] of Object.entries(sectionSchema as Record<string, unknown>)) {
+          if (!Array.isArray(itemData)) continue;
+          for (const opt of itemData as Array<Record<string, unknown>>) {
+            if (opt.suggestedActions) actions.push(...(opt.suggestedActions as string[]));
+            if (opt.suggested) {
+              actions.push(...(opt.suggested as Array<{ title: string }>).map(s => s.title));
+            }
+            if (opt.resources) {
+              for (const r of opt.resources as Array<string | { title?: string; url?: string }>) {
+                if (typeof r === 'string') resources.push({ title: r.split('/').pop()?.replace(/-/g, ' ') || r, url: r });
+                else if (r.url) resources.push({ title: r.title || r.url, url: r.url });
+              }
+            }
           }
         }
       }
-    }
 
-    if (actions.length > 0 || resources.length > 0) {
-      recommendations.push({
-        section: formatTitle(sectionKey),
-        actions: actions.slice(0, 5),
-        resources: resources.slice(0, 3),
-      });
+      if (actions.length > 0 || resources.length > 0) {
+        recommendations.push({
+          section: (sectionSchema as Record<string, unknown>).name as string || formatTitle(sectionKey),
+          actions: actions.slice(0, 5),
+          resources: resources.slice(0, 3),
+        });
+      }
     }
   }
 
   if (recommendations.length === 0) {
     return (
       <Typography variant="body2" color="text.secondary">
-        No specific recommendations available for this assessment.
+        Complete an assessment to see personalized recommendations based on your results.
       </Typography>
     );
   }

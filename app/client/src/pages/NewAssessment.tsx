@@ -166,6 +166,13 @@ export default function NewAssessment() {
       {/* Step 1 — Take assessment */}
       {step === 1 && schema && currentSection && (
         <Box>
+          {/* Assessment type title */}
+          {selectedType && (
+            <Typography variant="h5" fontWeight={700} sx={{ mb: 2 }}>
+              {selectedType.title}
+            </Typography>
+          )}
+
           {/* Progress indicator */}
           <Box sx={{ mb: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>

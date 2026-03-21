@@ -115,7 +115,7 @@ export interface SchemaSection {
 
 export interface AssessmentSchema {
   version: number;
-  scoring: {
+  scoring?: {
     type: string;
     scale: {
       min: number;
