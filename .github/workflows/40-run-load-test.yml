@@ -67,7 +67,7 @@ jobs:
           YAML
 
       - name: Run Azure Load Testing
-        uses: azure/load-testing@v1
+        uses: azure/load-testing@v2
         with:
           loadtestConfigFile: ${{ env.LOADTEST_ARTIFACT_DIR }}/${{ env.LOADTEST_CONFIG_FILE }}
           loadtestResource: ${{ secrets.LOAD_TEST_RESOURCE_NAME }}

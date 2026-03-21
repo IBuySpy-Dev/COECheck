@@ -64,5 +64,13 @@
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "overrides": {
+    "jshint": {
+      "minimatch": "^5.1.6"
+    },
+    "@gulp-sourcemaps/identity-map": {
+      "postcss": "^8.5.6"
+    }
   }
 }
