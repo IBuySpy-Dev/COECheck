@@ -1,6 +1,6 @@
-# Copilot Instructions for Milepost
+# Copilot Instructions for NextRung
 
-> **Repository**: Milepost (repo: COECheck) — Azure practice maturity & developer productivity assessment platform  
+> **Repository**: NextRung (repo: COECheck) — Azure practice maturity & developer productivity assessment platform  
 > **Stack**: React 19 / MUI + Node.js/Express backend  
 > **Database**: Azure Cosmos DB with managed identity + local JSON fallbacks  
 > **Infrastructure**: Terraform (azurerm/azuread) with remote state in Azure Blob Storage  
@@ -9,7 +9,7 @@
 
 ## 📋 Architecture Overview
 
-Milepost is a **React/MUI assessment platform**. The Express server serves the React build from `app/client/dist/`. Infrastructure is managed by Terraform with 8 modules. (The app was migrated from AngularJS 1.8.3; `app/public/` contains legacy assets still used in Docker builds.)
+NextRung is a **React/MUI assessment platform**. The Express server serves the React build from `app/client/dist/`. Infrastructure is managed by Terraform with 8 modules. (The app was migrated from AngularJS 1.8.3; `app/public/` contains legacy assets still used in Docker builds.)
 
 ### Core Components
 

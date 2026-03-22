@@ -1,10 +1,10 @@
 ---
-description: Add or modify React UI components in the Milepost frontend
+description: Add or modify React UI components in the NextRung frontend
 ---
 
 # React UI Development
 
-Modify the Milepost React/MUI frontend.
+Modify the NextRung React/MUI frontend.
 
 ## Key Architecture
 

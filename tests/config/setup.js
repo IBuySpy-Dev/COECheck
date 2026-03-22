@@ -119,7 +119,7 @@ global.$http.get = jest.fn((url) => {
   let mockData = { title: 'Default Title', description: 'Default Description' };
   
   if (url.includes('/api/ui/home')) {
-    mockData = { title: 'Home Page', description: 'Welcome to Milepost' };
+    mockData = { title: 'Home Page', description: 'Welcome to NextRung' };
   } else if (url.includes('/api/ui/admin')) {
     mockData = { title: 'Admin Page', description: 'Administration Panel' };
   } else if (url.includes('/api/ui/groups')) {
@@ -129,7 +129,7 @@ global.$http.get = jest.fn((url) => {
   } else if (url.includes('/api/ui/login')) {
     mockData = { title: 'Login Page', description: 'Microsoft 365 Login' };
   } else if (url.includes('/api/ui/topnav')) {
-    mockData = { title: 'Navigation', brand: 'Milepost' };
+    mockData = { title: 'Navigation', brand: 'NextRung' };
   } else if (url.includes('/api/ui/group-new-modal')) {
     mockData = { title: 'Create New Group', form: { buttons: { create: 'Create Group' } } };
   } else if (url.includes('/api/ui/group-edit-modal')) {

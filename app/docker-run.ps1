@@ -1,5 +1,5 @@
-# Milepost Docker Run Script (PowerShell)
-Write-Host "Starting Milepost application..." -ForegroundColor Green
+# NextRung Docker Run Script (PowerShell)
+Write-Host "Starting NextRung application..." -ForegroundColor Green
 
 # Check if .env file exists
 if (-Not (Test-Path .env)) {
@@ -23,7 +23,7 @@ Write-Host "Starting containers..." -ForegroundColor Cyan
 docker-compose up -d
 
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "✅ Milepost application started successfully!" -ForegroundColor Green
+    Write-Host "✅ NextRung application started successfully!" -ForegroundColor Green
     Write-Host "🌐 Application running at: http://localhost:$PORT" -ForegroundColor Cyan
     Write-Host "📊 Health check: http://localhost:$PORT/health" -ForegroundColor Cyan
     Write-Host ""
@@ -32,6 +32,6 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host "  Stop app:  docker-compose down" -ForegroundColor White
     Write-Host "  Restart:   docker-compose restart" -ForegroundColor White
 } else {
-    Write-Host "❌ Failed to start Milepost application!" -ForegroundColor Red
+    Write-Host "❌ Failed to start NextRung application!" -ForegroundColor Red
     exit 1
 }

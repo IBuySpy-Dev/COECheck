@@ -1,6 +1,6 @@
-# Dev Container for Milepost
+# Dev Container for NextRung
 
-This folder contains the development container configuration for the **Milepost** project — an Azure practice maturity assessment tool.
+This folder contains the development container configuration for the **NextRung** project — an Azure practice maturity assessment tool.
 
 ## Included Tools
 
@@ -51,8 +51,8 @@ cd app/client && npm run test:e2e
 
 | Port | Service |
 |------|---------|
-| 3000 | Milepost dev server (default) |
-| 3001 | Milepost dev server (alternate) |
+| 3000 | NextRung dev server (default) |
+| 3001 | NextRung dev server (alternate) |
 
 ## Customization
 

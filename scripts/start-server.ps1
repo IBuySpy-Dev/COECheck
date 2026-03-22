@@ -1,7 +1,7 @@
-# PowerShell script to start Milepost server from correct directory
+# PowerShell script to start NextRung server from correct directory
 # This prevents the "Cannot find module" error
 
-Write-Host "🚀 Starting Milepost server..." -ForegroundColor Green
+Write-Host "🚀 Starting NextRung server..." -ForegroundColor Green
 
 # Change to the app directory (critical!)
 Set-Location "F:\Git\COECheck\app"

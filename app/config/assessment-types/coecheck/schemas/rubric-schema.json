@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft-07/schema#",
-  "$id": "https://milepost.com/schemas/rubric-schema.json",
+  "$id": "https://nextrung.com/schemas/rubric-schema.json",
   "title": "COE Assessment Rubric Schema",
   "description": "JSON Schema for Center of Excellence (COE) Assessment Rubric data structure",
   "type": "object",

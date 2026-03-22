@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/refs/heads/main/schemas/v1.0/azure.yaml.json
 
-name: milepost
+name: nextrung
 
 infra:
   provider: terraform
   path: iac/TF
 
 services:
-  milepost-app:
+  nextrung-app:
     project: app
     host: containerapp
     language: js
@@ -15,7 +15,7 @@ services:
       path: Dockerfile
       context: ./
   
-  milepost-webapp:
+  nextrung-webapp:
     project: app
     host: appservice
     language: js

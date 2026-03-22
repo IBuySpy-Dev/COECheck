@@ -45,7 +45,7 @@ export default function Login() {
               WebkitTextFillColor: 'transparent',
             }}
           >
-            Milepost
+            NextRung
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ mb: 1 }}>
             Azure Practice Maturity Assessment

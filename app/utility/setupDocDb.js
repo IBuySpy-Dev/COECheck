@@ -1,6 +1,6 @@
 /**
  * Bootstrap the document DB with sample templates from /app/config/documents
- * This utility sets up initial data for Milepost assessments, groups, and schema
+ * This utility sets up initial data for NextRung assessments, groups, and schema
  */
 
 const fs = require('fs');

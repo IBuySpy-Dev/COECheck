@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Milepost Infrastructure Bootstrap — single-command setup.
+    NextRung Infrastructure Bootstrap — single-command setup.
 
 .DESCRIPTION
     Creates Terraform remote state storage, generates configuration files,

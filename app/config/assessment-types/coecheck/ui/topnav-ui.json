@@ -1,11 +1,11 @@
 {
   "extends": "/common/ui/navigation-common.json",
   "brand": {
-    "title": "Milepost",
+    "title": "NextRung",
     "subtitle": "Center of Excellence Assessment Tool",
     "logo": {
       "url": "/images/coe-logo.png",
-      "alt": "Milepost",
+      "alt": "NextRung",
       "width": "150px"
     }
   },

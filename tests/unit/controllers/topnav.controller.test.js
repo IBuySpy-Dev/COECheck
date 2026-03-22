@@ -13,7 +13,7 @@ describe('TopNavController with RBAC', () => {
       get: jest.fn(() => Promise.resolve({
         data: {
           title: 'Navigation',
-          logo: 'Milepost',
+          logo: 'NextRung',
           menu: {
             home: 'Home',
             assessments: 'Assessments',
@@ -97,7 +97,7 @@ describe('TopNavController with RBAC', () => {
         }).catch(function(error) {
           // Fallback UI data
           $scope.ui = {
-            title: 'Milepost',
+            title: 'NextRung',
             menu: {
               home: 'Home',
               assessments: 'Assessments',
@@ -305,7 +305,7 @@ describe('TopNavController with RBAC', () => {
       
       await new Promise(resolve => setTimeout(resolve, 0));
       
-      expect(testScope.ui.title).toBe('Milepost');
+      expect(testScope.ui.title).toBe('NextRung');
       expect(testScope.ui.menu).toBeDefined();
       expect(testScope.loading).toBe(false);
     });

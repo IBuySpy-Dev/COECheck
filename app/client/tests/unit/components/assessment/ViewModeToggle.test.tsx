@@ -32,7 +32,7 @@ describe('ViewModeToggle', () => {
   it('persists selection to localStorage', () => {
     render(<ViewModeToggle value="card" onChange={onChange} />);
     fireEvent.click(screen.getByRole('button', { name: /list view/i }));
-    expect(localStorage.getItem('milepost_viewMode')).toBe('list');
+    expect(localStorage.getItem('nextrung_viewMode')).toBe('list');
   });
 
   it('does not call onChange when clicking the already-active mode', () => {

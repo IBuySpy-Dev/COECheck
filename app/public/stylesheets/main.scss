@@ -15,7 +15,7 @@
 @import "compat"; // legacy bootstrap 3 class shims (panels, glyphicons subset)
 @import "dashboard";
 @import "help";
-// Imports all stylesheets in proper order for the Milepost application
+// Imports all stylesheets in proper order for the NextRung application
 
 // Core framework and overrides
 @import "bootstrap-overrides"; // PRIORITY 1: Migrate this first as it affects everything

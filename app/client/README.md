@@ -1,6 +1,6 @@
-# Milepost React Frontend
+# NextRung React Frontend
 
-The modern React frontend for Milepost, replacing the legacy AngularJS app.
+The modern React frontend for NextRung, replacing the legacy AngularJS app.
 
 ## Stack
 

@@ -1,7 +1,7 @@
 {
   "pageKey": "ui-definitions",
   "title": "UI Definitions - Dev Fallback",
-  "description": "Development fallback UI definitions and mappings for Milepost pages",
+  "description": "Development fallback UI definitions and mappings for NextRung pages",
   "definitions": {
     "pages": [
       {

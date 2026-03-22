@@ -15,7 +15,7 @@ import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 const DEFAULT_CONFIG: SystemConfigType = {
   display: {
-    appName: 'Milepost',
+    appName: 'NextRung',
     tagline: 'Maturity Assessment Platform',
     logoUrl: '',
     primaryColor: tokens.colors.primary,

@@ -1,10 +1,10 @@
 ---
-description: Add a new assessment type to Milepost with schema, UI definitions, scoring, and tests
+description: Add a new assessment type to NextRung with schema, UI definitions, scoring, and tests
 ---
 
 # New Assessment Type
 
-Create a new assessment type for Milepost following the established patterns.
+Create a new assessment type for NextRung following the established patterns.
 
 ## Context
 

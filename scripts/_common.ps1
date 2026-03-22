@@ -1,6 +1,6 @@
 <#
   _common.ps1
-  Shared helper functions for PowerShell scripts in the Milepost repository.
+  Shared helper functions for PowerShell scripts in the NextRung repository.
   Import from any script with:
     . "$PSScriptRoot\_common.ps1"
   Provides:

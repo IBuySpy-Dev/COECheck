@@ -24,7 +24,7 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
     env:
       IMAGE_TAG: ${{ github.event.inputs.image_tag || github.sha }}
-      IMAGE_NAME: ${{ vars.IMAGE_NAME || 'milepost' }}
+      IMAGE_NAME: ${{ vars.IMAGE_NAME || 'nextrung' }}
     steps:
       - name: Validate required secrets
         shell: bash

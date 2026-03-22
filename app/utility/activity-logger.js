@@ -1,5 +1,5 @@
 /**
- * Activity logging utility for Milepost
+ * Activity logging utility for NextRung
  * Logs user actions to Cosmos DB (production) or JSON file (development)
  */
 

@@ -53,7 +53,7 @@ export default function Dashboard() {
 
   // Use system config default view mode if no user preference is stored
   useEffect(() => {
-    const stored = localStorage.getItem('milepost_viewMode');
+    const stored = localStorage.getItem('nextrung_viewMode');
     if (!stored) {
       adminConfigApi.getConfig()
         .then(config => {

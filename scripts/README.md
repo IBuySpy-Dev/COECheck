@@ -1,6 +1,6 @@
-# Milepost Scripts Directory
+# NextRung Scripts Directory
 
-This directory contains operational, maintenance, and infrastructure helper scripts for the Milepost project.
+This directory contains operational, maintenance, and infrastructure helper scripts for the NextRung project.
 
 ## 🔁 Recent Changes
 

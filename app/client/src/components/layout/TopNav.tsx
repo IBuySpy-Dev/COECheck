@@ -95,7 +95,7 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
           variant="h6"
           role="link"
           tabIndex={0}
-          aria-label="Milepost — Go to home page"
+          aria-label="NextRung — Go to home page"
           sx={{
             fontFamily: tokens.typography.fontFamily,
             fontWeight: 700,
@@ -113,7 +113,7 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
           onClick={() => navigate('/')}
           onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/'); } }}
         >
-          Milepost
+          NextRung
         </Typography>
 
         <Box sx={{ flex: 1 }} />

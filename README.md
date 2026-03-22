@@ -1,10 +1,10 @@
-# Milepost
+# NextRung
 
 **Multi-Framework Maturity & Skills Assessment Platform**
 
-Milepost helps organizations evaluate and track the maturity of their Azure practices, developer productivity, and engineering skills. Evaluators complete structured assessments across multiple dimensions — from COE readiness to DORA/SPACE/DevEx metrics — then receive personalized recommendations and curated learning paths.
+NextRung helps organizations evaluate and track the maturity of their Azure practices, developer productivity, and engineering skills. Evaluators complete structured assessments across multiple dimensions — from COE readiness to DORA/SPACE/DevEx metrics — then receive personalized recommendations and curated learning paths.
 
-![Milepost Home](media/screenshot-home-desktop.png)
+![NextRung Home](media/screenshot-home-desktop.png)
 
 ## Features
 
@@ -195,8 +195,8 @@ Required GitHub secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTI
 
 ```bash
 cd app
-docker build -t milepost .
-docker run -p 3001:3001 -e NODE_ENV=production milepost
+docker build -t nextrung .
+docker run -p 3001:3001 -e NODE_ENV=production nextrung
 ```
 
 The Dockerfile uses a multi-stage build: React frontend is built in a `react-build` stage, then the output is copied into the production Node.js image.
@@ -206,7 +206,7 @@ The Dockerfile uses a multi-stage build: React frontend is built in a `react-bui
 ## Azure AD App Registration
 
 1. Navigate to **Azure AD → App registrations → New registration**
-2. Name: `Milepost` (or your preferred name)
+2. Name: `NextRung` (or your preferred name)
 3. Redirect URI: `https://your-app-url` (add `http://localhost:3001` for local dev)
 4. Under **API permissions**, add Microsoft Graph `User.Read`
 5. Under **App roles**, create: `Assessment.Admin`, `Assessment.Contributor`, `Assessment.Reader`
@@ -217,7 +217,7 @@ The Dockerfile uses a multi-stage build: React frontend is built in a `react-bui
 
 ## Assessment Types
 
-Milepost ships with 8 assessment types:
+NextRung ships with 8 assessment types:
 
 | Assessment | Sections | Description |
 |---|---|---|

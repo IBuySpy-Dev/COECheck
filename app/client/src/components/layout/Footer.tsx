@@ -14,7 +14,7 @@ export default function Footer() {
       }}
     >
       <Typography variant="caption" color="text.secondary">
-        Milepost — Azure Practice Maturity Assessment &copy; {new Date().getFullYear()}
+        NextRung — Azure Practice Maturity Assessment &copy; {new Date().getFullYear()}
       </Typography>
     </Box>
   );

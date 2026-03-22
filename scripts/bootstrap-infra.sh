@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Milepost Infrastructure Bootstrap
+# NextRung Infrastructure Bootstrap
 # =============================================================================
 # Single-command setup for Terraform remote state, configuration files,
 # and initialization. Reduces 12+ manual steps to one command.
@@ -47,7 +47,7 @@ usage() {
   cat <<EOF
 Usage: $(basename "$0") [OPTIONS]
 
-Bootstrap Milepost infrastructure: remote state storage, config files,
+Bootstrap NextRung infrastructure: remote state storage, config files,
 and Terraform initialization.
 
 Required:

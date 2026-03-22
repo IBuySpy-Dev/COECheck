@@ -5,7 +5,7 @@ import TableChartIcon from '@mui/icons-material/TableChart';
 
 export type ViewMode = 'card' | 'list' | 'table';
 
-const STORAGE_KEY = 'milepost_viewMode';
+const STORAGE_KEY = 'nextrung_viewMode';
 
 export function getStoredViewMode(): ViewMode {
   const stored = localStorage.getItem(STORAGE_KEY);

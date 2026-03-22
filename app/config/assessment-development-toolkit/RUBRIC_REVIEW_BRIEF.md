@@ -1,7 +1,7 @@
-# Rubric Content Review Brief — Milepost Assessments
+# Rubric Content Review Brief — NextRung Assessments
 
 ## Purpose
-This document provides a structured process for subject matter experts (SMEs) to review and update the **suggested next steps** and **learning resources** in each Milepost assessment schema. The goal is to ensure all content is current, actionable, and links to valid resources.
+This document provides a structured process for subject matter experts (SMEs) to review and update the **suggested next steps** and **learning resources** in each NextRung assessment schema. The goal is to ensure all content is current, actionable, and links to valid resources.
 
 ## Scope
 
@@ -71,7 +71,7 @@ For each assessment, review every level/option and evaluate:
 - Start with a verb (Complete, Build, Practice, Lead, Design, Mentor)
 - Include specific certifications, tools, or platforms when applicable
 
-**For Options-type schemas** (Milepost):
+**For Options-type schemas** (NextRung):
 ```json
 "suggested": [
   { "title": "Establish a formal COE charter with defined mission and goals." },
@@ -92,7 +92,7 @@ For each assessment, review every level/option and evaluate:
 ]
 ```
 
-**Milepost** uses object arrays:
+**NextRung** uses object arrays:
 ```json
 "resources": [
   {

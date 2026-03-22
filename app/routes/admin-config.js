@@ -7,7 +7,7 @@ const CONFIG_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coeche
 
 const DEFAULT_CONFIG = {
   display: {
-    appName: 'Milepost',
+    appName: 'NextRung',
     tagline: 'Maturity Assessment Platform',
     logoUrl: '',
     primaryColor: '#1976d2',

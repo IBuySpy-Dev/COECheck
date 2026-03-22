@@ -1,6 +1,6 @@
 # Azure AD API Exposure Configuration
 
-How to configure Azure AD (Entra ID) application API scopes for the MSAL.js + On-Behalf-Of (OBO) authentication flow used by Milepost.
+How to configure Azure AD (Entra ID) application API scopes for the MSAL.js + On-Behalf-Of (OBO) authentication flow used by NextRung.
 
 ## When This Is Needed
 
@@ -21,7 +21,7 @@ This means the Azure AD application needs to expose an API scope for the OBO flo
 
 1. Go to [Azure Portal](https://portal.azure.com)
 2. Navigate to **Microsoft Entra ID** → **App registrations**
-3. Find your Milepost app registration (the `AAD_CLIENT_ID` value)
+3. Find your NextRung app registration (the `AAD_CLIENT_ID` value)
 
 ### Step 2: Expose an API
 
@@ -36,10 +36,10 @@ This means the Azure AD application needs to expose an API scope for the OBO flo
 |-------|-------|
 | **Scope name** | `access_as_user` |
 | **Who can consent** | Admins and users |
-| **Admin consent display name** | Access Milepost as user |
-| **Admin consent description** | Allow the application to access Milepost on behalf of the signed-in user |
-| **User consent display name** | Access Milepost as user |
-| **User consent description** | Allow the application to access Milepost on your behalf |
+| **Admin consent display name** | Access NextRung as user |
+| **Admin consent description** | Allow the application to access NextRung on behalf of the signed-in user |
+| **User consent display name** | Access NextRung as user |
+| **User consent description** | Allow the application to access NextRung on your behalf |
 | **State** | Enabled |
 
 Click **"Add scope"** to save.

@@ -2,7 +2,7 @@
   "pageKey": "admin",
   "title": "Administration Panel",
   "subtitle": "System Management",
-  "description": "Manage assessments and system settings for the Milepost assessment tool",
+  "description": "Manage assessments and system settings for the NextRung assessment tool",
   "assessments": {
     "title": "Assessments Management",
     "table": {

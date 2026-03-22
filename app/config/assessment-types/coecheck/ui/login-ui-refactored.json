@@ -1,17 +1,17 @@
 {
   "extends": "/common/ui/login-common.json",
-  "title": "Sign In to Milepost",
+  "title": "Sign In to NextRung",
   "subtitle": "Microsoft 365 Center of Excellence",
   "branding": {
     "logo": {
       "url": "/images/coe-logo.png",
-      "alt": "Milepost Assessment Tool",
+      "alt": "NextRung Assessment Tool",
       "width": "200px"
     },
     "tagline": "Assess your Azure practice maturity"
   },
   "welcome_message": {
-    "title": "Welcome to Milepost",
+    "title": "Welcome to NextRung",
     "content": [
       "Assess your Azure practice maturity across multiple domains.",
       "Track improvement and progress over time.",
@@ -19,7 +19,7 @@
     ]
   },
   "features": {
-    "title": "What you can do with Milepost:",
+    "title": "What you can do with NextRung:",
     "items": [
       {
         "icon": "fa-chart-bar",

@@ -1,6 +1,6 @@
-# Milepost Development Fallback Data
+# NextRung Development Fallback Data
 
-This directory contains development fallback data for Milepost when running in development mode or when database connections are unavailable.
+This directory contains development fallback data for NextRung when running in development mode or when database connections are unavailable.
 
 ## Purpose
 

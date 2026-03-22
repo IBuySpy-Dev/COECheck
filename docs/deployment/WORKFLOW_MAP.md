@@ -1,4 +1,4 @@
-# Milepost Workflow Map
+# NextRung Workflow Map
 
 This reference lists each workflow, its purpose, triggers, key inputs, and required secrets/variables so you can run any deployment target confidently.
 
@@ -39,16 +39,16 @@ This reference lists each workflow, its purpose, triggers, key inputs, and requi
   - Triggers: workflow_dispatch
   - Inputs: environment, image_tag (optional)
   - Secrets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, ACR_NAME
-  - Vars: IMAGE_NAME (default milepost)
+  - Vars: IMAGE_NAME (default nextrung)
 - 31 - Release App Service Container — `31-release-appservice-container.yml`
   - Triggers: workflow_dispatch
-  - Inputs: environment, webapp_name, image_name (optional, default milepost), image_tag
+  - Inputs: environment, webapp_name, image_name (optional, default nextrung), image_tag
   - Secrets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_RESOURCE_GROUP, ACR_NAME, USER_ASSIGNED_IDENTITY_CLIENT_ID
 
 ## Azure Container Apps Path
 - 32 - Release Container App — `32-release-aca-container.yml`
   - Triggers: workflow_dispatch
-  - Inputs: environment, aca_app_name (optional), image_name (default milepost), image_tag (default sha)
+  - Inputs: environment, aca_app_name (optional), image_name (default nextrung), image_tag (default sha)
   - Secrets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_RESOURCE_GROUP, ACR_NAME
 
 ## Static Site + CDN

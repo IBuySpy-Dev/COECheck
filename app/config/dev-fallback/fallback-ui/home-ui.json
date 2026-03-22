@@ -1,7 +1,7 @@
 {
-  "title": "Milepost Dashboard",
+  "title": "NextRung Dashboard",
   "subtitle": "Center of Excellence Assessment Tool",
-  "description": "Welcome to Milepost - your comprehensive assessment platform for measuring organizational maturity across multiple domains.",
+  "description": "Welcome to NextRung - your comprehensive assessment platform for measuring organizational maturity across multiple domains.",
   "hero": {
     "title": "Transform Your Organization",
     "subtitle": "Measure, assess, and improve your center of excellence with data-driven insights",
@@ -33,7 +33,7 @@
         },
         {
           "title": "Help & Support",
-          "description": "Get help with using Milepost",
+          "description": "Get help with using NextRung",
           "icon": "fas fa-question-circle",
           "url": "/#!/help",
           "color": "secondary"

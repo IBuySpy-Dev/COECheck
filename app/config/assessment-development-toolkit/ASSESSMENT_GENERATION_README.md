@@ -4,7 +4,7 @@ This guide explains how to generate assessment and UI structures for different s
 
 ## Overview
 
-The Milepost system supports multiple assessment types based on different skill domains:
+The NextRung system supports multiple assessment types based on different skill domains:
 
 - **appseskills**: Application Solutions Engineering Skills
 - **dataseskills**: Data Solutions Engineering Skills  

@@ -5,9 +5,9 @@ import { MemoryRouter } from 'react-router-dom';
 import GroupMappings from '../../../src/pages/GroupMappings';
 
 const mockMappings = [
-  { groupId: '00000000-0000-0000-0000-000000000001', groupName: 'Milepost Admins', role: 'Assessment.Admin', description: 'Admin group' },
-  { groupId: '00000000-0000-0000-0000-000000000002', groupName: 'Milepost Contributors', role: 'Assessment.Contributor', description: '' },
-  { groupId: '00000000-0000-0000-0000-000000000003', groupName: 'Milepost Readers', role: 'Assessment.Reader', description: 'Read-only access' },
+  { groupId: '00000000-0000-0000-0000-000000000001', groupName: 'NextRung Admins', role: 'Assessment.Admin', description: 'Admin group' },
+  { groupId: '00000000-0000-0000-0000-000000000002', groupName: 'NextRung Contributors', role: 'Assessment.Contributor', description: '' },
+  { groupId: '00000000-0000-0000-0000-000000000003', groupName: 'NextRung Readers', role: 'Assessment.Reader', description: 'Read-only access' },
 ];
 
 const mockSettings = {
@@ -62,9 +62,9 @@ describe('GroupMappings', () => {
   it('renders mapping table with data from API', async () => {
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Milepost Admins')).toBeInTheDocument();
-      expect(screen.getByText('Milepost Contributors')).toBeInTheDocument();
-      expect(screen.getByText('Milepost Readers')).toBeInTheDocument();
+      expect(screen.getByText('NextRung Admins')).toBeInTheDocument();
+      expect(screen.getByText('NextRung Contributors')).toBeInTheDocument();
+      expect(screen.getByText('NextRung Readers')).toBeInTheDocument();
     });
 
     // Check roles are displayed (use getAllByText since "Admin" appears in breadcrumb too)
@@ -86,7 +86,7 @@ describe('GroupMappings', () => {
     const user = userEvent.setup();
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Milepost Admins')).toBeInTheDocument();
+      expect(screen.getByText('NextRung Admins')).toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: /Add Mapping/i }));
@@ -102,7 +102,7 @@ describe('GroupMappings', () => {
     const user = userEvent.setup();
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Milepost Admins')).toBeInTheDocument();
+      expect(screen.getByText('NextRung Admins')).toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: /Add Mapping/i }));
@@ -130,7 +130,7 @@ describe('GroupMappings', () => {
     const user = userEvent.setup();
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Milepost Admins')).toBeInTheDocument();
+      expect(screen.getByText('NextRung Admins')).toBeInTheDocument();
     });
 
     // Toggle fallback switch (MUI Switch uses role="switch")
@@ -148,7 +148,7 @@ describe('GroupMappings', () => {
     const user = userEvent.setup();
     renderPage();
     await waitFor(() => {
-      expect(screen.getByText('Milepost Admins')).toBeInTheDocument();
+      expect(screen.getByText('NextRung Admins')).toBeInTheDocument();
     });
 
     const deleteButtons = screen.getAllByLabelText('Delete mapping');

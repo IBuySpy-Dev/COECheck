@@ -1,10 +1,10 @@
 # Multi-Assessment System Implementation Guide
 
-This guide covers the implementation and deployment of the comprehensive multi-assessment system for Milepost.
+This guide covers the implementation and deployment of the comprehensive multi-assessment system for NextRung.
 
 ## 🎯 Overview
 
-The multi-assessment system extends Milepost to support multiple assessment types with:
+The multi-assessment system extends NextRung to support multiple assessment types with:
 - **Terraform-based security groups** for role-based access control
 - **Assessment type management** with versioning and publishing workflow
 - **User dashboard** for assessment discovery and progress tracking
@@ -269,7 +269,7 @@ public/app/
 
 ## 🔄 Migration from Legacy System
 
-### Existing Milepost Assessments
+### Existing NextRung Assessments
 1. **Data Export**: Export current assessment data
 2. **Schema Mapping**: Map to new assessment type format
 3. **Import Process**: Create assessment type and import instances
@@ -384,7 +384,7 @@ For implementation assistance or questions:
 - Modern web browser
 
 **Compatibility:**
-- Existing Milepost installations
+- Existing NextRung installations
 - Azure App Service
 - Azure Static Web Apps
 - Docker containers

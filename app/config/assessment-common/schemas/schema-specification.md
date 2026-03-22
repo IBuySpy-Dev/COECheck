@@ -1,7 +1,7 @@
-# Milepost Assessment Schema Specification v2.0
+# NextRung Assessment Schema Specification v2.0
 
 ## Overview
-This document defines the standardized schema format for all Milepost assessments.The new format normalizes the differences between existing schemas and provides a consistent, extensible structure for creating new assessments.
+This document defines the standardized schema format for all NextRung assessments.The new format normalizes the differences between existing schemas and provides a consistent, extensible structure for creating new assessments.
 
 ## Schema Structure
 

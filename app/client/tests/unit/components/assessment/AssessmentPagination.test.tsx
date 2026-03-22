@@ -55,6 +55,6 @@ describe('AssessmentPagination', () => {
     const option25 = screen.getByRole('option', { name: '25' });
     fireEvent.click(option25);
     expect(onPageSizeChange).toHaveBeenCalledWith(25);
-    expect(localStorage.getItem('milepost_pageSize')).toBe('25');
+    expect(localStorage.getItem('nextrung_pageSize')).toBe('25');
   });
 });

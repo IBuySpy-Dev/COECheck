@@ -19,7 +19,7 @@ vi.mock('../../../src/api/admin-config', () => ({
 
 const configResponse = {
   display: {
-    appName: 'Milepost',
+    appName: 'NextRung',
     tagline: 'Maturity Assessment Platform',
     logoUrl: '',
     primaryColor: '#1976d2',
@@ -130,7 +130,7 @@ describe('SystemConfig', () => {
 
     await waitFor(() => {
       expect(mockUpdateSection).toHaveBeenCalledWith('display', expect.objectContaining({
-        appName: 'Milepost',
+        appName: 'NextRung',
       }));
     });
   });

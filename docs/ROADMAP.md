@@ -1,6 +1,6 @@
-# Milepost Platform Roadmap
+# NextRung Platform Roadmap
 
-> **Project Board**: [Milepost Roadmap](https://github.com/users/ivegamsft/projects/4)
+> **Project Board**: [NextRung Roadmap](https://github.com/users/ivegamsft/projects/4)
 > **28 issues** across **6 phases**, dependency-mapped with critical path analysis.
 
 ---
@@ -20,15 +20,15 @@
 
 ## M1: Foundation & Cleanup
 
-Fix broken functionality and establish the Milepost identity.
+Fix broken functionality and establish the NextRung identity.
 
 | # | Issue | Priority | Blocked By |
 |---|-------|----------|------------|
-| 52 | ~~Rename COECheck to Milepost across entire codebase~~ ✅ | P0: Critical | — |
+| 52 | ~~Rename COECheck to NextRung across entire codebase~~ ✅ | P0: Critical | — |
 | 46 | ~~Fix container app deployment actions~~ ✅ | P1: High | — |
 | 56 | ~~Fix broken rubric URLs and refresh learning resources~~ ✅ | P1: High | — |
 | 57 | ~~Enforce RBAC across UI — Reader role restrictions~~ ✅ | P1: High | — |
-| 64 | Update all documentation with Milepost name | P1: High | #52 |
+| 64 | Update all documentation with NextRung name | P1: High | #52 |
 | 58 | ~~Fix print preview — next steps inline, print styling~~ ✅ | P2: Medium | — |
 | 73 | ~~Remove legacy/AngularJS references + Journey page~~ ✅ | P2: Medium | #52 |
 
@@ -46,7 +46,7 @@ Stabilize the deployment pipeline and infrastructure tooling.
 | 71 | ~~Audit and fix CI/CD workflows, branch protection~~ ✅ | P0: Critical | #46 |
 | 60 | ~~Configure GitHub repository OIDC and secrets~~ ✅ | P1: High | #59 |
 | 63 | ~~Remove Bicep files, standardize on Terraform~~ ✅ | P1: High | #59 |
-| 72 | ~~Update dev container for Milepost development~~ ✅ | P2: Medium | #52 |
+| 72 | ~~Update dev container for NextRung development~~ ✅ | P2: Medium | #52 |
 | 77 | Deploy Azure AI Foundry endpoint + model deployments | P2: Medium | #59, #71 |
 
 **Critical path**: #59 (TF bootstrap) unblocks #60 and #63. #71 (CI/CD audit) unblocks most of M3. #77 (AI Foundry) is needed before AI features in M5.

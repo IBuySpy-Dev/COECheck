@@ -1,4 +1,4 @@
-# The Journey of Milepost
+# The Journey of NextRung
 
 > From a single Azure maturity assessment to a multi-framework platform for engineering excellence.
 
@@ -6,7 +6,7 @@
 
 ## Chapter 1: Origins
 
-Milepost began as **COECheck** — a Cloud Center of Excellence maturity assessment tool. The original goal was simple: help organizations evaluate their readiness to adopt Azure cloud practices across organizational, technical, and business dimensions. Built as a Node.js/Express app with an AngularJS 1.8.3 frontend, it served a single assessment type with a straightforward question-and-score model. Evaluators answered structured questions, received a maturity score, and got curated recommendations for improvement.
+NextRung began as **COECheck** — a Cloud Center of Excellence maturity assessment tool. The original goal was simple: help organizations evaluate their readiness to adopt Azure cloud practices across organizational, technical, and business dimensions. Built as a Node.js/Express app with an AngularJS 1.8.3 frontend, it served a single assessment type with a straightforward question-and-score model. Evaluators answered structured questions, received a maturity score, and got curated recommendations for improvement.
 
 ---
 
@@ -40,15 +40,15 @@ With the React migration came a unified design language. The app adopted Materia
 
 ---
 
-## Chapter 7: Milepost Identity
+## Chapter 7: NextRung Identity
 
-The name COECheck reflected the app's origins in cloud Center of Excellence assessments, but the platform had grown far beyond that scope. Developer productivity, GitHub skills, SE specializations, and management capabilities had nothing to do with COE readiness. The rename to **Milepost** captured the broader mission: helping individuals and teams measure where they are on their journey and chart a path forward. The new identity was applied across the codebase, infrastructure, documentation, and CI/CD pipelines.
+The name COECheck reflected the app's origins in cloud Center of Excellence assessments, but the platform had grown far beyond that scope. Developer productivity, GitHub skills, SE specializations, and management capabilities had nothing to do with COE readiness. The rename to **NextRung** captured the broader mission: helping individuals and teams measure where they are on their journey and chart a path forward. The new identity was applied across the codebase, infrastructure, documentation, and CI/CD pipelines.
 
 ---
 
 ## Chapter 8: The Road Ahead
 
-Milepost's next chapter focuses on making assessment creation accessible to everyone. An AI-powered authoring tool will generate complete assessment schemas from natural language prompts, backed by Azure AI Foundry. Group coordination features will let managers invite teams, track collective progress, and export aggregate metrics. An assessment authoring toolkit will provide a visual editor for building custom rubrics, scoring models, and learning resource links. The vision: any organization can create, deploy, and manage their own assessment frameworks — no code required.
+NextRung's next chapter focuses on making assessment creation accessible to everyone. An AI-powered authoring tool will generate complete assessment schemas from natural language prompts, backed by Azure AI Foundry. Group coordination features will let managers invite teams, track collective progress, and export aggregate metrics. An assessment authoring toolkit will provide a visual editor for building custom rubrics, scoring models, and learning resource links. The vision: any organization can create, deploy, and manage their own assessment frameworks — no code required.
 
 ---
 

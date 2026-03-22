@@ -200,13 +200,13 @@ if (httpsOptions) {
     // Start with HTTPS if we have certificates
     var https = require('https');
     server = https.createServer(httpsOptions, app).listen(port, function() {
-        console.log('Milepost app listening with HTTPS on port', port);
+        console.log('NextRung app listening with HTTPS on port', port);
     });
 } else {
     // Otherwise use HTTP (for development or when behind a load balancer that terminates SSL)
     // In Azure App Service we must bind to 0.0.0.0 so the platform can route traffic.
     const host = process.env.HOST || '0.0.0.0';
     server = app.listen(port, host, function () {
-        console.log('Milepost app listening with HTTP on ' + host + ':' + port);
+        console.log('NextRung app listening with HTTP on ' + host + ':' + port);
     });
 }

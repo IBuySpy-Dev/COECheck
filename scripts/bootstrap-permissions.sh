@@ -1,5 +1,5 @@
 #!/bin/bash
-# Bootstrap script to grant necessary permissions for Milepost deployment
+# Bootstrap script to grant necessary permissions for NextRung deployment
 # This script must be run by an Azure administrator before running Terraform
 
 set -e
@@ -101,7 +101,7 @@ EOF
 }
 
 main() {
-    echo "🚀 Milepost Deployment Permission Bootstrap"
+    echo "🚀 NextRung Deployment Permission Bootstrap"
     echo "=========================================="
     
     # Check authentication

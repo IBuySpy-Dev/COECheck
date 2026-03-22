@@ -1,4 +1,4 @@
-# Milepost Documentation
+# NextRung Documentation
 
 All project documentation is organized here by category.
 

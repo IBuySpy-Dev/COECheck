@@ -1,15 +1,15 @@
 {
   "application": {
-    "name": "Milepost",
-    "full_name": "Milepost Assessment Platform",
+    "name": "NextRung",
+    "full_name": "NextRung Assessment Platform",
     "short_description": "Assessment Tool",
     "long_description": "Multi-framework maturity and skills assessment platform for measuring organizational readiness and developer productivity",
     "tagline": "Transform Your Organization with Data-Driven Insights",
     "version": "1.0.0"
   },
   "page_titles": {
-    "home": "Milepost",
-    "dashboard": "Milepost Dashboard", 
+    "home": "NextRung",
+    "dashboard": "NextRung Dashboard", 
     "assessments": "My Assessments",
     "new_assessment": "New Assessment",
     "assessment_review": "Assessment Review",

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Consolidated seed script for COECheck/Milepost.
+ * Consolidated seed script for COECheck/NextRung.
  *
  * Dynamically discovers assessment types, UI definitions, and schemas
  * from app/config/assessment-types/  and seeds them into Cosmos DB

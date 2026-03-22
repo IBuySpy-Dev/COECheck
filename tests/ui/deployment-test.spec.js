@@ -16,7 +16,7 @@ test.describe('Deployment Tests', () => {
         await page.waitForLoadState('networkidle');
         
         // Check that the page loads without errors
-        await expect(page).toHaveTitle(/Milepost/);
+        await expect(page).toHaveTitle(/NextRung/);
         
         // Check for the main navigation or key elements
         const body = await page.locator('body');

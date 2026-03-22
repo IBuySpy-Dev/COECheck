@@ -1,5 +1,5 @@
 # Docker Test Script (PowerShell)
-Write-Host "🧪 Testing Milepost Docker setup..." -ForegroundColor Green
+Write-Host "🧪 Testing NextRung Docker setup..." -ForegroundColor Green
 
 # Test 1: Check if all required files exist
 Write-Host "1. Checking required files..." -ForegroundColor Cyan

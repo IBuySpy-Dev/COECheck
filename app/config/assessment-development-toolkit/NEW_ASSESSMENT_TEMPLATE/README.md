@@ -1,6 +1,6 @@
 # New Assessment Template
 
-This is a complete template for creating new assessment types in Milepost. 
+This is a complete template for creating new assessment types in NextRung. 
 
 ## Instructions
 

@@ -1,4 +1,4 @@
-# Milepost Application Dockerfile
+# NextRung Application Dockerfile
 # Multi-stage build for production optimization
 
 # Stage 1: Build React frontend
@@ -25,7 +25,7 @@ FROM node:20-alpine AS production
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
-    adduser -S milepost -u 1001
+    adduser -S nextrung -u 1001
 
 # Set working directory
 WORKDIR /app
@@ -57,10 +57,10 @@ RUN rm -rf client/src/ client/tests/ client/public/ \
 
 # Create necessary directories and set permissions
 RUN mkdir -p /app/logs && \
-    chown -R milepost:nodejs /app
+    chown -R nextrung:nodejs /app
 
 # Switch to non-root user
-USER milepost
+USER nextrung
 
 # Expose the port (configurable via environment)
 EXPOSE 3001

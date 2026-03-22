@@ -16,7 +16,7 @@ describe('HomeController UI Components', () => {
       get: jest.fn(() => Promise.resolve({
         data: {
           pageKey: 'home',
-          title: 'Welcome to the Milepost Tool',
+          title: 'Welcome to the NextRung Tool',
           description: 'Test description',
           instructions: 'Test instructions',
           table: {
@@ -121,7 +121,7 @@ describe('HomeController UI Components', () => {
     // Wait for async operations to complete
     await new Promise(resolve => setTimeout(resolve, 50));
     
-    expect($scope.ui.title).toBe('Welcome to the Milepost Tool');
+    expect($scope.ui.title).toBe('Welcome to the NextRung Tool');
     expect($scope.ui.description).toBe('Test description');
     expect($scope.ui.instructions).toBe('Test instructions');
     expect($scope.ui.table.title).toBe('Your Assessments');

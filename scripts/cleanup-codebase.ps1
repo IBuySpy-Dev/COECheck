@@ -1,4 +1,4 @@
-# Milepost Codebase Cleanup Script
+# NextRung Codebase Cleanup Script
 # Removes low-risk test, debug, and temporary files to clean up the repository
 # Run from repository root: .\scripts\cleanup-codebase.ps1
 
@@ -16,7 +16,7 @@ if ($Verbose) { $VerbosePreference = "Continue" }
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $AppRoot = Join-Path $RepoRoot "app"
 
-Write-Host "🧹 Milepost Codebase Cleanup Script" -ForegroundColor Cyan
+Write-Host "🧹 NextRung Codebase Cleanup Script" -ForegroundColor Cyan
 Write-Host "Repository: $RepoRoot" -ForegroundColor Gray
 Write-Host "App Directory: $AppRoot" -ForegroundColor Gray
 

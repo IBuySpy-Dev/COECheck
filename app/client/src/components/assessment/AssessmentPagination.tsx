@@ -1,6 +1,6 @@
 import { TablePagination } from '@mui/material';
 
-const STORAGE_KEY = 'milepost_pageSize';
+const STORAGE_KEY = 'nextrung_pageSize';
 
 export function getStoredPageSize(): number {
   const stored = localStorage.getItem(STORAGE_KEY);

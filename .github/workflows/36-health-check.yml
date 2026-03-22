@@ -76,7 +76,7 @@ jobs:
           echo "🔍 Testing critical application endpoints..."
           
           # Test main page
-          if curl -f -s -L "$URL" | grep -q "Milepost\|Assessment"; then
+          if curl -f -s -L "$URL" | grep -q "NextRung\|Assessment"; then
             echo "✅ Main page: OK"
           else
             echo "❌ Main page: Failed to load properly"

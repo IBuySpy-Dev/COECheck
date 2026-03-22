@@ -1,5 +1,5 @@
 /**
- * Enrich-roles middleware for Milepost
+ * Enrich-roles middleware for NextRung
  * Runs AFTER jwt-auth and BEFORE authorize to derive roles from Entra ID group memberships.
  * Maps security group object IDs (from JWT `groups` claim) to application roles
  * using a configurable group-to-role mapping table.

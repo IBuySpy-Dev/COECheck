@@ -1,5 +1,5 @@
 // =============================================================================
-// Milepost Design Tokens — M3-Inspired Design System
+// NextRung Design Tokens — M3-Inspired Design System
 // Based on DESIGN.md "Digital Architect" specification
 // =============================================================================
 // Usage: @import "design-tokens"; (imported before all other SCSS files)
@@ -73,7 +73,7 @@
   --m3-outline-variant: #bec8d0;
 
   // ---------------------------------------------------------------------------
-  // 2. BRAND TOKENS — Milepost specific
+  // 2. BRAND TOKENS — NextRung specific
   // ---------------------------------------------------------------------------
   --brand-gradient: linear-gradient(135deg, var(--m3-primary) 0%, var(--m3-on-secondary-container) 100%);
   --brand-gradient-cta: linear-gradient(135deg, #1892c3 0%, #0d5f7d 100%);

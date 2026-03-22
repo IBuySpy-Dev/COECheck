@@ -87,7 +87,7 @@ export interface Resource {
   type?: 'documentation' | 'training' | 'tool' | 'video' | 'article';
 }
 
-// Options-based schema (Milepost style)
+// Options-based schema (NextRung style)
 export interface OptionsSchemaItem {
   value: number;
   title: string;

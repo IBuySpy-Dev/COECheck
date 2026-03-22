@@ -1,7 +1,7 @@
-# Milepost String Externalization Implementation
+# NextRung String Externalization Implementation
 
 ## 🎯 Overview
-This document describes the implementation of string externalization to address hardcoded strings throughout the Milepost application.
+This document describes the implementation of string externalization to address hardcoded strings throughout the NextRung application.
 
 ## 📁 New Common UI Files Created
 
@@ -21,12 +21,12 @@ $scope.ui.messages.confirmations.delete_assessment
 
 ### 2. `branding-common.json`
 **Purpose**: Application name, titles, headers, and branding elements
-**Usage**: Replace hardcoded "Milepost", page titles, and headers
+**Usage**: Replace hardcoded "NextRung", page titles, and headers
 
 ```javascript
 // Before (hardcoded)
 title: 'Assessment Review'
-'Milepost'
+'NextRung'
 
 // After (externalized) 
 $scope.ui.branding.page_titles.assessment_review

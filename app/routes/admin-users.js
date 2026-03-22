@@ -1,5 +1,5 @@
 /**
- * Admin user management routes for Milepost
+ * Admin user management routes for NextRung
  * Provides endpoints for listing users, updating roles, and managing user status.
  * Also exposes the activity log endpoint.
  */

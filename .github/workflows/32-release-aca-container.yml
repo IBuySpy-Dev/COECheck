@@ -12,7 +12,7 @@ on:
       image_name:
         description: 'Name of the container image'
         required: false
-        default: 'milepost'
+        default: 'nextrung'
       image_tag:
         description: 'Image tag to deploy (defaults to commit SHA)'
         required: false
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment }}
     env:
-      IMAGE_NAME: ${{ github.event.inputs.image_name || 'milepost' }}
+      IMAGE_NAME: ${{ github.event.inputs.image_name || 'nextrung' }}
       IMAGE_TAG: ${{ github.event.inputs.image_tag || github.sha }}
     steps:
       - name: Validate required secrets

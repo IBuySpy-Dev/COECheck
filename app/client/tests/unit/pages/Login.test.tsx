@@ -17,9 +17,9 @@ vi.mock('../../../src/auth/AuthProvider', () => ({
 }));
 
 describe('Login', () => {
-  it('renders Milepost branding', () => {
+  it('renders NextRung branding', () => {
     render(<MemoryRouter><Login /></MemoryRouter>);
-    expect(screen.getByText('Milepost')).toBeInTheDocument();
+    expect(screen.getByText('NextRung')).toBeInTheDocument();
     expect(screen.getByText(/Azure Practice/)).toBeInTheDocument();
   });
 

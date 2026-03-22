@@ -13,7 +13,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 const GUIDES = [
-  { title: 'Getting Started', description: 'Learn the basics of Milepost and complete your first assessment.', icon: MenuBookIcon },
+  { title: 'Getting Started', description: 'Learn the basics of NextRung and complete your first assessment.', icon: MenuBookIcon },
   { title: 'Understanding Scores', description: 'Learn how maturity scores are calculated and what they mean.', icon: QuizIcon },
   { title: 'Best Practices', description: 'Tips for getting the most accurate assessment results.', icon: SupportIcon },
 ];
@@ -52,7 +52,7 @@ export default function Help() {
           <Typography variant="h4" fontWeight={700}>Help Center</Typography>
         </Box>
         <Typography variant="body1" color="text.secondary">
-          Find answers, guides, and resources to help you get the most out of Milepost.
+          Find answers, guides, and resources to help you get the most out of NextRung.
         </Typography>
       </Paper>
 

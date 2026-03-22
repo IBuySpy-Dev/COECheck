@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * URL Audit Script for Milepost Assessment Schemas
+ * URL Audit Script for NextRung Assessment Schemas
  * 
  * Scans all assessment schema.json files and checks every URL for validity.
  * Generates a report with broken, redirected, and valid URLs.
@@ -67,7 +67,7 @@ function checkUrl(url) {
       }
 
       try {
-        const req = protocol.get(attemptUrl, { timeout: TIMEOUT_MS, headers: { 'User-Agent': 'Milepost-URL-Audit/1.0' } }, (res) => {
+        const req = protocol.get(attemptUrl, { timeout: TIMEOUT_MS, headers: { 'User-Agent': 'NextRung-URL-Audit/1.0' } }, (res) => {
           // Consume response body to free up socket
           res.resume();
 
@@ -154,7 +154,7 @@ async function audit() {
   }
 
   if (!flags.json) {
-    console.log('🔍 Milepost Assessment Schema URL Audit');
+    console.log('🔍 NextRung Assessment Schema URL Audit');
     console.log('='.repeat(50));
     console.log(`Scanning ${assessmentDirs.length} assessment type(s)...\n`);
   }

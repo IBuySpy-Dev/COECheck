@@ -8,7 +8,7 @@ vi.mock('../../../src/api/documentation', () => ({
   },
   faqApi: {
     getAll: vi.fn().mockResolvedValue([
-      { id: '1', q: 'What is Milepost?', a: 'A maturity assessment tool.', order: 1 },
+      { id: '1', q: 'What is NextRung?', a: 'A maturity assessment tool.', order: 1 },
     ]),
   },
 }));

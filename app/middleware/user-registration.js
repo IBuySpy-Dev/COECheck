@@ -1,5 +1,5 @@
 /**
- * Auto-registration middleware for Milepost
+ * Auto-registration middleware for NextRung
  * Checks if the authenticated user exists in the Users collection.
  * If not, creates a new user record. Updates lastLogin on each request.
  * Uses in-memory cache to avoid DB lookups on every request.

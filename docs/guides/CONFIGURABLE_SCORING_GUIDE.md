@@ -1,7 +1,7 @@
 # Configurable Scoring System
 
 ## Overview
-The Milepost assessment platform now supports configurable scoring systems to handle different assessment types with varying score scales and labels.
+The NextRung assessment platform now supports configurable scoring systems to handle different assessment types with varying score scales and labels.
 
 ## Scoring Configuration Structure
 

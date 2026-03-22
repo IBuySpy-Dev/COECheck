@@ -99,7 +99,7 @@ The assessment is organized into 6 strategic sections:
 4. Consider adding additional resources and learning paths based on feedback
 
 ## Technical Notes
-- Assessment follows the existing Milepost patterns and architecture
+- Assessment follows the existing NextRung patterns and architecture
 - Maintains compatibility with existing assessment framework
 - Uses level-based scoring system consistent with Microsoft competency models
 - Includes comprehensive skilling plans with customer-facing activities

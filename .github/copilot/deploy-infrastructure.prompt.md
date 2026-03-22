@@ -1,10 +1,10 @@
 ---
-description: Deploy Milepost infrastructure using Terraform bootstrap flow
+description: Deploy NextRung infrastructure using Terraform bootstrap flow
 ---
 
 # Infrastructure Deployment
 
-Deploy or update Milepost Azure infrastructure using the Terraform bootstrap flow.
+Deploy or update NextRung Azure infrastructure using the Terraform bootstrap flow.
 
 ## Prerequisites
 

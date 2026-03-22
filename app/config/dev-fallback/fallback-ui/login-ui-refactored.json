@@ -1,12 +1,12 @@
 {
   "pageKey": "login-refactored",
-  "title": "Sign In - Milepost",
-  "description": "Streamlined authentication for Milepost assessments",
+  "title": "Sign In - NextRung",
+  "description": "Streamlined authentication for NextRung assessments",
   "extends": [
     "/common/ui/login-common.json"
   ],
   "authentication": {
-    "title": "Welcome to Milepost",
+    "title": "Welcome to NextRung",
     "subtitle": "Sign in to access your assessment dashboard",
     "description": "Evaluate your organizational capabilities and accelerate your professional development.",
     "loginButton": {
