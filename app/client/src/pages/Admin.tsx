@@ -8,6 +8,7 @@ import CategoryIcon from '@mui/icons-material/Category';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import PeopleIcon from '@mui/icons-material/People';
 import SettingsIcon from '@mui/icons-material/Settings';
+import QuizIcon from '@mui/icons-material/Quiz';
 import { assessmentApi } from '@/api/assessments';
 import { assessmentTypeApi } from '@/api/types';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -69,6 +70,13 @@ export default function Admin() {
       icon: SettingsIcon,
       path: '/admin/system',
       color: tokens.colors.error,
+    },
+    {
+      title: 'FAQ Editor',
+      description: 'Manage frequently asked questions displayed in the Help Center.',
+      icon: QuizIcon,
+      path: '/admin/faqs',
+      color: tokens.colors.outline,
     },
   ];
 

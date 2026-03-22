@@ -29,6 +29,7 @@ const SystemConfig = lazy(() => import('./pages/SystemConfig'));
 const AuthoringToolkit = lazy(() => import('./pages/AuthoringToolkit'));
 const FeatureFlags = lazy(() => import('./pages/FeatureFlags'));
 const GroupMappings = lazy(() => import('./pages/GroupMappings'));
+const FaqEditor = lazy(() => import('./pages/FaqEditor'));
 
 function PageLoader() {
   return (
@@ -160,6 +161,13 @@ function App() {
                     <FeatureFlag name="user-management" fallback={<Navigate to="/" />}>
                       <GroupMappings />
                     </FeatureFlag>
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/faqs" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <FaqEditor />
                   </AppLayout>
                 </ProtectedRoute>
               } />

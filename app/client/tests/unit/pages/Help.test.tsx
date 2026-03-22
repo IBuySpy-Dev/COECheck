@@ -6,6 +6,11 @@ vi.mock('../../../src/api/documentation', () => ({
   documentationApi: {
     getHelp: vi.fn().mockResolvedValue({ title: 'Help', sections: [] }),
   },
+  faqApi: {
+    getAll: vi.fn().mockResolvedValue([
+      { id: '1', q: 'What is Milepost?', a: 'A maturity assessment tool.', order: 1 },
+    ]),
+  },
 }));
 
 describe('Help', () => {
