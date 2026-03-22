@@ -53,13 +53,13 @@ resource "azuread_application" "app_registration" {
   # Expose API for MSAL.js + OBO flow
   api {
     oauth2_permission_scope {
-      admin_consent_description  = "Allow the application to access COECheck on behalf of the signed-in user"
-      admin_consent_display_name = "Access COECheck as user"
+      admin_consent_description  = "Allow the application to access NextRung on behalf of the signed-in user"
+      admin_consent_display_name = "Access NextRung as user"
       enabled                    = true
       id                         = random_uuid.oauth2_permission_scope_access_as_user.result
       type                       = "User"
-      user_consent_description   = "Allow the application to access COECheck on behalf of the signed-in user"
-      user_consent_display_name  = "Access COECheck as user"
+      user_consent_description   = "Allow the application to access NextRung on behalf of the signed-in user"
+      user_consent_display_name  = "Access NextRung as user"
       value                      = "access_as_user"
     }
   }

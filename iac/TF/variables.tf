@@ -62,7 +62,7 @@ variable "cosmos_db_account_name" {
 variable "cosmos_db_database_name" {
   description = "Name of the Azure Cosmos DB Database"
   type        = string
-  default     = "coecheck"
+  default     = "nextrung"
 }
 
 variable "apim_name" {
@@ -73,7 +73,7 @@ variable "apim_name" {
 variable "apim_publisher_email" {
   description = "Publisher email for the API Management service"
   type        = string
-  default     = "admin@coecheck.com"
+  default     = "admin@nextrung.com"
 }
 
 variable "apim_sku_name" {
@@ -119,6 +119,18 @@ variable "cdn_location" {
   default     = "westeurope"
 }
 
+variable "deploy_cdn" {
+  description = "Whether to deploy Azure CDN resources (deprecated after Oct 2025)"
+  type        = bool
+  default     = false
+}
+
+variable "deploy_apim" {
+  description = "Whether to deploy API Management (deploy after core infra is up)"
+  type        = bool
+  default     = false
+}
+
 variable "cosmos_containers" {
   description = "List of Cosmos DB containers to create"
   type        = list(string)
@@ -143,7 +155,7 @@ variable "common_tags" {
   type        = map(string)
   default = {
     Environment = "Production"
-    Application = "COECheck"
+    Application = "NextRung"
     ManagedBy   = "Terraform"
   }
 }
@@ -157,7 +169,7 @@ variable "environment" {
 variable "application_name" {
   description = "Name of the application"
   type        = string
-  default     = "COECheck"
+  default     = "NextRung"
 }
 
 # Azure Container Registry (ACR)
@@ -228,9 +240,9 @@ variable "aca_app_name" {
 }
 
 variable "aca_image_repository" {
-  description = "Name of the container repository inside ACR (e.g., coecheck)"
+  description = "Name of the container repository inside ACR (e.g., nextrung)"
   type        = string
-  default     = "coecheck"
+  default     = "nextrung"
 }
 
 variable "aca_target_port" {

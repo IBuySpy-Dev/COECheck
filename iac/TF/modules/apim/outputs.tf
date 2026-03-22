@@ -34,16 +34,16 @@ output "apim_principal_id" {
 }
 
 output "api_id" {
-  description = "ID of the COECheck API"
+  description = "ID of the NextRung API"
   value       = azurerm_api_management_api.coecheck_api.id
 }
 
 output "backend_id" {
-  description = "ID of the COECheck backend"
+  description = "ID of the NextRung backend"
   value       = azurerm_api_management_backend.coecheck_backend.id
 }
 
 output "product_id" {
-  description = "ID of the COECheck product"
+  description = "ID of the NextRung product"
   value       = azurerm_api_management_product.coecheck_product.id
 }

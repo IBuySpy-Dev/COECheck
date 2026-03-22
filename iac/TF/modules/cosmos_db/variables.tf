@@ -16,7 +16,7 @@ variable "location" {
 variable "database_name" {
   description = "Name of the Cosmos DB database"
   type        = string
-  default     = "coecheck"
+  default     = "nextrung"
 }
 
 variable "containers" {

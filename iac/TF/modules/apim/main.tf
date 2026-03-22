@@ -24,7 +24,7 @@ resource "azurerm_api_management" "apim" {
   tags = local.apim_tags
 }
 
-# Create API for COECheck backend
+# Create API for NextRung backend
 resource "azurerm_api_management_api" "coecheck_api" {
   name                = var.api_name
   resource_group_name = var.resource_group_name

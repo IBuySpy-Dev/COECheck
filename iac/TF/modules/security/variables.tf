@@ -36,7 +36,7 @@ variable "search_service_id" {
 variable "client_secret_display_name" {
   description = "Display name for the client secret"
   type        = string
-  default     = "coecheck-app-secret"
+  default     = "nextrung-app-secret"
 }
 
 variable "client_secret_end_date" {

@@ -335,7 +335,7 @@ node_modules/
 # Logs
 *.log
 
-# Environment files and secrets
+# Environment files and secrets — CRITICAL: Never commit these
 .env
 .env.local
 .env.development
@@ -344,15 +344,20 @@ node_modules/
 .env.staging
 *.env
 !.env.example
+!.env.docker.example
 config/secrets.json
 secrets.json
 appsettings.*.json
+!appsettings.json.example
 appsettings.Development.json
 appsettings.Production.json
 **/appsettings.json
 **/local.settings.json
 config/secrets/
 secrets/
+.env.*.local
+*.env.bak
+*.env.backup
 
 # SSL certificates and keys
 *.pem

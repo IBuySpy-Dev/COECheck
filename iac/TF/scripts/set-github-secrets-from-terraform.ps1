@@ -201,7 +201,7 @@ $map = [ordered]@{
   # Terraform State Management (from backend.hcl or -TfStateStorageAccount parameter)
   'TF_STATE_STORAGE_ACCOUNT' = $resolvedStateAccount
   'TF_STATE_CONTAINER'       = 'tfstate'
-  'TF_STATE_KEY'            = 'coecheck/terraform.tfstate'
+  'TF_STATE_KEY'            = 'nextrung/terraform.tfstate'
   
   # Application Authentication & Configuration (Critical for app runtime)
   'AAD_CLIENT_SECRET'     = (Get-OutVal $outs 'app_client_secret')

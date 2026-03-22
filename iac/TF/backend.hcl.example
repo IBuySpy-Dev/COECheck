@@ -3,10 +3,10 @@
 #   terraform init -reconfigure -backend-config=backend.hcl
 # Note: Ensure your signed-in principal has 'Storage Blob Data Contributor' on the storage account.
 
-resource_group_name  = "rg-coecheck-STATE"
-storage_account_name = "stcoecheckstate001"
+resource_group_name  = "rg-nextrung-STATE"
+storage_account_name = "stnextrungstate001"
 container_name       = "tfstate"
-key                  = "coecheck/terraform.tfstate"
+key                  = "nextrung/terraform.tfstate"
 subscription_id      = "00000000-0000-0000-0000-000000000000"
 # optional: tenant_id can be inferred from your login; set if needed
 # tenant_id           = "00000000-0000-0000-0000-000000000000"

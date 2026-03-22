@@ -1,6 +1,6 @@
-# Terraform Deployment Guide for COECheck with Managed Identity
+# Terraform Deployment Guide for NextRung with Managed Identity
 
-This guide explains how to deploy the COECheck application using Terraform with enhanced security through Azure Managed Identity for Cosmos DB access.
+This guide explains how to deploy the NextRung application using Terraform with enhanced security through Azure Managed Identity for Cosmos DB access.
 
 ## Overview of Changes
 
@@ -98,11 +98,11 @@ terraform init
 Check `terraform.tfvars` and update as needed:
 
 ```hcl
-resource_group_name      = "rg-coecheck-prod"
+resource_group_name      = "rg-NextRung-prod"
 location                 = "East US"
-app_service_name         = "app-coecheck-prod"
-cosmos_db_account_name   = "cosmos-coecheck-prod"
-cosmos_db_database_name  = "coecheck"
+app_service_name         = "app-NextRung-prod"
+cosmos_db_account_name   = "cosmos-NextRung-PLACEHOLDER"
+cosmos_db_database_name  = "NextRung"
 tenant_id                = "your-azure-ad-tenant-id"
 ```
 
@@ -147,8 +147,8 @@ Deploy your updated application code that includes the managed identity changes:
 ```bash
 # Example using Azure CLI
 az webapp deployment source config-zip \
-  --resource-group rg-coecheck-prod \
-  --name app-coecheck-prod \
+  --resource-group rg-NextRung-prod \
+  --name app-NextRung-prod \
   --src path/to/your/app.zip
 ```
 
@@ -159,13 +159,13 @@ Check that the managed identity can access Cosmos DB:
 ```bash
 # Check role assignments
 az cosmosdb sql role assignment list \
-  --account-name cosmos-coecheck-prod \
-  --resource-group rg-coecheck-prod
+  --account-name cosmos-NextRung-PLACEHOLDER \
+  --resource-group rg-NextRung-prod
 
 # Check App Service logs
 az webapp log tail \
-  --resource-group rg-coecheck-prod \
-  --name app-coecheck-prod
+  --resource-group rg-NextRung-prod \
+  --name app-NextRung-prod
 ```
 
 ## Local Development Setup
@@ -181,8 +181,8 @@ az account set --subscription your-subscription-id
 
 # Update local .env file
 USE_MANAGED_IDENTITY=true
-COSMOS_DB_ENDPOINT=https://cosmos-coecheck-prod.documents.azure.com:443/
-COSMOS_DB_DATABASE=coecheck
+COSMOS_DB_ENDPOINT=https://cosmos-NextRung-PLACEHOLDER.documents.azure.com:443/
+COSMOS_DB_DATABASE=NextRung
 # No COSMOS_DB_KEY needed
 ```
 

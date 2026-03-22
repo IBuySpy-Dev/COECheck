@@ -102,6 +102,7 @@ resource "azurerm_storage_account_static_website" "static_website" {
 }
 
 resource "azurerm_cdn_profile" "cdn_profile" {
+  count               = var.deploy_cdn ? 1 : 0
   name                = var.cdn_profile_name
   location            = var.cdn_location
   resource_group_name = module.resource_group.resource_group_name
@@ -111,8 +112,9 @@ resource "azurerm_cdn_profile" "cdn_profile" {
 }
 
 resource "azurerm_cdn_endpoint" "cdn_endpoint" {
+  count               = var.deploy_cdn ? 1 : 0
   name                = var.cdn_endpoint_name
-  profile_name        = azurerm_cdn_profile.cdn_profile.name
+  profile_name        = azurerm_cdn_profile.cdn_profile[0].name
   location            = var.cdn_location
   resource_group_name = module.resource_group.resource_group_name
   origin_host_header  = local.storage_web_endpoint
@@ -312,8 +314,9 @@ resource "azurerm_load_test" "frontend" {
   tags = merge(local.common_tags, { Purpose = "Load-Testing" })
 }
 
-# API Management module
+# API Management module (deploy separately after core infra is up)
 module "apim" {
+  count  = var.deploy_apim ? 1 : 0
   source = "./modules/apim"
 
   apim_name           = var.apim_name
@@ -325,7 +328,7 @@ module "apim" {
   backend_url      = "https://${module.app_service.app_service_default_hostname}"
   apim_gateway_url = "${var.apim_name}.azure-api.net"
   frontend_domain  = local.storage_web_endpoint
-  cdn_domain       = local.cdn_endpoint_url
+  cdn_domain       = var.deploy_cdn ? local.cdn_endpoint_url : ""
 
   tags = merge(local.common_tags, {
     Purpose = "API-Management"

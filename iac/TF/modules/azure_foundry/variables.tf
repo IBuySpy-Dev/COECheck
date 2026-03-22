@@ -34,6 +34,6 @@ variable "tags" {
   type        = map(string)
   default = {
     Environment = "Production"
-    Application = "COECheck"
+    Application = "NextRung"
   }
 }

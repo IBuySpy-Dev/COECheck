@@ -63,7 +63,7 @@ foreach ($acct in $StorageAccountNames) {
   Write-Host "resource_group_name  = '$ResourceGroupName'"
   Write-Host "storage_account_name = '$acct'"
   Write-Host "container_name       = '$ContainerName'"
-  Write-Host "key                  = 'coecheck/terraform.tfstate'"
+  Write-Host "key                  = 'nextrung/terraform.tfstate'"
   Write-Host "subscription_id      = '$SubscriptionId'"
   Write-Host "tenant_id            = '$TenantId'"
 }

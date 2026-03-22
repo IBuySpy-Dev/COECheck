@@ -1,6 +1,6 @@
-# COECheck Terraform Configuration
+# NextRung Terraform Configuration
 
-This directory contains Terraform configuration for deploying COECheck infrastructure to Azure.
+This directory contains Terraform configuration for deploying NextRung infrastructure to Azure.
 
 ## Quick Start (Recommended)
 
@@ -64,9 +64,9 @@ See [STATE_SETUP.md](STATE_SETUP.md) for detailed instructions, or use the exist
 .\iac\TF\scripts\bootstrap-remote-state.ps1 `
   -SubscriptionId "YOUR_SUBSCRIPTION_ID" `
   -TenantId "YOUR_TENANT_ID" `
-  -ResourceGroupName "rg-coecheck-STATE" `
+  -ResourceGroupName "rg-NextRung-STATE" `
   -Location "Sweden Central" `
-  -StorageAccountNames @("stcoecheckstatedev") `
+  -StorageAccountNames @("stNextRungstatedev") `
   -AssignRole
 ```
 
@@ -111,20 +111,20 @@ Grant deployment RBAC roles (requires admin privileges):
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `resource_group_name` | Azure Resource Group name | `rg-coecheck-dev` |
-| `app_insights_name` | Application Insights name | `appi-coecheck-dev` |
-| `search_name` | Azure Search Service name | `srch-coecheck-dev` |
-| `storage_account_name` | Storage account name | `stcoecheckdev` |
-| `cdn_profile_name` | CDN Profile name | `cdnp-coecheck-dev` |
-| `cdn_endpoint_name` | CDN Endpoint name | `cdne-coecheck-dev` |
-| `app_service_plan_name` | App Service Plan name | `asp-coecheck-dev` |
-| `app_service_name` | App Service name | `app-coecheck-dev` |
-| `cosmos_db_account_name` | Cosmos DB account name | `cosmos-coecheck-dev` |
-| `apim_name` | API Management service name | `apim-coecheck-dev` |
-| `managed_storage_account_name` | Managed storage account name | `stcoecheckdevmi` |
-| `acr_name` | Container Registry name | `acrcoecheckdev` |
-| `aca_environment_name` | Container Apps Environment name | `acae-coecheck-dev` |
-| `aca_app_name` | Container App name | `aca-coecheck-dev` |
+| `resource_group_name` | Azure Resource Group name | `rg-NextRung-dev` |
+| `app_insights_name` | Application Insights name | `appi-NextRung-dev` |
+| `search_name` | Azure Search Service name | `srch-NextRung-dev` |
+| `storage_account_name` | Storage account name | `stNextRungdev` |
+| `cdn_profile_name` | CDN Profile name | `cdnp-NextRung-dev` |
+| `cdn_endpoint_name` | CDN Endpoint name | `cdne-NextRung-dev` |
+| `app_service_plan_name` | App Service Plan name | `asp-NextRung-dev` |
+| `app_service_name` | App Service name | `app-NextRung-dev` |
+| `cosmos_db_account_name` | Cosmos DB account name | `cosmos-NextRung-dev` |
+| `apim_name` | API Management service name | `apim-NextRung-dev` |
+| `managed_storage_account_name` | Managed storage account name | `stNextRungdevmi` |
+| `acr_name` | Container Registry name | `acrNextRungdev` |
+| `aca_environment_name` | Container Apps Environment name | `acae-NextRung-dev` |
+| `aca_app_name` | Container App name | `aca-NextRung-dev` |
 
 ## GitHub Actions Integration
 
@@ -134,8 +134,8 @@ GitHub Actions workflows use the `AZURE_RESOURCE_GROUP` secret to reference the 
 
 This configuration supports multiple environments by using configurable resource names. Consider this naming pattern:
 
-- **Development:** `rg-coecheck-dev`, `app-coecheck-dev`, etc.
-- **Staging:** `rg-coecheck-staging`, `app-coecheck-staging`, etc.
-- **Production:** `rg-coecheck-prod`, `app-coecheck-prod`, etc.
+- **Development:** `rg-NextRung-dev`, `app-NextRung-dev`, etc.
+- **Staging:** `rg-NextRung-staging`, `app-NextRung-staging`, etc.
+- **Production:** `rg-NextRung-prod`, `app-NextRung-prod`, etc.
 
 **Note:** Azure resource names have specific requirements (length, character restrictions). Ensure your naming follows Azure conventions.

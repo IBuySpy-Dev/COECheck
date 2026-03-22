@@ -11,7 +11,7 @@
   It discovers scopes and principals using your current Azure context and the names defined by this repo's Terraform modules.
 
 .PARAMETER ResourceGroupName
-  The resource group containing the COECheck resources.
+  The resource group containing the NextRung resources.
 
 .PARAMETER AppName
   The App Service name (used to derive the user-assigned identity name: id-<AppName>).
@@ -29,7 +29,7 @@
   Path to the Terraform working directory (contains .tf files).
 
 .EXAMPLE
-  ./import-existing-role-assignments.ps1 -ResourceGroupName rg-REDACTED -AppName app-REDACTED -ManagedStorageAccountName st-REDACTEDmi -SearchServiceName srch-coecheck-44729 -CosmosAccountName cosmos-REDACTED
+  ./import-existing-role-assignments.ps1 -ResourceGroupName rg-REDACTED -AppName app-REDACTED -ManagedStorageAccountName st-REDACTEDmi -SearchServiceName srch-nextrung-44729 -CosmosAccountName cosmos-REDACTED
 #>
 
 [CmdletBinding()]

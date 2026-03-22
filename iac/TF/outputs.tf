@@ -19,42 +19,42 @@ output "deployment_summary" {
 # API Management outputs
 output "apim_name" {
   description = "Name of the API Management service"
-  value       = module.apim.apim_name
+  value       = var.deploy_apim ? module.apim[0].apim_name : ""
 }
 
 output "apim_gateway_url" {
   description = "Gateway URL of the API Management service"
-  value       = module.apim.apim_gateway_url
+  value       = var.deploy_apim ? module.apim[0].apim_gateway_url : ""
 }
 
 output "apim_management_url" {
   description = "Management URL of the API Management service"
-  value       = module.apim.apim_management_url
+  value       = var.deploy_apim ? module.apim[0].apim_management_url : ""
 }
 
 output "apim_portal_url" {
   description = "Developer portal URL of the API Management service"
-  value       = module.apim.apim_portal_url
+  value       = var.deploy_apim ? module.apim[0].apim_portal_url : ""
 }
 
 output "apim_principal_id" {
   description = "Principal ID of the API Management system-assigned identity"
-  value       = module.apim.apim_principal_id
+  value       = var.deploy_apim ? module.apim[0].apim_principal_id : ""
 }
 
 output "cdn_endpoint_url" {
   description = "The URL of the CDN endpoint"
-  value       = "https://${azurerm_cdn_endpoint.cdn_endpoint.fqdn}"
+  value       = var.deploy_cdn ? "https://${azurerm_cdn_endpoint.cdn_endpoint[0].fqdn}" : ""
 }
 
 output "cdn_profile_name" {
   description = "The name of the CDN profile"
-  value       = azurerm_cdn_profile.cdn_profile.name
+  value       = var.deploy_cdn ? azurerm_cdn_profile.cdn_profile[0].name : ""
 }
 
 output "cdn_endpoint_name" {
   description = "The name of the CDN endpoint"
-  value       = azurerm_cdn_endpoint.cdn_endpoint.name
+  value       = var.deploy_cdn ? azurerm_cdn_endpoint.cdn_endpoint[0].name : ""
 }
 
 

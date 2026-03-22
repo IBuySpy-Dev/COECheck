@@ -16,7 +16,7 @@ variable "resource_group_name" {
 variable "publisher_name" {
   description = "Publisher name for the API Management service"
   type        = string
-  default     = "COECheck Admin"
+  default     = "NextRung Admin"
 }
 
 variable "publisher_email" {
@@ -36,7 +36,7 @@ variable "sku_name" {
 }
 
 variable "backend_url" {
-  description = "Backend URL for the COECheck App Service"
+  description = "Backend URL for the NextRung App Service"
   type        = string
 }
 
@@ -58,55 +58,55 @@ variable "cdn_domain" {
 variable "api_name" {
   description = "Name of the API"
   type        = string
-  default     = "coecheck-api"
+  default     = "nextrung-api"
 }
 
 variable "api_display_name" {
   description = "Display name of the API"
   type        = string
-  default     = "COECheck API"
+  default     = "NextRung API"
 }
 
 variable "api_description" {
   description = "Description of the API"
   type        = string
-  default     = "COECheck Assessment API"
+  default     = "NextRung Assessment API"
 }
 
 variable "api_title" {
   description = "Title of the API in OpenAPI spec"
   type        = string
-  default     = "COECheck API"
+  default     = "NextRung API"
 }
 
 variable "backend_name" {
   description = "Name of the backend"
   type        = string
-  default     = "coecheck-backend"
+  default     = "nextrung-backend"
 }
 
 variable "product_id" {
   description = "Product ID"
   type        = string
-  default     = "coecheck-product"
+  default     = "nextrung-product"
 }
 
 variable "product_display_name" {
   description = "Product display name"
   type        = string
-  default     = "COECheck Product"
+  default     = "NextRung Product"
 }
 
 variable "product_description" {
   description = "Product description"
   type        = string
-  default     = "Product for COECheck application access"
+  default     = "Product for NextRung application access"
 }
 
 variable "application_tag" {
   description = "Application tag for resources"
   type        = string
-  default     = "COECheck"
+  default     = "NextRung"
 }
 
 variable "tags" {

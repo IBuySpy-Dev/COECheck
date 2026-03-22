@@ -10,7 +10,7 @@ locals {
 # Admin Group - Full assessment management permissions
 resource "azuread_group" "assessment_admin" {
   display_name     = "acheck_${local.deployment_id}_admin"
-  description      = "Assessment administrators with full management permissions for COECheck deployment ${local.deployment_id}"
+  description      = "Assessment administrators with full management permissions for NextRung deployment ${local.deployment_id}"
   security_enabled = true
 
   # Group owners (optional - can be set to deployment user)
@@ -34,7 +34,7 @@ resource "azuread_group" "assessment_admin" {
 # User Group - Standard assessment user permissions
 resource "azuread_group" "assessment_user" {
   display_name     = "acheck_${local.deployment_id}_user"
-  description      = "Assessment users with standard permissions for COECheck deployment ${local.deployment_id}"
+  description      = "Assessment users with standard permissions for NextRung deployment ${local.deployment_id}"
   security_enabled = true
 
   # Group owners (optional)
