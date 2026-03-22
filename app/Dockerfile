@@ -10,17 +10,7 @@ RUN npm install
 COPY client/ ./
 RUN npm run build
 
-# Stage 2: Build legacy AngularJS assets (gulp)
-FROM node:22-alpine AS server-build
-
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY gulpfile.js ./
-COPY public/ ./public/
-RUN npx gulp
-
-# Stage 3: Production stage
+# Stage 2: Production stage
 FROM node:22-alpine AS production
 
 # Create non-root user for security
@@ -41,9 +31,6 @@ COPY . .
 
 # Copy React build output from stage 1
 COPY --from=react-build /app/client/dist ./client/dist
-
-# Copy gulp-built assets from stage 2
-COPY --from=server-build /app/public/lib ./public/lib
 
 # Remove unnecessary files from the production image
 RUN rm -rf client/src/ client/tests/ client/public/ \
