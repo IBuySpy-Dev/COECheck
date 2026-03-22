@@ -5,6 +5,8 @@
 
 let mockUsersFileContent = [];
 let mockWrittenData = null;
+let mockFileExists = true;
+let mockReadThrows = false;
 
 jest.mock('fs', () => {
     const actual = jest.requireActual('fs');
@@ -12,12 +14,15 @@ jest.mock('fs', () => {
         ...actual,
         existsSync: jest.fn((filePath) => {
             if (filePath.includes('users.json')) {
-                return true;
+                return mockFileExists;
             }
             return actual.existsSync(filePath);
         }),
         readFileSync: jest.fn((filePath, encoding) => {
             if (filePath.includes('users.json')) {
+                if (mockReadThrows) {
+                    throw new Error('Permission denied');
+                }
                 return JSON.stringify(mockUsersFileContent);
             }
             return actual.readFileSync(filePath, encoding);
@@ -30,8 +35,10 @@ jest.mock('fs', () => {
     };
 });
 
+let mockLogActivity = jest.fn().mockResolvedValue(undefined);
+
 jest.mock('../../../app/utility/activity-logger', () => ({
-    logActivity: jest.fn().mockResolvedValue(undefined),
+    logActivity: mockLogActivity,
     ACTIONS: {
         LOGIN: 'LOGIN',
         ROLE_CHANGE: 'ROLE_CHANGE',
@@ -53,39 +60,12 @@ describe('user-registration middleware', () => {
         originalNodeEnv = process.env.NODE_ENV;
         jest.resetModules();
         jest.clearAllMocks();
-
-        // Re-apply mocks after resetModules
-        jest.mock('fs', () => {
-            const actual = jest.requireActual('fs');
-            return {
-                ...actual,
-                existsSync: jest.fn((filePath) => {
-                    if (filePath.includes('users.json')) return true;
-                    return actual.existsSync(filePath);
-                }),
-                readFileSync: jest.fn((filePath, encoding) => {
-                    if (filePath.includes('users.json')) {
-                        return JSON.stringify(mockUsersFileContent);
-                    }
-                    return actual.readFileSync(filePath, encoding);
-                }),
-                writeFileSync: jest.fn((filePath, data) => {
-                    if (filePath.includes('users.json')) {
-                        mockWrittenData = JSON.parse(data);
-                    }
-                }),
-            };
-        });
-
-        jest.mock('../../../app/utility/activity-logger', () => ({
-            logActivity: jest.fn().mockResolvedValue(undefined),
-            ACTIONS: {
-                USER_REGISTER: 'USER_REGISTER',
-            },
-        }));
+        mockLogActivity.mockResolvedValue(undefined);
 
         mockUsersFileContent = [];
         mockWrittenData = null;
+        mockFileExists = true;
+        mockReadThrows = false;
 
         process.env.NODE_ENV = 'development';
         userRegistration = require('../../../app/middleware/user-registration');
@@ -121,14 +101,11 @@ describe('user-registration middleware', () => {
     describe('happy path', () => {
         it('should call next() for authenticated users', () => {
             userRegistration(req, res, next);
-
             expect(next).toHaveBeenCalled();
         });
 
         it('should call next() without blocking on registration processing', () => {
             userRegistration(req, res, next);
-
-            // next() is called synchronously, registration happens async
             expect(next).toHaveBeenCalledTimes(1);
         });
 
@@ -154,8 +131,7 @@ describe('user-registration middleware', () => {
 
             await new Promise(resolve => setTimeout(resolve, 50));
 
-            const { logActivity } = require('../../../app/utility/activity-logger');
-            expect(logActivity).toHaveBeenCalledWith(
+            expect(mockLogActivity).toHaveBeenCalledWith(
                 'test-oid-123',
                 'USER_REGISTER',
                 expect.objectContaining({
@@ -185,7 +161,6 @@ describe('user-registration middleware', () => {
 
             const fs = require('fs');
             expect(fs.writeFileSync).toHaveBeenCalled();
-            // Should update lastLogin, not create a new user
             expect(mockWrittenData).toHaveLength(1);
             expect(mockWrittenData[0].lastLogin).not.toBe('2025-01-01T00:00:00.000Z');
         });
@@ -201,25 +176,20 @@ describe('user-registration middleware', () => {
 
             await new Promise(resolve => setTimeout(resolve, 50));
 
-            const { logActivity } = require('../../../app/utility/activity-logger');
-            expect(logActivity).not.toHaveBeenCalled();
+            expect(mockLogActivity).not.toHaveBeenCalled();
         });
     });
 
     describe('unauthenticated requests', () => {
         it('should call next() when req.user is null', () => {
             req.user = null;
-
             userRegistration(req, res, next);
-
             expect(next).toHaveBeenCalled();
         });
 
         it('should call next() when req.user is undefined', () => {
             delete req.user;
-
             userRegistration(req, res, next);
-
             expect(next).toHaveBeenCalled();
         });
 
@@ -242,7 +212,6 @@ describe('user-registration middleware', () => {
             userRegistration(req, res, next);
             await new Promise(resolve => setTimeout(resolve, 50));
 
-            // Second call should use cache
             const nextSecond = jest.fn();
             userRegistration(req, res, nextSecond);
 
@@ -250,10 +219,8 @@ describe('user-registration middleware', () => {
         });
 
         it('should call next() on cached requests without re-processing', () => {
-            // First call
             userRegistration(req, res, next);
 
-            // Second call
             const nextSecond = jest.fn();
             userRegistration(req, res, nextSecond);
 
@@ -262,24 +229,10 @@ describe('user-registration middleware', () => {
     });
 
     describe('error handling', () => {
-        it('should call next() even if registration processing fails', async () => {
-            // Make the users file unreadable
-            const fsMock = require('fs');
-            fsMock.existsSync.mockReturnValue(true);
-            fsMock.readFileSync.mockImplementation((filePath) => {
-                if (filePath.includes('users.json')) {
-                    throw new Error('Permission denied');
-                }
-                return jest.requireActual('fs').readFileSync(filePath);
-            });
+        it('should call next() even if registration processing fails', () => {
+            mockReadThrows = true;
 
-            // Need a fresh module to avoid cache hit
             jest.resetModules();
-            jest.mock('fs', () => fsMock);
-            jest.mock('../../../app/utility/activity-logger', () => ({
-                logActivity: jest.fn().mockResolvedValue(undefined),
-                ACTIONS: { USER_REGISTER: 'USER_REGISTER' },
-            }));
             process.env.NODE_ENV = 'development';
             const freshRegistration = require('../../../app/middleware/user-registration');
 
@@ -294,29 +247,9 @@ describe('user-registration middleware', () => {
             req.user.roles = [];
             req.user._json.roles = [];
             req.user._json.oid = 'norole-oid';
+            mockUsersFileContent = [];
 
-            // Need fresh module to avoid cache
             jest.resetModules();
-            jest.mock('fs', () => {
-                const actual = jest.requireActual('fs');
-                return {
-                    ...actual,
-                    existsSync: jest.fn(() => true),
-                    readFileSync: jest.fn((filePath) => {
-                        if (filePath.includes('users.json')) return JSON.stringify([]);
-                        return actual.readFileSync(filePath);
-                    }),
-                    writeFileSync: jest.fn((filePath, data) => {
-                        if (filePath.includes('users.json')) {
-                            mockWrittenData = JSON.parse(data);
-                        }
-                    }),
-                };
-            });
-            jest.mock('../../../app/utility/activity-logger', () => ({
-                logActivity: jest.fn().mockResolvedValue(undefined),
-                ACTIONS: { USER_REGISTER: 'USER_REGISTER' },
-            }));
             process.env.NODE_ENV = 'development';
             const freshRegistration = require('../../../app/middleware/user-registration');
 
@@ -324,7 +257,6 @@ describe('user-registration middleware', () => {
 
             await new Promise(resolve => setTimeout(resolve, 50));
 
-            // The extractUserInfo function falls back to 'Assessment.Reader' for empty roles
             expect(mockWrittenData).toBeDefined();
             if (mockWrittenData && mockWrittenData.length > 0) {
                 expect(mockWrittenData[0].role).toBe('Assessment.Reader');

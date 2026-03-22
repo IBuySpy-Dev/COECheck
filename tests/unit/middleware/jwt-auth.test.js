@@ -21,12 +21,7 @@ describe('jwt-auth middleware', () => {
     let req, res, next;
 
     beforeEach(() => {
-        jest.resetModules();
         jest.clearAllMocks();
-
-        // Re-apply mocks after resetModules
-        jest.mock('jsonwebtoken', () => ({ verify: mockVerify }));
-        jest.mock('jwks-rsa', () => jest.fn(() => ({ getSigningKey: jest.fn() })));
 
         jwtAuthenticate = require('../../../app/middleware/jwt-auth');
 

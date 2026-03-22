@@ -3,6 +3,10 @@
  * Validates dev-mode bypass and production JWT delegation.
  */
 
+// Mock jwt-auth to avoid jwks-rsa/jose ESM issues
+const mockJwtAuth = jest.fn((req, res, next) => next());
+jest.mock('../../../app/middleware/jwt-auth', () => mockJwtAuth);
+
 describe('authenticate middleware', () => {
     let authenticate;
     let req, res, next;
@@ -11,6 +15,8 @@ describe('authenticate middleware', () => {
     beforeEach(() => {
         originalNodeEnv = process.env.NODE_ENV;
         jest.resetModules();
+        mockJwtAuth.mockClear();
+        mockJwtAuth.mockImplementation((req, res, next) => next());
 
         req = {
             url: '/api/test',
@@ -67,22 +73,16 @@ describe('authenticate middleware', () => {
 
     describe('production mode', () => {
         beforeEach(() => {
-            // Mock jwt-auth to avoid real JWT verification
-            jest.mock('../../../app/middleware/jwt-auth', () => {
-                return jest.fn((req, res, next) => next());
-            });
-
             process.env.NODE_ENV = 'production';
             authenticate = require('../../../app/middleware/authenticate');
         });
 
         it('should delegate to jwt-auth when Bearer token is present', () => {
-            const jwtAuth = require('../../../app/middleware/jwt-auth');
             req.headers.authorization = 'Bearer valid-token-here';
 
             authenticate(req, res, next);
 
-            expect(jwtAuth).toHaveBeenCalledWith(req, res, next);
+            expect(mockJwtAuth).toHaveBeenCalledWith(req, res, next);
         });
 
         it('should return 401 when no authorization header is present', () => {
@@ -114,10 +114,6 @@ describe('authenticate middleware', () => {
 
     describe('production-local mode', () => {
         beforeEach(() => {
-            jest.mock('../../../app/middleware/jwt-auth', () => {
-                return jest.fn((req, res, next) => next());
-            });
-
             process.env.NODE_ENV = 'production-local';
             authenticate = require('../../../app/middleware/authenticate');
         });
@@ -129,12 +125,11 @@ describe('authenticate middleware', () => {
         });
 
         it('should delegate to jwt-auth with Bearer token', () => {
-            const jwtAuth = require('../../../app/middleware/jwt-auth');
             req.headers.authorization = 'Bearer a-token';
 
             authenticate(req, res, next);
 
-            expect(jwtAuth).toHaveBeenCalled();
+            expect(mockJwtAuth).toHaveBeenCalled();
         });
     });
 });
