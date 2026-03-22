@@ -36,10 +36,18 @@ export default defineConfig({
     exclude: ['tests/e2e/**', 'node_modules/**'],
     css: true,
     coverage: {
+      enabled: false,
       provider: 'v8',
-      reporter: ['text', 'lcov', 'html'],
+      reportsDirectory: '../../test-results/frontend-coverage',
+      reporter: ['text', 'text-summary', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.d.ts', 'src/main.tsx', 'src/vite-env.d.ts'],
+      thresholds: {
+        statements: 60,
+        branches: 50,
+        functions: 60,
+        lines: 60,
+      },
     },
   },
 });
