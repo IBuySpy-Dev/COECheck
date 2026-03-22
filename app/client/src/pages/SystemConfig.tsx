@@ -18,7 +18,6 @@ const DEFAULT_CONFIG: SystemConfigType = {
     appName: 'NextRung',
     tagline: 'Maturity Assessment Platform',
     logoUrl: '',
-    primaryColor: tokens.colors.primary,
     defaultViewMode: 'card',
   },
   features: {
@@ -183,14 +182,6 @@ export default function SystemConfig() {
               onChange={e => updateDisplay('logoUrl', e.target.value)}
               fullWidth
               placeholder="https://example.com/logo.png"
-            />
-            <TextField
-              label="Primary Color"
-              type="color"
-              value={config.display.primaryColor}
-              onChange={e => updateDisplay('primaryColor', e.target.value)}
-              sx={{ width: 200 }}
-              InputProps={{ inputProps: { 'aria-label': 'Primary Color' } }}
             />
             <FormControl sx={{ width: 250 }}>
               <InputLabel id="view-mode-label">Default View Mode</InputLabel>

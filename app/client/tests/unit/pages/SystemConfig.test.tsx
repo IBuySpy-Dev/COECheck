@@ -22,7 +22,6 @@ const configResponse = {
     appName: 'NextRung',
     tagline: 'Maturity Assessment Platform',
     logoUrl: '',
-    primaryColor: '#1976d2',
     defaultViewMode: 'card',
   },
   features: {

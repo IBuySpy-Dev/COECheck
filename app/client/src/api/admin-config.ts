@@ -4,7 +4,6 @@ export interface DisplayConfig {
   appName: string;
   tagline: string;
   logoUrl: string;
-  primaryColor: string;
   defaultViewMode: string;
 }
 

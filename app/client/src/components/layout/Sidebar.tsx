@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Drawer, List, ListItemButton, ListItemIcon, ListItemText,
-  Box, Backdrop, Tooltip,
+  Box, Backdrop, Tooltip, Typography,
 } from '@mui/material';
 import HomeIcon from '@mui/icons-material/Home';
 import DashboardIcon from '@mui/icons-material/Dashboard';
@@ -17,7 +17,6 @@ import FlagIcon from '@mui/icons-material/Flag';
 import GroupsIcon from '@mui/icons-material/Groups';
 import { useRbac } from '@/hooks/useRbac';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
-import StatusBadge from '@/components/common/StatusBadge';
 import { tokens } from '@/theme/theme';
 
 interface SidebarProps {
@@ -122,7 +121,7 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
                 <Icon />
               </ListItemIcon>
               {!collapsed && (
-                <Box sx={{ display: 'flex', alignItems: 'center', flex: 1, minWidth: 0, gap: 0.5 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
                   <ListItemText
                     primary={label}
                     primaryTypographyProps={{
@@ -130,10 +129,23 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
                       fontSize: '0.875rem',
                       noWrap: true,
                     }}
-                    sx={{ flex: 1, minWidth: 0 }}
+                    sx={{ flex: 1, minWidth: 0, my: 0 }}
                   />
                   {(status === 'preview' || status === 'experimental') && (
-                    <StatusBadge status={status as 'preview' | 'experimental'} />
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        fontSize: '0.6rem',
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.05em',
+                        color: status === 'preview' ? tokens.colors.primary : 'warning.main',
+                        lineHeight: 1,
+                        mt: -0.25,
+                      }}
+                    >
+                      {status === 'preview' ? '● Preview' : '● Experimental'}
+                    </Typography>
                   )}
                 </Box>
               )}

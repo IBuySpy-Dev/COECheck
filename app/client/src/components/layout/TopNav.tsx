@@ -167,7 +167,7 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
               {canManageUsers && (
                 <MenuItem onClick={() => { handleMenuClose(); navigate('/admin'); }}>
                   <ListItemIcon><AdminPanelSettingsIcon fontSize="small" /></ListItemIcon>
-                  <ListItemText>Admin</ListItemText>
+                  <ListItemText>Admin Console</ListItemText>
                 </MenuItem>
               )}
               {isDevelopment && devUsers.length > 0 && (

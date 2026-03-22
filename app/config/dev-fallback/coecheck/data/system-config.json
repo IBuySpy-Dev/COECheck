@@ -1,22 +1,21 @@
 {
   "display": {
     "appName": "NextRung",
-    "tagline": "Maturity Assessment Platform",
+    "tagline": "Organizational Maturity Assessment Platform",
     "logoUrl": "",
-    "primaryColor": "#1976d2",
-    "defaultViewMode": "card"
+    "defaultViewMode": "list"
   },
   "features": {
-    "enableAIAssistant": false,
-    "enableGroupAssessments": false,
+    "enableAIAssistant": true,
+    "enableGroupAssessments": true,
     "enableExport": true,
     "enablePrintPreview": true,
     "maxAssessmentsPerUser": 0
   },
   "assessment": {
-    "defaultLevelDisplay": "descriptive",
+    "defaultLevelDisplay": "numeric",
     "showScoreNumbers": true,
     "allowSelfAssessment": true,
-    "requireApproval": false
+    "requireApproval": true
   }
 }

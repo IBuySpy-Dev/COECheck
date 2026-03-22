@@ -5641,5 +5641,298 @@
     "created": "2026-03-22T17:23:57.023Z",
     "deleted": true,
     "id": "1cfa8f51-6c49-4355-9748-9bfe4ed0a3f1"
+  },
+  {
+    "title": "COE Readiness Assessment — 3/22/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-03-22T18:58:41.592Z",
+    "lastUpdated": "2026-03-22T18:58:41.574Z",
+    "deleted": false,
+    "id": "6feffcfa-3223-4638-9e3f-f6bd885fe2c5"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-03-22T18:58:54.529Z",
+    "deleted": true,
+    "id": "78dcf67d-0abd-47b4-97bd-af794232f0fd"
+  },
+  {
+    "title": "COE Readiness Assessment — 3/22/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-03-22T19:08:59.447Z",
+    "lastUpdated": "2026-03-22T19:08:59.430Z",
+    "deleted": false,
+    "id": "a7dc5167-c08c-40ee-b39f-34eaf85fba7b"
+  },
+  {
+    "title": "COE Readiness Assessment — 3/22/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {},
+    "created": "2026-03-22T19:09:09.003Z",
+    "lastUpdated": "2026-03-22T19:09:08.985Z",
+    "deleted": false,
+    "id": "3cf5c432-3287-488a-b937-f53b0d9328b5"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-03-22T19:09:19.121Z",
+    "deleted": true,
+    "id": "d1743197-0077-4e61-aa8b-1c7f0bde2810"
   }
 ]
