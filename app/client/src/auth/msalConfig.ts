@@ -8,11 +8,9 @@ export function createMsalConfig(envConfig: EnvironmentConfig): Configuration {
       authority: `https://login.microsoftonline.com/${envConfig.aad_tenant_id}`,
       redirectUri: window.location.origin,
       postLogoutRedirectUri: window.location.origin,
-      navigateToLoginRequestUrl: true,
     },
     cache: {
       cacheLocation: 'localStorage',
-      storeAuthStateInCookie: false,
     },
     system: {
       loggerOptions: {
