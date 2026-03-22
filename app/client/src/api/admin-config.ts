@@ -20,6 +20,7 @@ export interface AssessmentConfig {
   showScoreNumbers: boolean;
   allowSelfAssessment: boolean;
   requireApproval: boolean;
+  allowEditCompleted: boolean;
 }
 
 export interface SystemConfig {

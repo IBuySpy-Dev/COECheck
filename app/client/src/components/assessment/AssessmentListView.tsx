@@ -16,10 +16,11 @@ const STATUS_COLORS: Record<string, 'warning' | 'info' | 'success' | 'default'> 
 interface AssessmentListViewProps {
   assessments: Assessment[];
   canEdit: boolean;
+  allowEditCompleted?: boolean;
   onView: (id: string) => void;
 }
 
-export default function AssessmentListView({ assessments, canEdit, onView }: AssessmentListViewProps) {
+export default function AssessmentListView({ assessments, canEdit, allowEditCompleted = false, onView }: AssessmentListViewProps) {
   if (assessments.length === 0) return null;
 
   return (
@@ -40,7 +41,7 @@ export default function AssessmentListView({ assessments, canEdit, onView }: Ass
                   <VisibilityIcon fontSize="small" />
                 </IconButton>
               </Tooltip>
-              {canEdit && assessment.status !== 'completed' && assessment.status !== 'submitted' && (
+              {canEdit && (assessment.status !== 'completed' || allowEditCompleted) && assessment.status !== 'submitted' && (
                 <Tooltip title="Continue">
                   <IconButton size="small" onClick={() => onView(assessment.id)} color="primary">
                     <EditIcon fontSize="small" />

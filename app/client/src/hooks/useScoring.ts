@@ -23,7 +23,12 @@ export function useScoring() {
 
   const normalizeScore = useCallback((rawScore: number, config: ScoringConfig): number => {
     if (config.scale.divideBy === 0) return 0;
-    return (rawScore / config.scale.divideBy) * (config.scale.normalizeTo / config.scale.max) * config.scale.normalizeTo;
+    const normalized = rawScore / config.scale.divideBy;
+    const { min, max, normalizeTo } = config.scale;
+    if (normalizeTo && max > min) {
+      return ((normalized - min) / (max - min)) * normalizeTo;
+    }
+    return normalized;
   }, []);
 
   const getScoreLabel = useCallback((score: number, config: ScoringConfig): string => {

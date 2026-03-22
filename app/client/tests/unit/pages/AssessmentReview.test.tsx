@@ -24,6 +24,16 @@ vi.mock('../../../src/api/schema', () => ({
   schemaApi: { getByType: vi.fn().mockRejectedValue(new Error('not found')) },
 }));
 
+vi.mock('../../../src/api/admin-config', () => ({
+  adminConfigApi: {
+    getConfig: vi.fn().mockResolvedValue({
+      assessment: { defaultLevelDisplay: 'both', allowEditCompleted: false },
+      display: {},
+      features: {},
+    }),
+  },
+}));
+
 vi.mock('../../../src/hooks/useScoring', () => ({
   useScoring: () => ({
     getScoringConfig: vi.fn().mockReturnValue({
@@ -61,7 +71,7 @@ describe('AssessmentReview', () => {
     );
     await waitFor(() => {
       expect(screen.getByText('Readiness')).toBeInTheDocument();
-      expect(screen.getAllByText('3.5').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('4').length).toBeGreaterThanOrEqual(1);
     });
   });
 });

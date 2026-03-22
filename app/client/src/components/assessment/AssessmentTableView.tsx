@@ -21,6 +21,7 @@ type SortDirection = 'asc' | 'desc';
 interface AssessmentTableViewProps {
   assessments: Assessment[];
   canEdit: boolean;
+  allowEditCompleted?: boolean;
   onView: (id: string) => void;
 }
 
@@ -52,7 +53,7 @@ function getFieldValue(assessment: Assessment, field: SortField): string {
   }
 }
 
-export default function AssessmentTableView({ assessments, canEdit, onView }: AssessmentTableViewProps) {
+export default function AssessmentTableView({ assessments, canEdit, allowEditCompleted = false, onView }: AssessmentTableViewProps) {
   const [sortField, setSortField] = useState<SortField>('lastUpdated');
   const [sortDir, setSortDir] = useState<SortDirection>('desc');
 
@@ -114,7 +115,7 @@ export default function AssessmentTableView({ assessments, canEdit, onView }: As
                       <VisibilityIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
-                  {canEdit && assessment.status !== 'completed' && assessment.status !== 'submitted' && (
+                  {canEdit && (assessment.status !== 'completed' || allowEditCompleted) && assessment.status !== 'submitted' && (
                     <Tooltip title="Continue">
                       <IconButton size="small" onClick={() => onView(assessment.id)} color="primary">
                         <EditIcon fontSize="small" />

@@ -16,6 +16,7 @@
     "defaultLevelDisplay": "numeric",
     "showScoreNumbers": true,
     "allowSelfAssessment": true,
-    "requireApproval": true
+    "requireApproval": true,
+    "allowEditCompleted": false
   }
 }

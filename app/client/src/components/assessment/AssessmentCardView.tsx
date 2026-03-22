@@ -16,10 +16,11 @@ const STATUS_COLORS: Record<string, 'warning' | 'info' | 'success' | 'default'> 
 interface AssessmentCardViewProps {
   assessments: Assessment[];
   canEdit: boolean;
+  allowEditCompleted?: boolean;
   onView: (id: string) => void;
 }
 
-export default function AssessmentCardView({ assessments, canEdit, onView }: AssessmentCardViewProps) {
+export default function AssessmentCardView({ assessments, canEdit, allowEditCompleted = false, onView }: AssessmentCardViewProps) {
   if (assessments.length === 0) return null;
 
   return (
@@ -52,7 +53,7 @@ export default function AssessmentCardView({ assessments, canEdit, onView }: Ass
                 <Button size="small" variant="outlined" startIcon={<VisibilityIcon />} onClick={() => onView(assessment.id)}>
                   View
                 </Button>
-                {canEdit && assessment.status !== 'completed' && assessment.status !== 'submitted' && (
+                {canEdit && (assessment.status !== 'completed' || allowEditCompleted) && assessment.status !== 'submitted' && (
                   <Button size="small" variant="contained" startIcon={<EditIcon />} onClick={() => onView(assessment.id)}>
                     Continue
                   </Button>

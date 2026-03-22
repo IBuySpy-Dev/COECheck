@@ -30,6 +30,16 @@ vi.mock('../../../src/api/assessments', () => ({
   },
 }));
 
+vi.mock('../../../src/api/admin-config', () => ({
+  adminConfigApi: {
+    getConfig: vi.fn().mockResolvedValue({
+      assessment: { defaultLevelDisplay: 'both', allowEditCompleted: true },
+      display: {},
+      features: {},
+    }),
+  },
+}));
+
 vi.mock('../../../src/api/schema', () => ({
   schemaApi: { getByType: vi.fn().mockRejectedValue(new Error('not found')) },
 }));
@@ -161,5 +171,19 @@ describe('AssessmentDetail', () => {
     await waitFor(() => {
       expect(screen.getByText('completed')).toBeInTheDocument();
     });
+  });
+
+  it('hides Edit button for completed assessments when editing disabled', async () => {
+    const { adminConfigApi } = await import('../../../src/api/admin-config');
+    vi.mocked(adminConfigApi.getConfig).mockResolvedValueOnce({
+      assessment: { defaultLevelDisplay: 'both', allowEditCompleted: false, showScoreNumbers: true, allowSelfAssessment: true, requireApproval: false },
+      display: { appName: 'NextRung', tagline: '', logoUrl: '', defaultViewMode: 'card' },
+      features: { enableAIAssistant: false, enableGroupAssessments: false, enableExport: true, enablePrintPreview: true, maxAssessmentsPerUser: 0 },
+    });
+    renderDetail();
+    await waitFor(() => {
+      expect(screen.getByText('Completed Assessment')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Edit')).not.toBeInTheDocument();
   });
 });

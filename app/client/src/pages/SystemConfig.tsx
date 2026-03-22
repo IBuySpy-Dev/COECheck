@@ -32,6 +32,7 @@ const DEFAULT_CONFIG: SystemConfigType = {
     showScoreNumbers: true,
     allowSelfAssessment: true,
     requireApproval: false,
+    allowEditCompleted: false,
   },
 };
 
@@ -256,6 +257,10 @@ export default function SystemConfig() {
             <FormControlLabel
               control={<Switch checked={config.assessment.requireApproval} onChange={e => updateAssessment('requireApproval', e.target.checked)} />}
               label="Require Approval"
+            />
+            <FormControlLabel
+              control={<Switch checked={config.assessment.allowEditCompleted} onChange={e => updateAssessment('allowEditCompleted', e.target.checked)} />}
+              label="Allow Editing Completed Assessments"
             />
           </Box>
         </TabPanel>

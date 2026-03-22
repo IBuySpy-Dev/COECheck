@@ -65,9 +65,9 @@ function scoreToProficiency(score: number, schema: AssessmentSchema | null, disp
       if (displayMode === 'descriptive') return label;
       return `${label} (L${Math.round(score)})`;
     }
-    return `Score: ${score.toFixed(1)}`;
+    return `Score: ${Math.round(score)}`;
   }
-  return `Score: ${score.toFixed(1)}`;
+  return `Score: ${Math.round(score)}`;
 }
 
 function formatTitle(key: string): string {
@@ -230,7 +230,7 @@ export default function AssessmentReview() {
           {scoreToProficiency(overallAverage, schema, levelDisplay)}
         </Typography>
         <Typography variant="h6" color="text.secondary">
-          Overall Score — {overallAverage.toFixed(1)}
+          Overall Score — {Math.round(overallAverage)}
         </Typography>
       </Paper>
 
@@ -248,7 +248,7 @@ export default function AssessmentReview() {
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1 }}>
                     <Typography variant="subtitle1" fontWeight={600}>{title}</Typography>
-                    <Typography variant="body2" color="text.secondary">{average.toFixed(1)}</Typography>
+                    <Typography variant="body2" color="text.secondary">{Math.round(average)}</Typography>
                   </Box>
                   <Typography variant="h5" fontWeight={700} color="primary" gutterBottom>
                     {scoreToProficiency(average, schema, levelDisplay)}

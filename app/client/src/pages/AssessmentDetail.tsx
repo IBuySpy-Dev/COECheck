@@ -68,9 +68,9 @@ function scoreToProficiency(score: number, schema: AssessmentSchema | null, disp
       if (displayMode === 'descriptive') return label;
       return `${label} (L${Math.round(score)})`;
     }
-    return `Score: ${score.toFixed(1)}`;
+    return `Score: ${Math.round(score)}`;
   }
-  return `Score: ${score.toFixed(1)}`;
+  return `Score: ${Math.round(score)}`;
 }
 
 function formatTitle(key: string): string {
@@ -156,6 +156,7 @@ export default function AssessmentDetail() {
   const [error, setError] = useState<string | null>(null);
   const [duplicating, setDuplicating] = useState(false);
   const [levelDisplay, setLevelDisplay] = useState<'descriptive' | 'numeric' | 'both'>('both');
+  const [allowEditCompleted, setAllowEditCompleted] = useState(false);
 
   useEffect(() => {
     adminConfigApi.getConfig()
@@ -164,6 +165,7 @@ export default function AssessmentDetail() {
         if (mode === 'descriptive' || mode === 'numeric' || mode === 'both') {
           setLevelDisplay(mode);
         }
+        setAllowEditCompleted(config?.assessment?.allowEditCompleted ?? false);
       })
       .catch(() => { /* keep default */ });
   }, []);
@@ -216,7 +218,9 @@ export default function AssessmentDetail() {
       ? overallScores.reduce((sum, s) => sum + s.average, 0) / overallScores.length
       : 0;
 
-  const isEditable = canEditAssessment && assessment.status !== 'submitted';
+  const isEditable = canEditAssessment
+    && assessment.status !== 'submitted'
+    && (assessment.status !== 'completed' || allowEditCompleted);
   const statusColor = assessment.status === 'completed' ? 'success'
     : assessment.status === 'submitted' ? 'info'
     : assessment.status === 'in-progress' ? 'warning' : 'default';
@@ -286,7 +290,7 @@ export default function AssessmentDetail() {
           {scoreToProficiency(overallAverage, schema, levelDisplay)}
         </Typography>
         <Typography variant="h6" color="text.secondary">
-          Overall Score — {overallAverage.toFixed(1)}
+          Overall Score — {Math.round(overallAverage)}
         </Typography>
       </Paper>
 
@@ -304,7 +308,7 @@ export default function AssessmentDetail() {
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                   <Typography variant="body2" fontWeight={500}>{title}</Typography>
                   <Typography variant="body2" color="text.secondary">
-                    {average.toFixed(1)} — {scoreToProficiency(average, schema, levelDisplay)}
+                    {Math.round(average)} — {scoreToProficiency(average, schema, levelDisplay)}
                   </Typography>
                 </Box>
                 <Box sx={{ width: '100%', bgcolor: tokens.colors.outlineVariant, borderRadius: 2, height: 8 }}>
@@ -339,7 +343,7 @@ export default function AssessmentDetail() {
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1 }}>
                     <Typography variant="subtitle1" fontWeight={600}>{title}</Typography>
-                    <Chip label={`${average.toFixed(1)}`} size="small" color="primary" variant="outlined" />
+                    <Chip label={`${Math.round(average)}`} size="small" color="primary" variant="outlined" />
                   </Box>
                   <Typography variant="h5" fontWeight={700} color="primary" gutterBottom>
                     {scoreToProficiency(average, schema, levelDisplay)}

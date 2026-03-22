@@ -42,6 +42,7 @@ export default function Dashboard() {
   const { canCreateAssessment, canEditAssessment } = useRbac();
   const [tab, setTab] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>(getStoredViewMode);
+  const [allowEditCompleted, setAllowEditCompleted] = useState(false);
   const [filters, setFilters] = useState<FilterState>({
     search: '',
     status: 'all',
@@ -53,26 +54,28 @@ export default function Dashboard() {
 
   // Apply admin default view mode unless the user has explicitly toggled
   useEffect(() => {
-    if (!hasExplicitViewModeChoice()) {
-      adminConfigApi.getConfig()
-        .then(config => {
+    adminConfigApi.getConfig()
+      .then(config => {
+        if (!hasExplicitViewModeChoice()) {
           const defaultMode = config?.display?.defaultViewMode;
           if (defaultMode === 'card' || defaultMode === 'list' || defaultMode === 'table') {
             setViewMode(defaultMode);
           }
-        })
-        .catch(() => { /* keep fallback */ });
-    }
+        }
+        setAllowEditCompleted(config?.assessment?.allowEditCompleted ?? false);
+      })
+      .catch(() => { /* keep fallback */ });
   }, []);
 
   const handleView = useCallback((id: string) => {
     const assessment = assessments.find(a => a.id === id);
-    if (assessment && (assessment.status === 'draft' || assessment.status === 'in-progress')) {
+    if (assessment && (assessment.status === 'draft' || assessment.status === 'in-progress'
+      || (assessment.status === 'completed' && allowEditCompleted))) {
       navigate(`/assessment/${id}/edit`);
     } else {
       navigate(`/assessment/${id}`);
     }
-  }, [navigate, assessments]);
+  }, [navigate, assessments, allowEditCompleted]);
 
   const inProgress = assessments.filter(a => a.status === 'in-progress' || a.status === 'draft');
   const completed = assessments.filter(a => a.status === 'completed' || a.status === 'submitted');
@@ -205,6 +208,7 @@ export default function Dashboard() {
           viewMode={viewMode}
           assessments={paginated}
           canEdit={canEditAssessment}
+          allowEditCompleted={allowEditCompleted}
           onView={handleView}
         />
       )}
@@ -223,19 +227,20 @@ export default function Dashboard() {
   );
 }
 
-function AssessmentViewRenderer({ viewMode, assessments, canEdit, onView }: {
+function AssessmentViewRenderer({ viewMode, assessments, canEdit, allowEditCompleted, onView }: {
   viewMode: ViewMode;
   assessments: Assessment[];
   canEdit: boolean;
+  allowEditCompleted: boolean;
   onView: (id: string) => void;
 }) {
   switch (viewMode) {
     case 'list':
-      return <AssessmentListView assessments={assessments} canEdit={canEdit} onView={onView} />;
+      return <AssessmentListView assessments={assessments} canEdit={canEdit} allowEditCompleted={allowEditCompleted} onView={onView} />;
     case 'table':
-      return <AssessmentTableView assessments={assessments} canEdit={canEdit} onView={onView} />;
+      return <AssessmentTableView assessments={assessments} canEdit={canEdit} allowEditCompleted={allowEditCompleted} onView={onView} />;
     case 'card':
     default:
-      return <AssessmentCardView assessments={assessments} canEdit={canEdit} onView={onView} />;
+      return <AssessmentCardView assessments={assessments} canEdit={canEdit} allowEditCompleted={allowEditCompleted} onView={onView} />;
   }
 }

@@ -25,6 +25,7 @@ const DEFAULT_CONFIG = {
     showScoreNumbers: true,
     allowSelfAssessment: true,
     requireApproval: false,
+    allowEditCompleted: false,
   },
 };
 
