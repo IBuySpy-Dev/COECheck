@@ -30,6 +30,35 @@ const tokens = {
     surfaceContainerHigh: '#e5e9ed',
     surfaceContainerHighest: '#dfe3e7',
   },
+  /** M3 dark palette for dark mode support */
+  darkColors: {
+    primary: '#7ed0ff',
+    onPrimary: '#003549',
+    primaryContainer: '#004d68',
+    onPrimaryContainer: '#c4e7ff',
+    secondary: '#b4cad6',
+    onSecondary: '#1f333d',
+    secondaryContainer: '#364954',
+    onSecondaryContainer: '#d0e6f3',
+    tertiary: '#c6c2ea',
+    onTertiary: '#2e2d4d',
+    tertiaryContainer: '#454364',
+    onTertiaryContainer: '#e3dfff',
+    error: '#ffb4ab',
+    onError: '#690005',
+    errorContainer: '#93000a',
+    surface: '#0f1417',
+    onSurface: '#dfe3e7',
+    surfaceVariant: '#40484d',
+    onSurfaceVariant: '#c0c8cd',
+    outline: '#8a9297',
+    outlineVariant: '#40484d',
+    surfaceContainerLowest: '#0a0f12',
+    surfaceContainerLow: '#171c1f',
+    surfaceContainer: '#1b2023',
+    surfaceContainerHigh: '#262b2e',
+    surfaceContainerHighest: '#313539',
+  },
   /** Semantic status colors for scores, validation, and progress */
   status: {
     error: '#d32f2f',
@@ -105,10 +134,10 @@ const theme = createTheme({
   },
   typography: {
     fontFamily: tokens.typography.fontFamily,
-    h1: { fontFamily: tokens.typography.fontFamily, fontWeight: 700 },
-    h2: { fontFamily: tokens.typography.fontFamily, fontWeight: 700 },
-    h3: { fontFamily: tokens.typography.fontFamily, fontWeight: 600 },
-    h4: { fontFamily: tokens.typography.fontFamily, fontWeight: 600 },
+    h1: { fontFamily: tokens.typography.fontFamily, fontWeight: 700, fontSize: '2.5rem', '@media (max-width:600px)': { fontSize: '2rem' } } as any,
+    h2: { fontFamily: tokens.typography.fontFamily, fontWeight: 700, fontSize: '2rem', '@media (max-width:600px)': { fontSize: '1.75rem' } } as any,
+    h3: { fontFamily: tokens.typography.fontFamily, fontWeight: 600, fontSize: '1.75rem', '@media (max-width:600px)': { fontSize: '1.5rem' } } as any,
+    h4: { fontFamily: tokens.typography.fontFamily, fontWeight: 600, fontSize: '1.5rem', '@media (max-width:600px)': { fontSize: '1.25rem' } } as any,
     h5: { fontFamily: tokens.typography.fontFamily, fontWeight: 600 },
     h6: { fontFamily: tokens.typography.fontFamily, fontWeight: 600 },
     body1: { fontFamily: tokens.typography.fontFamilyBody },
@@ -119,12 +148,51 @@ const theme = createTheme({
     borderRadius: tokens.shape.borderRadiusMd,
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        // Respect user motion preferences
+        '@media (prefers-reduced-motion: reduce)': {
+          '*': {
+            animationDuration: '0.01ms !important',
+            animationIterationCount: '1 !important',
+            transitionDuration: '0.01ms !important',
+          },
+        },
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: {
           borderRadius: tokens.shape.borderRadiusXl,
           padding: '10px 24px',
           fontWeight: 600,
+        },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          // Ensure 44x44px minimum touch target (WCAG 2.5.8)
+          minWidth: 44,
+          minHeight: 44,
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          fontVariantNumeric: 'tabular-nums',
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: {
+          fontVariantNumeric: 'tabular-nums',
+        },
+        head: {
+          fontWeight: 600,
+          fontFamily: tokens.typography.fontFamily,
         },
       },
     },
