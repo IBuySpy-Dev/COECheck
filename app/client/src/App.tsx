@@ -1,5 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ThemeProvider, CssBaseline } from '@mui/material';
+import { ThemeProvider, CssBaseline, CircularProgress, Box } from '@mui/material';
 import theme from './theme/theme';
 import { AuthProvider } from './auth/AuthProvider';
 import { FeatureFlagProvider } from './contexts/FeatureFlagContext';
@@ -7,25 +8,35 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import FeatureFlag from './components/common/FeatureFlag';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import AppLayout from './components/layout/AppLayout';
-import Login from './pages/Login';
-import Home from './pages/Home';
-import Dashboard from './pages/Dashboard';
-import Help from './pages/Help';
-import NewAssessment from './pages/NewAssessment';
-import AssessmentReview from './pages/AssessmentReview';
-import AssessmentPrint from './pages/AssessmentPrint';
-import AssessmentDetail from './pages/AssessmentDetail';
-import AssessmentEditor from './pages/AssessmentEditor';
-import Admin from './pages/Admin';
-import AssessmentTypes from './pages/AssessmentTypes';
-import AssessmentTypeEditor from './pages/AssessmentTypeEditor';
-import UserManagement from './pages/UserManagement';
-import ActivityLog from './pages/ActivityLog';
-import SystemSetup from './pages/SystemSetup';
-import SystemConfig from './pages/SystemConfig';
-import AuthoringToolkit from './pages/AuthoringToolkit';
-import FeatureFlags from './pages/FeatureFlags';
-import GroupMappings from './pages/GroupMappings';
+
+// Lazy-loaded page components for route-level code splitting
+const Login = lazy(() => import('./pages/Login'));
+const Home = lazy(() => import('./pages/Home'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Help = lazy(() => import('./pages/Help'));
+const NewAssessment = lazy(() => import('./pages/NewAssessment'));
+const AssessmentReview = lazy(() => import('./pages/AssessmentReview'));
+const AssessmentPrint = lazy(() => import('./pages/AssessmentPrint'));
+const AssessmentDetail = lazy(() => import('./pages/AssessmentDetail'));
+const AssessmentEditor = lazy(() => import('./pages/AssessmentEditor'));
+const Admin = lazy(() => import('./pages/Admin'));
+const AssessmentTypes = lazy(() => import('./pages/AssessmentTypes'));
+const AssessmentTypeEditor = lazy(() => import('./pages/AssessmentTypeEditor'));
+const UserManagement = lazy(() => import('./pages/UserManagement'));
+const ActivityLog = lazy(() => import('./pages/ActivityLog'));
+const SystemSetup = lazy(() => import('./pages/SystemSetup'));
+const SystemConfig = lazy(() => import('./pages/SystemConfig'));
+const AuthoringToolkit = lazy(() => import('./pages/AuthoringToolkit'));
+const FeatureFlags = lazy(() => import('./pages/FeatureFlags'));
+const GroupMappings = lazy(() => import('./pages/GroupMappings'));
+
+function PageLoader() {
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+      <CircularProgress />
+    </Box>
+  );
+}
 
 
 function App() {
@@ -36,6 +47,7 @@ function App() {
         <AuthProvider>
           <FeatureFlagProvider>
           <HashRouter>
+            <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/login" element={<Login />} />
 
@@ -203,6 +215,7 @@ function App() {
               } />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </HashRouter>
           </FeatureFlagProvider>
         </AuthProvider>

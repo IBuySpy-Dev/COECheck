@@ -41,15 +41,14 @@ module.exports = function (app, express) {
         });
     }
     
-    // Serve React frontend build (if available, prioritized over legacy AngularJS)
+    // Serve React frontend build
     var reactBuildPath = path.join(__dirname, '../client/dist');
     if (fs.existsSync(reactBuildPath)) {
         console.log('📦 Serving React frontend from client/dist/');
         app.use(express.static(reactBuildPath));
-    } else {
-        console.log('📦 React build not found, serving legacy AngularJS from public/');
     }
 
+    // Serve static assets (favicon, images)
     app.use(express.static(path.join(__dirname, '../public')));
     app.use(favicon(path.join(__dirname, '../public/favicon.ico')));
 
