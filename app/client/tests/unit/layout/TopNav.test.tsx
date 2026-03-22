@@ -115,7 +115,7 @@ describe('TopNav', () => {
       </MemoryRouter>
     );
     fireEvent.click(screen.getByLabelText('User menu'));
-    expect(screen.getByText('Admin')).toBeInTheDocument();
+    expect(screen.getByText('Admin Console')).toBeInTheDocument();
   });
 
   it('hides Admin menu item for non-admin users', () => {
@@ -126,7 +126,7 @@ describe('TopNav', () => {
       </MemoryRouter>
     );
     fireEvent.click(screen.getByLabelText('User menu'));
-    expect(screen.queryByText('Admin')).not.toBeInTheDocument();
+    expect(screen.queryByText('Admin Console')).not.toBeInTheDocument();
   });
 
   it('calls logout and navigates to /login on Sign Out', async () => {
