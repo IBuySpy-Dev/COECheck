@@ -7,18 +7,18 @@ const { v4: uuidv4 } = require('uuid');
 // Dev mode file path
 const DEV_DATA_PATH = path.join(__dirname, '../config/dev-fallback/coecheck/data/assessment-types.json');
 
-// ── Middleware: require admin role ──────────────────────────────────────────
+// ── Middleware: require author or admin role ────────────────────────────────
 
-function requireAdmin(req, res, next) {
+function requireAuthorOrAdmin(req, res, next) {
   if (process.env.NODE_ENV === 'development') return next();
   const roles = req.user?.roles || [];
-  if (!roles.includes('Assessment.Admin')) {
-    return res.status(403).json({ error: 'Admin role required' });
+  if (!roles.includes('Platform.Admin') && !roles.includes('Assessment.Admin') && !roles.includes('Assessment.Author')) {
+    return res.status(403).json({ error: 'Author or Admin role required' });
   }
   next();
 }
 
-router.use(requireAdmin);
+router.use(requireAuthorOrAdmin);
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 

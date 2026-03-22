@@ -19,7 +19,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import StatusBadge from '@/components/common/StatusBadge';
 import { tokens, pageHeaderGradient } from '@/theme/theme';
 
-const VALID_ROLES = ['Assessment.Admin', 'Assessment.Contributor', 'Assessment.Reader'];
+const VALID_ROLES = ['Platform.Admin', 'Assessment.Admin', 'Assessment.Author', 'Assessment.Contributor', 'Assessment.Reader'];
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const DEFAULT_SETTINGS: GroupMappingSettings = {

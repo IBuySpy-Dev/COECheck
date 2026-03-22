@@ -1,4 +1,9 @@
-export type AppRole = 'Assessment.Admin' | 'Assessment.Contributor' | 'Assessment.Reader';
+export type AppRole =
+  | 'Platform.Admin'
+  | 'Assessment.Admin'
+  | 'Assessment.Author'
+  | 'Assessment.Contributor'
+  | 'Assessment.Reader';
 
 export interface UserInfo {
   profile: {
@@ -16,7 +21,9 @@ export interface RbacPermissions {
   canDeleteAssessment: boolean;
   canExportData: boolean;
   canManageUsers: boolean;
-  privilegeLevel: 'admin' | 'contributor' | 'reader';
+  canAuthorTypes: boolean;
+  canManagePlatform: boolean;
+  privilegeLevel: 'platform-admin' | 'admin' | 'author' | 'contributor' | 'reader';
   isInitialized: boolean;
 }
 

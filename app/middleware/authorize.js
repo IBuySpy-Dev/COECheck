@@ -4,7 +4,9 @@
 
 // App role definitions (must match Azure AD app registration)
 const APP_ROLES = {
+    PLATFORM_ADMIN: 'Platform.Admin',
     ADMIN: 'Assessment.Admin',
+    AUTHOR: 'Assessment.Author',
     CONTRIBUTOR: 'Assessment.Contributor',
     READER: 'Assessment.Reader'
 };
@@ -69,19 +71,29 @@ function requireRoles(requiredRoles) {
  * Specific authorization middleware functions
  */
 
-// Admin only access
-function requireAdmin(req, res, next) {
-    return requireRoles([APP_ROLES.ADMIN])(req, res, next);
+// Platform admin only (infrastructure, identity, break-glass)
+function requirePlatformAdmin(req, res, next) {
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN])(req, res, next);
 }
 
-// Admin or Contributor access
+// Assessment admin or platform admin
+function requireAdmin(req, res, next) {
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN])(req, res, next);
+}
+
+// Author, admin, or platform admin (assessment type authoring)
+function requireAuthor(req, res, next) {
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN, APP_ROLES.AUTHOR])(req, res, next);
+}
+
+// Admin, author, or contributor access
 function requireContributor(req, res, next) {
-    return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR])(req, res, next);
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN, APP_ROLES.AUTHOR, APP_ROLES.CONTRIBUTOR])(req, res, next);
 }
 
 // Any authenticated user with app role
 function requireReader(req, res, next) {
-    return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR, APP_ROLES.READER])(req, res, next);
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN, APP_ROLES.AUTHOR, APP_ROLES.CONTRIBUTOR, APP_ROLES.READER])(req, res, next);
 }
 
 /**
@@ -89,32 +101,37 @@ function requireReader(req, res, next) {
  */
 function canCreateAssessment(req, res, next) {
     console.log('🔐 Authorization: Checking assessment creation permission');
-    return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR])(req, res, next);
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN, APP_ROLES.AUTHOR, APP_ROLES.CONTRIBUTOR])(req, res, next);
 }
 
 function canEditAssessment(req, res, next) {
     console.log('🔐 Authorization: Checking assessment edit permission');
-    return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR])(req, res, next);
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN, APP_ROLES.AUTHOR, APP_ROLES.CONTRIBUTOR])(req, res, next);
 }
 
 function canDeleteAssessment(req, res, next) {
     console.log('🔐 Authorization: Checking assessment delete permission');
-    return requireRoles([APP_ROLES.ADMIN])(req, res, next);
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN])(req, res, next);
 }
 
 function canViewAssessment(req, res, next) {
     console.log('🔐 Authorization: Checking assessment view permission');
-    return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR, APP_ROLES.READER])(req, res, next);
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN, APP_ROLES.AUTHOR, APP_ROLES.CONTRIBUTOR, APP_ROLES.READER])(req, res, next);
 }
 
 function canManageUsers(req, res, next) {
     console.log('🔐 Authorization: Checking user management permission');
-    return requireRoles([APP_ROLES.ADMIN])(req, res, next);
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN])(req, res, next);
 }
 
 function canExportData(req, res, next) {
     console.log('🔐 Authorization: Checking data export permission');
-    return requireRoles([APP_ROLES.ADMIN, APP_ROLES.CONTRIBUTOR])(req, res, next);
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN, APP_ROLES.AUTHOR, APP_ROLES.CONTRIBUTOR])(req, res, next);
+}
+
+function canAuthorTypes(req, res, next) {
+    console.log('🔐 Authorization: Checking assessment type authoring permission');
+    return requireRoles([APP_ROLES.PLATFORM_ADMIN, APP_ROLES.ADMIN, APP_ROLES.AUTHOR])(req, res, next);
 }
 
 module.exports = {
@@ -125,7 +142,9 @@ module.exports = {
     requireRoles,
     
     // Role-based middleware
+    requirePlatformAdmin,
     requireAdmin,
+    requireAuthor,
     requireContributor,
     requireReader,
     
@@ -136,6 +155,7 @@ module.exports = {
     canViewAssessment,
     canManageUsers,
     canExportData,
+    canAuthorTypes,
     
     // Utility functions
     hasAnyRole,
