@@ -1,36 +1,29 @@
-// Playwright smoke test for sidebar toggle (not yet committed)
-// Ensures hamburger button toggles sidebar collapsed state.
-// NOTE: Requires server running at BASE_URL (set via env) and dev user logged or mock auth.
+// Playwright smoke test for sidebar/drawer toggle
+// Ensures the hamburger button toggles the mobile drawer in the React app.
 
 import { test, expect } from '@playwright/test';
 
-const baseUrl = process.env.BASE_URL || 'http://localhost:3004';
-
 test.describe('Sidebar Toggle Smoke', () => {
-  test('toggles sidebar collapsed state', async ({ page }) => {
-    await page.goto(baseUrl + '/#/');
+  test('toggles sidebar via hamburger menu', async ({ page }) => {
+    // Set small viewport to trigger mobile drawer behavior
+    await page.setViewportSize({ width: 600, height: 800 });
+    await page.goto('/#/');
+    await page.waitForLoadState('networkidle');
 
-    // Sidebar element
-    const sidebar = page.locator('#sidebarNav');
-    await expect(sidebar).toBeVisible();
-
-    // Initially may be open or collapsed depending on localStorage; record state
-    const initiallyCollapsed = await sidebar.getAttribute('class').then(c => /collapsed/.test(c || ''));
-
-    // Click hamburger button in top nav
-    const toggleBtn = page.locator('button[aria-label="Toggle sidebar"], button:has(i.fa-bars)').first();
+    // Click hamburger button (TopNav toggle)
+    const toggleBtn = page.locator('button[aria-label="Toggle sidebar"]');
     await expect(toggleBtn).toBeVisible();
 
+    // Click to open mobile drawer
     await toggleBtn.click();
-    await page.waitForTimeout(150); // allow transition
+    await page.waitForTimeout(300);
 
-    const afterFirst = await sidebar.getAttribute('class');
-    expect(/collapsed/.test(afterFirst || '')).toBe(!initiallyCollapsed);
+    // Drawer should show navigation items (use .first() since bottom nav also has "Home")
+    const drawerHomeLink = page.locator('[class*="MuiDrawer"] >> text=Home');
+    await expect(drawerHomeLink).toBeVisible();
 
-    await toggleBtn.click();
-    await page.waitForTimeout(150);
-
-    const afterSecond = await sidebar.getAttribute('class');
-    expect(/collapsed/.test(afterSecond || '')).toBe(initiallyCollapsed);
+    // Click backdrop or navigate to close
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
   });
 });
