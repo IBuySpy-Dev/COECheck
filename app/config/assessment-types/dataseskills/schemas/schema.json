@@ -72,7 +72,7 @@
         "resources": [
           "https://learn.microsoft.com/azure/architecture/data-guide/big-data/",
           "https://azure.microsoft.com/en-us/solutions/data-platform/",
-          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-data"
+          "https://techcommunity.microsoft.com/category/azure-data"
         ]
       }
     },
@@ -309,7 +309,7 @@
         "resources": [
           "https://azure.microsoft.com/en-us/solutions/",
           "https://learn.microsoft.com/azure/architecture/data-guide/",
-          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-data"
+          "https://techcommunity.microsoft.com/category/azure-data"
         ]
       }
     },

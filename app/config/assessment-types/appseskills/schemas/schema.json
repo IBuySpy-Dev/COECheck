@@ -57,7 +57,7 @@
         "resources": [
           "https://learn.microsoft.com/azure/architecture/",
           "https://github.com/Azure/azure-quickstart-templates",
-          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-platform"
+          "https://techcommunity.microsoft.com/category/azure-platform"
         ]
       }
     },

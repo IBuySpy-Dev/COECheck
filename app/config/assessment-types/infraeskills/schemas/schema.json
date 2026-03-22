@@ -57,7 +57,7 @@
         "resources": [
           "https://learn.microsoft.com/azure/architecture/framework/",
           "https://azure.microsoft.com/en-us/solutions/hybrid-cloud/",
-          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-infrastructure"
+          "https://techcommunity.microsoft.com/category/azure-infrastructure"
         ]
       }
     },
@@ -237,7 +237,7 @@
         "resources": [
           "https://learn.microsoft.com/azure/architecture/framework/devops/overview",
           "https://azure.microsoft.com/en-us/solutions/intelligent-operations/",
-          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-devops"
+          "https://techcommunity.microsoft.com/category/azure-devops"
         ]
       }
     },
@@ -297,7 +297,7 @@
         "resources": [
           "https://azure.microsoft.com/en-us/solutions/",
           "https://learn.microsoft.com/azure/cloud-adoption-framework/",
-          "https://techcommunity.microsoft.com/t5/s/gxcuf89792/auth/oidcss/sso_login_redirect/provider/default?referer=https%3A%2F%2Ftechcommunity.microsoft.com%2Fcategory%2Fazure-infrastructure"
+          "https://techcommunity.microsoft.com/category/azure-infrastructure"
         ]
       }
     },
