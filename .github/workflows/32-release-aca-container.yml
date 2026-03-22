@@ -89,11 +89,29 @@ jobs:
             APP_NAME="${{ steps.resolve.outputs.app_name }}"
             RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
             IMAGE="${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
+            SUFFIX="sha-$(echo ${{ env.IMAGE_TAG }} | head -c 8)-$(date +%s)"
             echo "Updating ACA app '$APP_NAME' in RG '$RG' to image '$IMAGE'..."
             az containerapp update \
               --name "$APP_NAME" \
               --resource-group "$RG" \
-              --image "$IMAGE"
+              --image "$IMAGE" \
+              --revision-suffix "$SUFFIX"
+      - name: Route traffic to latest revision
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            APP_NAME="${{ steps.resolve.outputs.app_name }}"
+            RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+            LATEST=$(az containerapp revision list \
+              --name "$APP_NAME" \
+              --resource-group "$RG" \
+              --query "[0].name" -o tsv)
+            echo "Routing 100% traffic to revision: $LATEST"
+            az containerapp ingress traffic set \
+              --name "$APP_NAME" \
+              --resource-group "$RG" \
+              --revision-weight "$LATEST=100"
       - name: Show ACA revision
         uses: azure/cli@v2
         with:

@@ -1,5 +1,5 @@
 {
-  "name": "Milepost Dev Container",
+  "name": "NextRung Dev Container",
   "dockerFile": "Dockerfile",
   "context": "..",
   "features": {
@@ -28,7 +28,7 @@
       ]
     }
   },
-  "forwardPorts": [3000, 3001],
-  "postCreateCommand": "cd app && npm install && cd client && npm install",
+  "forwardPorts": [3001, 5173],
+  "postCreateCommand": "cd app && npm ci && cd client && npm ci",
   "remoteUser": "vscode"
 }

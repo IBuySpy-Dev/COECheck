@@ -1,5 +1,5 @@
-# Milepost Dev Container
-FROM mcr.microsoft.com/devcontainers/javascript-node:20
+# NextRung Dev Container
+FROM mcr.microsoft.com/devcontainers/javascript-node:22
 
 # Install common dev tools and Chromium dependencies for Playwright E2E tests
 RUN apt-get update && apt-get install -y \
