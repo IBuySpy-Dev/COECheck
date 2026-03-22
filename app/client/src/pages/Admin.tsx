@@ -107,6 +107,7 @@ export default function Admin() {
               <CardActionArea
                 onClick={() => navigate(path)}
                 sx={{ height: '100%' }}
+                aria-label={`${title}: ${description}`}
               >
                 <CardContent sx={{ p: 3 }}>
                   <Box

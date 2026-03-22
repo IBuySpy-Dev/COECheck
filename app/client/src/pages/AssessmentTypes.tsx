@@ -268,7 +268,7 @@ export default function AssessmentTypes() {
       </Menu>
 
       {/* Create dialog */}
-      <Dialog open={createDialog} onClose={() => setCreateDialog(false)} maxWidth="sm" fullWidth>
+      <Dialog open={createDialog} onClose={() => setCreateDialog(false)} maxWidth="sm" fullWidth aria-describedby="create-dialog-desc">
         <DialogTitle>New Assessment Type</DialogTitle>
         <DialogContent>
           <TextField
@@ -304,7 +304,7 @@ export default function AssessmentTypes() {
       </Dialog>
 
       {/* Edit dialog */}
-      <Dialog open={Boolean(editDialog)} onClose={() => setEditDialog(null)} maxWidth="sm" fullWidth>
+      <Dialog open={Boolean(editDialog)} onClose={() => setEditDialog(null)} maxWidth="sm" fullWidth aria-describedby="edit-dialog-desc">
         <DialogTitle>Edit Assessment Type</DialogTitle>
         <DialogContent>
           <TextField
@@ -332,10 +332,10 @@ export default function AssessmentTypes() {
       </Dialog>
 
       {/* Delete confirmation */}
-      <Dialog open={Boolean(deleteConfirm)} onClose={() => setDeleteConfirm(null)}>
+      <Dialog open={Boolean(deleteConfirm)} onClose={() => setDeleteConfirm(null)} aria-describedby="delete-dialog-desc">
         <DialogTitle>Delete Assessment Type</DialogTitle>
         <DialogContent>
-          <Typography>
+          <Typography id="delete-dialog-desc">
             Are you sure you want to delete <strong>{deleteConfirm?.title}</strong>? This action cannot be undone.
           </Typography>
         </DialogContent>

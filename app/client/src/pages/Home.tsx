@@ -104,7 +104,7 @@ export default function Home() {
           .map(({ title, description, icon: Icon, path, color }) => (
           <Grid size={{ xs: 12, sm: 6, md: 4 }} key={title}>
             <Card elevation={0} sx={{ height: '100%', border: `1px solid ${tokens.colors.outlineVariant}` }}>
-              <CardActionArea onClick={() => navigate(path)} sx={{ height: '100%' }}>
+              <CardActionArea onClick={() => navigate(path)} sx={{ height: '100%' }} aria-label={`${title}: ${description}`}>
                 <CardContent sx={{ p: 3 }}>
                   <Box
                     sx={{
@@ -135,7 +135,7 @@ export default function Home() {
         {canManageUsers && (
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Card elevation={0} sx={{ height: '100%', border: `1px solid ${tokens.colors.outlineVariant}` }}>
-              <CardActionArea onClick={() => navigate('/admin')} sx={{ height: '100%' }}>
+              <CardActionArea onClick={() => navigate('/admin')} sx={{ height: '100%' }} aria-label="Admin Panel: Manage assessments, users, and system configuration.">
                 <CardContent sx={{ p: 3 }}>
                   <Box
                     sx={{

@@ -8,6 +8,9 @@ interface LoadingSpinnerProps {
 export default function LoadingSpinner({ message = 'Loading...', fullPage = false }: LoadingSpinnerProps) {
   return (
     <Box
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
       display="flex"
       flexDirection="column"
       justifyContent="center"
@@ -15,7 +18,7 @@ export default function LoadingSpinner({ message = 'Loading...', fullPage = fals
       minHeight={fullPage ? '100vh' : '200px'}
       gap={2}
     >
-      <CircularProgress />
+      <CircularProgress aria-hidden="true" />
       <Typography variant="body2" color="text.secondary">
         {message}
       </Typography>

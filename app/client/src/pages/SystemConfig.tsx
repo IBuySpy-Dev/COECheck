@@ -44,7 +44,13 @@ interface TabPanelProps {
 
 function TabPanel({ children, value, index }: TabPanelProps) {
   return (
-    <Box role="tabpanel" hidden={value !== index} sx={{ py: 3 }}>
+    <Box
+      role="tabpanel"
+      hidden={value !== index}
+      id={`config-tabpanel-${index}`}
+      aria-labelledby={`config-tab-${index}`}
+      sx={{ py: 3 }}
+    >
       {value === index && children}
     </Box>
   );
@@ -151,9 +157,9 @@ export default function SystemConfig() {
           onChange={(_e, v) => setTabIndex(v)}
           sx={{ borderBottom: `1px solid ${tokens.colors.outlineVariant}`, px: 2 }}
         >
-          <Tab label="Display" />
-          <Tab label="Features" />
-          <Tab label="Assessment" />
+          <Tab label="Display" id="config-tab-0" aria-controls="config-tabpanel-0" />
+          <Tab label="Features" id="config-tab-1" aria-controls="config-tabpanel-1" />
+          <Tab label="Assessment" id="config-tab-2" aria-controls="config-tabpanel-2" />
         </Tabs>
 
         {/* Display Tab */}
@@ -286,10 +292,10 @@ export default function SystemConfig() {
       </Paper>
 
       {/* Reset Confirmation Dialog */}
-      <Dialog open={resetDialogOpen} onClose={() => setResetDialogOpen(false)}>
+      <Dialog open={resetDialogOpen} onClose={() => setResetDialogOpen(false)} aria-describedby="reset-dialog-description">
         <DialogTitle>Reset to Defaults</DialogTitle>
         <DialogContent>
-          <DialogContentText>
+          <DialogContentText id="reset-dialog-description">
             This will reset all configuration sections to their default values. Any custom settings will be lost.
           </DialogContentText>
         </DialogContent>

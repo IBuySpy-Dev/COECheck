@@ -248,10 +248,10 @@ export default function SystemSetup() {
       </Paper>
 
       {/* Confirmation Dialog (non-reset actions and first reset confirmation) */}
-      <Dialog open={confirmAction !== null && !resetConfirmed} onClose={() => setConfirmAction(null)}>
+      <Dialog open={confirmAction !== null && !resetConfirmed} onClose={() => setConfirmAction(null)} aria-describedby="confirm-dialog-desc">
         <DialogTitle>{confirmAction ? confirmMessages[confirmAction]?.title : ''}</DialogTitle>
         <DialogContent>
-          <DialogContentText>
+          <DialogContentText id="confirm-dialog-desc">
             {confirmAction ? confirmMessages[confirmAction]?.body : ''}
           </DialogContentText>
         </DialogContent>
@@ -270,10 +270,10 @@ export default function SystemSetup() {
       </Dialog>
 
       {/* Double confirmation for reset */}
-      <Dialog open={confirmAction === 'reset' && resetConfirmed} onClose={() => { setConfirmAction(null); setResetConfirmed(false); }}>
+      <Dialog open={confirmAction === 'reset' && resetConfirmed} onClose={() => { setConfirmAction(null); setResetConfirmed(false); }} aria-describedby="reset-confirm-desc">
         <DialogTitle>Are you absolutely sure?</DialogTitle>
         <DialogContent>
-          <DialogContentText>
+          <DialogContentText id="reset-confirm-desc">
             This will reset ALL data to defaults. This cannot be undone. Any manual changes will be overwritten.
           </DialogContentText>
         </DialogContent>

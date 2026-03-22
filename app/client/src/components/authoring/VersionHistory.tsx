@@ -192,10 +192,11 @@ export default function VersionHistory({
         onClose={() => setRollbackTarget(null)}
         maxWidth="xs"
         fullWidth
+        aria-describedby="rollback-dialog-desc"
       >
         <DialogTitle>Rollback to v{rollbackTarget}?</DialogTitle>
         <DialogContent>
-          <Alert severity="warning" sx={{ mt: 1 }}>
+          <Alert severity="warning" sx={{ mt: 1 }} id="rollback-dialog-desc">
             This will create a new draft from version {rollbackTarget}.
             Your current draft changes will be replaced.
           </Alert>

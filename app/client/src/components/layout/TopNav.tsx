@@ -91,16 +91,27 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
         </IconButton>
 
         <Typography
+          component="a"
           variant="h6"
+          role="link"
+          tabIndex={0}
+          aria-label="Milepost — Go to home page"
           sx={{
             fontFamily: tokens.typography.fontFamily,
             fontWeight: 700,
             cursor: 'pointer',
+            textDecoration: 'none',
             background: `linear-gradient(135deg, ${tokens.colors.primary}, ${tokens.colors.tertiary})`,
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
+            '&:focus-visible': {
+              outline: `2px solid ${tokens.colors.primary}`,
+              outlineOffset: 4,
+              borderRadius: 1,
+            },
           }}
           onClick={() => navigate('/')}
+          onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/'); } }}
         >
           Milepost
         </Typography>
@@ -172,6 +183,7 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
                       key={u.key}
                       onClick={() => handleSwitchUser(u.key)}
                       selected={u.isCurrent}
+                      aria-selected={u.isCurrent}
                       dense
                     >
                       <ListItemIcon>

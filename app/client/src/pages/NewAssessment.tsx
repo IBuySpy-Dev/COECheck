@@ -135,7 +135,7 @@ export default function NewAssessment() {
                   elevation={0}
                   sx={{ border: `1px solid ${tokens.colors.outlineVariant}`, height: '100%' }}
                 >
-                  <CardActionArea onClick={() => handleSelectType(type)} sx={{ height: '100%' }}>
+                  <CardActionArea onClick={() => handleSelectType(type)} sx={{ height: '100%' }} aria-label={`${type.title}: ${type.description}`}>
                     <CardContent sx={{ p: 3 }}>
                       <Typography variant="h6" fontWeight={600} gutterBottom>
                         {type.title}

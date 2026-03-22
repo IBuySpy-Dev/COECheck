@@ -275,11 +275,12 @@ export default function GroupMappings() {
       </Alert>
 
       {/* Add/Edit Dialog */}
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth aria-describedby="group-dialog-desc">
         <DialogTitle>{dialogMode === 'add' ? 'Add Group Mapping' : 'Edit Group Mapping'}</DialogTitle>
         <DialogContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
             <TextField
+              autoFocus
               label="Group ID"
               value={dialogMapping.groupId}
               onChange={(e) => setDialogMapping(m => ({ ...m, groupId: e.target.value }))}
@@ -329,10 +330,10 @@ export default function GroupMappings() {
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)}>
+      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} aria-describedby="delete-group-desc">
         <DialogTitle>Delete Group Mapping</DialogTitle>
         <DialogContent>
-          <Typography>
+          <Typography id="delete-group-desc">
             Are you sure you want to delete the mapping for group "{deleteTarget?.groupName}"?
             Users in this group will no longer receive the {deleteTarget ? getRoleLabel(deleteTarget.role) : ''} role.
           </Typography>

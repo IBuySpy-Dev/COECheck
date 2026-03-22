@@ -673,7 +673,7 @@ export default function AssessmentTypeEditor() {
       )}
 
       {/* Add/Edit Section Dialog */}
-      <Dialog open={sectionDialog} onClose={() => setSectionDialog(false)} maxWidth="sm" fullWidth>
+      <Dialog open={sectionDialog} onClose={() => setSectionDialog(false)} maxWidth="sm" fullWidth aria-describedby="section-dialog-desc">
         <DialogTitle>{editingSectionKey ? 'Edit Section' : 'Add Section'}</DialogTitle>
         <DialogContent>
           <TextField
@@ -707,7 +707,7 @@ export default function AssessmentTypeEditor() {
       </Dialog>
 
       {/* Add Question Dialog */}
-      <Dialog open={Boolean(questionDialog)} onClose={() => setQuestionDialog(null)} maxWidth="sm" fullWidth>
+      <Dialog open={Boolean(questionDialog)} onClose={() => setQuestionDialog(null)} maxWidth="sm" fullWidth aria-describedby="question-dialog-desc">
         <DialogTitle>Add Question</DialogTitle>
         <DialogContent>
           <TextField
@@ -741,7 +741,7 @@ export default function AssessmentTypeEditor() {
       </Dialog>
 
       {/* Preview Dialog */}
-      <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} maxWidth="md" fullWidth>
+      <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} maxWidth="md" fullWidth aria-label="Assessment type preview">
         <DialogTitle>Preview: {draft.title}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" gutterBottom>{draft.description}</Typography>
@@ -787,10 +787,10 @@ export default function AssessmentTypeEditor() {
       </Dialog>
 
       {/* Publish Dialog with Change Notes */}
-      <Dialog open={publishDialog} onClose={() => setPublishDialog(false)} maxWidth="sm" fullWidth>
+      <Dialog open={publishDialog} onClose={() => setPublishDialog(false)} maxWidth="sm" fullWidth aria-describedby="publish-dialog-desc">
         <DialogTitle>Publish Assessment Type</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          <Typography id="publish-dialog-desc" variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             Publishing will make this assessment type available to all users.
             Describe what changed in this version.
           </Typography>
@@ -820,7 +820,7 @@ export default function AssessmentTypeEditor() {
       </Dialog>
 
       {/* Version View Dialog */}
-      <Dialog open={versionViewDialog} onClose={() => setVersionViewDialog(false)} maxWidth="md" fullWidth>
+      <Dialog open={versionViewDialog} onClose={() => setVersionViewDialog(false)} maxWidth="md" fullWidth aria-label="Version details">
         <DialogTitle>
           Version {viewingVersion?.version} — {viewingVersion?.snapshot?.title || 'Snapshot'}
         </DialogTitle>

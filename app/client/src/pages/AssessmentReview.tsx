@@ -237,7 +237,7 @@ export default function AssessmentReview() {
                               </ListItemIcon>
                               <ListItemText
                                 primary={
-                                  <Link href={resource.url} target="_blank" rel="noopener" variant="body2">
+                                  <Link href={resource.url} target="_blank" rel="noopener noreferrer" variant="body2">
                                     {resource.title}
                                   </Link>
                                 }

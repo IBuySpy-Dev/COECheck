@@ -45,6 +45,39 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      {/* Skip navigation link for keyboard users (WCAG 2.4.1) */}
+      <Box
+        component="a"
+        href="#main-content"
+        sx={{
+          position: 'absolute',
+          left: '-9999px',
+          top: 'auto',
+          width: '1px',
+          height: '1px',
+          overflow: 'hidden',
+          '&:focus': {
+            position: 'fixed',
+            top: 8,
+            left: 8,
+            width: 'auto',
+            height: 'auto',
+            overflow: 'visible',
+            zIndex: (theme) => theme.zIndex.tooltip + 1,
+            bgcolor: 'background.paper',
+            color: 'primary.main',
+            px: 2,
+            py: 1,
+            borderRadius: 1,
+            boxShadow: 3,
+            fontWeight: 600,
+            textDecoration: 'none',
+          },
+        }}
+      >
+        Skip to main content
+      </Box>
+
       <TopNav onToggleSidebar={toggleSidebar} />
 
       <Box sx={{ display: 'flex', flex: 1, pt: `${tokens.layout.navbarHeight}px` }}>
@@ -56,6 +89,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         />
 
         <Box
+          id="main-content"
           component="main"
           sx={{
             flex: 1,
