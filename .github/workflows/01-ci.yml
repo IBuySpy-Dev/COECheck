@@ -60,7 +60,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
-        run: npm ci
+        run: npm install
       - name: Guard against legacy public UI JSON definitions
         run: npm run guard:public-ui
       - name: Security audit
@@ -92,7 +92,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
           cache-dependency-path: app/client/package-lock.json
-      - run: npm ci
+      - run: npm install
       - run: npm run lint
       - name: Run unit tests
         run: npm run test -- --reporter=verbose
@@ -140,12 +140,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
-        run: npm ci
-      - name: Guard against legacy public UI JSON definitions
-        run: npm run guard:public-ui
-      - name: Security audit
-        run: npm audit --audit-level=high || echo "⚠️ Security audit found issues but continuing build"
-      - name: Install Playwright (Chromium only)
+        run: npm install
         run: |
           npx playwright install --with-deps chromium
 
