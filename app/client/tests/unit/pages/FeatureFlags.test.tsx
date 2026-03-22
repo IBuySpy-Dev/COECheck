@@ -2,14 +2,16 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import { FeatureFlagProvider } from '../../../src/contexts/FeatureFlagContext';
 import FeatureFlags from '../../../src/pages/FeatureFlags';
 
+const mockGetFlags = vi.fn();
 const mockGetAdminFlags = vi.fn();
 const mockUpdateFlag = vi.fn();
 
 vi.mock('../../../src/api/feature-flags', () => ({
   featureFlagApi: {
-    getFlags: vi.fn(),
+    getFlags: (...args: unknown[]) => mockGetFlags(...args),
     getAdminFlags: (...args: unknown[]) => mockGetAdminFlags(...args),
     updateFlag: (...args: unknown[]) => mockUpdateFlag(...args),
   },
@@ -26,7 +28,9 @@ const MOCK_FLAGS_CONFIG = {
 function renderPage() {
   return render(
     <MemoryRouter>
-      <FeatureFlags />
+      <FeatureFlagProvider>
+        <FeatureFlags />
+      </FeatureFlagProvider>
     </MemoryRouter>,
   );
 }
@@ -34,6 +38,7 @@ function renderPage() {
 describe('FeatureFlags', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetFlags.mockResolvedValue([]);
     mockGetAdminFlags.mockResolvedValue(MOCK_FLAGS_CONFIG);
     mockUpdateFlag.mockResolvedValue({ message: 'Updated', flag: {} });
   });

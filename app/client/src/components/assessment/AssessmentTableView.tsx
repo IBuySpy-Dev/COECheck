@@ -6,7 +6,7 @@ import {
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import EditIcon from '@mui/icons-material/Edit';
 import { tokens } from '@/theme/theme';
-import type { Assessment } from '@/types/assessment';
+import { type Assessment, getAuthorName } from '@/types/assessment';
 
 const STATUS_COLORS: Record<string, 'warning' | 'info' | 'success' | 'default'> = {
   'draft': 'default',
@@ -46,7 +46,7 @@ function getFieldValue(assessment: Assessment, field: SortField): string {
     case 'title': return (assessment.title || assessment.category || '').toLowerCase();
     case 'assessmentType': return (assessment.assessmentType || assessment.category || '').toLowerCase();
     case 'status': return assessment.status;
-    case 'author': return (assessment.author || '').toLowerCase();
+    case 'author': return getAuthorName(assessment.author).toLowerCase();
     case 'created': return assessment.created || '';
     case 'lastUpdated': return assessment.lastUpdated || assessment.created || '';
   }
@@ -104,7 +104,7 @@ export default function AssessmentTableView({ assessments, canEdit, onView }: As
                   variant="outlined"
                 />
               </TableCell>
-              <TableCell>{assessment.author}</TableCell>
+              <TableCell>{getAuthorName(assessment.author)}</TableCell>
               <TableCell>{new Date(assessment.created).toLocaleDateString()}</TableCell>
               <TableCell>{new Date(assessment.lastUpdated || assessment.created).toLocaleDateString()}</TableCell>
               <TableCell align="right">

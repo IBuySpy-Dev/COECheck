@@ -4,7 +4,7 @@ import {
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import EditIcon from '@mui/icons-material/Edit';
 import { tokens } from '@/theme/theme';
-import type { Assessment } from '@/types/assessment';
+import { type Assessment, getAuthorName } from '@/types/assessment';
 
 const STATUS_COLORS: Record<string, 'warning' | 'info' | 'success' | 'default'> = {
   'draft': 'default',
@@ -43,7 +43,7 @@ export default function AssessmentCardView({ assessments, canEdit, onView }: Ass
                 {assessment.assessmentType || assessment.category}
               </Typography>
               <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
-                Created by: {assessment.author}
+                Created by: {getAuthorName(assessment.author)}
               </Typography>
               <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2 }}>
                 Last updated: {new Date(assessment.lastUpdated || assessment.created).toLocaleDateString()}

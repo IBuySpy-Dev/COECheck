@@ -12,7 +12,7 @@ import { assessmentApi } from '@/api/assessments';
 import { schemaApi } from '@/api/schema';
 import { useScoring } from '@/hooks/useScoring';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import type { Assessment, AssessmentSchema } from '@/types/assessment';
+import { type Assessment, type AssessmentSchema, getAuthorName } from '@/types/assessment';
 
 /** Map a numeric score to a human-readable proficiency label. */
 export function scoreToProficiency(score: number, schema: AssessmentSchema | null): string {
@@ -219,9 +219,7 @@ export default function AssessmentPrint() {
       ? sectionScores.reduce((sum, s) => sum + s.average, 0) / sectionScores.length
       : 0;
 
-  const authorName = typeof assessment.author === 'object'
-    ? (assessment.author as Record<string, string>).name
-    : assessment.author;
+  const authorName = getAuthorName(assessment.author);
 
   return (
     <Box sx={printStyles}>

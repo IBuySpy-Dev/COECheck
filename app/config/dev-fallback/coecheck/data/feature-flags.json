@@ -1,15 +1,61 @@
 {
   "flags": {
-    "view-modes": { "enabled": true, "status": "ga", "label": "Assessment View Modes" },
-    "system-config": { "enabled": true, "status": "ga", "label": "System Configuration" },
-    "system-setup": { "enabled": true, "status": "ga", "label": "System Setup" },
-    "assessment-editor": { "enabled": true, "status": "ga", "label": "Assessment Editor" },
-    "assessment-detail": { "enabled": true, "status": "ga", "label": "Assessment Detail View" },
-    "type-editor": { "enabled": true, "status": "preview", "label": "Assessment Type Editor" },
-    "authoring-toolkit": { "enabled": true, "status": "preview", "label": "Authoring Toolkit" },
-    "user-management": { "enabled": true, "status": "experimental", "label": "User Management" },
-    "activity-log": { "enabled": true, "status": "preview", "label": "Activity Log" },
-    "excel-import": { "enabled": false, "status": "hidden", "label": "Excel/CSV Import" },
-    "ai-assistant": { "enabled": false, "status": "hidden", "label": "AI Assistant" }
+    "view-modes": {
+      "enabled": true,
+      "status": "ga",
+      "label": "Assessment View Modes"
+    },
+    "system-config": {
+      "enabled": true,
+      "status": "ga",
+      "label": "System Configuration"
+    },
+    "system-setup": {
+      "enabled": true,
+      "status": "ga",
+      "label": "System Setup"
+    },
+    "assessment-editor": {
+      "enabled": true,
+      "status": "ga",
+      "label": "Assessment Editor"
+    },
+    "assessment-detail": {
+      "enabled": true,
+      "status": "ga",
+      "label": "Assessment Detail View"
+    },
+    "type-editor": {
+      "enabled": true,
+      "status": "preview",
+      "label": "Assessment Type Editor"
+    },
+    "authoring-toolkit": {
+      "enabled": false,
+      "status": "hidden",
+      "label": "Authoring Toolkit",
+      "updatedAt": "2026-03-21T23:19:35.280Z"
+    },
+    "user-management": {
+      "enabled": false,
+      "status": "hidden",
+      "label": "User Management",
+      "updatedAt": "2026-03-21T23:18:06.030Z"
+    },
+    "activity-log": {
+      "enabled": true,
+      "status": "preview",
+      "label": "Activity Log"
+    },
+    "excel-import": {
+      "enabled": false,
+      "status": "hidden",
+      "label": "Excel/CSV Import"
+    },
+    "ai-assistant": {
+      "enabled": false,
+      "status": "hidden",
+      "label": "AI Assistant"
+    }
   }
 }

@@ -8,6 +8,7 @@ import {
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import FlagIcon from '@mui/icons-material/Flag';
 import { featureFlagApi, type FeatureFlagConfig } from '@/api/feature-flags';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { tokens } from '@/theme/theme';
 
@@ -43,6 +44,7 @@ function formatTimestamp(iso: string | undefined) {
 
 export default function FeatureFlags() {
   const navigate = useNavigate();
+  const { refresh: refreshGlobalFlags } = useFeatureFlags();
 
   const [flagConfig, setFlagConfig] = useState<FeatureFlagConfig | null>(null);
   const [loading, setLoading] = useState(true);
@@ -75,6 +77,7 @@ export default function FeatureFlags() {
       await featureFlagApi.updateFlag(flagId, { enabled: !currentEnabled });
       setSnackbar({ open: true, message: `Flag "${flagId}" ${!currentEnabled ? 'enabled' : 'disabled'}`, severity: 'success' });
       fetchFlags();
+      await refreshGlobalFlags();
     } catch {
       setSnackbar({ open: true, message: 'Failed to update flag', severity: 'error' });
     } finally {
@@ -88,6 +91,7 @@ export default function FeatureFlags() {
       await featureFlagApi.updateFlag(flagId, { status: newStatus });
       setSnackbar({ open: true, message: `Flag "${flagId}" status changed to ${getStatusLabel(newStatus)}`, severity: 'success' });
       fetchFlags();
+      await refreshGlobalFlags();
     } catch {
       setSnackbar({ open: true, message: 'Failed to update flag status', severity: 'error' });
     } finally {

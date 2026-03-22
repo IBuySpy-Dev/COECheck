@@ -1,9 +1,15 @@
+export interface AssessmentAuthor {
+  userName: string;
+  name: string;
+  upn: string;
+}
+
 export interface Assessment {
   id: string;
   title: string;
   category: string;
   status: 'draft' | 'in-progress' | 'completed' | 'submitted';
-  author: string;
+  author: string | AssessmentAuthor;
   authorEmail: string;
   created: string;
   lastUpdated: string;
@@ -126,6 +132,13 @@ export interface AssessmentSchema {
     labels: Record<string, string>;
   };
   values: Record<string, SchemaSection>;
+}
+
+/** Extract display name from author (string or object with {userName, name, upn}) */
+export function getAuthorName(author: string | AssessmentAuthor | undefined): string {
+  if (!author) return 'Unknown';
+  if (typeof author === 'string') return author;
+  return author.name || author.userName || author.upn || 'Unknown';
 }
 
 export interface AssessmentSectionSummary {

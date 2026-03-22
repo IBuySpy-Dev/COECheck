@@ -17,7 +17,7 @@ import { useScoring } from '@/hooks/useScoring';
 import { useRbac } from '@/hooks/useRbac';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { tokens } from '@/theme/theme';
-import type { Assessment, AssessmentSchema } from '@/types/assessment';
+import { type Assessment, type AssessmentSchema, getAuthorName } from '@/types/assessment';
 
 function scoreToProficiency(score: number, schema: AssessmentSchema | null): string {
   const scoring = schema?.scoring;
@@ -193,7 +193,7 @@ export default function AssessmentDetail() {
             <Chip label={assessment.status} color={statusColor} size="small" />
             <Chip label={assessment.assessmentType || assessment.category} variant="outlined" size="small" />
             {assessment.author && (
-              <Chip label={`By: ${typeof assessment.author === 'string' ? assessment.author : (assessment.author as Record<string, string>).name}`} variant="outlined" size="small" />
+              <Chip label={`By: ${getAuthorName(assessment.author)}`} variant="outlined" size="small" />
             )}
           </Box>
           <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
