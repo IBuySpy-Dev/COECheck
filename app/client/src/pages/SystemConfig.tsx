@@ -11,14 +11,14 @@ import SaveIcon from '@mui/icons-material/Save';
 import RestoreIcon from '@mui/icons-material/Restore';
 import { adminConfigApi } from '@/api/admin-config';
 import type { SystemConfig as SystemConfigType } from '@/api/admin-config';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 const DEFAULT_CONFIG: SystemConfigType = {
   display: {
     appName: 'Milepost',
     tagline: 'Maturity Assessment Platform',
     logoUrl: '',
-    primaryColor: '#1976d2',
+    primaryColor: tokens.colors.primary,
     defaultViewMode: 'card',
   },
   features: {
@@ -137,7 +137,7 @@ export default function SystemConfig() {
         elevation={0}
         sx={{
           p: { xs: 3, md: 4 }, mb: 3, borderRadius: 3,
-          background: `linear-gradient(135deg, ${tokens.colors.primaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(),
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>

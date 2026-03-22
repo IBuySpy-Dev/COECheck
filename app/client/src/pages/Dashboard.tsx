@@ -159,8 +159,8 @@ export default function Dashboard() {
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {[
           { label: 'Total', value: assessments.length, color: tokens.colors.primary },
-          { label: 'In Progress', value: inProgress.length, color: '#ed6c02' },
-          { label: 'Completed', value: completed.length, color: '#2e7d32' },
+          { label: 'In Progress', value: inProgress.length, color: tokens.status.warning },
+          { label: 'Completed', value: completed.length, color: tokens.status.success },
         ].map(({ label, value, color }) => (
           <Grid size={{ xs: 4 }} key={label}>
             <Paper elevation={0} sx={{ p: 2, textAlign: 'center', border: `1px solid ${tokens.colors.outlineVariant}`, borderRadius: 2 }}>

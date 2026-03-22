@@ -13,6 +13,7 @@ import { schemaApi } from '@/api/schema';
 import { useScoring } from '@/hooks/useScoring';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { type Assessment, type AssessmentSchema, getAuthorName } from '@/types/assessment';
+import { tokens } from '@/theme/theme';
 
 /** Map a numeric score to a human-readable proficiency label. */
 export function scoreToProficiency(score: number, schema: AssessmentSchema | null): string {
@@ -259,7 +260,7 @@ export default function AssessmentPrint() {
             textAlign: 'center', mb: 3, p: 2, borderRadius: 2,
             bgcolor: 'primary.50',
             '@media print': {
-              border: '2px solid #1976d2',
+              border: `2px solid ${tokens.colors.primary}`,
               WebkitPrintColorAdjust: 'exact',
               printColorAdjust: 'exact',
             },

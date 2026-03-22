@@ -13,7 +13,7 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import { adminUsersApi, type ManagedUser } from '@/api/admin-users';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import StatusBadge from '@/components/common/StatusBadge';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 function getRoleColor(role: string) {
   switch (role) {
@@ -77,7 +77,7 @@ export default function UserManagement() {
         elevation={0}
         sx={{
           p: { xs: 3, md: 4 }, mb: 3, borderRadius: 3,
-          background: `linear-gradient(135deg, ${tokens.colors.primaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(),
         }}
       >
         <Breadcrumbs sx={{ mb: 1 }}>

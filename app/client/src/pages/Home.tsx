@@ -12,7 +12,7 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import SchoolIcon from '@mui/icons-material/School';
 import { useAuthContext } from '@/auth/AuthProvider';
 import { useRbac } from '@/hooks/useRbac';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 const FEATURES = [
   {
@@ -65,7 +65,7 @@ export default function Home() {
           p: { xs: 3, md: 4 },
           mb: 3,
           borderRadius: 3,
-          background: `linear-gradient(135deg, ${tokens.colors.primaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(),
         }}
       >
         <Typography variant="h4" fontWeight={700} gutterBottom>

@@ -12,7 +12,7 @@ import { assessmentApi } from '@/api/assessments';
 import { schemaApi } from '@/api/schema';
 import { useScoring } from '@/hooks/useScoring';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 import type { Assessment, AssessmentSchema } from '@/types/assessment';
 
 /** Map a numeric score to a human-readable proficiency label. */
@@ -180,7 +180,7 @@ export default function AssessmentReview() {
         elevation={0}
         sx={{
           p: 3, mb: 3, borderRadius: 3, textAlign: 'center',
-          background: `linear-gradient(135deg, ${tokens.colors.primaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(),
         }}
       >
         <Typography variant="h2" fontWeight={800} color="primary">

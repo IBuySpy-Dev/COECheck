@@ -10,7 +10,7 @@ import FlagIcon from '@mui/icons-material/Flag';
 import { featureFlagApi, type FeatureFlagConfig } from '@/api/feature-flags';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 type FlagStatus = 'ga' | 'preview' | 'experimental' | 'hidden';
 
@@ -110,7 +110,7 @@ export default function FeatureFlags() {
         elevation={0}
         sx={{
           p: { xs: 3, md: 4 }, mb: 3, borderRadius: 3,
-          background: `linear-gradient(135deg, ${tokens.colors.primaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(),
         }}
       >
         <Breadcrumbs sx={{ mb: 1 }}>

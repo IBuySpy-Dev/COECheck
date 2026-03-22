@@ -12,7 +12,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { adminUsersApi, type ActivityRecord } from '@/api/admin-users';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import StatusBadge from '@/components/common/StatusBadge';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 const ACTION_TYPES = [
   'LOGIN', 'ROLE_CHANGE', 'USER_DEACTIVATE', 'USER_ACTIVATE',
@@ -95,7 +95,7 @@ export default function ActivityLog() {
         elevation={0}
         sx={{
           p: { xs: 3, md: 4 }, mb: 3, borderRadius: 3,
-          background: `linear-gradient(135deg, ${tokens.colors.tertiaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(tokens.colors.tertiaryContainer),
         }}
       >
         <Breadcrumbs sx={{ mb: 1 }}>

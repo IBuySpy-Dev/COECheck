@@ -30,6 +30,16 @@ const tokens = {
     surfaceContainerHigh: '#e5e9ed',
     surfaceContainerHighest: '#dfe3e7',
   },
+  /** Semantic status colors for scores, validation, and progress */
+  status: {
+    error: '#d32f2f',
+    warning: '#ed6c02',
+    success: '#2e7d32',
+    info: '#1565c0',
+    accent: '#7b1fa2',
+  },
+  /** Ordered score level colors (L0→L4+) */
+  scoreLevels: ['#d32f2f', '#ed6c02', '#2e7d32', '#1565c0', '#7b1fa2'] as readonly string[],
   typography: {
     fontFamily: "'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
     fontFamilyBody: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -52,6 +62,18 @@ const tokens = {
     bottomNavHeight: 64,
   },
 } as const;
+
+/** Get a score level color by index with interpolation */
+function getScoreLevelColor(index: number, total: number): string {
+  if (total <= 1) return tokens.scoreLevels[2]!;
+  const colorIndex = Math.round((index / (total - 1)) * 2);
+  return tokens.scoreLevels[Math.min(colorIndex, tokens.scoreLevels.length - 1)] ?? tokens.scoreLevels[0]!;
+}
+
+/** Standard page header gradient (primaryContainer → surface) */
+function pageHeaderGradient(from = tokens.colors.primaryContainer, to = tokens.colors.surface): string {
+  return `linear-gradient(135deg, ${from} 0%, ${to} 100%)`;
+}
 
 const theme = createTheme({
   palette: {
@@ -136,5 +158,5 @@ const theme = createTheme({
   },
 });
 
-export { tokens };
+export { tokens, getScoreLevelColor, pageHeaderGradient };
 export default theme;

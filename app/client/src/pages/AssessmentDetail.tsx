@@ -16,7 +16,7 @@ import { schemaApi } from '@/api/schema';
 import { useScoring } from '@/hooks/useScoring';
 import { useRbac } from '@/hooks/useRbac';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 import { type Assessment, type AssessmentSchema, getAuthorName } from '@/types/assessment';
 
 function scoreToProficiency(score: number, schema: AssessmentSchema | null): string {
@@ -236,7 +236,7 @@ export default function AssessmentDetail() {
         elevation={0}
         sx={{
           p: 3, mb: 3, borderRadius: 3, textAlign: 'center',
-          background: `linear-gradient(135deg, ${tokens.colors.primaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(),
         }}
       >
         <Typography variant="h2" fontWeight={800} color="primary">

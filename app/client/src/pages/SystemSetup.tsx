@@ -16,7 +16,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { adminApi } from '@/api/admin';
 import type { DatabaseStatus, SeedResponse } from '@/api/admin';
 import apiClient from '@/api/client';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 type ConfirmAction = 'seed' | 'seed-types' | 'seed-ui' | 'reset' | null;
 
@@ -97,7 +97,7 @@ export default function SystemSetup() {
         elevation={0}
         sx={{
           p: { xs: 3, md: 4 }, mb: 3, borderRadius: 3,
-          background: `linear-gradient(135deg, ${tokens.colors.primaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(),
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>

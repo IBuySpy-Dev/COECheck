@@ -10,7 +10,7 @@ import QuizIcon from '@mui/icons-material/Quiz';
 import SupportIcon from '@mui/icons-material/Support';
 import { documentationApi, type HelpContent } from '@/api/documentation';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 const FAQ_ITEMS = [
   { q: 'What is Milepost?', a: 'Milepost is a maturity assessment platform that helps organizations evaluate their Azure practice readiness. Evaluators complete structured assessments across dimensions like readiness, delivery, and business development, then receive personalized recommendations and curated learning paths.' },
@@ -58,7 +58,7 @@ export default function Help() {
           p: { xs: 3, md: 4 },
           mb: 3,
           borderRadius: 3,
-          background: `linear-gradient(135deg, ${tokens.colors.tertiaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(tokens.colors.tertiaryContainer),
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>

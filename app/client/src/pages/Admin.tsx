@@ -11,7 +11,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { assessmentApi } from '@/api/assessments';
 import { assessmentTypeApi } from '@/api/types';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import { tokens } from '@/theme/theme';
+import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 interface AdminStats {
   totalAssessments: number;
@@ -80,7 +80,7 @@ export default function Admin() {
           p: { xs: 3, md: 4 },
           mb: 3,
           borderRadius: 3,
-          background: `linear-gradient(135deg, ${tokens.colors.errorContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(tokens.colors.errorContainer),
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>

@@ -422,8 +422,8 @@ export default function AuthoringToolkit() {
         )}
         {warningCount > 0 && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <WarningAmberIcon sx={{ fontSize: 16, color: '#ed6c02' }} />
-            <Typography variant="caption" sx={{ color: '#ed6c02' }}>
+            <WarningAmberIcon sx={{ fontSize: 16, color: tokens.status.warning }} />
+            <Typography variant="caption" sx={{ color: tokens.status.warning }}>
               {warningCount} warning{warningCount !== 1 ? 's' : ''}
             </Typography>
           </Box>

@@ -2,7 +2,7 @@ import {
   Box, Typography, Paper, Chip, Divider, LinearProgress,
 } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import { tokens } from '@/theme/theme';
+import { tokens, getScoreLevelColor, pageHeaderGradient } from '@/theme/theme';
 import type { AuthoringAssessment } from './types';
 
 interface AssessmentPreviewProps {
@@ -10,12 +10,8 @@ interface AssessmentPreviewProps {
 }
 
 /** Color gradient for rubric level preview */
-const PREVIEW_LEVEL_COLORS = ['#d32f2f', '#ed6c02', '#2e7d32', '#1565c0', '#7b1fa2'];
-
 function getPreviewColor(index: number, total: number): string {
-  if (total <= 1) return PREVIEW_LEVEL_COLORS[2]!;
-  const ci = Math.round((index / (total - 1)) * 2);
-  return PREVIEW_LEVEL_COLORS[Math.min(ci, PREVIEW_LEVEL_COLORS.length - 1)] ?? PREVIEW_LEVEL_COLORS[0]!;
+  return getScoreLevelColor(index, total);
 }
 
 export default function AssessmentPreview({ assessment }: AssessmentPreviewProps) {
@@ -32,7 +28,7 @@ export default function AssessmentPreview({ assessment }: AssessmentPreviewProps
           p: 3,
           mb: 3,
           borderRadius: 3,
-          background: `linear-gradient(135deg, ${tokens.colors.primaryContainer} 0%, ${tokens.colors.surface} 100%)`,
+          background: pageHeaderGradient(),
         }}
       >
         <Typography variant="h5" fontWeight={700} gutterBottom>

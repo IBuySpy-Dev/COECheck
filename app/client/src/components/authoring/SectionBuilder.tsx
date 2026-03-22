@@ -80,9 +80,9 @@ export default function SectionBuilder({
 
   const getWeightColor = () => {
     if (sections.length === 0) return tokens.colors.outline;
-    if (totalWeight === 100) return '#2e7d32';
+    if (totalWeight === 100) return tokens.status.success;
     if (totalWeight > 100) return tokens.colors.error;
-    return '#ed6c02';
+    return tokens.status.warning;
   };
 
   return (

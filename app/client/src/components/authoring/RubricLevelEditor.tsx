@@ -6,7 +6,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import LinkIcon from '@mui/icons-material/Link';
-import { tokens } from '@/theme/theme';
+import { tokens, getScoreLevelColor } from '@/theme/theme';
 import type { AuthoringRubricLevel, AuthoringResource } from './types';
 import { createRubricLevel } from './types';
 
@@ -15,19 +15,8 @@ interface RubricLevelEditorProps {
   onLevelsChange: (levels: AuthoringRubricLevel[]) => void;
 }
 
-/** Color gradient from red to green for level progression */
-const LEVEL_COLORS = [
-  '#d32f2f', // red
-  '#ed6c02', // orange
-  '#2e7d32', // green
-  '#1565c0', // blue (for 4+ levels)
-  '#7b1fa2', // purple
-];
-
 function getLevelColor(index: number, total: number): string {
-  if (total <= 1) return LEVEL_COLORS[2]!;
-  const colorIndex = Math.round((index / (total - 1)) * 2);
-  return LEVEL_COLORS[Math.min(colorIndex, LEVEL_COLORS.length - 1)] ?? LEVEL_COLORS[0]!;
+  return getScoreLevelColor(index, total);
 }
 
 export default function RubricLevelEditor({ levels, onLevelsChange }: RubricLevelEditorProps) {

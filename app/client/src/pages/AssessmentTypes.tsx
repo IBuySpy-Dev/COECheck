@@ -199,7 +199,7 @@ export default function AssessmentTypes() {
                       <Typography fontWeight={500}>{type.title}</Typography>
                       {type.isDefault && (
                         <Tooltip title="Default assessment type">
-                          <StarIcon sx={{ fontSize: 16, color: '#ed6c02' }} />
+                          <StarIcon sx={{ fontSize: 16, color: tokens.status.warning }} />
                         </Tooltip>
                       )}
                     </Box>
