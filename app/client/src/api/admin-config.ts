@@ -47,8 +47,8 @@ export const adminConfigApi = {
     apiClient.put<ConfigUpdateResponse>('admin/config', config).then(r => r.data),
 
   getSection: <T = Record<string, unknown>>(section: string) =>
-    apiClient.get<T>(`/api/admin/config/${section}`).then(r => r.data),
+    apiClient.get<T>(`admin/config/${section}`).then(r => r.data),
 
   updateSection: (section: string, data: Record<string, unknown>) =>
-    apiClient.put<SectionUpdateResponse>(`/api/admin/config/${section}`, data).then(r => r.data),
+    apiClient.put<SectionUpdateResponse>(`admin/config/${section}`, data).then(r => r.data),
 };
