@@ -17,13 +17,13 @@ export interface FaqItem {
 }
 
 export const documentationApi = {
-  getHelp: () => apiClient.get<HelpContent>('/documentation/help').then(r => r.data),
+  getHelp: () => apiClient.get<HelpContent>('documentation/help').then(r => r.data),
 };
 
 export const faqApi = {
-  getAll: () => apiClient.get<FaqItem[]>('/admin/faqs').then(r => r.data),
-  create: (faq: Omit<FaqItem, 'order'>) => apiClient.post<FaqItem>('/admin/faqs', faq).then(r => r.data),
-  update: (id: string, faq: Partial<FaqItem>) => apiClient.put<FaqItem>(`/admin/faqs/${id}`, faq).then(r => r.data),
-  remove: (id: string) => apiClient.delete(`/admin/faqs/${id}`).then(r => r.data),
-  reorder: (faqs: FaqItem[]) => apiClient.put<FaqItem[]>('/admin/faqs', { faqs }).then(r => r.data),
+  getAll: () => apiClient.get<FaqItem[]>('admin/faqs').then(r => r.data),
+  create: (faq: Omit<FaqItem, 'order'>) => apiClient.post<FaqItem>('admin/faqs', faq).then(r => r.data),
+  update: (id: string, faq: Partial<FaqItem>) => apiClient.put<FaqItem>(`admin/faqs/${id}`, faq).then(r => r.data),
+  remove: (id: string) => apiClient.delete(`admin/faqs/${id}`).then(r => r.data),
+  reorder: (faqs: FaqItem[]) => apiClient.put<FaqItem[]>('admin/faqs', { faqs }).then(r => r.data),
 };
