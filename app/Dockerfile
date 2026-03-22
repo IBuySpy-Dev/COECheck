@@ -2,7 +2,7 @@
 # Multi-stage build for production optimization
 
 # Stage 1: Build React frontend
-FROM node:20-alpine AS react-build
+FROM node:22-alpine AS react-build
 
 WORKDIR /app/client
 COPY client/package*.json ./
@@ -11,7 +11,7 @@ COPY client/ ./
 RUN npm run build
 
 # Stage 2: Build legacy AngularJS assets (gulp)
-FROM node:20-alpine AS server-build
+FROM node:22-alpine AS server-build
 
 WORKDIR /app
 COPY package*.json ./
@@ -21,7 +21,7 @@ COPY public/ ./public/
 RUN npx gulp
 
 # Stage 3: Production stage
-FROM node:20-alpine AS production
+FROM node:22-alpine AS production
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \

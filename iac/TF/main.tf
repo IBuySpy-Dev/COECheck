@@ -256,7 +256,7 @@ module "app_service" {
 
   app_settings = {
     # Node.js Runtime and Build Configuration
-    "WEBSITE_NODE_DEFAULT_VERSION"        = "~18"
+    "WEBSITE_NODE_DEFAULT_VERSION"        = "~22"
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
     "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"

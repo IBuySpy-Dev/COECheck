@@ -1,6 +1,6 @@
 name: 01 - CI (Build and Test)
 env:
-  NODE_VERSION: "20"
+  NODE_VERSION: "22"
 
 on:
   push:

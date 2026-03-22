@@ -6,7 +6,7 @@ resource "azurerm_linux_web_app" "coecheck_app" {
 
   app_settings = merge({
     # Node.js Runtime Configuration for Linux
-    "WEBSITE_NODE_DEFAULT_VERSION"        = "18-lts"
+    "WEBSITE_NODE_DEFAULT_VERSION"        = "22-lts"
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
     "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
@@ -55,7 +55,7 @@ resource "azurerm_linux_web_app" "coecheck_app" {
     
     # Linux-specific application stack configuration
     application_stack {
-      node_version = "18-lts"
+      node_version = "22-lts"
     }
 
     cors {
