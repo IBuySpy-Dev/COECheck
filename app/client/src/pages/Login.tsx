@@ -48,7 +48,7 @@ export default function Login() {
             NextRung
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ mb: 1 }}>
-            Azure Practice Maturity Assessment
+            Organizational Maturity Assessment Platform
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
             Evaluate organizational readiness, delivery capabilities, and business development maturity.

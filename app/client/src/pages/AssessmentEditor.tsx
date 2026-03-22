@@ -166,7 +166,7 @@ export default function AssessmentEditor() {
       await assessmentApi.saveResponses(id, sectionPayload);
       // Mark as completed
       await assessmentApi.updateStatus(id, 'completed');
-      navigate(`/assessment/${id}`);
+      navigate(`/assessment/review/${id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to submit assessment');
     } finally {

@@ -20,7 +20,7 @@ describe('Login', () => {
   it('renders NextRung branding', () => {
     render(<MemoryRouter><Login /></MemoryRouter>);
     expect(screen.getByText('NextRung')).toBeInTheDocument();
-    expect(screen.getByText(/Azure Practice/)).toBeInTheDocument();
+    expect(screen.getByText(/Organizational Maturity/)).toBeInTheDocument();
   });
 
   it('shows dev mode button in development', () => {

@@ -14,7 +14,7 @@ export default function Footer() {
       }}
     >
       <Typography variant="caption" color="text.secondary">
-        NextRung — Azure Practice Maturity Assessment &copy; {new Date().getFullYear()}
+        NextRung — Organizational Maturity Assessment Platform &copy; {new Date().getFullYear()}
       </Typography>
     </Box>
   );

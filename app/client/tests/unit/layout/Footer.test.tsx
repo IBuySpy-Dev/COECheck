@@ -6,7 +6,7 @@ describe('Footer', () => {
   it('renders copyright text', () => {
     render(<Footer />);
     expect(screen.getByText(/NextRung/)).toBeInTheDocument();
-    expect(screen.getByText(/Azure Practice Maturity Assessment/)).toBeInTheDocument();
+    expect(screen.getByText(/Organizational Maturity Assessment Platform/)).toBeInTheDocument();
   });
 
   it('shows current year', () => {

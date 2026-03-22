@@ -6,10 +6,18 @@ import TableChartIcon from '@mui/icons-material/TableChart';
 export type ViewMode = 'card' | 'list' | 'table';
 
 const STORAGE_KEY = 'nextrung_viewMode';
+const USER_CHOICE_KEY = `${STORAGE_KEY}_userSet`;
+
+/** Returns true only if the user explicitly clicked the view toggle. */
+export function hasExplicitViewModeChoice(): boolean {
+  return localStorage.getItem(USER_CHOICE_KEY) === 'true';
+}
 
 export function getStoredViewMode(): ViewMode {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === 'card' || stored === 'list' || stored === 'table') return stored;
+  if (hasExplicitViewModeChoice()) {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === 'card' || stored === 'list' || stored === 'table') return stored;
+  }
   return 'card';
 }
 
@@ -22,6 +30,7 @@ export default function ViewModeToggle({ value, onChange }: ViewModeToggleProps)
   const handleChange = (_: React.MouseEvent<HTMLElement>, newMode: ViewMode | null) => {
     if (newMode) {
       localStorage.setItem(STORAGE_KEY, newMode);
+      localStorage.setItem(USER_CHOICE_KEY, 'true');
       onChange(newMode);
     }
   };

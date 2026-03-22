@@ -17,7 +17,7 @@ import { tokens, pageHeaderGradient } from '@/theme/theme';
 const FEATURES = [
   {
     title: 'Start Assessment',
-    description: 'Begin a new maturity assessment for your Azure practice.',
+    description: 'Begin a new maturity assessment for your team or practice area.',
     icon: AddCircleOutlineIcon,
     path: '/assessment/new',
     color: tokens.colors.primary,
@@ -72,7 +72,7 @@ export default function Home() {
           {greeting()}, {userInfo?.profile?.name?.split(' ')[0] || 'there'}!
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ mb: 3, maxWidth: 600 }}>
-          Welcome to NextRung — your Azure practice maturity assessment platform.
+          Welcome to NextRung — your platform for organizational maturity assessment and continuous improvement.
           Evaluate your team's capabilities and get personalized recommendations.
         </Typography>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>

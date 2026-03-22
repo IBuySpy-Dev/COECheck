@@ -96,7 +96,7 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
               selected={isActive(path)}
               sx={{
                 borderRadius: 2,
-                mb: 0.5,
+                mb: 0.75,
                 mx: collapsed ? 0.5 : 1,
                 justifyContent: collapsed ? 'center' : 'flex-start',
                 px: collapsed ? 1.5 : 2,
@@ -122,18 +122,20 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
                 <Icon />
               </ListItemIcon>
               {!collapsed && (
-                <>
+                <Box sx={{ display: 'flex', alignItems: 'center', flex: 1, minWidth: 0, gap: 0.5 }}>
                   <ListItemText
                     primary={label}
                     primaryTypographyProps={{
                       fontWeight: isActive(path) ? 600 : 400,
                       fontSize: '0.875rem',
+                      noWrap: true,
                     }}
+                    sx={{ flex: 1, minWidth: 0 }}
                   />
                   {(status === 'preview' || status === 'experimental') && (
                     <StatusBadge status={status as 'preview' | 'experimental'} />
                   )}
-                </>
+                </Box>
               )}
             </ListItemButton>
           </Tooltip>

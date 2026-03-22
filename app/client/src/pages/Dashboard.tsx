@@ -8,7 +8,7 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { useMyAssessments } from '@/hooks/useAssessments';
 import { useRbac } from '@/hooks/useRbac';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import ViewModeToggle, { getStoredViewMode } from '@/components/assessment/ViewModeToggle';
+import ViewModeToggle, { getStoredViewMode, hasExplicitViewModeChoice } from '@/components/assessment/ViewModeToggle';
 import type { ViewMode } from '@/components/assessment/ViewModeToggle';
 import AssessmentCardView from '@/components/assessment/AssessmentCardView';
 import AssessmentListView from '@/components/assessment/AssessmentListView';
@@ -51,10 +51,9 @@ export default function Dashboard() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(getStoredPageSize);
 
-  // Use system config default view mode if no user preference is stored
+  // Apply admin default view mode unless the user has explicitly toggled
   useEffect(() => {
-    const stored = localStorage.getItem('nextrung_viewMode');
-    if (!stored) {
+    if (!hasExplicitViewModeChoice()) {
       adminConfigApi.getConfig()
         .then(config => {
           const defaultMode = config?.display?.defaultViewMode;

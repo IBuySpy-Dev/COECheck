@@ -86,7 +86,7 @@ const tokens = {
   },
   layout: {
     navbarHeight: 60,
-    sidebarWidth: 200,
+    sidebarWidth: 230,
     sidebarCollapsedWidth: 64,
     bottomNavHeight: 64,
   },
@@ -100,7 +100,7 @@ function getScoreLevelColor(index: number, total: number): string {
 }
 
 /** Standard page header gradient (primaryContainer → surface) */
-function pageHeaderGradient(from = tokens.colors.primaryContainer, to = tokens.colors.surface): string {
+function pageHeaderGradient(from: string = tokens.colors.primaryContainer, to: string = tokens.colors.surface): string {
   return `linear-gradient(135deg, ${from} 0%, ${to} 100%)`;
 }
 

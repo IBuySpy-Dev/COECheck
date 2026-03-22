@@ -32,7 +32,7 @@ export default function StatusBadge({ status }: StatusBadgeProps) {
         color={config.color}
         size="small"
         variant="outlined"
-        sx={{ fontWeight: 600, fontSize: '0.7rem', height: 22 }}
+        sx={{ fontWeight: 600, fontSize: '0.65rem', height: 20, flexShrink: 0 }}
       />
     </Tooltip>
   );

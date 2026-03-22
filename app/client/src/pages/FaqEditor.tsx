@@ -87,13 +87,18 @@ export default function FaqEditor() {
     const targetIndex = index + direction;
     if (targetIndex < 0 || targetIndex >= newFaqs.length) return;
 
+    const current = newFaqs[index];
+    const target = newFaqs[targetIndex];
+    if (!current || !target) return;
+
     // Swap order values
-    const tempOrder = newFaqs[index].order;
-    newFaqs[index].order = newFaqs[targetIndex].order;
-    newFaqs[targetIndex].order = tempOrder;
+    const tempOrder = current.order;
+    current.order = target.order;
+    target.order = tempOrder;
 
     // Swap positions
-    [newFaqs[index], newFaqs[targetIndex]] = [newFaqs[targetIndex], newFaqs[index]];
+    newFaqs[index] = target;
+    newFaqs[targetIndex] = current;
 
     setFaqs(newFaqs);
     try {

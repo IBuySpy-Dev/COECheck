@@ -5449,5 +5449,197 @@
     "lastUpdated": "2026-03-21T01:46:33.649Z",
     "deleted": false,
     "id": "857dcdf0-8058-4a17-85c8-e99a14924ea6"
+  },
+  {
+    "title": "Infrastructure SE Skills Assessment — 3/22/2026",
+    "category": "infraeskills",
+    "assessmentType": "infraeskills",
+    "status": "completed",
+    "author": {
+      "userName": "contributor.user@example.com",
+      "name": "Contributor User",
+      "upn": "contributor.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "azure_infrastructure_hybrid_cloud": {
+        "title": "Azure Infrastructure Hybrid Cloud",
+        "scores": {
+          "azure_infrastructure_hybrid_cloud": 400
+        }
+      },
+      "azure_consumed_revenue": {
+        "title": "Azure Consumed Revenue",
+        "scores": {
+          "azure_consumed_revenue": 300
+        }
+      },
+      "azure_marketplace_partner_solutions": {
+        "title": "Azure Marketplace Partner Solutions",
+        "scores": {
+          "azure_marketplace_partner_solutions": 200
+        }
+      },
+      "infrastructure_automation_ai_ops": {
+        "title": "Infrastructure Automation Ai Ops",
+        "scores": {
+          "infrastructure_automation_ai_ops": 300
+        }
+      },
+      "sales_skills": {
+        "title": "Sales Skills",
+        "scores": {
+          "sales_skills": 100
+        }
+      },
+      "business_acumen": {
+        "title": "Business Acumen",
+        "scores": {
+          "business_acumen": 200
+        }
+      }
+    },
+    "created": "2026-03-22T17:23:16.305Z",
+    "lastUpdated": "2026-03-22T17:23:16.291Z",
+    "deleted": false,
+    "id": "94bdb1f8-d93f-40cd-8903-bd034ded6bcf"
+  },
+  {
+    "title": "COE Readiness Assessment — 3/22/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-03-22T17:23:44.838Z",
+    "lastUpdated": "2026-03-22T17:23:44.508Z",
+    "deleted": false,
+    "id": "70d876a2-21a5-44c2-adf3-24fe2677b65d"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "contributor.user@example.com",
+      "name": "Contributor User",
+      "upn": "contributor.user@example.com"
+    },
+    "created": "2026-03-22T17:23:57.023Z",
+    "deleted": true,
+    "id": "1cfa8f51-6c49-4355-9748-9bfe4ed0a3f1"
   }
 ]

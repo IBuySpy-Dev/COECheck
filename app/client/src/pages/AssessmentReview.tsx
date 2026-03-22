@@ -10,31 +10,62 @@ import LightbulbIcon from '@mui/icons-material/Lightbulb';
 import LinkIcon from '@mui/icons-material/Link';
 import { assessmentApi } from '@/api/assessments';
 import { schemaApi } from '@/api/schema';
+import { adminConfigApi } from '@/api/admin-config';
 import { useScoring } from '@/hooks/useScoring';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { tokens, pageHeaderGradient } from '@/theme/theme';
 import type { Assessment, AssessmentSchema } from '@/types/assessment';
 
 /** Map a numeric score to a human-readable proficiency label. */
-function scoreToProficiency(score: number, schema: AssessmentSchema | null): string {
+function scoreToProficiency(score: number, schema: AssessmentSchema | null, displayMode: 'descriptive' | 'numeric' | 'both' = 'both'): string {
   const scoring = schema?.scoring;
   if (scoring?.labels) {
     const labels = scoring.labels;
     const rounded = String(Math.round(score));
     const match = labels[rounded];
-    if (match) return match;
+    if (match) {
+      if (displayMode === 'numeric') return rounded;
+      if (displayMode === 'descriptive') return match;
+      return `${match} (${rounded})`;
+    }
     const divideBy = scoring.scale?.divideBy ?? 1;
     const normalized = String(Math.round(score / divideBy));
     const normMatch = labels[normalized];
-    if (normMatch) return normMatch;
+    if (normMatch) {
+      if (displayMode === 'numeric') return normalized;
+      if (displayMode === 'descriptive') return normMatch;
+      return `${normMatch} (${normalized})`;
+    }
   }
-  if (score >= 400) return 'Expert (L400)';
-  if (score >= 300) return 'Advanced (L300)';
-  if (score >= 200) return 'Intermediate (L200)';
-  if (score >= 100) return 'Foundational (L100)';
+  if (score >= 400) {
+    if (displayMode === 'numeric') return 'L400';
+    if (displayMode === 'descriptive') return 'Expert';
+    return 'Expert (L400)';
+  }
+  if (score >= 300) {
+    if (displayMode === 'numeric') return 'L300';
+    if (displayMode === 'descriptive') return 'Advanced';
+    return 'Advanced (L300)';
+  }
+  if (score >= 200) {
+    if (displayMode === 'numeric') return 'L200';
+    if (displayMode === 'descriptive') return 'Intermediate';
+    return 'Intermediate (L200)';
+  }
+  if (score >= 100) {
+    if (displayMode === 'numeric') return 'L100';
+    if (displayMode === 'descriptive') return 'Foundational';
+    return 'Foundational (L100)';
+  }
   if (score <= 4) {
     const fallback: Record<number, string> = { 1: 'Beginning', 2: 'Developing', 3: 'Defined', 4: 'Optimized' };
-    return fallback[Math.round(score)] || `Score: ${score.toFixed(1)}`;
+    const label = fallback[Math.round(score)];
+    if (label) {
+      if (displayMode === 'numeric') return `L${Math.round(score)}`;
+      if (displayMode === 'descriptive') return label;
+      return `${label} (L${Math.round(score)})`;
+    }
+    return `Score: ${score.toFixed(1)}`;
   }
   return `Score: ${score.toFixed(1)}`;
 }
@@ -119,6 +150,18 @@ export default function AssessmentReview() {
   const [schema, setSchema] = useState<AssessmentSchema | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [levelDisplay, setLevelDisplay] = useState<'descriptive' | 'numeric' | 'both'>('both');
+
+  useEffect(() => {
+    adminConfigApi.getConfig()
+      .then(config => {
+        const mode = config?.assessment?.defaultLevelDisplay;
+        if (mode === 'descriptive' || mode === 'numeric' || mode === 'both') {
+          setLevelDisplay(mode);
+        }
+      })
+      .catch(() => { /* keep default */ });
+  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -184,7 +227,7 @@ export default function AssessmentReview() {
         }}
       >
         <Typography variant="h2" fontWeight={800} color="primary">
-          {scoreToProficiency(overallAverage, schema)}
+          {scoreToProficiency(overallAverage, schema, levelDisplay)}
         </Typography>
         <Typography variant="h6" color="text.secondary">
           Overall Score — {overallAverage.toFixed(1)}
@@ -208,7 +251,7 @@ export default function AssessmentReview() {
                     <Typography variant="body2" color="text.secondary">{average.toFixed(1)}</Typography>
                   </Box>
                   <Typography variant="h5" fontWeight={700} color="primary" gutterBottom>
-                    {scoreToProficiency(average, schema)}
+                    {scoreToProficiency(average, schema, levelDisplay)}
                   </Typography>
                   {hasRec && (
                     <>
