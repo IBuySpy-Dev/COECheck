@@ -6,7 +6,7 @@ FROM node:22-alpine AS react-build
 
 WORKDIR /app/client
 COPY client/package*.json ./
-RUN npm ci
+RUN npm install
 COPY client/ ./
 RUN npm run build
 
@@ -15,7 +15,7 @@ FROM node:22-alpine AS server-build
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 COPY gulpfile.js ./
 COPY public/ ./public/
 RUN npx gulp
@@ -34,7 +34,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install only production dependencies
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm install --omit=dev && npm cache clean --force
 
 # Copy application files
 COPY . .
