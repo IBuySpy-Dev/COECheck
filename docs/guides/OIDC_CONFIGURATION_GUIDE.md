@@ -6,7 +6,7 @@ This document describes how the Terraform configuration creates and configures t
 ## 🏗️ **What Terraform Creates**
 
 ### 1. Azure AD Application & Service Principal
-- **Azure AD Application**: `app-REDACTED` (via security module)
+- **Azure AD Application**: `app-<project>-<env-id>` (via security module)
 - **Service Principal**: Automatically created for the application
 - **Client Secret**: Generated for traditional authentication scenarios
 - **Federated Credentials**: OIDC trust relationships for GitHub Actions

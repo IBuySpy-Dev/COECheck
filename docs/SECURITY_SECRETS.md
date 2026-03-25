@@ -99,7 +99,7 @@ cosmos_db_account_name = "cosmos-NextRung-YOUR_ENV_ID"
 subscription_id       = "12345678-1234-1234-1234-123456789012"
 tenant_id             = "87654321-4321-4321-4321-210987654321"
 resource_group_name   = "rg-NextRung-prod"
-cosmos_db_account_name = "cosmos-NextRung-PLACEHOLDER"
+cosmos_db_account_name = "cosmos-NextRung-YOUR_ENV_ID"
 ```
 
 ### 4. Pre-Commit Security Check

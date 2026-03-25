@@ -7,7 +7,7 @@ set -euo pipefail
 
 # Configuration
 APP_NAME="COECheck"
-PRODUCTION_URL="https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io"
+PRODUCTION_URL="${PRODUCTION_URL:?Set PRODUCTION_URL environment variable}"
 DEV_URL="http://localhost:3004"
 
 echo "🔧 Fixing Azure AD App Registration for MSAL.js SPA..."

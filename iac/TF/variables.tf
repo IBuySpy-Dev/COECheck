@@ -86,12 +86,9 @@ variable "cosmos_allowed_ip_ranges" {
   description = "List of IP address ranges allowed to access Cosmos DB"
   type        = list(string)
   default = [
-    "0.0.0.0",       # Allow all (for development)
-    "REDACTED-IP-1", # Azure Portal access
-    "REDACTED-IP-2",  # Azure Portal access  
-    "REDACTED-IP-3",   # Azure Portal access
-    "REDACTED-IP-4",  # Azure Portal access
-    "REDACTED-IP-5"  # Azure Portal access
+    # Add allowed IP ranges in terraform.tfvars
+    # Example: "203.0.113.0", "198.51.100.0"
+    # Azure Portal IPs are documented at https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-firewall
   ]
 }
 
@@ -99,12 +96,8 @@ variable "storage_allowed_ip_ranges" {
   description = "List of IP address ranges allowed to access Storage account (firewall)"
   type        = list(string)
   default = [
-    "0.0.0.0",       # Allow all (for development)
-    "REDACTED-IP-1", # Azure Portal access
-    "REDACTED-IP-2",  # Azure Portal access
-    "REDACTED-IP-3",   # Azure Portal access
-    "REDACTED-IP-4",  # Azure Portal access
-    "REDACTED-IP-5"  # Azure Portal access
+    # Add allowed IP ranges in terraform.tfvars
+    # Example: "203.0.113.0", "198.51.100.0"
   ]
 }
 

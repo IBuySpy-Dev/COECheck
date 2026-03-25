@@ -38,22 +38,18 @@ github_oidc_subjects = [
 
 # Cosmos DB firewall: include ACA outbound IP to allow container app access
 cosmos_allowed_ip_ranges = [
-  "0.0.0.0",           # Allow all (for development) - REMOVE FOR PRODUCTION
-  "REDACTED-IP-1",     # Azure Portal access
-  "REDACTED-IP-2",      # Azure Portal access  
-  "REDACTED-IP-3",       # Azure Portal access
-  "REDACTED-IP-4",      # Azure Portal access
-  "REDACTED-IP-5",     # Azure Portal access
+  # Azure Portal IPs — see https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-firewall
+  # "0.0.0.0",           # Allow all (for development) - REMOVE FOR PRODUCTION
+  # "YOUR_PORTAL_IP_1",
+  # "YOUR_PORTAL_IP_2",
   "YOUR_ACA_OUTBOUND_IP" # ACA outbound IP (Container Apps environment)
 ]
 
 # Storage firewall: include ACA outbound IP to allow container app access  
 storage_allowed_ip_ranges = [
-  "REDACTED-IP-1",     # Azure Portal access
-  "REDACTED-IP-2",      # Azure Portal access
-  "REDACTED-IP-3",       # Azure Portal access
-  "REDACTED-IP-4",      # Azure Portal access
-  "REDACTED-IP-5",     # Azure Portal access
+  # Azure Portal IPs — see https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-firewall
+  # "YOUR_PORTAL_IP_1",
+  # "YOUR_PORTAL_IP_2",
   "YOUR_ACA_OUTBOUND_IP" # ACA outbound IP (Container Apps environment)
 ]
 

@@ -2,7 +2,7 @@
 # This script configures the Azure AD app to expose an API with the required scope
 
 param(
-    [string]$AppId = "REDACTED-CLIENT-ID",
+    [Parameter(Mandatory=$true)][string]$AppId,
     [string]$ScopeName = "access_as_user",
     [string]$ScopeDisplayName = "Access application as user",
     [string]$ScopeDescription = "Allow the application to access COECheck on behalf of the signed-in user"

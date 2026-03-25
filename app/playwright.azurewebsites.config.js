@@ -19,7 +19,7 @@ module.exports = defineConfig({
   outputDir: '../.temp/artifacts/test-results',
   timeout: parseInt(process.env.PLAYWRIGHT_TIMEOUT || '30000'), // Set global timeout from environment
   use: {
-    baseURL: process.env.BASE_URL || process.env.PLAYWRIGHT_BASE_URL || "https://app-REDACTED.azurewebsites.net", // Use environment variable
+    baseURL: process.env.BASE_URL || process.env.PLAYWRIGHT_BASE_URL || "https://<your-app-service>.azurewebsites.net", // Set via BASE_URL env var
     trace: "on-first-retry",
     actionTimeout: parseInt(process.env.PLAYWRIGHT_ACTION_TIMEOUT || '15000'),
     navigationTimeout: parseInt(process.env.PLAYWRIGHT_NAVIGATION_TIMEOUT || '30000'),

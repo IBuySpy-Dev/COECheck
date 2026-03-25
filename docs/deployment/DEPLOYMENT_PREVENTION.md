@@ -141,10 +141,10 @@ gh workflow run 36-health-check.yml -f environment=Production
 gh workflow run 20-build-zip.yml
 
 # Deploy to App Service
-gh workflow run 21a-deploy-appservice-zip.yml -f environment=Production -f webapp_name=app-REDACTED
+gh workflow run 21a-deploy-appservice-zip.yml -f environment=Production -f webapp_name=<your-app-service-name>
 
 # (Optional) Start/Swap slots
-gh workflow run 21b-start-swap-appservice.yml -f environment=Production -f webapp_name=app-REDACTED -f slot=staging
+gh workflow run 21b-start-swap-appservice.yml -f environment=Production -f webapp_name=<your-app-service-name> -f slot=staging
 ```
 
 **Alternative: App Service Container Deployment**
@@ -153,7 +153,7 @@ gh workflow run 21b-start-swap-appservice.yml -f environment=Production -f webap
 gh workflow run 30-build-container.yml -f environment=Production -f image_tag=<tag>
 
 # Configure Web App to new image
-gh workflow run 31-release-appservice-container.yml -f environment=Production -f webapp_name=app-REDACTED -f image_tag=<tag>
+gh workflow run 31-release-appservice-container.yml -f environment=Production -f webapp_name=<your-app-service-name> -f image_tag=<tag>
 
 # (Optional) Health check
 gh workflow run 36-health-check.yml -f environment=Production -f deployment_url=https://<your-app-service-hostname>
@@ -189,7 +189,7 @@ permissions:
 - Get deployment summaries
 
 ### Deployment URLs
-- Example (ACA): https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io
+- Example (ACA): https://<your-container-app>.<your-aca-environment>.<region>.azurecontainerapps.io
 
 Tip: For health checks (36-health-check.yml), provide `-f deployment_url=...` for App Service or CDN targets, or define environment-level defaults.
 

@@ -72,7 +72,7 @@ AAD_CLIENT_ID=<your-client-id>
 AZURE_SUBSCRIPTION_ID=<your-subscription-id>
 
 # ❌ WRONG — Never use real values
-COSMOS_DB_ENDPOINT=https://cosmos-REDACTED.documents.azure.com:443/
+COSMOS_DB_ENDPOINT=https://cosmos-myapp-12345.documents.azure.com:443/
 ```
 
 ### Pre-Commit Security Checklist

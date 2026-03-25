@@ -23,7 +23,7 @@
 param(
   [string]$AppId,
   [string]$AppDisplayName = 'COECheck',
-  [string]$ProdUrl = 'https://aca-REDACTED.REDACTED-ACA-ENV.swedencentral.azurecontainerapps.io',
+  [Parameter(Mandatory=$true)][string]$ProdUrl,
   [string]$DevUrl = 'http://localhost:3004',
   [ValidateSet('Cli','Graph')] [string]$Method = 'Cli',
   [switch]$AssignUserReadScope,

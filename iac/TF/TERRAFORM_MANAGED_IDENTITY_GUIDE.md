@@ -98,10 +98,10 @@ terraform init
 Check `terraform.tfvars` and update as needed:
 
 ```hcl
-resource_group_name      = "rg-NextRung-prod"
+resource_group_name      = "rg-NextRung-YOUR_ENV_ID"
 location                 = "East US"
-app_service_name         = "app-NextRung-prod"
-cosmos_db_account_name   = "cosmos-NextRung-PLACEHOLDER"
+app_service_name         = "app-NextRung-YOUR_ENV_ID"
+cosmos_db_account_name   = "cosmos-NextRung-YOUR_ENV_ID"
 cosmos_db_database_name  = "NextRung"
 tenant_id                = "your-azure-ad-tenant-id"
 ```
@@ -147,8 +147,8 @@ Deploy your updated application code that includes the managed identity changes:
 ```bash
 # Example using Azure CLI
 az webapp deployment source config-zip \
-  --resource-group rg-NextRung-prod \
-  --name app-NextRung-prod \
+  --resource-group rg-NextRung-YOUR_ENV_ID \
+  --name app-NextRung-YOUR_ENV_ID \
   --src path/to/your/app.zip
 ```
 
@@ -159,13 +159,13 @@ Check that the managed identity can access Cosmos DB:
 ```bash
 # Check role assignments
 az cosmosdb sql role assignment list \
-  --account-name cosmos-NextRung-PLACEHOLDER \
-  --resource-group rg-NextRung-prod
+  --account-name cosmos-NextRung-YOUR_ENV_ID \
+  --resource-group rg-NextRung-YOUR_ENV_ID
 
 # Check App Service logs
 az webapp log tail \
-  --resource-group rg-NextRung-prod \
-  --name app-NextRung-prod
+  --resource-group rg-NextRung-YOUR_ENV_ID \
+  --name app-NextRung-YOUR_ENV_ID
 ```
 
 ## Local Development Setup
@@ -181,7 +181,7 @@ az account set --subscription your-subscription-id
 
 # Update local .env file
 USE_MANAGED_IDENTITY=true
-COSMOS_DB_ENDPOINT=https://cosmos-NextRung-PLACEHOLDER.documents.azure.com:443/
+COSMOS_DB_ENDPOINT=https://cosmos-NextRung-YOUR_ENV_ID.documents.azure.com:443/
 COSMOS_DB_DATABASE=NextRung
 # No COSMOS_DB_KEY needed
 ```

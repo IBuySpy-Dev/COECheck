@@ -8,7 +8,7 @@ const { defineConfig, devices } = require("@playwright/test");
  *
  * Usage:
  * - Local development: npx playwright test
- * - Azure deployment: BASE_URL=https://app-REDACTED.azurewebsites.net npx playwright test
+ * - Azure deployment: BASE_URL=https://<your-app-service>.azurewebsites.net npx playwright test
  */
 
 // Use environment variables for configuration, with sensible defaults
