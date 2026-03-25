@@ -1,5 +1,6 @@
 import { Configuration, LogLevel } from '@azure/msal-browser';
 import type { EnvironmentConfig } from '@/types/user';
+import { trackError } from '@/telemetry/telemetry';
 
 export function createMsalConfig(envConfig: EnvironmentConfig): Configuration {
   return {
@@ -15,7 +16,7 @@ export function createMsalConfig(envConfig: EnvironmentConfig): Configuration {
     system: {
       loggerOptions: {
         loggerCallback: (level, message) => {
-          if (level === LogLevel.Error) console.error('[MSAL]', message);
+          if (level === LogLevel.Error) trackError(new Error(message), { context: 'msal', level: 'error' });
           if (level === LogLevel.Warning) console.warn('[MSAL]', message);
         },
         logLevel: LogLevel.Warning,

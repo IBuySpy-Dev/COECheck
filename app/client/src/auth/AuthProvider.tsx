@@ -3,6 +3,7 @@ import { PublicClientApplication, InteractionRequiredAuthError } from '@azure/ms
 import { MsalProvider } from '@azure/msal-react';
 import { createMsalConfig, getLoginRequest, getTokenRequest } from './msalConfig';
 import { API_BASE } from '@/config/api';
+import { trackError } from '@/telemetry/telemetry';
 import type { EnvironmentConfig, UserInfo, AppRole } from '@/types/user';
 
 interface AuthContextType {
@@ -84,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setIsInitialized(true);
         }
       } catch (error) {
-        console.error('Auth initialization failed:', error);
+        trackError(error instanceof Error ? error : new Error(String(error)), { context: 'auth-init' });
         // Fallback to mock mode
         if (!cancelled) {
           setIsDevelopment(true);
@@ -108,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const loginRequest = getLoginRequest(envConfig.aad_client_id);
         await msalInstance.loginRedirect(loginRequest);
       } catch (error) {
-        console.error('Login failed:', error);
+        trackError(error instanceof Error ? error : new Error(String(error)), { context: 'login' });
       }
     }
   }, [isDevelopment, msalInstance, envConfig]);
@@ -143,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const tokenRequest = getTokenRequest(envConfig.aad_client_id);
           await msalInstance.acquireTokenRedirect(tokenRequest);
         } catch (redirectError) {
-          console.error('Token redirect failed:', redirectError);
+          trackError(redirectError instanceof Error ? redirectError : new Error(String(redirectError)), { context: 'token-redirect' });
         }
       }
       return null;
@@ -176,7 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       }
     } catch (error) {
-      console.error('Failed to switch user:', error);
+      trackError(error instanceof Error ? error : new Error(String(error)), { context: 'switch-user' });
     }
   }, [isDevelopment]);
 

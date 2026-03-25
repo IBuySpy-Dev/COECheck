@@ -14,6 +14,7 @@ import { useScoring } from '@/hooks/useScoring';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { type Assessment, type AssessmentSchema, getAuthorName } from '@/types/assessment';
 import { tokens } from '@/theme/theme';
+import { trackError } from '@/telemetry/telemetry';
 
 /** Map a numeric score to a human-readable proficiency label. */
 export function scoreToProficiency(score: number, schema: AssessmentSchema | null): string {
@@ -202,7 +203,7 @@ export default function AssessmentPrint() {
           }
         }
       })
-      .catch(console.error)
+      .catch((err: unknown) => trackError(err instanceof Error ? err : new Error(String(err)), { context: 'assessment-print' }))
       .finally(() => setLoading(false));
   }, [id]);
 
