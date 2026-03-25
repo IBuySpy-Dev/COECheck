@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { Box, Typography, Button, Paper } from '@mui/material';
+import { trackError } from '@/telemetry/telemetry';
 
 interface Props {
   children: ReactNode;
@@ -22,7 +23,10 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('ErrorBoundary caught:', error, errorInfo);
+    trackError(error, {
+      componentStack: errorInfo.componentStack ?? '',
+      boundary: true,
+    });
   }
 
   render() {

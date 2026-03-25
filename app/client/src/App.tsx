@@ -7,6 +7,7 @@ import { FeatureFlagProvider } from './contexts/FeatureFlagContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import FeatureFlag from './components/common/FeatureFlag';
 import ErrorBoundary from './components/common/ErrorBoundary';
+import { TelemetryProvider } from './telemetry/TelemetryProvider';
 import AppLayout from './components/layout/AppLayout';
 
 // Lazy-loaded page components for route-level code splitting
@@ -48,6 +49,7 @@ function App() {
         <AuthProvider>
           <FeatureFlagProvider>
           <HashRouter>
+            <TelemetryProvider>
             <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/login" element={<Login />} />
@@ -224,6 +226,7 @@ function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </Suspense>
+            </TelemetryProvider>
           </HashRouter>
           </FeatureFlagProvider>
         </AuthProvider>
