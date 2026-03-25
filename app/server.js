@@ -34,6 +34,10 @@ console.log('Environment variables loaded from .env file');
 console.log('PORT:', process.env.PORT);
 console.log('NODE_ENV:', process.env.NODE_ENV);
 
+// Initialize Application Insights EARLY — before Express, auth, or routes
+// so that startup errors and all requests are captured
+require('./config/appInsights')();
+
 // Load Packages
 var express = require('express');
 
@@ -159,9 +163,6 @@ if (fs.existsSync(reactBuildPath)) {
   });
 }
 
-// Configure Application Insights
-require('./config/appInsights')(app);
-
 // Final error handler (after routes)
 const { logger } = require('./utility/logger');
 app.use((err, req, res, next) => {
@@ -197,16 +198,61 @@ try {
 
 var server;
 if (httpsOptions) {
-    // Start with HTTPS if we have certificates
     var https = require('https');
     server = https.createServer(httpsOptions, app).listen(port, function() {
-        console.log('NextRung app listening with HTTPS on port', port);
+        logStartupDiagnostics('HTTPS', port);
     });
 } else {
-    // Otherwise use HTTP (for development or when behind a load balancer that terminates SSL)
-    // In Azure App Service we must bind to 0.0.0.0 so the platform can route traffic.
     const host = process.env.HOST || '0.0.0.0';
     server = app.listen(port, host, function () {
-        console.log('NextRung app listening with HTTP on ' + host + ':' + port);
+        logStartupDiagnostics('HTTP', port, host);
     });
 }
+
+// ── Startup diagnostics ────────────────────────────────────────────────────
+function logStartupDiagnostics(protocol, port, host) {
+    const { logger } = require('./utility/logger');
+    logger.info('Server started', {
+        protocol,
+        port,
+        host: host || 'n/a',
+        nodeVersion: process.version,
+        nodeEnv: process.env.NODE_ENV || 'not set',
+        pid: process.pid,
+        memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+        appInsights: !!(process.env.APPLICATIONINSIGHTS_CONNECTION_STRING || process.env.APPINSIGHTS_INSTRUMENTATIONKEY),
+    });
+}
+
+// ── Process crash handlers ─────────────────────────────────────────────────
+const { logger: processLogger } = require('./utility/logger');
+
+process.on('uncaughtException', (err) => {
+    processLogger.error('Uncaught exception — process will exit', {
+        message: err.message,
+        stack: err.stack,
+        error: err,
+    });
+    // Flush logs and exit
+    setTimeout(() => process.exit(1), 1000);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    processLogger.warn('Unhandled promise rejection', {
+        reason: reason instanceof Error ? reason.message : String(reason),
+        stack: reason instanceof Error ? reason.stack : undefined,
+    });
+});
+
+process.on('SIGTERM', () => {
+    processLogger.info('SIGTERM received — starting graceful shutdown');
+    server.close(() => {
+        processLogger.info('HTTP server closed');
+        process.exit(0);
+    });
+    // Force exit after 10s if connections don't drain
+    setTimeout(() => {
+        processLogger.warn('Graceful shutdown timed out — forcing exit');
+        process.exit(1);
+    }, 10000);
+});

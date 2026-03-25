@@ -20,6 +20,24 @@ module.exports = function (app, express) {
     // Attach request correlation id
     app.use(requestIdMiddleware);
 
+    // Response-time tracking — logs slow API requests (>2s) as warnings
+    app.use((req, res, next) => {
+        const start = process.hrtime.bigint();
+        res.on('finish', () => {
+            const durationMs = Number(process.hrtime.bigint() - start) / 1e6;
+            if (durationMs > 2000 && req.path.startsWith('/api')) {
+                logger.warn('Slow API response', {
+                    correlationId: req.correlationId,
+                    method: req.method,
+                    url: req.originalUrl,
+                    statusCode: res.statusCode,
+                    durationMs: Math.round(durationMs),
+                });
+            }
+        });
+        next();
+    });
+
     // Structured request logging (morgan -> winston)
     app.use(morgan('combined', {
         stream: {
