@@ -26,7 +26,7 @@ module.exports = function () {
             // Set a stable cloud role name for easier filtering in Logs
             const client = appInsights.defaultClient;
             if (client && client.context && client.context.keys) {
-                client.context.tags[client.context.keys.cloudRole] = 'NextRung-Web';
+                client.context.tags[client.context.keys.cloudRole] = process.env.APPINSIGHTS_CLOUD_ROLE_NAME || 'NextRung-Web';
             }
         } catch (e) {
             console.error('Failed to initialize Application Insights:', e && e.message ? e.message : e);

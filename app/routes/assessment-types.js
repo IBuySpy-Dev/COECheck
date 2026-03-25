@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authenticate = require('../middleware/authenticate');
+const { APP_ROLES } = require('../middleware/authorize');
 const CosmosConnectionManager = require('../config/cosmos-connection-manager');
 const { v4: uuidv4 } = require('uuid');
 const path = require('path');
@@ -33,7 +34,7 @@ function readAssessmentTypesFromFile() {
                 isDefault: true,
                 isActive: true,
                 created: new Date().toISOString(),
-                creator: "system@default.com",
+                creator: "system",
                 sections: [
                     {
                         key: "readiness",
@@ -74,10 +75,8 @@ const requireAdmin = (req, res, next) => {
         return next();
     }
     
-    // In production, check if user is in admin group
-    // This would be enhanced with actual Entra ID group checking
     const userRoles = req.user?.roles || [];
-    if (!userRoles.includes('admin')) {
+    if (!userRoles.includes(APP_ROLES.ADMIN) && !userRoles.includes(APP_ROLES.PLATFORM_ADMIN)) {
         return res.status(403).json({ error: 'Admin access required' });
     }
     next();
@@ -275,7 +274,7 @@ router.post('/', requireAdmin, async (req, res) => {
                 isDefault: isDefault || false,
                 isActive: isActive !== undefined ? isActive : true,
                 created: new Date().toISOString(),
-                creator: 'admin@test.com',
+                creator: req.user?.emails?.[0]?.value || req.user?.displayName || 'system',
                 sections: sections || []
             };
 

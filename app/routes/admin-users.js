@@ -8,6 +8,7 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs');
+const { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } = require('../config/constants');
 const { logActivity, getActivities, ACTIONS } = require('../utility/activity-logger');
 
 const DEV_USERS_PATH = path.join(__dirname, '../config/dev-fallback/coecheck/data/users.json');
@@ -34,7 +35,7 @@ function getActorId(req) {
 router.get('/users', async function (req, res) {
     try {
         const page = Math.max(1, parseInt(req.query.page) || 1);
-        const pageSize = Math.min(100, Math.max(1, parseInt(req.query.pageSize) || 25));
+        const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, parseInt(req.query.pageSize) || DEFAULT_PAGE_SIZE));
         const search = (req.query.search || '').toLowerCase().trim();
 
         if (process.env.NODE_ENV === 'development') {
@@ -287,7 +288,7 @@ router.put('/users/:id/status', async function (req, res) {
 router.get('/activity', async function (req, res) {
     try {
         const page = Math.max(1, parseInt(req.query.page) || 1);
-        const pageSize = Math.min(100, Math.max(1, parseInt(req.query.pageSize) || 50));
+        const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, parseInt(req.query.pageSize) || DEFAULT_PAGE_SIZE));
         const { userId, action, startDate, endDate } = req.query;
 
         const result = await getActivities({ page, pageSize, userId, action, startDate, endDate });

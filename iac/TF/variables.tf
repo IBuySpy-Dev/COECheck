@@ -265,7 +265,10 @@ variable "additional_redirect_uris" {
 
 # SPA redirect URIs for MSAL.js Single-Page Application configuration
 variable "spa_redirect_uris" {
-  description = "Single-Page Application redirect URIs for MSAL.js cross-origin token redemption"
+  description = "SPA redirect URIs for MSAL.js (localhost dev ports, production URLs)"
   type        = list(string)
-  default     = []
+  default     = [
+    "http://localhost:3001/",
+    "http://localhost:3004/"
+  ]
 }

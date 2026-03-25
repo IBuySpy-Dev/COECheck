@@ -7,7 +7,7 @@ class CosmosConnectionManager {
         this.isSetup = false;
         this.host = process.env.COSMOS_DB_ENDPOINT || process.env.DOCUMENTDB_ENDPOINT;
         this.masterKey = process.env.COSMOS_DB_KEY || process.env.DOCUMENTDB_PRIMARY_KEY;
-        this.database = process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'coecheck';
+        this.database = process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'nextrung';
         this.useManagedIdentity = process.env.USE_MANAGED_IDENTITY === 'true';
         this.allowKeyFallbackInDev = process.env.ALLOW_COSMOS_KEY_FALLBACK === 'true';
         this.azureClientId = process.env.AZURE_CLIENT_ID;

@@ -1,7 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const authenticate = require('../middleware/authenticate');
+const { APP_ROLES } = require('../middleware/authorize');
 const CosmosConnectionManager = require('../config/cosmos-connection-manager');
+const { DEFAULT_LIST_LIMIT } = require('../config/constants');
 const { v4: uuidv4 } = require('uuid');
 const { AssessmentInstanceQueries, AssessmentTypeQueries } = require('../utility/assessment-queries');
 
@@ -91,7 +93,7 @@ function calculateScores(responses, schemaDefinition) {
 router.get('/', authenticate, async (req, res) => {
     try {
         const userUPN = req.user?.emails?.[0]?.value || 'anonymous';
-        const { status, assessmentType, limit = 50, offset = 0 } = req.query;
+        const { status, assessmentType, limit = DEFAULT_LIST_LIMIT, offset = 0 } = req.query;
         
         // Note: userId field contains UPN (email address) - see line 185 where userId: userUPN is set
         // Use centralized query library for better maintainability
@@ -134,7 +136,7 @@ router.get('/:id', authenticate, async (req, res) => {
         }
         
         // Check if user owns this instance or is admin
-        if (instance.userId !== userUPN && !req.user?.roles?.includes('admin')) {
+        if (instance.userId !== userUPN && !req.user?.roles?.includes(APP_ROLES.ADMIN) && !req.user?.roles?.includes(APP_ROLES.PLATFORM_ADMIN)) {
             return res.status(403).json({ error: 'Access denied' });
         }
         
@@ -342,7 +344,7 @@ router.delete('/:id', authenticate, async (req, res) => {
         }
         
         // Check ownership or admin rights
-        if (instance.userId !== userUPN && !req.user?.roles?.includes('admin')) {
+        if (instance.userId !== userUPN && !req.user?.roles?.includes(APP_ROLES.ADMIN) && !req.user?.roles?.includes(APP_ROLES.PLATFORM_ADMIN)) {
             return res.status(403).json({ error: 'Access denied' });
         }
         

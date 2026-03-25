@@ -156,11 +156,10 @@ module "security" {
   additional_redirect_uris  = var.additional_redirect_uris
   # Include both localhost ports and App Service URL in SPA redirect URIs
   # Container App URL will be added dynamically after deployment
-  spa_redirect_uris         = [
-    "http://localhost:3001/",   # For production-local testing
-    "http://localhost:3004/",   # For development testing
-    "https://${var.app_service_name}.azurewebsites.net/"
-  ]
+  spa_redirect_uris         = concat(
+    var.spa_redirect_uris,
+    ["https://${var.app_service_name}.azurewebsites.net/"]
+  )
 }
 
 # Azure Container Registry (for containerized deployment pipelines)

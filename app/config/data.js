@@ -37,7 +37,7 @@ module.exports = {
         }
     },
 
-    db: process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'coecheck'
+    db: process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'nextrung'
 
 };
 
