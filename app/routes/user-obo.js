@@ -22,7 +22,7 @@ router.get(
   }),
   async (req, res) => {
     try {
-      logger.info("📝 Getting user info via OBO flow");
+      logger.info("Getting user info via OBO flow");
 
       // In development mode, return mock data that matches AAD structure
       if (process.env.NODE_ENV === "development") {
@@ -51,7 +51,7 @@ router.get(
 
       const userData = response.data;
 
-      logger.info("✅ User data retrieved via OBO flow", {
+      logger.info("User data retrieved via OBO flow", {
         userId: userData.id,
         userPrincipalName: userData.userPrincipalName,
       });
@@ -61,7 +61,7 @@ router.get(
         authMethod: "obo",
       });
     } catch (error) {
-      logger.error("❌ Error getting user info via OBO", {
+      logger.error("Error getting user info via OBO", {
         error: error.message,
         correlationId: req.correlationId,
       });
@@ -124,7 +124,7 @@ router.get(
         throw photoError; // Re-throw other errors
       }
     } catch (error) {
-      logger.error("❌ Error getting user photo via OBO", {
+      logger.error("Error getting user photo via OBO", {
         error: error.message,
         correlationId: req.correlationId,
       });
@@ -186,7 +186,7 @@ router.get(
         authMethod: "obo",
       });
     } catch (error) {
-      logger.error("❌ Error getting calendar via OBO", {
+      logger.error("Error getting calendar via OBO", {
         error: error.message,
         correlationId: req.correlationId,
       });

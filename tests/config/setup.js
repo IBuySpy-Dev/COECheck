@@ -4,6 +4,12 @@ const { TextEncoder, TextDecoder } = require('util');
 global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder;
 
+// Polyfill setImmediate for jsdom (required by Winston logger)
+if (typeof global.setImmediate === 'undefined') {
+  global.setImmediate = (fn, ...args) => setTimeout(fn, 0, ...args);
+  global.clearImmediate = (id) => clearTimeout(id);
+}
+
 // Don't use jsdom-global since Jest already provides JSDOM environment
 // require('jsdom-global')();
 

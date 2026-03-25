@@ -1,6 +1,7 @@
 var express = require('express');
 var router = express.Router();
 var authenticate = require('../middleware/authenticate');
+const { logger, withReq } = require('../utility/logger');
 
 // setup DocDB
 var client = require('../config/data').docDbClient();
@@ -38,7 +39,7 @@ router.get('/', authenticate, function (req, res) {
 
         })
         .fail(function (error) {
-            console.error(error);
+            logger.error('Error querying assessments', withReq(req, { error: error.message, stack: error.stack }));
         });
 
 });
@@ -59,19 +60,17 @@ router.get('/:id', authenticate, function (req, res) {
 
         })
         .fail(function (error) {
-            console.error(error);
+            logger.error('Error reading assessment', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
         });
 
 });
 
 /* POST my assessments */
 router.post('/my', authenticate, function (req, res) {
-    console.log('🔐 Assessments API: Request for my assessments');
-    console.log('🔐 Assessments API: User authenticated:', !!req.user);
-    console.log('🔐 Assessments API: Request body:', req.body);
+    logger.info('Request for my assessments', withReq(req));
     
     if (!req.user) {
-        console.log('🔐 Assessments API: No authenticated user - returning 401');
+        logger.warn('No authenticated user for my assessments', withReq(req));
         return res.status(401).json({
             error: 'Not authenticated',
             message: 'User must be authenticated to access assessments'
@@ -79,8 +78,7 @@ router.post('/my', authenticate, function (req, res) {
     }
     
     const userUpn = req.body.upn || req.user._json?.upn || req.user.emails?.[0]?.value;
-    console.log('🔐 Assessments API: Query UPN:', userUpn);
-    console.log('🔐 Assessments API: User roles:', req.user.roles || req.user._json?.roles || []);
+    logger.info('Querying assessments by UPN', withReq(req, { userUpn }));
 
     // Define a link to the collection
     var collLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
@@ -89,8 +87,6 @@ router.post('/my', authenticate, function (req, res) {
     var docsQuerySpec = {
         query: 'SELECT * FROM r  WHERE r.deleted=false AND r.author.upn = "' + userUpn + '"'
     };
-    
-    console.log('🔐 Assessments API: Query spec:', docsQuerySpec);
 
     // Query for all documents in the collection matching the given user name
     client
@@ -103,18 +99,17 @@ router.post('/my', authenticate, function (req, res) {
 
         })
         .fail(function (error) {
-            console.error(error);
+            logger.error('Error querying my assessments', withReq(req, { error: error.message, stack: error.stack }));
         });
 
 });
 
 /* POST assessment */
 router.post('/', authenticate, function (req, res) {
-    console.log('🔐 Assessments API: Creating new assessment');
-    console.log('🔐 Assessments API: User authenticated:', !!req.user);
+    logger.info('Creating new assessment', withReq(req));
     
     if (!req.user) {
-        console.log('🔐 Assessments API: No authenticated user - returning 401');
+        logger.warn('No authenticated user for assessment creation', withReq(req));
         return res.status(401).json({
             error: 'Not authenticated',
             message: 'User must be authenticated to create assessments'
@@ -125,12 +120,7 @@ router.post('/', authenticate, function (req, res) {
     
     // In production/production_local mode, override author information with authenticated user data
     if (process.env.NODE_ENV !== 'development') {
-        console.log('🔐 Assessments API: Production mode - using authenticated user as author');
-        console.log('🔐 Assessments API: Authenticated user details:', {
-            displayName: req.user.displayName,
-            upn: req.user._json?.upn || req.user.emails?.[0]?.value,
-            roles: req.user.roles || req.user._json?.roles || []
-        });
+        logger.info('Production mode - using authenticated user as author', withReq(req));
         
         // Override the author information with authenticated user data
         documentData.author = {
@@ -139,9 +129,9 @@ router.post('/', authenticate, function (req, res) {
             upn: req.user._json?.upn || req.user.emails?.[0]?.value || 'unknown@example.com'
         };
         
-        console.log('🔐 Assessments API: Set author to:', documentData.author);
+        logger.info('Author set for assessment', withReq(req, { authorUpn: documentData.author?.upn }));
     } else {
-        console.log('🔐 Assessments API: Development mode - using frontend author data');
+        logger.info('Development mode - using frontend author data', withReq(req));
     }
     
     // Ensure the assessment has required metadata
@@ -162,15 +152,14 @@ router.post('/', authenticate, function (req, res) {
     client
         .createDocumentAsync(collLink, documentData)
         .then(function (result) {
-            console.log('🔐 Assessments API: Successfully created assessment:', result.resource.id);
-            console.log('🔐 Assessments API: Assessment author:', result.resource.author);
+            logger.info('Assessment created successfully', withReq(req, { assessmentId: result.resource.id }));
             
             // return the document back to the client 
             res.json(result.resource);
 
         })
         .fail(function (error) {
-            console.error('🔐 Assessments API: Error creating assessment:', error);
+            logger.error('Error creating assessment', withReq(req, { error: error.message, stack: error.stack }));
             res.status(500).json({
                 error: 'Failed to create assessment',
                 message: error.message
@@ -197,12 +186,12 @@ router.put('/:id', authenticate, function (req, res) {
                     res.json(result.resource);
                 })
                 .fail(function (error) {
-                    console.error('Error updating assessment:', error);
+                    logger.error('Error updating assessment', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
                     res.status(500).json({ error: 'Failed to update assessment' });
                 });
         })
         .fail(function (error) {
-            console.error('Error reading assessment for update:', error);
+            logger.error('Error reading assessment for update', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
             res.status(404).json({ error: 'Assessment not found' });
         });
 });
@@ -231,12 +220,12 @@ router.put('/:id/status', authenticate, function (req, res) {
                     res.json(result.resource);
                 })
                 .fail(function (error) {
-                    console.error('Error updating status:', error);
+                    logger.error('Error updating assessment status', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
                     res.status(500).json({ error: 'Failed to update status' });
                 });
         })
         .fail(function (error) {
-            console.error('Error reading assessment for status update:', error);
+            logger.error('Error reading assessment for status update', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
             res.status(404).json({ error: 'Assessment not found' });
         });
 });
@@ -278,12 +267,12 @@ router.put('/:id/responses', authenticate, function (req, res) {
                     res.json(result.resource);
                 })
                 .fail(function (error) {
-                    console.error('Error saving responses:', error);
+                    logger.error('Error saving responses', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
                     res.status(500).json({ error: 'Failed to save responses' });
                 });
         })
         .fail(function (error) {
-            console.error('Error reading assessment for responses:', error);
+            logger.error('Error reading assessment for responses', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
             res.status(404).json({ error: 'Assessment not found' });
         });
 });
@@ -329,7 +318,7 @@ router.get('/:id/summary', authenticate, function (req, res) {
             });
         })
         .fail(function (error) {
-            console.error('Error reading assessment for summary:', error);
+            logger.error('Error reading assessment for summary', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
             res.status(404).json({ error: 'Assessment not found' });
         });
 });
@@ -373,12 +362,12 @@ router.post('/:id/duplicate', authenticate, function (req, res) {
                     res.status(201).json(result.resource);
                 })
                 .fail(function (error) {
-                    console.error('Error creating duplicate:', error);
+                    logger.error('Error creating duplicate', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
                     res.status(500).json({ error: 'Failed to duplicate assessment' });
                 });
         })
         .fail(function (error) {
-            console.error('Error reading assessment for duplication:', error);
+            logger.error('Error reading assessment for duplication', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
             res.status(404).json({ error: 'Assessment not found' });
         });
 });
@@ -409,19 +398,18 @@ router.delete('/:id', authenticate, function (req, res) {
                 .then(function (doc) {
 
                     // Successfully upserted document
-                    console.log('Successfully upserted ' + req.params.id);
+                    logger.info('Successfully soft-deleted assessment', withReq(req, { assessmentId: req.params.id }));
                     res.send(true);
 
                 })
                 .fail(function (error) {
-                    console.log('There was an error with the upsert on ' + req.params.id);
-                    console.error(error);
+                    logger.error('Error soft-deleting assessment', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
                     res.send(false);
                 });
 
         })
         .fail(function (error) {
-            console.error(error);
+            logger.error('Error reading assessment for deletion', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
         });
 
 });

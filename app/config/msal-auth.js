@@ -2,6 +2,7 @@
 // This provides a migration path away from the deprecated passport-azure-ad package
 
 const { ConfidentialClientApplication } = require('@azure/msal-node');
+const { logger, withReq } = require('../utility/logger');
 
 /**
  * Creates an MSAL configuration for Azure AD authentication
@@ -13,7 +14,7 @@ function createMsalConfig() {
     const clientSecret = process.env.AAD_CLIENT_SECRET;
 
     if (!tenantId || !clientId) {
-        console.warn('MSAL Auth: Missing required Azure AD configuration');
+        logger.warn('MSAL Auth: Missing required Azure AD configuration');
         return null;
     }
 
@@ -43,7 +44,7 @@ function createMsalInstance() {
     try {
         return new ConfidentialClientApplication(config);
     } catch (error) {
-        console.error('MSAL Auth: Failed to create MSAL instance:', error.message);
+        logger.error('Failed to create MSAL instance', { error: error.message });
         return null;
     }
 }
@@ -55,7 +56,7 @@ function createMsalInstance() {
  */
 async function validateBearerToken(token) {
     // Enhanced token validation based on test learnings
-    console.log('MSAL Auth: Validating bearer token...');
+    logger.info('Validating bearer token');
     
     try {
         // Basic JWT decode to extract claims without full validation for now
@@ -67,7 +68,7 @@ async function validateBearerToken(token) {
         
         const tokenParts = token.split('.');
         if (tokenParts.length !== 3) {
-            console.warn('MSAL Auth: Invalid token format');
+            logger.warn('Invalid token format');
             return null;
         }
         
@@ -77,7 +78,7 @@ async function validateBearerToken(token) {
         // Check basic token validity
         const now = Math.floor(Date.now() / 1000);
         if (payload.exp && payload.exp < now) {
-            console.warn('MSAL Auth: Token has expired');
+            logger.warn('Token has expired');
             return null;
         }
         
@@ -91,11 +92,11 @@ async function validateBearerToken(token) {
             _token: payload // Keep full payload for debugging
         };
         
-        console.log('MSAL Auth: Token validation successful for user:', userInfo.displayName);
+        logger.info('Token validation successful', { user: userInfo.displayName });
         return userInfo;
         
     } catch (error) {
-        console.error('MSAL Auth: Token validation failed:', error.message);
+        logger.error('Token validation failed', { error: error.message });
         return null;
     }
 }
@@ -108,7 +109,7 @@ function msalAuthMiddleware(req, res, next) {
     const authHeader = req.headers.authorization;
     
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        console.log('MSAL Auth: Missing or invalid authorization header');
+        logger.warn('Missing or invalid authorization header', withReq(req));
         return res.status(401).json({ 
             error: 'Missing or invalid authorization header',
             code: 'MISSING_AUTH_HEADER'
@@ -131,10 +132,10 @@ function msalAuthMiddleware(req, res, next) {
                         ...user._token
                     }
                 };
-                console.log('MSAL Auth: User authenticated:', user.displayName);
+                logger.info('User authenticated via MSAL', withReq(req, { displayName: user.displayName }));
                 next();
             } else {
-                console.log('MSAL Auth: Token validation failed');
+                logger.warn('MSAL token validation failed', withReq(req));
                 res.status(401).json({ 
                     error: 'Invalid or expired token',
                     code: 'INVALID_TOKEN'
@@ -142,7 +143,7 @@ function msalAuthMiddleware(req, res, next) {
             }
         })
         .catch(error => {
-            console.error('MSAL Auth: Authentication middleware error:', error);
+            logger.error('MSAL authentication middleware error', withReq(req, { error: error.message, stack: error.stack }));
             res.status(500).json({ 
                 error: 'Authentication service error',
                 code: 'AUTH_SERVICE_ERROR'

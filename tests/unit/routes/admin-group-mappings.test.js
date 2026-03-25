@@ -67,6 +67,12 @@ describe('admin-group-mappings routes', () => {
             loadMappings: jest.fn(),
         }), { virtual: true });
 
+        // Mock logger to avoid Winston setImmediate issues in test environment
+        jest.mock(path.join(__dirname, '..', '..', '..', 'app', 'utility', 'logger'), () => ({
+            logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() },
+            withReq: jest.fn((req, meta) => meta || {}),
+        }), { virtual: true });
+
         // Load the router
         router = require('../../../app/routes/admin-group-mappings');
 

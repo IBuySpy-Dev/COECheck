@@ -3,6 +3,7 @@ var router = express.Router();
 const path = require("path");
 const fs = require("fs");
 const axios = require("axios");
+const { logger, withReq } = require('../utility/logger');
 
 // Import marked dynamically since it's an ES module
 let marked;
@@ -90,10 +91,11 @@ router.get("/help", async function (req, res) {
             type: assessmentType,
           });
         } catch (error) {
-          console.error(
-            `Error reading ${assessmentType} help documentation:`,
-            error
-          );
+          logger.error('Error reading help documentation', withReq(req, {
+            assessmentType,
+            error: error.message,
+            stack: error.stack
+          }));
         }
       }
     }
@@ -118,7 +120,7 @@ router.get("/help", async function (req, res) {
     // Return HTML
     res.send(parsedContent);
   } catch (error) {
-    console.error("Error fetching documentation:", error.message);
+    logger.error('Error fetching documentation', withReq(req, { error: error.message }));
     return res.status(500).json({
       error: "Failed to fetch documentation",
       message:

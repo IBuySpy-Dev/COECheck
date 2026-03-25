@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authenticate = require('../middleware/authenticate');
 const { APP_ROLES } = require('../middleware/authorize');
+const { logger, withReq } = require('../utility/logger');
 const CosmosConnectionManager = require('../config/cosmos-connection-manager');
 const { v4: uuidv4 } = require('uuid');
 const path = require('path');
@@ -23,7 +24,7 @@ function readAssessmentTypesFromFile() {
         const data = fs.readFileSync(assessmentTypesPath, 'utf8');
         return JSON.parse(data);
     } catch (error) {
-        console.error('Error reading assessment types:', error);
+        logger.error('Error reading assessment types', { error: error.message, stack: error.stack });
         // Return default assessment types if file doesn't exist
         return [
             {
@@ -63,7 +64,7 @@ function writeAssessmentTypesToFile(assessmentTypes) {
         fs.writeFileSync(assessmentTypesPath, JSON.stringify(assessmentTypes, null, 2));
         return true;
     } catch (error) {
-        console.error('Error writing assessment types:', error);
+        logger.error('Error writing assessment types', { error: error.message, stack: error.stack });
         return false;
     }
 }
@@ -134,7 +135,7 @@ router.get('/', async (req, res) => {
         
         res.json(assessmentTypes);
     } catch (error) {
-        console.error('Error fetching assessment types:', error);
+        logger.error('Error fetching assessment types', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to fetch assessment types' });
     }
 });
@@ -157,7 +158,7 @@ router.get('/available', async (req, res) => {
         const availableTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, querySpec);
         res.json(availableTypes);
     } catch (error) {
-        console.error('Error getting available assessment types:', error);
+        logger.error('Error getting available assessment types', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to retrieve available assessment types' });
     }
 });
@@ -198,7 +199,7 @@ router.get('/default', async (req, res) => {
         
         res.json(defaultType);
     } catch (error) {
-        console.error('Error getting default assessment type:', error);
+        logger.error('Error getting default assessment type', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to retrieve default assessment type' });
     }
 });
@@ -239,7 +240,7 @@ router.get('/:typeKey', authenticate, async (req, res) => {
         
         res.json(assessmentType);
     } catch (error) {
-        console.error('Error fetching assessment type:', error);
+        logger.error('Error fetching assessment type', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to fetch assessment type' });
     }
 });
@@ -393,7 +394,7 @@ router.post('/', requireAdmin, async (req, res) => {
         });
         
     } catch (error) {
-        console.error('Error creating assessment type:', error);
+        logger.error('Error creating assessment type', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to create assessment type' });
     }
 });
@@ -441,7 +442,7 @@ router.put('/:typeKey', authenticate, requireAdmin, async (req, res) => {
         });
         
     } catch (error) {
-        console.error('Error updating assessment type:', error);
+        logger.error('Error updating assessment type', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to update assessment type' });
     }
 });
@@ -516,7 +517,7 @@ router.put('/:id/set-default', requireAdmin, async (req, res) => {
         
         res.json(updatedType);
     } catch (error) {
-        console.error('Error setting default assessment type:', error);
+        logger.error('Error setting default assessment type', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to set default assessment type' });
     }
 });
@@ -563,7 +564,7 @@ router.post('/:typeKey/publish', authenticate, requireAdmin, async (req, res) =>
         });
         
     } catch (error) {
-        console.error('Error publishing assessment type:', error);
+        logger.error('Error publishing assessment type', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to publish assessment type' });
     }
 });
@@ -594,7 +595,7 @@ router.get('/:typeKey/analytics', authenticate, requireAdmin, async (req, res) =
         
         res.json(analytics);
     } catch (error) {
-        console.error('Error fetching analytics:', error);
+        logger.error('Error fetching analytics', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to fetch analytics' });
     }
 });
@@ -658,7 +659,7 @@ router.get('/:id/schema', authenticate, async (req, res) => {
             sections: entry.snapshot.sections || [],
         });
     } catch (error) {
-        console.error('Error fetching schema version:', error);
+        logger.error('Error fetching schema version', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to fetch schema version' });
     }
 });

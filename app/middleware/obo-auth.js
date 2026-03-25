@@ -147,7 +147,7 @@ function oboMiddleware(options = {}) {
         process.env.NODE_ENV === "development" &&
         !options.forceInDevelopment
       ) {
-        logger.info("🚧 Skipping OBO in development mode");
+        logger.info("Skipping OBO in development mode");
         req.tokens = {
           graphToken: "mock-graph-token",
           userToken: "mock-user-token",

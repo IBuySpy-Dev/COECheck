@@ -3,6 +3,7 @@ var router = express.Router();
 var authenticate = require('../middleware/authenticate');
 var path = require('path');
 var fs = require('fs');
+const { logger, withReq } = require('../utility/logger');
 
 // setup DocDB
 var client = require('../config/data').docDbClient();
@@ -29,14 +30,14 @@ router.get('/', authenticate, function (req, res) {
         .then(function (result) {
 
             // Log the schema version
-            console.info('Using schema version ' + result.feed[0].version);
+            logger.info('Using schema version', withReq(req, { version: result.feed[0].version }));
 
             // Return schema value directly (not as array)
             res.json(result.feed[0]);
 
         })
         .fail(function (error) {
-            console.log(error);
+            logger.error('Error querying schema', withReq(req, { error: error.message, stack: error.stack }));
         });
 
 });
@@ -65,7 +66,7 @@ function serveLocalSchema(res, assessmentType) {
         }
         return res.status(404).json({ error: 'Schema not found for assessment type: ' + assessmentType });
     } catch (err) {
-        console.error('Error serving local schema for', assessmentType, err);
+        logger.error('Error serving local schema', { assessmentType, error: err.message, stack: err.stack });
         return res.status(500).json({ error: 'Error reading schema: ' + err.message });
     }
 }

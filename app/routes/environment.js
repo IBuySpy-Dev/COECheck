@@ -1,5 +1,6 @@
 var express = require('express');
 var router = express.Router();
+const { logger, withReq } = require('../utility/logger');
 
 // Centralized environment mode detection
 function getEnvironmentMode() {
@@ -58,21 +59,12 @@ router.get('/', function (req, res) {
         data.appinsights_instrumentationkey = process.env.APPINSIGHTS_INSTRUMENTATIONKEY;
     }
 
-    // Log environment configuration for debugging
-    console.log('🌍 Environment API called:', {
-        timestamp: new Date().toISOString(),
+    logger.info('Environment API called', withReq(req, {
         nodeEnv: process.env.NODE_ENV,
         hasAADClientId: !!process.env.AAD_CLIENT_ID,
         hasAADTenantId: !!(process.env.AAD_TENANT_ID || process.env.TENANT_ID),
-        hasAppInsights: !!process.env.APPINSIGHTS_INSTRUMENTATIONKEY,
-        userAgent: req.get('User-Agent'),
-        clientIp: req.ip || req.connection.remoteAddress,
-        data: {
-            ...data,
-            aad_client_id: data.aad_client_id ? 'Present' : 'Missing',
-            aad_tenant_id: data.aad_tenant_id ? 'Present' : 'Missing'
-        }
-    });
+        hasAppInsights: !!process.env.APPINSIGHTS_INSTRUMENTATIONKEY
+    }));
 
     // Enhanced response with additional metadata for frontend
     const enhancedData = {

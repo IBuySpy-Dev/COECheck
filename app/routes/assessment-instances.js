@@ -6,8 +6,9 @@ const CosmosConnectionManager = require('../config/cosmos-connection-manager');
 const { DEFAULT_LIST_LIMIT } = require('../config/constants');
 const { v4: uuidv4 } = require('uuid');
 const { AssessmentInstanceQueries, AssessmentTypeQueries } = require('../utility/assessment-queries');
+const { logger, withReq } = require('../utility/logger');
 
-const cosmosManager = new CosmosConnectionManager();
+const cosmosManager= new CosmosConnectionManager();
 
 // Collection names
 const ASSESSMENT_INSTANCES_COLLECTION = 'AssessmentInstances';
@@ -118,7 +119,7 @@ router.get('/', authenticate, async (req, res) => {
         
         res.json(instances);
     } catch (error) {
-        console.error('Error fetching assessment instances:', error);
+        logger.error('Error fetching assessment instances', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to fetch assessment instances' });
     }
 });
@@ -142,7 +143,7 @@ router.get('/:id', authenticate, async (req, res) => {
         
         res.json(instance);
     } catch (error) {
-        console.error('Error fetching assessment instance:', error);
+        logger.error('Error fetching assessment instance', withReq(req, { instanceId: req.params.id, error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to fetch assessment instance' });
     }
 });
@@ -221,7 +222,7 @@ router.post('/', authenticate, async (req, res) => {
         });
         
     } catch (error) {
-        console.error('Error creating assessment instance:', error);
+        logger.error('Error creating assessment instance', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to create assessment instance' });
     }
 });
@@ -288,7 +289,7 @@ router.put('/:id', authenticate, async (req, res) => {
         if (!status && progress && progress.percentComplete === 100 && (current.status === 'draft' || current.status === 'in-progress')) {
             nextStatus = 'completed';
             if (!current.completedDate) {
-                console.log('[assessment-instances] Auto-marking instance', id, 'as completed based on progress=100%');
+                logger.info('Auto-marking instance as completed', withReq(req, { instanceId: id, reason: 'progress=100%' }));
             }
         }
 
@@ -326,7 +327,7 @@ router.put('/:id', authenticate, async (req, res) => {
         });
         
     } catch (error) {
-        console.error('Error updating assessment instance:', error);
+        logger.error('Error updating assessment instance', withReq(req, { instanceId: req.params.id, error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to update assessment instance' });
     }
 });
@@ -361,7 +362,7 @@ router.delete('/:id', authenticate, async (req, res) => {
         res.json({ message: 'Assessment instance deleted successfully' });
         
     } catch (error) {
-        console.error('Error deleting assessment instance:', error);
+        logger.error('Error deleting assessment instance', withReq(req, { instanceId: req.params.id, error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to delete assessment instance' });
     }
 });
@@ -405,7 +406,7 @@ router.post('/:id/submit', authenticate, async (req, res) => {
                 score: instance.scores.overall || 0
             });
         } catch (telemetryError) {
-            console.warn('Failed to update telemetry:', telemetryError);
+            logger.warn('Failed to update telemetry', withReq(req, { error: telemetryError.message }));
         }
         
         res.json({
@@ -414,7 +415,7 @@ router.post('/:id/submit', authenticate, async (req, res) => {
         });
         
     } catch (error) {
-        console.error('Error submitting assessment:', error);
+        logger.error('Error submitting assessment', withReq(req, { instanceId: req.params.id, error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to submit assessment' });
     }
 });
@@ -467,7 +468,7 @@ async function updateAssessmentTelemetry(typeKey, version, data) {
         
         await cosmosManager.upsertDocument(ASSESSMENT_ANALYTICS_COLLECTION, analytics);
     } catch (error) {
-        console.error('Error updating telemetry:', error);
+        logger.error('Error updating telemetry', { typeKey, version, error: error.message, stack: error.stack });
         throw error;
     }
 }

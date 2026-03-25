@@ -9,6 +9,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { logActivity, ACTIONS } = require('../utility/activity-logger');
+const { logger } = require('../utility/logger');
 
 // In-memory cache: userId -> { lastChecked }
 const userCache = new Map();
@@ -48,7 +49,7 @@ function userRegistration(req, res, next) {
 
     // Process async but don't block the request
     processRegistration(userInfo, req).catch(err => {
-        console.error('User registration error:', err.message);
+        logger.error('User registration error', { error: err.message });
     });
 
     // Update cache immediately to prevent duplicate work
@@ -134,7 +135,7 @@ async function processCosmosRegistration(userInfo, req) {
             await client.upsertDocumentAsync(collLink, user);
         }
     } catch (error) {
-        console.error('Cosmos user registration error:', error.message);
+        logger.error('Cosmos user registration error', { error: error.message });
     }
 }
 

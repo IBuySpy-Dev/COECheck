@@ -1,5 +1,6 @@
 const { CosmosClient } = require('@azure/cosmos');
 const { DefaultAzureCredential, ManagedIdentityCredential, AzureCliCredential } = require('@azure/identity');
+const { logger } = require('../utility/logger');
 
 class CosmosConnectionManager {
     constructor() {
@@ -24,7 +25,7 @@ class CosmosConnectionManager {
             this.isSetup = true;
             return this.client;
         } catch (error) {
-            console.error('Failed to setup Cosmos DB client:', error);
+            logger.error('Failed to setup Cosmos DB client', { error: error.message, stack: error.stack });
             throw new Error(`Cosmos DB connection failed: ${error.message}`);
         }
     }
@@ -34,13 +35,11 @@ class CosmosConnectionManager {
             throw new Error('Cosmos DB endpoint not configured');
         }
 
-        console.log('Cosmos DB Endpoint:', this.host);
-        console.log('Use Managed Identity:', this.useManagedIdentity);
-        console.log('Azure Client ID:', this.azureClientId || 'Not specified');
+        logger.info('Cosmos DB connection config', { endpoint: this.host, useManagedIdentity: this.useManagedIdentity, hasClientId: !!this.azureClientId });
 
         // Force AAD authentication for production-local mode since local auth is disabled
         if (process.env.NODE_ENV === 'production-local' || this.useManagedIdentity) {
-            console.log('Using AAD authentication (required for production Cosmos DB)');
+            logger.info('Using AAD authentication for Cosmos DB');
             return await this.createManagedIdentityClient();
         } else {
             return this.createKeyBasedClient();
@@ -48,14 +47,14 @@ class CosmosConnectionManager {
     }
 
     async createManagedIdentityClient() {
-        console.log('Creating Cosmos client with Managed Identity...');
+        logger.info('Creating Cosmos client with Managed Identity');
         
         try {
             let credential;
             
             if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'production-local') {
                 // In local development, use Azure CLI credentials
-                console.log('Using Azure CLI credentials for local development');
+                logger.info('Using Azure CLI credentials for local development');
                 credential = new AzureCliCredential();
             } else if (this.azureClientId) {
                 // Use specific managed identity if client ID is provided
@@ -72,14 +71,14 @@ class CosmosConnectionManager {
 
             // Test the connection by attempting to read databases
             await client.databases.readAll().fetchAll();
-            console.log('Successfully connected to Cosmos DB using AAD authentication');
+            logger.info('Successfully connected to Cosmos DB using AAD authentication');
             
             return client;
         } catch (error) {
-            console.error('AAD authentication failed:', error.message);
+            logger.error('AAD authentication failed', { error: error.message });
             
             if (this.allowKeyFallbackInDev && this.masterKey) {
-                console.log('Falling back to key-based authentication (dev only, explicitly allowed)...');
+                logger.warn('Falling back to key-based authentication (dev only)');
                 return this.createKeyBasedClient();
             } else {
                 throw new Error(`AAD authentication failed and key fallback is disabled: ${error.message}`);
@@ -92,8 +91,7 @@ class CosmosConnectionManager {
             throw new Error('Cosmos DB key not configured');
         }
 
-        console.log('Creating Cosmos client with key-based authentication...');
-        console.log('Cosmos DB Key:', this.masterKey ? 'Set' : 'Not Set');
+        logger.info('Creating Cosmos client with key-based authentication');
         
         return new CosmosClient({ 
             endpoint: this.host, 
@@ -102,7 +100,7 @@ class CosmosConnectionManager {
     }
 
     async setupDatabase() {
-        console.log('Setting up Cosmos DB database:', this.database);
+        logger.info('Setting up Cosmos DB database', { database: this.database });
         
         try {
             const querySpec = {
@@ -113,12 +111,12 @@ class CosmosConnectionManager {
             const { resources: databases } = await this.client.databases.query(querySpec).fetchAll();
 
             if (databases.length === 0) {
-                console.log('Database does not exist, it will be created when needed');
+                logger.info('Database does not exist, it will be created when needed');
             } else {
-                console.log('Database already exists');
+                logger.info('Cosmos DB database already exists');
             }
         } catch (error) {
-            console.error('Error checking database existence:', error.message);
+            logger.error('Error checking database existence', { error: error.message });
             // Don't throw here - let the application continue and handle database creation as needed
         }
     }
@@ -170,7 +168,7 @@ class CosmosConnectionManager {
             const { resources: items } = await container.items.query(querySpec).fetchAll();
             return items;
         } catch (error) {
-            console.error(`Failed to query documents from ${collection}:`, error);
+            logger.error('Failed to query documents', { collection, error: error.message, stack: error.stack });
             throw error;
         }
     }

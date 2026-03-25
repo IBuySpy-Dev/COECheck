@@ -1,5 +1,6 @@
 var express = require('express');
 var router = express.Router();
+const { logger, withReq } = require('../utility/logger');
 
 /* GET /api/test/auth - Test authentication endpoint */
 router.get('/auth', function(req, res) {
@@ -84,7 +85,7 @@ router.get('/rbac', function(req, res) {
         res.json(rbacData);
         
     } catch (error) {
-        console.error('RBAC test endpoint error:', error);
+        logger.error('RBAC test endpoint error', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({
             success: false,
             error: error.message,

@@ -10,6 +10,7 @@ const path = require('path');
 const fs = require('fs');
 const { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } = require('../config/constants');
 const { logActivity, getActivities, ACTIONS } = require('../utility/activity-logger');
+const { logger, withReq } = require('../utility/logger');
 
 const DEV_USERS_PATH = path.join(__dirname, '../config/dev-fallback/coecheck/data/users.json');
 
@@ -85,7 +86,7 @@ router.get('/users', async function (req, res) {
             totalPages: Math.ceil(total / pageSize),
         });
     } catch (error) {
-        console.error('Error listing users:', error);
+        logger.error('Error listing users', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to list users' });
     }
 });
@@ -109,7 +110,7 @@ router.get('/users/:id', async function (req, res) {
         const doc = await client.readDocumentAsync(docLink);
         res.json(doc.resource);
     } catch (error) {
-        console.error('Error getting user:', error);
+        logger.error('Error getting user', withReq(req, { userId: req.params.id, error: error.message, stack: error.stack }));
         res.status(error.code === 404 ? 404 : 500).json({ error: 'Failed to get user' });
     }
 });
@@ -174,7 +175,7 @@ router.put('/users/:id/role', async function (req, res) {
             warning: 'Local role updated. Note: In production, roles are derived from Entra ID group memberships. This local change will be overridden by JWT claims on next login.'
         });
     } catch (error) {
-        console.error('Error updating user role:', error);
+        logger.error('Error updating user role', withReq(req, { userId: req.params.id, error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to update user role' });
     }
 });
@@ -222,7 +223,7 @@ router.get('/users/:id/groups', async function (req, res) {
             source: config.settings?.enabled ? 'groups' : 'direct',
         });
     } catch (error) {
-        console.error('Error getting user groups:', error);
+        logger.error('Error getting user groups', withReq(req, { userId: req.params.id, error: error.message, stack: error.stack }));
         res.status(error.code === 404 ? 404 : 500).json({ error: 'Failed to get user groups' });
     }
 });
@@ -278,7 +279,7 @@ router.put('/users/:id/status', async function (req, res) {
 
         res.json(user);
     } catch (error) {
-        console.error('Error updating user status:', error);
+        logger.error('Error updating user status', withReq(req, { userId: req.params.id, error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to update user status' });
     }
 });
@@ -294,7 +295,7 @@ router.get('/activity', async function (req, res) {
         const result = await getActivities({ page, pageSize, userId, action, startDate, endDate });
         res.json(result);
     } catch (error) {
-        console.error('Error getting activity log:', error);
+        logger.error('Error getting activity log', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to get activity log' });
     }
 });

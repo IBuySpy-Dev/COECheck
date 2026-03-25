@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const jwksClient = require('jwks-rsa');
+const { logger, withReq } = require('../utility/logger');
 
 //TODO: Move this to a centrail config file or environment variables
 // Create a JWKS client for Azure AD
@@ -14,7 +15,7 @@ const client = jwksClient({
 function getKey(header, callback) {
     client.getSigningKey(header.kid, (err, key) => {
         if (err) {
-            console.error('JWT Auth: Error getting signing key:', err);
+            logger.error('Error getting signing key', { error: err.message, stack: err.stack });
             return callback(err);
         }
         const signingKey = key.publicKey || key.rsaPublicKey;
@@ -27,7 +28,7 @@ function jwtAuthenticate(req, res, next) {
     const authHeader = req.headers.authorization;
     
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        console.log('JWT Auth: No valid Authorization header');
+        logger.warn('No valid Authorization header', withReq(req));
         return res.status(401).json({ error: 'No token provided' });
     }
 
@@ -42,11 +43,11 @@ function jwtAuthenticate(req, res, next) {
         algorithms: ['RS256']
     }, (err, decoded) => {
         if (err) {
-            console.error('JWT Auth: Token verification failed:', err.message);
+            logger.error('Token verification failed', withReq(req, { error: err.message }));
             return res.status(401).json({ error: 'Invalid token' });
         }
 
-        console.log('JWT Auth: Token verified successfully for user:', decoded.upn || decoded.email);
+        logger.info('Token verified successfully', withReq(req, { user: decoded.upn || decoded.email }));
         
         // Extract roles from token
         let userRoles = [];
@@ -72,11 +73,7 @@ function jwtAuthenticate(req, res, next) {
             }
         };
         
-        console.log('JWT Auth: User authenticated:', {
-            displayName: req.user.displayName,
-            roles: req.user.roles,
-            oid: req.user._json.oid
-        });
+        logger.info('User authenticated via JWT', withReq(req, { displayName: req.user.displayName, roles: req.user.roles }));
         
         next();
     });

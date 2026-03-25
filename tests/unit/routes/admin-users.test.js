@@ -64,6 +64,12 @@ describe('admin-users routes', () => {
             },
         }), { virtual: true });
 
+        // Mock logger to avoid Winston setImmediate issues in test environment
+        jest.mock(path.join(__dirname, '..', '..', '..', 'app', 'utility', 'logger'), () => ({
+            logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() },
+            withReq: jest.fn((req, meta) => meta || {}),
+        }), { virtual: true });
+
         router = require('../../../app/routes/admin-users');
 
         res = {

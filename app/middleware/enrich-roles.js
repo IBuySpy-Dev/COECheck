@@ -7,6 +7,7 @@
 
 const path = require('path');
 const fs = require('fs');
+const { logger, withReq } = require('../utility/logger');
 
 const MAPPINGS_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'group-role-mappings.json');
 
@@ -57,7 +58,7 @@ async function loadMappings() {
             return cachedMappings;
         }
     } catch (err) {
-        console.error('enrich-roles: Failed to load mappings from Cosmos DB:', err.message);
+        logger.error('Failed to load mappings from Cosmos DB', { error: err.message });
     }
 
     // Fallback to empty mappings
@@ -119,13 +120,9 @@ async function enrichRoles(req, res, next) {
             req.user.roles = [];
         }
 
-        console.log('enrich-roles: Final roles for user:', {
-            directRoles,
-            mappedRoles,
-            finalRoles: req.user.roles,
-        });
+        logger.info('Roles enriched for user', withReq(req, { directRoles, mappedRoles, finalRoles: req.user.roles }));
     } catch (err) {
-        console.error('enrich-roles: Error enriching roles:', err.message);
+        logger.error('Error enriching roles', withReq(req, { error: err.message }));
         // On error, don't block the request — keep existing roles
     }
 

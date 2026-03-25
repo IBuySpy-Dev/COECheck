@@ -1,5 +1,6 @@
 const fs = require('fs');
 const CosmosConnectionManager = require('./cosmos-connection-manager');
+const { logger } = require('../utility/logger');
 
 // Initialize the connection manager
 const connectionManager = new CosmosConnectionManager();
@@ -18,21 +19,21 @@ module.exports = {
 
     docDbClient: async function () {
         try {
-            console.log('Getting Cosmos DB client...');
+            logger.info('Getting Cosmos DB client');
             const client = await connectionManager.getClient();
             
             if (!this.docDbSetup) {
-                console.log('Setting up Cosmos DB database and collections...');
+                logger.info('Setting up Cosmos DB database and collections');
                 this.docDbSetup = true;
                 await setupDocDb(client, connectionManager.database);
             }
             
             return client;
         } catch (error) {
-            console.error('Failed to get Cosmos DB client:', error.message);
+            logger.error('Failed to get Cosmos DB client', { error: error.message });
             
             // Return a mock client for development/testing when Cosmos is not available
-            console.log('Using mock Cosmos DB client as fallback');
+            logger.warn('Using mock Cosmos DB client as fallback');
             return createMockClient();
         }
     },
@@ -64,20 +65,20 @@ async function setupDocDb(client, databaseId) {
         const { resources: databases } = await client.databases.query(querySpec).fetchAll();
 
         if (databases.length === 0) {
-            console.log('No database found in Cosmos DB');
+            logger.info('No database found in Cosmos DB');
             await createDatabase(client, databaseId);
         } else {
-            console.log('Database already exists');
+            logger.info('Database already exists');
         }
     } catch (error) {
-        console.error('Error during database setup:', error.message);
+        logger.error('Error during database setup', { error: error.message });
         // Don't throw - let the application continue
     }
 }
 
 async function createDatabase(client, databaseId) {
     try {
-        console.log('Creating Cosmos DB database and collections');
+        logger.info('Creating Cosmos DB database and collections');
 
         const { database } = await client.databases.createIfNotExists({ id: databaseId });
 
@@ -91,13 +92,13 @@ async function createDatabase(client, databaseId) {
                 for (const document of parsedDocuments) {
                     await container.items.create(document);
                 }
-                console.log(`Created collection: ${collectionDefinition.body.id}`);
+                logger.info('Created collection', { collection: collectionDefinition.body.id });
             } catch (fileError) {
-                console.warn(`Could not load seed data for ${collectionDefinition.body.id}:`, fileError.message);
+                logger.warn('Could not load seed data', { collection: collectionDefinition.body.id, error: fileError.message });
             }
         }
     } catch (error) {
-        console.error('Error creating database:', error.message);
+        logger.error('Error creating database', { error: error.message });
         throw error;
     }
 }

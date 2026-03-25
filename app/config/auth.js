@@ -2,14 +2,10 @@
 // This replaces the deprecated passport-azure-ad approach
 
 const { APP_SCOPES, SCOPE_SETS } = require('./scopes');
+const { logger } = require('../utility/logger');
 
-// Log environment variables for debugging
-console.log('NODE_ENV:', process.env.NODE_ENV);
-console.log('AAD_CLIENT_ID:', process.env.AAD_CLIENT_ID);
-console.log('AAD_TENANT_ID:', process.env.AAD_TENANT_ID);
-console.log('Authentication Environment Variables:', Object.keys(process.env).filter(key => 
-    key.includes('AAD_') || key.includes('TENANT_') || key.includes('AUTH_')
-));
+// Log auth configuration (no secrets)
+logger.info('Auth configuration loading', { nodeEnv: process.env.NODE_ENV, hasClientId: !!process.env.AAD_CLIENT_ID, hasTenantId: !!process.env.AAD_TENANT_ID });
 
 // Standard environment variable names and their fallbacks
 const ENV = {
@@ -27,11 +23,11 @@ const APP_ROLES = {
 };
 
 module.exports = function (app) {
-    console.log('Setting up modern authentication (MSAL.js + JWT validation)...');
+    logger.info('Setting up modern authentication (MSAL.js + JWT validation)');
     
     // For local development, provide mock authentication middleware
     if (ENV.NODE_ENV === 'development') {
-        console.log('Using mock authentication for local development');
+        logger.info('Using mock authentication for local development');
         
         // Add middleware to simulate authenticated requests
         app.use((req, res, next) => {
@@ -59,12 +55,12 @@ module.exports = function (app) {
                     roles: [APP_ROLES.ADMIN],
                 };
                 req.user = mockUser;
-                console.log("Mock Auth: Set mock user with admin role for development");
+                logger.info('Mock auth: set mock user with admin role');
             }
             next();
         });
     } else {
-        console.log('Production mode: Authentication handled by JWT middleware');
+        logger.info('Production mode: Authentication handled by JWT middleware');
         // In production, authentication is handled by the jwt-auth middleware
         // This is applied in routes that require authentication
     }
@@ -83,11 +79,9 @@ module.exports = function (app) {
         defaultScopeSet: SCOPE_SETS
     };
 
-    console.log('Authentication setup complete:', {
+    logger.info('Authentication setup complete', {
         environment: ENV.NODE_ENV,
-        clientId: !!ENV.AAD_CLIENT_ID,
-        tenantId: !!ENV.AAD_TENANT_ID,
-        authority: app.locals.authConfig.authority,
-        audience: app.locals.authConfig.audience
+        clientIdConfigured: !!ENV.AAD_CLIENT_ID,
+        tenantIdConfigured: !!ENV.AAD_TENANT_ID
     });
 };

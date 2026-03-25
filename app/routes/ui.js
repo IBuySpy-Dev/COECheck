@@ -5,8 +5,9 @@ const fs = require('fs');
 const authenticate = require('../middleware/authenticate');
 const CosmosConnectionManager = require('../config/cosmos-connection-manager');
 const assessmentConfig = require('../config/assessment-config');
+const { logger, withReq } = require('../utility/logger');
 
-const cosmosManager = new CosmosConnectionManager();
+const cosmosManager= new CosmosConnectionManager();
 
 const UI_COLLECTION = 'ui_definitions';
 
@@ -34,7 +35,7 @@ function loadUIWithExtends(filePath) {
           // Merge common UI with current UI (current UI overwrites common)
           mergedUI = { ...commonUI, ...mergedUI };
         } else {
-          console.warn(`Common UI file not found: ${commonPath}`);
+          logger.warn('Common UI file not found', { path: commonPath });
         }
       }
       
@@ -44,7 +45,7 @@ function loadUIWithExtends(filePath) {
     
     return uiData;
   } catch (error) {
-    console.error(`Error loading UI from ${filePath}:`, error);
+    logger.error('Error loading UI file', { filePath, error: error.message, stack: error.stack });
     return null;
   }
 }
@@ -77,14 +78,14 @@ router.get('/:pageKey', async (req, res) => {
 
       for (const filePath of possiblePaths) {
         if (fs.existsSync(filePath)) {
-          console.log(`📄 Loading UI from: ${filePath}`);
+          logger.info('Loading UI from file', withReq(req, { filePath }));
           const uiData = loadUIWithExtends(filePath);
           if (uiData) return res.json(uiData);
         }
       }
 
       // If no local file found, return a comprehensive fallback
-      console.log(`⚠️ No UI file found for ${pageKey}, using fallback`);
+      logger.info('No UI file found, using fallback', withReq(req, { pageKey }));
       return res.json(assessmentConfig.getFallbackUIDefinition(pageKey));
     }
 
@@ -98,18 +99,18 @@ router.get('/:pageKey', async (req, res) => {
     const possiblePaths = getUIPaths(pageKey);
     for (const filePath of possiblePaths) {
       if (fs.existsSync(filePath)) {
-        console.log(`📄 Loading UI from: ${filePath}`);
+        logger.info('Loading UI from file', withReq(req, { filePath }));
         const uiData = loadUIWithExtends(filePath);
         if (uiData) return res.json(uiData);
       }
     }
 
     // Final fallback - return a common "no assessments found" response
-    console.log(`⚠️ No UI file found for ${pageKey}, using fallback`);
+    logger.info('No UI file found, using fallback', withReq(req, { pageKey }));
     return res.json(assessmentConfig.getFallbackUIDefinition(pageKey));
 
   } catch (err) {
-    console.error(`Error loading UI definition for ${req.params.pageKey}:`, err.message);
+    logger.error('Error loading UI definition', withReq(req, { pageKey: req.params.pageKey, error: err.message }));
     
     // In case of any error, try local file fallback using dynamic paths
     const pageKey = req.params.pageKey;
@@ -117,7 +118,7 @@ router.get('/:pageKey', async (req, res) => {
       const possiblePaths = getUIPaths(pageKey);
       for (const filePath of possiblePaths) {
         if (fs.existsSync(filePath)) {
-          console.log(`📄 Error fallback loading UI from: ${filePath}`);
+          logger.info('Error fallback loading UI from file', withReq(req, { filePath }));
           const uiData = loadUIWithExtends(filePath);
           if (uiData) return res.json(uiData);
         }
@@ -126,7 +127,7 @@ router.get('/:pageKey', async (req, res) => {
       // Final error fallback
       return res.json(assessmentConfig.getFallbackUIDefinition(pageKey));
     } catch (fallbackErr) {
-      console.error('Fallback to local files also failed:', fallbackErr.message);
+      logger.error('Fallback to local files also failed', withReq(req, { error: fallbackErr.message }));
       // Return error fallback definition
       return res.status(500).json({
         pageKey: pageKey,

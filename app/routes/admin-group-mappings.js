@@ -8,6 +8,7 @@ const router = express.Router();
 const path = require('path');
 const fs = require('fs');
 const requireFlag = require('../middleware/require-flag');
+const { logger, withReq } = require('../utility/logger');
 
 const MAPPINGS_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'group-role-mappings.json');
 const VALID_ROLES = ['Assessment.Admin', 'Assessment.Contributor', 'Assessment.Reader'];
@@ -57,7 +58,7 @@ router.get('/', async function (req, res) {
         const config = results[0] || { mappings: [] };
         res.json(config.mappings || []);
     } catch (error) {
-        console.error('Error listing group mappings:', error);
+        logger.error('Error listing group mappings', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to list group mappings' });
     }
 });
@@ -121,7 +122,7 @@ router.post('/', async function (req, res) {
 
         res.status(201).json(newMapping);
     } catch (error) {
-        console.error('Error adding group mapping:', error);
+        logger.error('Error adding group mapping', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to add group mapping' });
     }
 });
@@ -180,7 +181,7 @@ router.put('/:groupId', async function (req, res) {
 
         res.json(config.mappings[idx]);
     } catch (error) {
-        console.error('Error updating group mapping:', error);
+        logger.error('Error updating group mapping', withReq(req, { groupId: req.params.groupId, error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to update group mapping' });
     }
 });
@@ -229,7 +230,7 @@ router.delete('/:groupId', async function (req, res) {
 
         res.json({ success: true });
     } catch (error) {
-        console.error('Error deleting group mapping:', error);
+        logger.error('Error deleting group mapping', withReq(req, { groupId: req.params.groupId, error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to delete group mapping' });
     }
 });
@@ -255,7 +256,7 @@ router.get('/settings', async function (req, res) {
         const config = results[0] || {};
         res.json(config.settings || {});
     } catch (error) {
-        console.error('Error getting RBAC settings:', error);
+        logger.error('Error getting RBAC settings', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to get RBAC settings' });
     }
 });
@@ -298,7 +299,7 @@ router.put('/settings', async function (req, res) {
 
         res.json(config.settings);
     } catch (error) {
-        console.error('Error updating RBAC settings:', error);
+        logger.error('Error updating RBAC settings', withReq(req, { error: error.message, stack: error.stack }));
         res.status(500).json({ error: 'Failed to update RBAC settings' });
     }
 });

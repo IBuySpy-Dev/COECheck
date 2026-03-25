@@ -3,6 +3,7 @@ const router = express.Router();
 const path = require('path');
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
+const { logger, withReq } = require('../utility/logger');
 
 // Dev mode file path
 const DEV_DATA_PATH = path.join(__dirname, '../config/dev-fallback/coecheck/data/assessment-types.json');
@@ -28,7 +29,7 @@ function readTypesFromFile() {
       return JSON.parse(fs.readFileSync(DEV_DATA_PATH, 'utf8'));
     }
   } catch (err) {
-    console.error('Error reading assessment types file:', err);
+    logger.error('Error reading assessment types file', { error: err.message, stack: err.stack });
   }
   return [];
 }
@@ -258,7 +259,7 @@ router.post('/', async (req, res) => {
     await mgr.createDocument(COLLECTION, newType);
     return res.status(201).json(newType);
   } catch (err) {
-    console.error('Error creating assessment type:', err);
+    logger.error('Error creating assessment type', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to create assessment type', details: err.message });
   }
 });
@@ -310,7 +311,7 @@ router.put('/:id', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, updated, id);
     return res.json(updated);
   } catch (err) {
-    console.error('Error updating assessment type:', err);
+    logger.error('Error updating assessment type', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to update assessment type', details: err.message });
   }
 });
@@ -344,7 +345,7 @@ router.delete('/:id', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, existing, id);
     return res.json({ message: `Assessment type '${id}' deleted` });
   } catch (err) {
-    console.error('Error deleting assessment type:', err);
+    logger.error('Error deleting assessment type', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to delete assessment type', details: err.message });
   }
 });
@@ -399,7 +400,7 @@ router.post('/:id/publish', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, existing, id);
     return res.json(existing);
   } catch (err) {
-    console.error('Error publishing assessment type:', err);
+    logger.error('Error publishing assessment type', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to publish assessment type', details: err.message });
   }
 });
@@ -450,7 +451,7 @@ router.get('/:id/draft', async (req, res) => {
     if (!type) return res.status(404).json({ error: 'Assessment type not found' });
     return res.json(type);
   } catch (err) {
-    console.error('Error getting draft:', err);
+    logger.error('Error getting draft', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to get draft', details: err.message });
   }
 });
@@ -500,7 +501,7 @@ router.post('/:id/sections', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, type, id);
     return res.status(201).json(newSection);
   } catch (err) {
-    console.error('Error adding section:', err);
+    logger.error('Error adding section', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to add section', details: err.message });
   }
 });
@@ -543,7 +544,7 @@ router.put('/:id/sections/:sectionId', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, type, id);
     return res.json(type.sections[secIdx]);
   } catch (err) {
-    console.error('Error updating section:', err);
+    logger.error('Error updating section', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to update section', details: err.message });
   }
 });
@@ -596,7 +597,7 @@ router.delete('/:id/sections/:sectionId', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, type, id);
     return res.json({ message: `Section '${sectionId}' removed` });
   } catch (err) {
-    console.error('Error removing section:', err);
+    logger.error('Error removing section', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to remove section', details: err.message });
   }
 });
@@ -667,7 +668,7 @@ router.post('/:id/sections/:sectionId/questions', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, type, id);
     return res.status(201).json({ key: questionKey, ...question });
   } catch (err) {
-    console.error('Error adding question:', err);
+    logger.error('Error adding question', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to add question', details: err.message });
   }
 });
@@ -717,7 +718,7 @@ router.put('/:id/sections/:sectionId/questions/:qId', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, type, id);
     return res.json({ key: qId, ...type.schema.values[qId] });
   } catch (err) {
-    console.error('Error updating question:', err);
+    logger.error('Error updating question', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to update question', details: err.message });
   }
 });
@@ -768,7 +769,7 @@ router.delete('/:id/sections/:sectionId/questions/:qId', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, type, id);
     return res.json({ message: `Question '${qId}' removed` });
   } catch (err) {
-    console.error('Error removing question:', err);
+    logger.error('Error removing question', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to remove question', details: err.message });
   }
 });
@@ -808,7 +809,7 @@ router.get('/:id/versions', async (req, res) => {
       versions: history,
     });
   } catch (err) {
-    console.error('Error getting version history:', err);
+    logger.error('Error getting version history', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to get version history', details: err.message });
   }
 });
@@ -840,7 +841,7 @@ router.get('/:id/versions/:version', async (req, res) => {
     if (!entry) return res.status(404).json({ error: `Version ${versionNum} not found` });
     return res.json(entry);
   } catch (err) {
-    console.error('Error getting version:', err);
+    logger.error('Error getting version', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to get version', details: err.message });
   }
 });
@@ -904,7 +905,7 @@ router.post('/:id/rollback/:version', async (req, res) => {
     await mgr.replaceDocument(COLLECTION, id, updated, id);
     return res.json(updated);
   } catch (err) {
-    console.error('Error rolling back version:', err);
+    logger.error('Error rolling back version', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to rollback version', details: err.message });
   }
 });

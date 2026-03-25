@@ -1,3 +1,5 @@
+const { logger } = require('../utility/logger');
+
 module.exports = function (app) {
   var apiVersion = require("../middleware/api-version");
 
@@ -7,7 +9,7 @@ module.exports = function (app) {
   // In development mode, use the simplified routes without authentication
   // Use production_local to test MSAL authentication locally
   if (process.env.NODE_ENV === "development") {
-    console.log("Using development routes");
+    logger.info('Using development routes');
     // Use dev-routes.js which has simplified routes without authentication
     const devRoutes = require("../routes/dev-routes");
 
@@ -92,7 +94,7 @@ module.exports = function (app) {
     app.use(require("../middleware/user-registration"));
   } else {
     // In production, use the regular routes with authentication
-    console.log("Using production routes with authentication");
+    logger.info('Using production routes with authentication');
     const authenticate = require("../middleware/authenticate");
 
     // Group-based role enrichment middleware (maps Entra group IDs → app roles)

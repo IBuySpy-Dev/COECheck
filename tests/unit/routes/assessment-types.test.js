@@ -67,6 +67,11 @@ describe('assessment-types routes', () => {
             v4: jest.fn(() => 'mock-uuid-123')
         }), { virtual: true });
 
+        jest.mock('../../../app/utility/logger', () => ({
+            logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() },
+            withReq: jest.fn((req, meta) => meta)
+        }));
+
         router = require('../../../app/routes/assessment-types');
 
         res = {
