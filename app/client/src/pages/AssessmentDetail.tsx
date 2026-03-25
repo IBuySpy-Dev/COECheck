@@ -7,6 +7,7 @@ import {
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
+import LockOpenIcon from '@mui/icons-material/LockOpen';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import PrintIcon from '@mui/icons-material/Print';
 import LightbulbIcon from '@mui/icons-material/Lightbulb';
@@ -148,13 +149,14 @@ export default function AssessmentDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { calculateSectionAverage } = useScoring();
-  const { canEditAssessment } = useRbac();
+  const { canEditAssessment, privilegeLevel } = useRbac();
 
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [schema, setSchema] = useState<AssessmentSchema | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [duplicating, setDuplicating] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
   const [levelDisplay, setLevelDisplay] = useState<'descriptive' | 'numeric' | 'both'>('both');
   const [allowEditCompleted, setAllowEditCompleted] = useState(false);
 
@@ -202,6 +204,21 @@ export default function AssessmentDetail() {
     }
   };
 
+  const handleUnlock = async () => {
+    if (!id) return;
+    setUnlocking(true);
+    try {
+      const updated = await assessmentApi.unlockForEdit(id);
+      setAssessment(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to unlock assessment');
+    } finally {
+      setUnlocking(false);
+    }
+  };
+
+  const isAdmin = privilegeLevel === 'admin' || privilegeLevel === 'platform-admin';
+
   if (loading) return <LoadingSpinner message="Loading assessment..." />;
   if (error) return <Typography color="error">{error}</Typography>;
   if (!assessment) return <Typography>Assessment not found.</Typography>;
@@ -220,7 +237,10 @@ export default function AssessmentDetail() {
 
   const isEditable = canEditAssessment
     && assessment.status !== 'submitted'
-    && (assessment.status !== 'completed' || allowEditCompleted);
+    && (assessment.status !== 'completed' || allowEditCompleted || assessment.unlockedForEdit);
+  const isLocked = (assessment.status === 'completed' || assessment.status === 'submitted')
+    && !allowEditCompleted && !assessment.unlockedForEdit;
+  const canUnlock = isAdmin && isLocked;
   const statusColor = assessment.status === 'completed' ? 'success'
     : assessment.status === 'submitted' ? 'info'
     : assessment.status === 'in-progress' ? 'warning' : 'default';
@@ -257,6 +277,19 @@ export default function AssessmentDetail() {
             >
               Edit
             </Button>
+          )}
+          {canUnlock && (
+            <Tooltip title="Unlock this completed assessment for editing (admin action)">
+              <Button
+                variant="outlined"
+                color="warning"
+                startIcon={<LockOpenIcon />}
+                onClick={handleUnlock}
+                disabled={unlocking}
+              >
+                {unlocking ? 'Unlocking...' : 'Unlock for Edit'}
+              </Button>
+            </Tooltip>
           )}
           <Tooltip title="Create a copy of this assessment">
             <Button

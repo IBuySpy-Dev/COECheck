@@ -12,6 +12,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import { assessmentApi } from '@/api/assessments';
+import { adminConfigApi } from '@/api/admin-config';
 import { schemaApi } from '@/api/schema';
 import { useScoring } from '@/hooks/useScoring';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -33,6 +34,7 @@ export default function AssessmentEditor() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [snackbar, setSnackbar] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
 
   // Local responses mirror: { sectionKey: { itemKey: numericValue } }
   const [responses, setResponses] = useState<Record<string, Record<string, number>>>({});
@@ -47,6 +49,18 @@ export default function AssessmentEditor() {
     assessmentApi.getById(id)
       .then(async (data) => {
         setAssessment(data);
+
+        // Check if this assessment is locked
+        if ((data.status === 'completed' || data.status === 'submitted') && !data.unlockedForEdit) {
+          try {
+            const config = await adminConfigApi.getConfig();
+            if (!config?.assessment?.allowEditCompleted) {
+              setLocked(true);
+            }
+          } catch {
+            setLocked(true);
+          }
+        }
         // Populate local responses from existing sections
         const existing: Record<string, Record<string, number>> = {};
         if (data.sections) {
@@ -177,6 +191,18 @@ export default function AssessmentEditor() {
   if (loading) return <LoadingSpinner message="Loading assessment editor..." />;
   if (error && !assessment) return <Typography color="error">{error}</Typography>;
   if (!assessment) return <Typography>Assessment not found.</Typography>;
+  if (locked) {
+    return (
+      <Box>
+        <Button startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)} sx={{ mb: 2 }}>
+          Go Back
+        </Button>
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          This assessment is locked because it has been completed. An administrator must unlock it before it can be edited.
+        </Alert>
+      </Box>
+    );
+  }
 
   const currentSection = sections[activeSectionIndex];
 

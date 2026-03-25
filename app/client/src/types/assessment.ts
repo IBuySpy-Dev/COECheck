@@ -14,6 +14,9 @@ export interface Assessment {
   created: string;
   lastUpdated: string;
   deleted?: boolean;
+  unlockedForEdit?: boolean;
+  unlockedBy?: string;
+  unlockedAt?: string;
   sections: Record<string, AssessmentSection>;
   schema?: string;
   assessmentType?: string;

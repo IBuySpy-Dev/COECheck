@@ -2,12 +2,20 @@ var express = require('express');
 var router = express.Router();
 var authenticate = require('../middleware/authenticate');
 const { logger, withReq } = require('../utility/logger');
+const { checkEditLock } = require('../utility/system-config');
 
 // setup DocDB
 var client = require('../config/data').docDbClient();
 var config = {
     database: require('../config/data').db
 };
+
+// Convert Q-style promises (.then/.fail) to standard Promises for async/await
+function toPromise(qPromise) {
+    return new Promise(function (resolve, reject) {
+        qPromise.then(resolve).fail(reject);
+    });
+}
 
 /* GET assessments */
 router.get('/', authenticate, function (req, res) {
@@ -169,35 +177,39 @@ router.post('/', authenticate, function (req, res) {
 });
 
 /* PUT assessment */
-router.put('/:id', authenticate, function (req, res) {
+router.put('/:id', authenticate, async function (req, res) {
     var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
     var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
 
-    client
-        .readDocumentAsync(docLink)
-        .then(function (doc) {
-            var updatedDoc = Object.assign({}, doc.resource, req.body);
-            updatedDoc.lastUpdated = new Date().toISOString();
-            updatedDoc.id = req.params.id;
+    var doc;
+    try {
+        doc = await toPromise(client.readDocumentAsync(docLink));
+    } catch (error) {
+        logger.error('Error reading assessment for update', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
+        return res.status(404).json({ error: 'Assessment not found' });
+    }
 
-            client
-                .upsertDocumentAsync(colLink, updatedDoc)
-                .then(function (result) {
-                    res.json(result.resource);
-                })
-                .fail(function (error) {
-                    logger.error('Error updating assessment', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
-                    res.status(500).json({ error: 'Failed to update assessment' });
-                });
-        })
-        .fail(function (error) {
-            logger.error('Error reading assessment for update', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
-            res.status(404).json({ error: 'Assessment not found' });
-        });
+    var lockReason = await checkEditLock(doc.resource);
+    if (lockReason) {
+        logger.warn('Edit blocked on locked assessment', withReq(req, { assessmentId: req.params.id, status: doc.resource.status }));
+        return res.status(403).json({ error: lockReason, locked: true });
+    }
+
+    try {
+        var updatedDoc = Object.assign({}, doc.resource, req.body);
+        updatedDoc.lastUpdated = new Date().toISOString();
+        updatedDoc.id = req.params.id;
+
+        var result = await toPromise(client.upsertDocumentAsync(colLink, updatedDoc));
+        res.json(result.resource);
+    } catch (error) {
+        logger.error('Error updating assessment', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
+        res.status(500).json({ error: 'Failed to update assessment' });
+    }
 });
 
 /* PUT assessment status */
-router.put('/:id/status', authenticate, function (req, res) {
+router.put('/:id/status', authenticate, async function (req, res) {
     var validStatuses = ['draft', 'in-progress', 'completed', 'submitted', 'archived'];
     var newStatus = req.body.status;
     if (!newStatus || !validStatuses.includes(newStatus)) {
@@ -207,74 +219,80 @@ router.put('/:id/status', authenticate, function (req, res) {
     var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
     var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
 
-    client
-        .readDocumentAsync(docLink)
-        .then(function (doc) {
-            var updatedDoc = doc.resource;
-            updatedDoc.status = newStatus;
-            updatedDoc.lastUpdated = new Date().toISOString();
+    var doc;
+    try {
+        doc = await toPromise(client.readDocumentAsync(docLink));
+    } catch (error) {
+        logger.error('Error reading assessment for status update', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
+        return res.status(404).json({ error: 'Assessment not found' });
+    }
 
-            client
-                .upsertDocumentAsync(colLink, updatedDoc)
-                .then(function (result) {
-                    res.json(result.resource);
-                })
-                .fail(function (error) {
-                    logger.error('Error updating assessment status', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
-                    res.status(500).json({ error: 'Failed to update status' });
-                });
-        })
-        .fail(function (error) {
-            logger.error('Error reading assessment for status update', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
-            res.status(404).json({ error: 'Assessment not found' });
-        });
+    var lockReason = await checkEditLock(doc.resource);
+    if (lockReason) {
+        logger.warn('Status change blocked on locked assessment', withReq(req, { assessmentId: req.params.id, status: doc.resource.status, newStatus }));
+        return res.status(403).json({ error: lockReason, locked: true });
+    }
+
+    try {
+        var updatedDoc = doc.resource;
+        updatedDoc.status = newStatus;
+        updatedDoc.lastUpdated = new Date().toISOString();
+
+        var result = await toPromise(client.upsertDocumentAsync(colLink, updatedDoc));
+        res.json(result.resource);
+    } catch (error) {
+        logger.error('Error updating assessment status', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
+        res.status(500).json({ error: 'Failed to update status' });
+    }
 });
 
 /* PUT assessment responses */
-router.put('/:id/responses', authenticate, function (req, res) {
+router.put('/:id/responses', authenticate, async function (req, res) {
     var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
     var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
 
-    client
-        .readDocumentAsync(docLink)
-        .then(function (doc) {
-            var updatedDoc = doc.resource;
-            // Merge incoming section responses
-            var incoming = req.body.sections || req.body.responses || {};
-            if (!updatedDoc.sections) {
-                updatedDoc.sections = {};
-            }
-            Object.keys(incoming).forEach(function (sectionKey) {
-                if (!updatedDoc.sections[sectionKey]) {
-                    updatedDoc.sections[sectionKey] = { title: sectionKey, scores: {} };
-                }
-                if (incoming[sectionKey].scores) {
-                    Object.assign(updatedDoc.sections[sectionKey].scores, incoming[sectionKey].scores);
-                } else {
-                    Object.assign(updatedDoc.sections[sectionKey].scores, incoming[sectionKey]);
-                }
-            });
-            updatedDoc.lastUpdated = new Date().toISOString();
+    var doc;
+    try {
+        doc = await toPromise(client.readDocumentAsync(docLink));
+    } catch (error) {
+        logger.error('Error reading assessment for responses', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
+        return res.status(404).json({ error: 'Assessment not found' });
+    }
 
-            // Auto-set status to in-progress if still draft
-            if (updatedDoc.status === 'draft') {
-                updatedDoc.status = 'in-progress';
-            }
+    var lockReason = await checkEditLock(doc.resource);
+    if (lockReason) {
+        logger.warn('Response save blocked on locked assessment', withReq(req, { assessmentId: req.params.id, status: doc.resource.status }));
+        return res.status(403).json({ error: lockReason, locked: true });
+    }
 
-            client
-                .upsertDocumentAsync(colLink, updatedDoc)
-                .then(function (result) {
-                    res.json(result.resource);
-                })
-                .fail(function (error) {
-                    logger.error('Error saving responses', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
-                    res.status(500).json({ error: 'Failed to save responses' });
-                });
-        })
-        .fail(function (error) {
-            logger.error('Error reading assessment for responses', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
-            res.status(404).json({ error: 'Assessment not found' });
+    try {
+        var updatedDoc = doc.resource;
+        var incoming = req.body.sections || req.body.responses || {};
+        if (!updatedDoc.sections) {
+            updatedDoc.sections = {};
+        }
+        Object.keys(incoming).forEach(function (sectionKey) {
+            if (!updatedDoc.sections[sectionKey]) {
+                updatedDoc.sections[sectionKey] = { title: sectionKey, scores: {} };
+            }
+            if (incoming[sectionKey].scores) {
+                Object.assign(updatedDoc.sections[sectionKey].scores, incoming[sectionKey].scores);
+            } else {
+                Object.assign(updatedDoc.sections[sectionKey].scores, incoming[sectionKey]);
+            }
         });
+        updatedDoc.lastUpdated = new Date().toISOString();
+
+        if (updatedDoc.status === 'draft') {
+            updatedDoc.status = 'in-progress';
+        }
+
+        var result = await toPromise(client.upsertDocumentAsync(colLink, updatedDoc));
+        res.json(result.resource);
+    } catch (error) {
+        logger.error('Error saving responses', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
+        res.status(500).json({ error: 'Failed to save responses' });
+    }
 });
 
 /* GET assessment summary */
@@ -370,6 +388,50 @@ router.post('/:id/duplicate', authenticate, function (req, res) {
             logger.error('Error reading assessment for duplication', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
             res.status(404).json({ error: 'Assessment not found' });
         });
+});
+
+/* PUT unlock assessment for editing (admin only) */
+router.put('/:id/unlock', authenticate, async function (req, res) {
+    var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
+    var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
+
+    // Require admin role
+    var roles = req.user?.roles || [];
+    if (process.env.NODE_ENV !== 'development' && !roles.includes('Assessment.Admin') && !roles.includes('Platform.Admin')) {
+        return res.status(403).json({ error: 'Admin role required to unlock assessments' });
+    }
+
+    var doc;
+    try {
+        doc = await toPromise(client.readDocumentAsync(docLink));
+    } catch (error) {
+        logger.error('Error reading assessment for unlock', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
+        return res.status(404).json({ error: 'Assessment not found' });
+    }
+
+    var updatedDoc = doc.resource;
+    if (updatedDoc.status !== 'completed' && updatedDoc.status !== 'submitted') {
+        return res.status(400).json({ error: 'Only completed or submitted assessments can be unlocked' });
+    }
+
+    try {
+        var adminUpn = req.user?._json?.upn || req.user?.emails?.[0]?.value || 'unknown';
+        updatedDoc.unlockedForEdit = true;
+        updatedDoc.unlockedBy = adminUpn;
+        updatedDoc.unlockedAt = new Date().toISOString();
+        updatedDoc.lastUpdated = new Date().toISOString();
+
+        var result = await toPromise(client.upsertDocumentAsync(colLink, updatedDoc));
+        logger.info('Assessment unlocked for editing', withReq(req, {
+            assessmentId: req.params.id,
+            unlockedBy: adminUpn,
+            previousStatus: updatedDoc.status,
+        }));
+        res.json(result.resource);
+    } catch (error) {
+        logger.error('Error unlocking assessment', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
+        res.status(500).json({ error: 'Failed to unlock assessment' });
+    }
 });
 
 /* DELETE assessment */

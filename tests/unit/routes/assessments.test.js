@@ -80,6 +80,18 @@ describe('assessments routes', () => {
             jest.fn((req, res, next) => next())
         );
 
+        // Mock system-config to return allowEditCompleted: false (default locked behavior)
+        jest.mock('../../../app/utility/system-config', () => ({
+            checkEditLock: jest.fn(async (doc) => {
+                if (doc.status !== 'completed' && doc.status !== 'submitted') return null;
+                if (doc.unlockedForEdit === true) return null;
+                return 'Completed assessments cannot be edited. An admin must unlock this assessment first.';
+            }),
+            getSystemConfig: jest.fn(async () => ({
+                assessment: { allowEditCompleted: false }
+            })),
+        }));
+
         router = require('../../../app/routes/assessments');
 
         res = {
@@ -392,6 +404,7 @@ describe('assessments routes', () => {
                     resource: {
                         ...SAMPLE_ASSESSMENT,
                         status: 'completed',
+                        unlockedForEdit: true,
                         sections: { readiness: { title: 'Readiness', scores: {} } }
                     }
                 })
@@ -401,6 +414,24 @@ describe('assessments routes', () => {
                 body: { sections: { readiness: { scores: { q1: 3 } } } }
             });
             expect(result.body.status).toBe('completed');
+        });
+
+        it('should block edits on locked completed assessment', async () => {
+            mockClient.readDocumentAsync.mockReturnValue(
+                qResolve({
+                    resource: {
+                        ...SAMPLE_ASSESSMENT,
+                        status: 'completed',
+                        sections: { readiness: { title: 'Readiness', scores: {} } }
+                    }
+                })
+            );
+            const result = await callRoute('put', '/:id/responses', {
+                params: { id: 'assess-1' },
+                body: { sections: { readiness: { scores: { q1: 3 } } } }
+            });
+            expect(res.statusCode).toBe(403);
+            expect(result.body.locked).toBe(true);
         });
 
         it('should accept responses via body.responses key', async () => {

@@ -7,6 +7,7 @@ const { DEFAULT_LIST_LIMIT } = require('../config/constants');
 const { v4: uuidv4 } = require('uuid');
 const { AssessmentInstanceQueries, AssessmentTypeQueries } = require('../utility/assessment-queries');
 const { logger, withReq } = require('../utility/logger');
+const { checkEditLock } = require('../utility/system-config');
 
 const cosmosManager= new CosmosConnectionManager();
 
@@ -247,25 +248,10 @@ router.put('/:id', authenticate, async (req, res) => {
             return res.status(403).json({ error: 'Access denied' });
         }
         
-        // Block edits to completed assessments unless config allows it
-        if (current.status === 'completed') {
-            const configPath = require('path').join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'system-config.json');
-            let allowEditCompleted = false;
-            try {
-                if (process.env.NODE_ENV === 'development' || !process.env.NODE_ENV) {
-                    const sysConfig = JSON.parse(require('fs').readFileSync(configPath, 'utf8'));
-                    allowEditCompleted = sysConfig?.assessment?.allowEditCompleted === true;
-                } else {
-                    const results = await cosmosManager.queryDocuments('SystemConfig', {
-                        query: 'SELECT * FROM c WHERE c.id = @id',
-                        parameters: [{ name: '@id', value: 'system-config' }],
-                    });
-                    allowEditCompleted = results[0]?.config?.assessment?.allowEditCompleted === true;
-                }
-            } catch { /* default: disallow */ }
-            if (!allowEditCompleted) {
-                return res.status(403).json({ error: 'Completed assessments cannot be edited' });
-            }
+        // Block edits to completed assessments unless config allows it or admin-unlocked
+        const lockReason = await checkEditLock(current);
+        if (lockReason) {
+            return res.status(403).json({ error: lockReason, locked: true });
         }
         
         // Get assessment type for schema definition

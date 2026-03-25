@@ -25,6 +25,9 @@ export const assessmentApi = {
   duplicate: (id: string) =>
     apiClient.post<Assessment>(`assessments/${id}/duplicate`).then(r => r.data),
 
+  unlockForEdit: (id: string) =>
+    apiClient.put<Assessment>(`assessments/${id}/unlock`).then(r => r.data),
+
   delete: (id: string) => apiClient.delete(`assessments/${id}`).then(r => r.data),
 };
 
