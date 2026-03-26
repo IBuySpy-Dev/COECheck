@@ -57,9 +57,17 @@ describe('assessments routes', () => {
         jest.resetModules();
 
         mockClient = {
-            queryDocuments: jest.fn(() => ({
-                toArrayAsync: jest.fn(() => qResolve({ feed: JSON.parse(JSON.stringify(SAMPLE_ASSESSMENTS)) }))
-            })),
+            queryDocuments: jest.fn((collLink) => {
+                // Return empty for assessment type lookups, sample data for assessments
+                if (collLink && collLink.includes('AssessmentTypes')) {
+                    return {
+                        toArrayAsync: jest.fn(() => qResolve({ feed: [] }))
+                    };
+                }
+                return {
+                    toArrayAsync: jest.fn(() => qResolve({ feed: JSON.parse(JSON.stringify(SAMPLE_ASSESSMENTS)) }))
+                };
+            }),
             readDocumentAsync: jest.fn(() =>
                 qResolve({ resource: JSON.parse(JSON.stringify(SAMPLE_ASSESSMENT)) })
             ),
@@ -82,9 +90,13 @@ describe('assessments routes', () => {
 
         // Mock system-config to return allowEditCompleted: false (default locked behavior)
         jest.mock('../../../app/utility/system-config', () => ({
-            checkEditLock: jest.fn(async (doc) => {
+            checkEditLock: jest.fn(async (doc, assessmentTypeConfig) => {
                 if (doc.status !== 'completed' && doc.status !== 'submitted') return null;
                 if (doc.unlockedForEdit === true) return null;
+                // Per-type override
+                const typeOverride = assessmentTypeConfig?.allowEditAfterCompletion;
+                if (typeOverride === true) return null;
+                if (typeOverride === false) return 'Completed assessments cannot be edited. An admin must unlock this assessment first.';
                 return 'Completed assessments cannot be edited. An admin must unlock this assessment first.';
             }),
             getSystemConfig: jest.fn(async () => ({
@@ -466,6 +478,131 @@ describe('assessments routes', () => {
                 body: { sections: {} }
             });
             expect(res.statusCode).toBe(500);
+        });
+    });
+
+    // ─── Per-type edit lock override ─────────────────────────────────
+    describe('Per-type allowEditAfterCompletion override', () => {
+        it('should allow edit when per-type override is true and system config says no', async () => {
+            mockClient.readDocumentAsync.mockReturnValue(
+                qResolve({
+                    resource: {
+                        ...SAMPLE_ASSESSMENT,
+                        status: 'completed',
+                        category: 'test-type',
+                        sections: { readiness: { title: 'Readiness', scores: {} } }
+                    }
+                })
+            );
+            // Return assessment type with allowEditAfterCompletion: true
+            mockClient.queryDocuments.mockImplementation((collLink) => {
+                if (collLink && collLink.includes('AssessmentTypes')) {
+                    return {
+                        toArrayAsync: jest.fn(() => qResolve({ feed: [{ id: 'test-type', allowEditAfterCompletion: true }] }))
+                    };
+                }
+                return {
+                    toArrayAsync: jest.fn(() => qResolve({ feed: JSON.parse(JSON.stringify(SAMPLE_ASSESSMENTS)) }))
+                };
+            });
+            const result = await callRoute('put', '/:id/responses', {
+                params: { id: 'assess-1' },
+                body: { sections: { readiness: { scores: { q1: 3 } } } }
+            });
+            // Should be allowed (not 403) because per-type override says true
+            expect(res.statusCode).not.toBe(403);
+        });
+
+        it('should block edit when per-type override is false and system config says yes', async () => {
+            mockClient.readDocumentAsync.mockReturnValue(
+                qResolve({
+                    resource: {
+                        ...SAMPLE_ASSESSMENT,
+                        status: 'completed',
+                        category: 'strict-type',
+                        sections: { readiness: { title: 'Readiness', scores: {} } }
+                    }
+                })
+            );
+            // Return assessment type with allowEditAfterCompletion: false
+            mockClient.queryDocuments.mockImplementation((collLink) => {
+                if (collLink && collLink.includes('AssessmentTypes')) {
+                    return {
+                        toArrayAsync: jest.fn(() => qResolve({ feed: [{ id: 'strict-type', allowEditAfterCompletion: false }] }))
+                    };
+                }
+                return {
+                    toArrayAsync: jest.fn(() => qResolve({ feed: JSON.parse(JSON.stringify(SAMPLE_ASSESSMENTS)) }))
+                };
+            });
+            const result = await callRoute('put', '/:id/responses', {
+                params: { id: 'assess-1' },
+                body: { sections: { readiness: { scores: { q1: 3 } } } }
+            });
+            expect(res.statusCode).toBe(403);
+            expect(result.body.locked).toBe(true);
+        });
+
+        it('should inherit from system config when per-type override is null', async () => {
+            mockClient.readDocumentAsync.mockReturnValue(
+                qResolve({
+                    resource: {
+                        ...SAMPLE_ASSESSMENT,
+                        status: 'completed',
+                        category: 'default-type',
+                        sections: { readiness: { title: 'Readiness', scores: {} } }
+                    }
+                })
+            );
+            // Return assessment type with allowEditAfterCompletion: null (inherit)
+            mockClient.queryDocuments.mockImplementation((collLink) => {
+                if (collLink && collLink.includes('AssessmentTypes')) {
+                    return {
+                        toArrayAsync: jest.fn(() => qResolve({ feed: [{ id: 'default-type', allowEditAfterCompletion: null }] }))
+                    };
+                }
+                return {
+                    toArrayAsync: jest.fn(() => qResolve({ feed: JSON.parse(JSON.stringify(SAMPLE_ASSESSMENTS)) }))
+                };
+            });
+            const result = await callRoute('put', '/:id/responses', {
+                params: { id: 'assess-1' },
+                body: { sections: { readiness: { scores: { q1: 3 } } } }
+            });
+            // System config has allowEditCompleted: false, so should be blocked
+            expect(res.statusCode).toBe(403);
+            expect(result.body.locked).toBe(true);
+        });
+
+        it('should inherit from system config when assessment type not found', async () => {
+            mockClient.readDocumentAsync.mockReturnValue(
+                qResolve({
+                    resource: {
+                        ...SAMPLE_ASSESSMENT,
+                        status: 'completed',
+                        category: 'nonexistent-type',
+                        sections: { readiness: { title: 'Readiness', scores: {} } }
+                    }
+                })
+            );
+            // Return empty for type lookup
+            mockClient.queryDocuments.mockImplementation((collLink) => {
+                if (collLink && collLink.includes('AssessmentTypes')) {
+                    return {
+                        toArrayAsync: jest.fn(() => qResolve({ feed: [] }))
+                    };
+                }
+                return {
+                    toArrayAsync: jest.fn(() => qResolve({ feed: JSON.parse(JSON.stringify(SAMPLE_ASSESSMENTS)) }))
+                };
+            });
+            const result = await callRoute('put', '/:id/responses', {
+                params: { id: 'assess-1' },
+                body: { sections: { readiness: { scores: { q1: 3 } } } }
+            });
+            // Falls through to system config (allowEditCompleted: false) → locked
+            expect(res.statusCode).toBe(403);
+            expect(result.body.locked).toBe(true);
         });
     });
 });

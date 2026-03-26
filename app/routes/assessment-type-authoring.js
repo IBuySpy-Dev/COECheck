@@ -219,8 +219,13 @@ async function getCosmosManager() {
 
 router.post('/', async (req, res) => {
   try {
-    const { title, description, icon, sections, schema } = req.body;
+    const { title, description, icon, sections, schema, allowEditAfterCompletion } = req.body;
     if (!title || !String(title).trim()) return res.status(400).json({ error: 'Title is required' });
+
+    // Validate allowEditAfterCompletion if provided
+    if (allowEditAfterCompletion !== undefined && allowEditAfterCompletion !== null && typeof allowEditAfterCompletion !== 'boolean') {
+      return res.status(400).json({ error: 'allowEditAfterCompletion must be true, false, or null' });
+    }
 
     const id = req.body.id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (!id || !/^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/.test(id)) {
@@ -244,6 +249,7 @@ router.post('/', async (req, res) => {
       creator: req.user?.displayName || 'dev-user',
       sections: sections || [],
       schema: schema || makeDefaultSchema(),
+      allowEditAfterCompletion: allowEditAfterCompletion ?? null,
     };
 
     if (process.env.NODE_ENV === 'development') {
@@ -278,6 +284,11 @@ router.put('/:id', async (req, res) => {
 
     if (updates.title !== undefined && !String(updates.title).trim()) {
       return res.status(400).json({ error: 'Title cannot be empty' });
+    }
+
+    // Validate allowEditAfterCompletion if provided
+    if (updates.allowEditAfterCompletion !== undefined && updates.allowEditAfterCompletion !== null && typeof updates.allowEditAfterCompletion !== 'boolean') {
+      return res.status(400).json({ error: 'allowEditAfterCompletion must be true, false, or null' });
     }
 
     if (process.env.NODE_ENV === 'development') {

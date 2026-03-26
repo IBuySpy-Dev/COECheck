@@ -17,6 +17,23 @@ function toPromise(qPromise) {
     });
 }
 
+// Look up the assessment type config for edit-lock override
+async function lookupAssessmentType(typeKey) {
+    if (!typeKey) return null;
+    try {
+        var typeCollLink = 'dbs/' + config.database + '/colls/AssessmentTypes';
+        var typeQuery = {
+            query: 'SELECT * FROM c WHERE c.id = @id',
+            parameters: [{ name: '@id', value: typeKey }]
+        };
+        var result = await toPromise(client.queryDocuments(typeCollLink, typeQuery).toArrayAsync());
+        return (result.feed && result.feed.length > 0) ? result.feed[0] : null;
+    } catch (_err) {
+        // Type lookup failure should not block the edit lock check
+        return null;
+    }
+}
+
 /* GET assessments */
 router.get('/', authenticate, function (req, res) {
 
@@ -189,7 +206,8 @@ router.put('/:id', authenticate, async function (req, res) {
         return res.status(404).json({ error: 'Assessment not found' });
     }
 
-    var lockReason = await checkEditLock(doc.resource);
+    var assessmentType = await lookupAssessmentType(doc.resource.category || doc.resource.assessmentTypeKey);
+    var lockReason = await checkEditLock(doc.resource, assessmentType);
     if (lockReason) {
         logger.warn('Edit blocked on locked assessment', withReq(req, { assessmentId: req.params.id, status: doc.resource.status }));
         return res.status(403).json({ error: lockReason, locked: true });
@@ -227,7 +245,8 @@ router.put('/:id/status', authenticate, async function (req, res) {
         return res.status(404).json({ error: 'Assessment not found' });
     }
 
-    var lockReason = await checkEditLock(doc.resource);
+    var assessmentType = await lookupAssessmentType(doc.resource.category || doc.resource.assessmentTypeKey);
+    var lockReason = await checkEditLock(doc.resource, assessmentType);
     if (lockReason) {
         logger.warn('Status change blocked on locked assessment', withReq(req, { assessmentId: req.params.id, status: doc.resource.status, newStatus }));
         return res.status(403).json({ error: lockReason, locked: true });
@@ -259,7 +278,8 @@ router.put('/:id/responses', authenticate, async function (req, res) {
         return res.status(404).json({ error: 'Assessment not found' });
     }
 
-    var lockReason = await checkEditLock(doc.resource);
+    var assessmentType = await lookupAssessmentType(doc.resource.category || doc.resource.assessmentTypeKey);
+    var lockReason = await checkEditLock(doc.resource, assessmentType);
     if (lockReason) {
         logger.warn('Response save blocked on locked assessment', withReq(req, { assessmentId: req.params.id, status: doc.resource.status }));
         return res.status(403).json({ error: lockReason, locked: true });

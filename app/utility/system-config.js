@@ -34,13 +34,17 @@ async function getSystemConfig() {
  * Check if a completed/submitted assessment is locked for editing.
  * Returns null if editable, or an error message string if locked.
  *
+ * @param {object} doc - The assessment document
+ * @param {object} [assessmentTypeConfig] - The assessment type config (with optional allowEditAfterCompletion)
+ *
  * Priority:
  *   1. Not completed/submitted → editable
  *   2. Per-assessment admin unlock (`unlockedForEdit`) → editable
- *   3. System config `allowEditCompleted` = true → editable
- *   4. Otherwise → locked
+ *   3. Per-type `allowEditAfterCompletion` if set (true/false) → use that
+ *   4. System config `allowEditCompleted` = true → editable
+ *   5. Otherwise → locked
  */
-async function checkEditLock(doc) {
+async function checkEditLock(doc, assessmentTypeConfig) {
   if (doc.status !== 'completed' && doc.status !== 'submitted') {
     return null;
   }
@@ -50,6 +54,17 @@ async function checkEditLock(doc) {
     return null;
   }
 
+  // Per-type override takes precedence over system config when explicitly set
+  const typeOverride = assessmentTypeConfig?.allowEditAfterCompletion;
+  if (typeOverride === true) {
+    logger.debug('Edit allowed by per-type allowEditAfterCompletion override');
+    return null;
+  }
+  if (typeOverride === false) {
+    return 'Completed assessments cannot be edited. An admin must unlock this assessment first.';
+  }
+
+  // Fall back to system config
   const config = await getSystemConfig();
   if (config?.assessment?.allowEditCompleted === true) {
     return null;

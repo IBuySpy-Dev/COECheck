@@ -248,18 +248,18 @@ router.put('/:id', authenticate, async (req, res) => {
             return res.status(403).json({ error: 'Access denied' });
         }
         
-        // Block edits to completed assessments unless config allows it or admin-unlocked
-        const lockReason = await checkEditLock(current);
-        if (lockReason) {
-            return res.status(403).json({ error: lockReason, locked: true });
-        }
-        
-        // Get assessment type for schema definition
+        // Get assessment type for schema definition and edit lock override
         // Using centralized query library
         const typeQuery = AssessmentTypeQueries.getByKeyAndVersion(current.assessmentTypeKey, current.assessmentVersion);
         
         const assessmentTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, typeQuery);
         const assessmentType = assessmentTypes[0];
+
+        // Block edits to completed assessments unless config allows it or admin-unlocked
+        const lockReason = await checkEditLock(current, assessmentType);
+        if (lockReason) {
+            return res.status(403).json({ error: lockReason, locked: true });
+        }
         
         // Calculate progress and scores
         const updatedResponses = { ...current.responses, ...responses };

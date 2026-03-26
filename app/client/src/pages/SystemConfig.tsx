@@ -333,6 +333,9 @@ export default function SystemConfig() {
               control={<Switch checked={config.assessment.allowEditCompleted} onChange={e => updateAssessment('allowEditCompleted', e.target.checked)} />}
               label="Allow Editing Completed Assessments"
             />
+            <Typography variant="caption" color="text.secondary" sx={{ ml: 4, mt: -1 }}>
+              This is the global default. Individual assessment types can override this setting via the Authoring Toolkit.
+            </Typography>
           </Box>
         </TabPanel>
 
