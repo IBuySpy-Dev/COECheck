@@ -96,6 +96,9 @@ module.exports = function (app) {
     // Client telemetry (no auth required — accepts batched events from frontend)
     v1.use("/telemetry", require("../routes/telemetry"));
 
+    // AI generation routes (development — no auth required)
+    v1.use("/ai", require("../routes/ai-generate"));
+
     // Admin routes (development — no auth required)
     v1.use("/admin", require("../routes/admin-users"));
     v1.use("/admin", require("../routes/admin-data"));
@@ -164,8 +167,11 @@ module.exports = function (app) {
     // Client telemetry (no auth required — accepts batched events from frontend)
     v1.use("/telemetry", require("../routes/telemetry"));
 
-    // Admin routes (production — requires authentication + admin role)
+    // AI generation routes (production — requires authentication + author role)
     const authorize = require("../middleware/authorize");
+    v1.use("/ai", authenticate, enrichRoles, authorize.requireAuthor, require("../routes/ai-generate"));
+
+    // Admin routes (production — requires authentication + admin role)
     v1.use("/admin", authenticate, enrichRoles, require("../routes/admin-data"));
     v1.use("/admin", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-users"));
     v1.use("/admin/assessment-types", authenticate, enrichRoles, require("../routes/assessment-type-authoring"));

@@ -13,6 +13,7 @@ import PeopleIcon from '@mui/icons-material/People';
 import HistoryIcon from '@mui/icons-material/History';
 import TuneIcon from '@mui/icons-material/Tune';
 import BuildIcon from '@mui/icons-material/Build';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import FlagIcon from '@mui/icons-material/Flag';
 import GroupsIcon from '@mui/icons-material/Groups';
 import WorkspacesIcon from '@mui/icons-material/Workspaces';
@@ -46,6 +47,7 @@ const NAV_ITEMS: NavItem[] = [
 const ADMIN_NAV_ITEMS: NavItem[] = [
   { path: '/admin', label: 'Admin', icon: SettingsIcon },
   { path: '/admin/toolkit', label: 'Authoring Toolkit', icon: BuildIcon, flag: 'authoring-toolkit' },
+  { path: '/admin/ai-create', label: 'AI Creator', icon: AutoAwesomeIcon, flag: 'authoring-toolkit' },
   { path: '/admin/users', label: 'User Management', icon: PeopleIcon, flag: 'user-management' },
   { path: '/admin/group-mappings', label: 'Group Mappings', icon: GroupsIcon, flag: 'user-management' },
   { path: '/admin/teams', label: 'Teams', icon: GroupsIcon, flag: 'user-management' },

@@ -28,6 +28,7 @@ const ActivityLog = lazy(() => import('./pages/ActivityLog'));
 const SystemSetup = lazy(() => import('./pages/SystemSetup'));
 const SystemConfig = lazy(() => import('./pages/SystemConfig'));
 const AuthoringToolkit = lazy(() => import('./pages/AuthoringToolkit'));
+const AIAssessmentCreator = lazy(() => import('./pages/AIAssessmentCreator'));
 const FeatureFlags = lazy(() => import('./pages/FeatureFlags'));
 const GroupMappings = lazy(() => import('./pages/GroupMappings'));
 const TeamManagement = lazy(() => import('./pages/TeamManagement'));
@@ -191,6 +192,15 @@ function App() {
                   <AppLayout>
                     <FeatureFlag name="system-config">
                       <SystemConfig />
+                    </FeatureFlag>
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/ai-create" element={
+                <ProtectedRoute requiredRole="Assessment.Admin">
+                  <AppLayout>
+                    <FeatureFlag name="authoring-toolkit">
+                      <AIAssessmentCreator />
                     </FeatureFlag>
                   </AppLayout>
                 </ProtectedRoute>
