@@ -1,0 +1,191 @@
+{
+  "title": "New Supplier Assessment",
+  "subtitle": "Evaluate your technology supplier relationship",
+  "description": "Begin a new Supplier Assessment to evaluate a technology vendor across key dimensions and receive actionable improvement recommendations.",
+  "form": {
+    "title": "Assessment Information",
+    "description": "Please provide the following information to begin your supplier assessment.",
+    "fields": [
+      {
+        "id": "userName",
+        "label": "Evaluator Name",
+        "type": "text",
+        "required": true,
+        "placeholder": "Enter your full name",
+        "validation": {
+          "minLength": 2,
+          "pattern": "^[a-zA-Z\\s]+$",
+          "message": "Please enter a valid name"
+        }
+      },
+      {
+        "id": "userEmail",
+        "label": "Evaluator Email",
+        "type": "email",
+        "required": true,
+        "placeholder": "Enter your email address",
+        "validation": {
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "message": "Please enter a valid email address"
+        }
+      },
+      {
+        "id": "department",
+        "label": "Department",
+        "type": "text",
+        "required": true,
+        "placeholder": "Enter your department"
+      },
+      {
+        "id": "role",
+        "label": "Your Role",
+        "type": "select",
+        "required": false,
+        "placeholder": "Select your role",
+        "options": [
+          { "value": "engineering_lead", "label": "Engineering Lead" },
+          { "value": "procurement", "label": "Procurement" },
+          { "value": "it_manager", "label": "IT Manager" },
+          { "value": "cto_cio", "label": "CTO/CIO" },
+          { "value": "platform_engineer", "label": "Platform Engineer" },
+          { "value": "other", "label": "Other" }
+        ]
+      },
+      {
+        "id": "supplierName",
+        "label": "Supplier/Vendor Name",
+        "type": "text",
+        "required": true,
+        "placeholder": "Enter the supplier or vendor name being assessed",
+        "validation": {
+          "minLength": 2,
+          "message": "Please enter the supplier name"
+        }
+      },
+      {
+        "id": "technologyArea",
+        "label": "Technology Area",
+        "type": "select",
+        "required": true,
+        "placeholder": "Select the technology area being assessed",
+        "options": [
+          { "value": "cloud_infrastructure", "label": "Cloud Infrastructure" },
+          { "value": "devops_cicd", "label": "DevOps/CI-CD" },
+          { "value": "security", "label": "Security" },
+          { "value": "data_analytics", "label": "Data & Analytics" },
+          { "value": "ai_ml", "label": "AI/ML" },
+          { "value": "application_development", "label": "Application Development" },
+          { "value": "networking", "label": "Networking" },
+          { "value": "identity_access", "label": "Identity & Access" },
+          { "value": "monitoring_observability", "label": "Monitoring & Observability" },
+          { "value": "other", "label": "Other" }
+        ]
+      },
+      {
+        "id": "contractValue",
+        "label": "Annual Contract Value",
+        "type": "select",
+        "required": false,
+        "placeholder": "Select the annual contract value range",
+        "options": [
+          { "value": "under_50k", "label": "Under $50K" },
+          { "value": "50k_250k", "label": "$50K-$250K" },
+          { "value": "250k_1m", "label": "$250K-$1M" },
+          { "value": "1m_5m", "label": "$1M-$5M" },
+          { "value": "over_5m", "label": "Over $5M" }
+        ]
+      },
+      {
+        "id": "relationshipLength",
+        "label": "Relationship Length",
+        "type": "select",
+        "required": false,
+        "placeholder": "Select the length of the supplier relationship",
+        "options": [
+          { "value": "less_than_1", "label": "Less than 1 year" },
+          { "value": "1_3_years", "label": "1-3 years" },
+          { "value": "3_5_years", "label": "3-5 years" },
+          { "value": "over_5_years", "label": "Over 5 years" }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "title": "Before You Begin",
+    "items": [
+      "This supplier assessment takes approximately 15-20 minutes to complete",
+      "You will evaluate the supplier across 7 dimensions: Price & TCO, Quality, Availability, Technology, Sustainability, Strategic Alignment, and Security",
+      "Use the maturity scale: Reactive (basic/ad-hoc) → Managed (structured processes) → Strategic (proactive optimization) → Transformative (industry-leading partnership)",
+      "Base your responses on your direct experience with this supplier and the specific technology area selected",
+      "Your responses will be used to generate a comprehensive supplier scorecard and improvement roadmap"
+    ]
+  },
+  "assessment_info": {
+    "title": "What You'll Assess",
+    "sections": [
+      {
+        "icon": "fa-dollar-sign",
+        "title": "Price & Total Cost of Ownership",
+        "description": "Pricing transparency, cost predictability, and total cost management"
+      },
+      {
+        "icon": "fa-award",
+        "title": "Quality & Reliability",
+        "description": "Service quality, SLA adherence, and incident management"
+      },
+      {
+        "icon": "fa-server",
+        "title": "Availability & Resilience",
+        "description": "Uptime, disaster recovery, and business continuity capabilities"
+      },
+      {
+        "icon": "fa-microchip",
+        "title": "Technology & Innovation",
+        "description": "Roadmap alignment, modernization support, and innovation partnership"
+      },
+      {
+        "icon": "fa-leaf",
+        "title": "Sustainability & ESG",
+        "description": "Environmental practices, social responsibility, and governance maturity"
+      },
+      {
+        "icon": "fa-bullseye",
+        "title": "Value & Strategic Alignment",
+        "description": "Business value delivery, strategic fit, and partnership quality"
+      },
+      {
+        "icon": "fa-shield-alt",
+        "title": "Security & Compliance",
+        "description": "Security posture, regulatory compliance, and data protection"
+      }
+    ]
+  },
+  "buttons": {
+    "start": {
+      "text": "Start Assessment",
+      "color": "primary",
+      "icon": "fa-play"
+    },
+    "cancel": {
+      "text": "Cancel",
+      "color": "secondary",
+      "icon": "fa-times"
+    }
+  },
+  "validation": {
+    "required_fields": "Please complete all required fields before starting the assessment",
+    "email_exists": "An assessment with this email address already exists for this supplier. Would you like to continue your previous assessment?",
+    "confirm_start": "Are you ready to begin your Supplier Assessment?"
+  },
+  "levels": {
+    "level_100": "Reactive",
+    "level_200": "Managed",
+    "level_300": "Strategic",
+    "level_400": "Transformative"
+  },
+  "privacy": {
+    "title": "Privacy & Data Use",
+    "text": "Your assessment data will be used solely to generate your supplier scorecard and improvement recommendations. Individual results are kept confidential and will only be shared with you and authorized personnel.",
+    "consent": "I understand how my data will be used and consent to participate in this assessment"
+  }
+}

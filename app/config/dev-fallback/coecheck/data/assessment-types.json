@@ -379,5 +379,105 @@
         "weight": 16
       }
     ]
+  },
+  {
+    "id": "supplierskills",
+    "typeKey": "supplierskills",
+    "title": "Supplier Assessment",
+    "description": "Evaluate technology supplier relationships across 7 dimensions: Price & TCO, Quality, Availability, Technology, Sustainability, Value & Strategic Alignment, and Security & Compliance.",
+    "schema": "supplierskills/schemas/schema.json",
+    "isDefault": false,
+    "isActive": true,
+    "status": "published",
+    "version": 1,
+    "publishedVersion": 1,
+    "versionHistory": [],
+    "created": "2026-03-26T00:00:00.000Z",
+    "creator": "system",
+    "sections": [
+      {
+        "key": "pricing_tco",
+        "title": "Price & TCO",
+        "description": "Pricing transparency, total cost of ownership analysis, cost optimization, and hidden cost management",
+        "questionKeys": [
+          "pricing_transparency",
+          "tco_analysis",
+          "cost_optimization",
+          "hidden_cost_management"
+        ],
+        "weight": 15
+      },
+      {
+        "key": "quality_reliability",
+        "title": "Quality & Reliability",
+        "description": "SLA performance, quality processes, defect resolution, and continuous improvement",
+        "questionKeys": [
+          "sla_performance",
+          "quality_processes",
+          "defect_resolution",
+          "continuous_improvement"
+        ],
+        "weight": 15
+      },
+      {
+        "key": "availability_resilience",
+        "title": "Availability & Resilience",
+        "description": "Uptime reliability, disaster recovery, geographic distribution, and incident response",
+        "questionKeys": [
+          "uptime_reliability",
+          "disaster_recovery",
+          "geographic_distribution",
+          "incident_response"
+        ],
+        "weight": 15
+      },
+      {
+        "key": "technology_innovation",
+        "title": "Technology & Innovation",
+        "description": "Technology roadmap, API integration, innovation pace, and technical debt management",
+        "questionKeys": [
+          "technology_roadmap",
+          "api_integration",
+          "innovation_pace",
+          "technical_debt"
+        ],
+        "weight": 15
+      },
+      {
+        "key": "sustainability_esg",
+        "title": "Sustainability & ESG",
+        "description": "Environmental commitment, carbon footprint tracking, and ethical practices",
+        "questionKeys": [
+          "environmental_commitment",
+          "carbon_footprint",
+          "ethical_practices"
+        ],
+        "weight": 10
+      },
+      {
+        "key": "value_strategic_alignment",
+        "title": "Value & Strategic Alignment",
+        "description": "Business value delivery, strategic partnership, knowledge transfer, and ROI measurement",
+        "questionKeys": [
+          "business_value",
+          "strategic_partnership",
+          "knowledge_transfer",
+          "roi_measurement"
+        ],
+        "weight": 15
+      },
+      {
+        "key": "security_compliance",
+        "title": "Security & Compliance",
+        "description": "Security posture, compliance certifications, data handling, and vulnerability management",
+        "questionKeys": [
+          "security_posture",
+          "compliance_certifications",
+          "data_handling",
+          "vulnerability_management"
+        ],
+        "weight": 15
+      }
+    ]
   }
 ]

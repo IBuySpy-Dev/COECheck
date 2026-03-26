@@ -1,0 +1,217 @@
+{
+  "title": "Supplier Assessment",
+  "subtitle": "Evaluate across 7 dimensions",
+  "description": "Rate the supplier's maturity in each area based on your direct experience with their services and the technology area being assessed.",
+  "instructions": {
+    "header": "Assessment Instructions",
+    "items": [
+      "Read each statement carefully and select the maturity level that best describes the supplier's current capability",
+      "Base your evaluation on documented evidence and direct experience with this supplier",
+      "If you are between two levels, choose the lower level for a more conservative and actionable assessment",
+      "All sections must be completed to generate the supplier scorecard"
+    ]
+  },
+  "sections": {
+    "price_tco": {
+      "title": "Price & Total Cost of Ownership",
+      "description": "Evaluate the supplier's pricing transparency, cost predictability, and total cost of ownership management.",
+      "icon": "fa-dollar-sign",
+      "color": "#0078d4",
+      "subsections": {
+        "pricing_transparency": {
+          "title": "Pricing Transparency",
+          "description": "How clearly the supplier communicates pricing, licensing models, and potential cost changes.",
+          "question_format": "Select the statement that best describes the supplier's pricing transparency:"
+        },
+        "cost_predictability": {
+          "title": "Cost Predictability",
+          "description": "The ability to forecast and budget for supplier costs without unexpected overages or hidden fees.",
+          "question_format": "Select the statement that best describes the supplier's cost predictability:"
+        },
+        "value_for_money": {
+          "title": "Value for Money",
+          "description": "The overall value delivered relative to the total cost, including licensing, support, and integration expenses.",
+          "question_format": "Select the statement that best describes the supplier's value for money:"
+        },
+        "cost_optimization": {
+          "title": "Cost Optimization Support",
+          "description": "How proactively the supplier helps identify savings, right-size usage, and optimize total expenditure.",
+          "question_format": "Select the statement that best describes the supplier's cost optimization support:"
+        }
+      }
+    },
+    "quality_reliability": {
+      "title": "Quality & Reliability",
+      "description": "Assess the supplier's service quality, SLA performance, and incident management capabilities.",
+      "icon": "fa-award",
+      "color": "#00bcf2",
+      "subsections": {
+        "sla_performance": {
+          "title": "SLA Performance",
+          "description": "The supplier's track record of meeting or exceeding service level agreements and commitments.",
+          "question_format": "Select the statement that best describes the supplier's SLA performance:"
+        },
+        "incident_management": {
+          "title": "Incident Management",
+          "description": "How effectively the supplier detects, responds to, and resolves incidents and service disruptions.",
+          "question_format": "Select the statement that best describes the supplier's incident management:"
+        },
+        "change_management": {
+          "title": "Change Management",
+          "description": "How well the supplier manages updates, releases, and changes with minimal disruption to your operations.",
+          "question_format": "Select the statement that best describes the supplier's change management:"
+        },
+        "support_quality": {
+          "title": "Support Quality",
+          "description": "The responsiveness, expertise, and effectiveness of the supplier's technical support.",
+          "question_format": "Select the statement that best describes the supplier's support quality:"
+        }
+      }
+    },
+    "availability_resilience": {
+      "title": "Availability & Resilience",
+      "description": "Evaluate the supplier's uptime, disaster recovery, and business continuity capabilities.",
+      "icon": "fa-server",
+      "color": "#40e0d0",
+      "subsections": {
+        "uptime_availability": {
+          "title": "Uptime & Availability",
+          "description": "The supplier's ability to maintain consistent service availability and minimize unplanned downtime.",
+          "question_format": "Select the statement that best describes the supplier's uptime and availability:"
+        },
+        "disaster_recovery": {
+          "title": "Disaster Recovery",
+          "description": "The maturity and testing frequency of the supplier's disaster recovery and failover capabilities.",
+          "question_format": "Select the statement that best describes the supplier's disaster recovery capabilities:"
+        },
+        "scalability": {
+          "title": "Scalability & Elasticity",
+          "description": "The supplier's ability to scale services up or down to meet changing demand without degradation.",
+          "question_format": "Select the statement that best describes the supplier's scalability:"
+        },
+        "geographic_redundancy": {
+          "title": "Geographic Redundancy",
+          "description": "The supplier's investment in multi-region or multi-site infrastructure for resilience.",
+          "question_format": "Select the statement that best describes the supplier's geographic redundancy:"
+        }
+      }
+    },
+    "technology_innovation": {
+      "title": "Technology & Innovation",
+      "description": "Assess the supplier's technology roadmap, modernization support, and innovation partnership.",
+      "icon": "fa-microchip",
+      "color": "#7c4dff",
+      "subsections": {
+        "roadmap_alignment": {
+          "title": "Roadmap Alignment",
+          "description": "How well the supplier's technology roadmap aligns with your organization's strategic direction.",
+          "question_format": "Select the statement that best describes the supplier's roadmap alignment:"
+        },
+        "modernization_support": {
+          "title": "Modernization Support",
+          "description": "The supplier's ability to help you adopt new technologies and modernize legacy systems.",
+          "question_format": "Select the statement that best describes the supplier's modernization support:"
+        },
+        "integration_ecosystem": {
+          "title": "Integration & Ecosystem",
+          "description": "The quality and breadth of the supplier's API ecosystem, integration tooling, and partner network.",
+          "question_format": "Select the statement that best describes the supplier's integration ecosystem:"
+        },
+        "innovation_partnership": {
+          "title": "Innovation Partnership",
+          "description": "How actively the supplier co-innovates, shares early access, and brings new capabilities to your attention.",
+          "question_format": "Select the statement that best describes the supplier's innovation partnership:"
+        }
+      }
+    },
+    "sustainability_esg": {
+      "title": "Sustainability & ESG",
+      "description": "Evaluate the supplier's environmental, social, and governance practices.",
+      "icon": "fa-leaf",
+      "color": "#00875a",
+      "subsections": {
+        "environmental_practices": {
+          "title": "Environmental Practices",
+          "description": "The supplier's commitment to carbon reduction, renewable energy, and environmental sustainability.",
+          "question_format": "Select the statement that best describes the supplier's environmental practices:"
+        },
+        "social_responsibility": {
+          "title": "Social Responsibility",
+          "description": "The supplier's commitment to diversity, equity, inclusion, and ethical labor practices.",
+          "question_format": "Select the statement that best describes the supplier's social responsibility:"
+        },
+        "governance_ethics": {
+          "title": "Governance & Ethics",
+          "description": "The maturity of the supplier's corporate governance, transparency, and ethical business practices.",
+          "question_format": "Select the statement that best describes the supplier's governance and ethics:"
+        }
+      }
+    },
+    "value_strategic_alignment": {
+      "title": "Value & Strategic Alignment",
+      "description": "Assess the business value delivered and the strategic fit of the supplier relationship.",
+      "icon": "fa-bullseye",
+      "color": "#ff6900",
+      "subsections": {
+        "business_value": {
+          "title": "Business Value Delivery",
+          "description": "The measurable business outcomes and ROI the supplier helps your organization achieve.",
+          "question_format": "Select the statement that best describes the supplier's business value delivery:"
+        },
+        "strategic_fit": {
+          "title": "Strategic Fit",
+          "description": "How well the supplier's vision and capabilities align with your long-term organizational strategy.",
+          "question_format": "Select the statement that best describes the supplier's strategic fit:"
+        },
+        "relationship_management": {
+          "title": "Relationship Management",
+          "description": "The quality of executive engagement, account management, and partnership governance.",
+          "question_format": "Select the statement that best describes the supplier's relationship management:"
+        },
+        "contract_flexibility": {
+          "title": "Contract Flexibility",
+          "description": "The supplier's willingness to accommodate evolving needs through flexible terms and commercial models.",
+          "question_format": "Select the statement that best describes the supplier's contract flexibility:"
+        }
+      }
+    },
+    "security_compliance": {
+      "title": "Security & Compliance",
+      "description": "Evaluate the supplier's security posture, regulatory compliance, and data protection capabilities.",
+      "icon": "fa-shield-alt",
+      "color": "#e53935",
+      "subsections": {
+        "security_posture": {
+          "title": "Security Posture",
+          "description": "The maturity of the supplier's security controls, certifications, and vulnerability management.",
+          "question_format": "Select the statement that best describes the supplier's security posture:"
+        },
+        "data_protection": {
+          "title": "Data Protection",
+          "description": "How effectively the supplier protects your data through encryption, access controls, and data governance.",
+          "question_format": "Select the statement that best describes the supplier's data protection:"
+        },
+        "regulatory_compliance": {
+          "title": "Regulatory Compliance",
+          "description": "The supplier's ability to meet your regulatory and industry compliance requirements.",
+          "question_format": "Select the statement that best describes the supplier's regulatory compliance:"
+        },
+        "audit_transparency": {
+          "title": "Audit & Transparency",
+          "description": "The supplier's willingness to provide audit access, compliance reports, and operational transparency.",
+          "question_format": "Select the statement that best describes the supplier's audit and transparency:"
+        }
+      }
+    }
+  },
+  "navigation": {
+    "previous_button": "Previous Section",
+    "next_button": "Next Section",
+    "submit_button": "Complete Assessment",
+    "progress_text": "Section {current} of {total}"
+  },
+  "validation": {
+    "required_message": "Please select an option before proceeding",
+    "completion_message": "All sections completed. Click 'Complete Assessment' to generate your supplier scorecard."
+  }
+}
