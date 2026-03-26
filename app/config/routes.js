@@ -79,6 +79,9 @@ module.exports = function (app) {
       );
     });
 
+    // Assessment history routes (development — no auth required)
+    v1.use("/assessments/history", require("../routes/assessment-history"));
+
     // Assessment instances routes for development (mock responses)
     v1.get("/assessment-instances", function (req, res) {
       res.json([]); // Return empty array for development
@@ -121,6 +124,7 @@ module.exports = function (app) {
 
     // Production routes with full authentication and Cosmos DB
     v1.use("/schema", authenticate, enrichRoles, require("../routes/schema"));
+    v1.use("/assessments/history", authenticate, enrichRoles, require("../routes/assessment-history"));
     v1.use("/assessments", authenticate, enrichRoles, require("../routes/assessments"));
     v1.use(
       "/assessment-types",
