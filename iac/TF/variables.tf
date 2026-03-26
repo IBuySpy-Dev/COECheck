@@ -267,8 +267,33 @@ variable "additional_redirect_uris" {
 variable "spa_redirect_uris" {
   description = "SPA redirect URIs for MSAL.js (localhost dev ports, production URLs)"
   type        = list(string)
-  default     = [
+  default = [
     "http://localhost:3001/",
     "http://localhost:3004/"
   ]
+}
+
+# Azure AI Foundry (Sprint 7)
+variable "enable_ai_foundry" {
+  description = "Whether to deploy Azure AI Foundry resources (AI Services + GPT model)"
+  type        = bool
+  default     = false
+}
+
+variable "ai_foundry_name" {
+  description = "Name of the Azure AI Foundry resource"
+  type        = string
+  default     = ""
+}
+
+variable "ai_model_name" {
+  description = "Name of the OpenAI model to deploy (e.g., gpt-4o, gpt-4o-mini)"
+  type        = string
+  default     = "gpt-4o"
+}
+
+variable "ai_model_version" {
+  description = "Version of the OpenAI model to deploy"
+  type        = string
+  default     = "2024-08-06"
 }

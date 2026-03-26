@@ -29,6 +29,36 @@ variable "public_network_access_enabled" {
   default     = true
 }
 
+variable "model_name" {
+  description = "Name of the OpenAI model to deploy (e.g., gpt-4o, gpt-4o-mini)"
+  type        = string
+  default     = "gpt-4o"
+}
+
+variable "model_version" {
+  description = "Version of the OpenAI model to deploy"
+  type        = string
+  default     = "2024-08-06"
+}
+
+variable "model_sku" {
+  description = "SKU name for the model deployment (e.g., GlobalStandard, Standard)"
+  type        = string
+  default     = "GlobalStandard"
+}
+
+variable "model_capacity" {
+  description = "Token-per-minute capacity in thousands for the model deployment"
+  type        = number
+  default     = 10
+}
+
+variable "app_managed_identity_principal_id" {
+  description = "Principal ID of the app's managed identity for RBAC (empty string to skip)"
+  type        = string
+  default     = ""
+}
+
 variable "tags" {
   description = "A map of tags to assign to all resources in the AI Foundry module"
   type        = map(string)

@@ -286,6 +286,27 @@ output "container_app_environment_id" {
   value       = try(azurerm_container_app_environment.coecheck_acae.id, null)
 }
 
+# AI Foundry outputs (conditional on enable_ai_foundry)
+output "ai_foundry_endpoint" {
+  description = "Endpoint of the Azure AI Services resource"
+  value       = var.enable_ai_foundry ? module.ai_foundry[0].ai_services_endpoint : ""
+}
+
+output "ai_foundry_deployment_name" {
+  description = "Name of the GPT model deployment"
+  value       = var.enable_ai_foundry ? module.ai_foundry[0].gpt_deployment_name : ""
+}
+
+output "ai_foundry_name" {
+  description = "Name of the Azure AI Foundry workspace"
+  value       = var.enable_ai_foundry ? module.ai_foundry[0].ai_foundry_name : ""
+}
+
+output "ai_foundry_project_name" {
+  description = "Name of the Azure AI Foundry project"
+  value       = var.enable_ai_foundry ? module.ai_foundry[0].ai_foundry_project_name : ""
+}
+
 # SPA Redirect URIs for reference (actual values used by Azure AD app)
 output "spa_redirect_uris" {
   description = "SPA redirect URIs configured for MSAL.js authentication"

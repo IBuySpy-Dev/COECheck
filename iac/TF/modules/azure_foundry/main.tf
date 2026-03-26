@@ -64,6 +64,38 @@ resource "azurerm_ai_services" "ai_foundry" {
   tags = local.ai_services_tags
 }
 
+# GPT model deployment on the AI Services account
+resource "azurerm_cognitive_deployment" "gpt_model" {
+  name                 = "${var.foundry_name}-${var.model_name}"
+  cognitive_account_id = azurerm_ai_services.ai_foundry.id
+
+  model {
+    format  = "OpenAI"
+    name    = var.model_name
+    version = var.model_version
+  }
+
+  sku {
+    name     = var.model_sku
+    capacity = var.model_capacity
+  }
+}
+
+# Grant the app's managed identity "Cognitive Services OpenAI User" on the AI Services account
+resource "azurerm_role_assignment" "ai_openai_user" {
+  count                = var.app_managed_identity_principal_id != "" ? 1 : 0
+  scope                = azurerm_ai_services.ai_foundry.id
+  role_definition_name = "Cognitive Services OpenAI User"
+  principal_id         = var.app_managed_identity_principal_id
+}
+
+# Grant the deploying user "Cognitive Services OpenAI User" for local development
+resource "azurerm_role_assignment" "ai_openai_user_current" {
+  scope                = azurerm_ai_services.ai_foundry.id
+  role_definition_name = "Cognitive Services OpenAI User"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
+
 # Azure AI Foundry workspace/project
 resource "azurerm_ai_foundry" "ai_foundry_workspace" {
   name                = "${var.foundry_name}-workspace"

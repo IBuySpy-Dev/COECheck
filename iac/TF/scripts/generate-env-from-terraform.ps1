@@ -121,6 +121,13 @@ try {
     # Optional base URL for app references
     $envMap.APP_BASE_URL = (Get-OutVal 'app_service_url')
 
+    # AI Foundry (Sprint 7) — only populated when enable_ai_foundry = true
+    $aiEndpoint = Get-OutVal 'ai_foundry_endpoint'
+    if ($aiEndpoint) {
+        $envMap.AZURE_AI_ENDPOINT       = $aiEndpoint
+        $envMap.AZURE_AI_DEPLOYMENT     = (Get-OutVal 'ai_foundry_deployment_name')
+    }
+
     # Server defaults
     $envMap.PORT = '1337'
     $envMap.NODE_ENV = 'production'

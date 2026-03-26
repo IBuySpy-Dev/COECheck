@@ -59,3 +59,9 @@ additional_redirect_uris = [
   "https://aca-nextrung-YOUR_ENV_ID.YOUR_ACA_DOMAIN.azurecontainerapps.io/.auth/login/aad/callback",
   "https://aca-nextrung-YOUR_ENV_ID.YOUR_ACA_DOMAIN.azurecontainerapps.io/"
 ]
+
+# AI Foundry (Sprint 7) — set enable_ai_foundry = true to deploy
+enable_ai_foundry  = false
+ai_foundry_name    = "ai-nextrung-YOUR_ENV_ID"
+ai_model_name      = "gpt-4o"
+ai_model_version   = "2024-08-06"

@@ -12,3 +12,8 @@ output "connection_string" {
   description = "The connection string for the Application Insights instance"
   value       = azurerm_application_insights.coecheck_ai.connection_string
 }
+
+output "app_insights_id" {
+  description = "The resource ID of the Application Insights instance"
+  value       = azurerm_application_insights.coecheck_ai.id
+}

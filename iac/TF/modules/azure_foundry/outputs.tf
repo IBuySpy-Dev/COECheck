@@ -20,6 +20,22 @@ output "ai_services_primary_access_key" {
   sensitive   = true
 }
 
+output "ai_services_principal_id" {
+  description = "Principal ID of the AI Services system-assigned identity"
+  value       = azurerm_ai_services.ai_foundry.identity[0].principal_id
+}
+
+# GPT model deployment outputs
+output "gpt_deployment_name" {
+  description = "Name of the GPT model deployment"
+  value       = azurerm_cognitive_deployment.gpt_model.name
+}
+
+output "gpt_deployment_model_name" {
+  description = "Name of the deployed GPT model"
+  value       = azurerm_cognitive_deployment.gpt_model.model[0].name
+}
+
 # AI Foundry workspace outputs
 output "ai_foundry_id" {
   description = "ID of the Azure AI Foundry workspace"

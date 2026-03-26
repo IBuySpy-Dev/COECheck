@@ -145,18 +145,18 @@ module "cosmos_db" {
 module "security" {
   source = "./modules/security"
 
-  resource_group_name       = module.resource_group.resource_group_name
-  location                  = var.location
-  app_name                  = var.app_service_name
-  deployment_id             = local.deployment_id
-  app_service_callback_url  = "https://${var.app_service_name}.azurewebsites.net/.auth/login/aad/callback"
-  storage_account_id        = azurerm_storage_account.managed_storage.id
-  search_service_id         = module.azure_search.id
-  tags                      = local.common_tags
-  additional_redirect_uris  = var.additional_redirect_uris
+  resource_group_name      = module.resource_group.resource_group_name
+  location                 = var.location
+  app_name                 = var.app_service_name
+  deployment_id            = local.deployment_id
+  app_service_callback_url = "https://${var.app_service_name}.azurewebsites.net/.auth/login/aad/callback"
+  storage_account_id       = azurerm_storage_account.managed_storage.id
+  search_service_id        = module.azure_search.id
+  tags                     = local.common_tags
+  additional_redirect_uris = var.additional_redirect_uris
   # Include both localhost ports and App Service URL in SPA redirect URIs
   # Container App URL will be added dynamically after deployment
-  spa_redirect_uris         = concat(
+  spa_redirect_uris = concat(
     var.spa_redirect_uris,
     ["https://${var.app_service_name}.azurewebsites.net/"]
   )
@@ -261,10 +261,10 @@ module "app_service" {
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
     "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
-    
+
     # Working Directory Configuration
-    "PROJECT"                             = "app"
-    "WEBSITE_WEBDEPLOY_USE_SCM"          = "true"
+    "PROJECT"                   = "app"
+    "WEBSITE_WEBDEPLOY_USE_SCM" = "true"
 
     # Azure AD Authentication (using names expected by the application)
     "AAD_CLIENT_ID"     = module.security.app_client_id
@@ -285,8 +285,8 @@ module "app_service" {
     "APPINSIGHTS_INSTRUMENTATIONKEY"        = module.app_insights.instrumentation_key
 
     # Enhanced Logging and Performance Configuration
-    "LOG_LEVEL"                          = "info"
-    "WEBSITE_TIME_ZONE"                  = "UTC"
+    "LOG_LEVEL"         = "info"
+    "WEBSITE_TIME_ZONE" = "UTC"
   }
 
   cors_allowed_origins = [
@@ -442,6 +442,30 @@ resource "azurerm_container_app" "coecheck_aca" {
   tags = merge(local.common_tags, { Purpose = "Container-App" })
 
   depends_on = [azurerm_container_registry.acr]
+}
+
+# -------------------------
+# Azure AI Foundry (Sprint 7)
+# -------------------------
+
+module "ai_foundry" {
+  count  = var.enable_ai_foundry ? 1 : 0
+  source = "./modules/azure_foundry"
+
+  foundry_name        = var.ai_foundry_name
+  location            = var.location
+  resource_group_name = module.resource_group.resource_group_name
+
+  application_insights_id           = module.app_insights.app_insights_id
+  storage_account_id                = azurerm_storage_account.managed_storage.id
+  app_managed_identity_principal_id = module.security.user_assigned_identity_principal_id
+
+  model_name    = var.ai_model_name
+  model_version = var.ai_model_version
+
+  tags = merge(local.common_tags, {
+    Purpose = "AI-Foundry"
+  })
 }
 
 # Note: AcrPull for the user-assigned identity is handled by azurerm_role_assignment.acr_pull_mi (conditional)
