@@ -31,8 +31,10 @@ const AuthoringToolkit = lazy(() => import('./pages/AuthoringToolkit'));
 const FeatureFlags = lazy(() => import('./pages/FeatureFlags'));
 const GroupMappings = lazy(() => import('./pages/GroupMappings'));
 const TeamManagement = lazy(() => import('./pages/TeamManagement'));
+const GroupCoordinator = lazy(() => import('./pages/GroupCoordinator'));
+const GroupDetail = lazy(() => import('./pages/GroupDetail'));
 const FaqEditor = lazy(() => import('./pages/FaqEditor'));
-const HelpFaq = lazy(() => import('./pages/HelpFaq'));
+const HelpCenter = lazy(() => import('./pages/HelpCenter'));
 
 function PageLoader() {
   return (
@@ -237,7 +239,28 @@ function App() {
               <Route path="/faqs" element={
                 <ProtectedRoute>
                   <AppLayout>
-                    <HelpFaq />
+                    <HelpCenter />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/help-center" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <HelpCenter />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/groups" element={
+                <ProtectedRoute requiredRole="Assessment.Contributor">
+                  <AppLayout>
+                    <GroupCoordinator />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/groups/:id" element={
+                <ProtectedRoute requiredRole="Assessment.Contributor">
+                  <AppLayout>
+                    <GroupDetail />
                   </AppLayout>
                 </ProtectedRoute>
               } />

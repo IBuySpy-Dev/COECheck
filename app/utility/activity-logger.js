@@ -22,6 +22,10 @@ const ACTIONS = {
     TEAM_DELETE: 'TEAM_DELETE',
     TEAM_MEMBER_ADD: 'TEAM_MEMBER_ADD',
     TEAM_MEMBER_REMOVE: 'TEAM_MEMBER_REMOVE',
+    GROUP_CREATE: 'GROUP_CREATE',
+    GROUP_DELETE: 'GROUP_DELETE',
+    GROUP_INVITE: 'GROUP_INVITE',
+    GROUP_REMOVE_MEMBER: 'GROUP_REMOVE_MEMBER',
 };
 
 const DEV_ACTIVITY_PATH = path.join(__dirname, '../config/dev-fallback/coecheck/data/activity.json');

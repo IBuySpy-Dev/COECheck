@@ -104,6 +104,7 @@ module.exports = function (app) {
     v1.use("/admin/group-mappings", require("../routes/admin-group-mappings"));
     v1.use("/admin/teams", require("../routes/admin-teams"));
     v1.use("/admin/faqs", require("../routes/admin-faqs"));
+    v1.use("/groups", require("../routes/group-coordinator"));
 
     // User auto-registration middleware (development)
     app.use(require("../middleware/user-registration"));
@@ -172,6 +173,7 @@ module.exports = function (app) {
     v1.use("/admin/group-mappings", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-group-mappings"));
     v1.use("/admin/teams", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-teams"));
     v1.use("/admin/faqs", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-faqs"));
+    v1.use("/groups", authenticate, enrichRoles, authorize.requireContributor, require("../routes/group-coordinator"));
 
     // User auto-registration middleware (production)
     app.use(require("../middleware/user-registration"));

@@ -7,7 +7,6 @@ import HomeIcon from '@mui/icons-material/Home';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
-import QuizIcon from '@mui/icons-material/Quiz';
 import SettingsIcon from '@mui/icons-material/Settings';
 import StorageIcon from '@mui/icons-material/Storage';
 import PeopleIcon from '@mui/icons-material/People';
@@ -16,6 +15,7 @@ import TuneIcon from '@mui/icons-material/Tune';
 import BuildIcon from '@mui/icons-material/Build';
 import FlagIcon from '@mui/icons-material/Flag';
 import GroupsIcon from '@mui/icons-material/Groups';
+import WorkspacesIcon from '@mui/icons-material/Workspaces';
 import { useRbac } from '@/hooks/useRbac';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { tokens } from '@/theme/theme';
@@ -39,7 +39,8 @@ const NAV_ITEMS: NavItem[] = [
   { path: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
   { path: '/assessment/new', label: 'New Assessment', icon: AddCircleOutlineIcon },
   { path: '/help', label: 'Help', icon: HelpOutlineIcon },
-  { path: '/faqs', label: 'FAQs', icon: QuizIcon },
+  { path: '/help-center', label: 'Help Center', icon: HelpOutlineIcon },
+  { path: '/groups', label: 'Groups', icon: WorkspacesIcon },
 ];
 
 const ADMIN_NAV_ITEMS: NavItem[] = [
