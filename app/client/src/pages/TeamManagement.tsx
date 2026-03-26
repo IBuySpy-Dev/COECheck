@@ -5,7 +5,7 @@ import {
   Card, CardContent, CardActions, Chip, Alert, Snackbar,
   Dialog, DialogTitle, DialogContent, DialogActions, DialogContentText,
   Breadcrumbs, Link, List, ListItem, ListItemText, ListItemAvatar,
-  Avatar, Divider, Grid2 as Grid, InputAdornment,
+  Avatar, Divider, Grid, InputAdornment,
 } from '@mui/material';
 import GroupsIcon from '@mui/icons-material/Groups';
 import AddIcon from '@mui/icons-material/Add';
@@ -260,7 +260,7 @@ export default function TeamManagement() {
                 >
                   <ListItemAvatar>
                     <Avatar sx={{ bgcolor: tokens.colors.primaryContainer, color: tokens.colors.onPrimaryContainer }}>
-                      {(member.displayName || '?')[0].toUpperCase()}
+                      {(member.displayName || '?').charAt(0).toUpperCase()}
                     </Avatar>
                   </ListItemAvatar>
                   <ListItemText
@@ -305,7 +305,7 @@ export default function TeamManagement() {
                       onClick={() => handleAddMember(user.id)}
                     >
                       <Avatar sx={{ mr: 2, width: 32, height: 32, fontSize: '0.875rem', bgcolor: tokens.colors.primaryContainer, color: tokens.colors.onPrimaryContainer }}>
-                        {user.displayName[0].toUpperCase()}
+                        {(user.displayName || '?').charAt(0).toUpperCase()}
                       </Avatar>
                       <Box sx={{ textAlign: 'left' }}>
                         <Typography variant="body2" fontWeight={500}>{user.displayName}</Typography>
