@@ -444,29 +444,8 @@ resource "azurerm_container_app" "coecheck_aca" {
   depends_on = [azurerm_container_registry.acr]
 }
 
-# -------------------------
-# Azure AI Foundry (Sprint 7)
-# -------------------------
-
-module "ai_foundry" {
-  count  = var.enable_ai_foundry ? 1 : 0
-  source = "./modules/azure_foundry"
-
-  foundry_name        = var.ai_foundry_name
-  location            = var.location
-  resource_group_name = module.resource_group.resource_group_name
-
-  application_insights_id           = module.app_insights.app_insights_id
-  storage_account_id                = azurerm_storage_account.managed_storage.id
-  app_managed_identity_principal_id = module.security.user_assigned_identity_principal_id
-
-  model_name    = var.ai_model_name
-  model_version = var.ai_model_version
-
-  tags = merge(local.common_tags, {
-    Purpose = "AI-Foundry"
-  })
-}
+# Note: Azure AI Foundry is deployed separately via iac/TF-ai/ (see TF-ai/README.md)
+# This avoids chicken-egg dependencies and allows AI models to target a different region.
 
 # Note: AcrPull for the user-assigned identity is handled by azurerm_role_assignment.acr_pull_mi (conditional)
 # Note: SPA redirect URIs include both localhost and App Service URLs at deployment time

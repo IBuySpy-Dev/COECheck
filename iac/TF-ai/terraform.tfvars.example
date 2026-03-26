@@ -1,0 +1,33 @@
+# AI Foundry Terraform Variables
+# Copy this file to terraform.tfvars and customize values for your environment
+#
+# Prerequisites: The main iac/TF deployment must be applied first.
+# Get values from: cd ../TF && terraform output
+
+# Azure Configuration
+subscription_id     = "YOUR_SUBSCRIPTION_ID"
+resource_group_name = "rg-nextrung-YOUR_ENV_ID"
+
+# AI Foundry region — choose a region with GPT model availability
+# Common options: eastus2, eastus, westus2, swedencentral, westeurope
+location = "eastus2"
+
+# AI Foundry resource name
+ai_foundry_name = "ai-nextrung-YOUR_ENV_ID"
+
+# Model configuration
+ai_model_name     = "gpt-4o"
+ai_model_version  = "2024-08-06"
+ai_model_sku      = "GlobalStandard"
+ai_model_capacity = 10
+
+# App managed identity principal ID (from main deployment output: user_assigned_identity_principal_id)
+# Leave empty to skip RBAC role assignment
+app_managed_identity_principal_id = ""
+
+# Tags
+tags = {
+  Environment = "Production"
+  Application = "NextRung"
+  ManagedBy   = "Terraform"
+}

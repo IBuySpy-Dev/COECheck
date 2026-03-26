@@ -11,6 +11,10 @@ reasonable defaults. Sensitive values like app_client_secret are never written.
 .PARAMETER TerraformDir
 Path to the Terraform working directory containing state (default: script parent ..\).
 
+.PARAMETER AITerraformDir
+Path to the AI Foundry Terraform directory (default: ..\TF-ai). If this directory
+exists and has state, AI Foundry outputs will be included in the .env file.
+
 .PARAMETER AppDir
 Path to the app directory containing server.js (default: ..\..\app).
 
@@ -21,11 +25,14 @@ Explicit path for the .env file (default: <AppDir>\ .env).
 PS> ./generate-env-from-terraform.ps1
 
 .EXAMPLE
-PS> ./generate-env-from-terraform.ps1 -TerraformDir C:\\git\\COECheck\iac\TF -AppDir C:\\git\\COECheck\app
+PS> ./generate-env-from-terraform.ps1 -AITerraformDir ..\..\TF-ai
+
+.EXAMPLE
 !#>
 [CmdletBinding()]
 param(
     [string]$TerraformDir,
+    [string]$AITerraformDir,
     [string]$AppDir,
     [string]$OutputPath
 )
@@ -121,11 +128,40 @@ try {
     # Optional base URL for app references
     $envMap.APP_BASE_URL = (Get-OutVal 'app_service_url')
 
-    # AI Foundry (Sprint 7) — only populated when enable_ai_foundry = true
-    $aiEndpoint = Get-OutVal 'ai_foundry_endpoint'
+    # AI Foundry — values come from the SEPARATE iac/TF-ai deployment
+    # If AITerraformDir is provided (or exists at default location), read outputs from there
+    if (-not $AITerraformDir) { $AITerraformDir = Resolve-Path (Join-Path $ScriptDir "..\..\TF-ai") -ErrorAction SilentlyContinue }
+    $aiOutputs = $null
+    if ($AITerraformDir -and (Test-Path $AITerraformDir)) {
+        Write-Info "Reading AI Foundry outputs from: $AITerraformDir"
+        Push-Location $AITerraformDir
+        try {
+            $aiJson = & terraform output -json 2>$null
+            if ($aiJson) { $aiOutputs = $aiJson | ConvertFrom-Json }
+        } catch {
+            Write-Warn "Could not read AI Foundry outputs (TF-ai may not be deployed yet)"
+        } finally {
+            Pop-Location
+        }
+    } else {
+        Write-Info "AI Foundry directory not found — skipping AI vars (deploy iac/TF-ai/ first)"
+    }
+
+    function Get-AIOutVal([string]$name) {
+        if ($aiOutputs -and $aiOutputs.PSObject.Properties.Name -contains $name) {
+            return $aiOutputs.$name.value
+        }
+        return $null
+    }
+
+    $aiEndpoint = Get-AIOutVal 'ai_services_endpoint'
     if ($aiEndpoint) {
-        $envMap.AZURE_AI_ENDPOINT       = $aiEndpoint
-        $envMap.AZURE_AI_DEPLOYMENT     = (Get-OutVal 'ai_foundry_deployment_name')
+        $envMap.AZURE_AI_ENDPOINT   = $aiEndpoint
+        $envMap.AZURE_AI_DEPLOYMENT = (Get-AIOutVal 'gpt_deployment_name')
+    } else {
+        # Leave placeholders so the user knows these exist
+        $envMap.AZURE_AI_ENDPOINT   = ''
+        $envMap.AZURE_AI_DEPLOYMENT = ''
     }
 
     # Server defaults
