@@ -77,6 +77,7 @@ export default function HelpFaq() {
       <TextField
         fullWidth
         placeholder="Search FAQs..."
+        aria-label="Search FAQs"
         value={search}
         onChange={e => setSearch(e.target.value)}
         slotProps={{
@@ -122,7 +123,7 @@ export default function HelpFaq() {
 
       {/* Results count when filtering */}
       {search && (
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }} aria-live="polite">
           {filtered.length} {filtered.length === 1 ? 'result' : 'results'} found
         </Typography>
       )}

@@ -223,7 +223,7 @@ export default function TeamManagement() {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <GroupsIcon sx={{ fontSize: 32, color: tokens.colors.primary }} />
             <Typography variant="h4" fontWeight={700}>{selectedTeam.name}</Typography>
-            <IconButton onClick={() => openEditDialog(selectedTeam)} size="small"><EditIcon /></IconButton>
+            <IconButton onClick={() => openEditDialog(selectedTeam)} size="small" aria-label="Edit team"><EditIcon /></IconButton>
           </Box>
           {selectedTeam.description && (
             <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>{selectedTeam.description}</Typography>
@@ -253,7 +253,7 @@ export default function TeamManagement() {
                 <ListItem
                   key={member.userId}
                   secondaryAction={
-                    <IconButton edge="end" onClick={() => handleRemoveMember(member.userId)} title="Remove member">
+                    <IconButton edge="end" onClick={() => handleRemoveMember(member.userId)} aria-label={`Remove ${member.displayName}`}>
                       <PersonRemoveIcon />
                     </IconButton>
                   }
@@ -282,6 +282,7 @@ export default function TeamManagement() {
               fullWidth
               size="small"
               placeholder="Search users..."
+              aria-label="Search users"
               value={userSearch}
               onChange={(e) => setUserSearch(e.target.value)}
               slotProps={{
@@ -402,6 +403,10 @@ export default function TeamManagement() {
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={team.id}>
               <Card
                 elevation={0}
+                role="button"
+                tabIndex={0}
+                aria-label={`View team ${team.name}`}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTeamDetail(team.id); } }}
                 sx={{
                   border: `1px solid ${tokens.colors.outlineVariant}`,
                   borderRadius: 3,
@@ -430,7 +435,7 @@ export default function TeamManagement() {
                     <IconButton
                       size="small"
                       onClick={(e) => { e.stopPropagation(); setTeamToDelete(team); setDeleteDialogOpen(true); }}
-                      title="Delete team"
+                      aria-label={`Delete team ${team.name}`}
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>

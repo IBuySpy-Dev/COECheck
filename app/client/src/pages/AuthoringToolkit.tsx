@@ -815,6 +815,9 @@ function AuthoringEditor({ typeId }: { typeId: string }) {
               <IconButton
                 size="small"
                 onClick={() => setWarningsExpanded(prev => !prev)}
+                aria-label="Toggle validation details"
+                aria-expanded={warningsExpanded}
+                aria-controls="validation-panel"
                 sx={{ p: 0.5 }}
               >
                 {warningsExpanded
@@ -854,6 +857,10 @@ function AuthoringEditor({ typeId }: { typeId: string }) {
         {/* ── Expandable validation panel ─────────────────────────── */}
         <Collapse in={warningsExpanded}>
           <Paper
+            id="validation-panel"
+            role="region"
+            aria-label="Validation messages"
+            aria-live="polite"
             elevation={0}
             sx={{
               px: 2, py: 1,

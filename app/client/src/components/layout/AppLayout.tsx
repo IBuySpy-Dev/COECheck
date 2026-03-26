@@ -91,6 +91,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <Box
           id="main-content"
           component="main"
+          tabIndex={-1}
           sx={{
             flex: 1,
             transition: 'margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1)',

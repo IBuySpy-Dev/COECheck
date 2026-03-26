@@ -4,7 +4,7 @@ import {
   Box, Typography, Button, Card, CardContent, CardActions,
   LinearProgress, Chip, Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, MenuItem, Select, FormControl, InputLabel, Snackbar, Alert,
-  IconButton, Tooltip, Paper, CircularProgress, Breadcrumbs, Link,
+  IconButton, Tooltip, Paper, Breadcrumbs, Link,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import GroupsIcon from '@mui/icons-material/Groups';
@@ -12,6 +12,8 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import { groupCoordinatorApi, AssessmentGroupSummary } from '@/api/group-coordinator';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import EmptyState from '@/components/common/EmptyState';
 import { tokens } from '@/theme/theme';
 
 const ASSESSMENT_TYPES = [
@@ -40,20 +42,26 @@ export default function GroupCoordinator() {
     open: false, message: '', severity: 'success',
   });
 
-  const fetchGroups = useCallback(async () => {
+  const fetchGroups = useCallback(async (signal?: AbortSignal) => {
     try {
       setLoading(true);
       const data = await groupCoordinatorApi.getGroups();
+      if (signal?.aborted) return;
       setGroups(data);
       setError(null);
-    } catch {
-      setError('Failed to load groups');
+    } catch (err) {
+      if (signal?.aborted) return;
+      setError(err instanceof Error ? err.message : 'Failed to load groups');
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { fetchGroups(); }, [fetchGroups]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchGroups(controller.signal);
+    return () => controller.abort();
+  }, [fetchGroups]);
 
   const handleCreate = async () => {
     if (!formName.trim() || !formTypeKey) return;
@@ -103,11 +111,7 @@ export default function GroupCoordinator() {
   };
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', pt: 8 }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <LoadingSpinner message="Loading groups…" />;
   }
 
   return (
@@ -132,21 +136,22 @@ export default function GroupCoordinator() {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
       {groups.length === 0 && !error ? (
-        <Paper sx={{ p: 4, textAlign: 'center' }}>
-          <GroupsIcon sx={{ fontSize: 48, color: 'text.secondary', mb: 1 }} />
-          <Typography variant="h6" color="text.secondary">No assessment groups yet</Typography>
-          <Typography color="text.secondary" sx={{ mb: 2 }}>
-            Create a group to coordinate assessments for your team.
-          </Typography>
-          <Button variant="outlined" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}>
-            Create Your First Group
-          </Button>
-        </Paper>
+        <EmptyState
+          icon={GroupsIcon}
+          title="No assessment groups yet"
+          description="Create a group to coordinate assessments for your team."
+          actionLabel="Create Your First Group"
+          onAction={() => setDialogOpen(true)}
+        />
       ) : (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
           {groups.map(group => (
             <Card
               key={group.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`View group ${group.name}`}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/groups/${group.id}`); } }}
               sx={{
                 cursor: 'pointer',
                 transition: 'box-shadow 0.2s',
@@ -160,7 +165,7 @@ export default function GroupCoordinator() {
                     {group.name}
                   </Typography>
                   <Tooltip title="Delete group">
-                    <IconButton size="small" onClick={(e) => handleDelete(group.id, e)}>
+                    <IconButton size="small" onClick={(e) => handleDelete(group.id, e)} aria-label={`Delete group ${group.name}`}>
                       <DeleteIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
@@ -189,25 +194,25 @@ export default function GroupCoordinator() {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                     <Typography variant="caption" color="text.secondary">Completion</Typography>
                     <Typography variant="caption" fontWeight={600}>
-                      {group.metrics.completionRate}%
+                      {group.metrics?.completionRate ?? 0}%
                     </Typography>
                   </Box>
                   <LinearProgress
                     variant="determinate"
-                    value={group.metrics.completionRate}
+                    value={group.metrics?.completionRate ?? 0}
                     sx={{ height: 8, borderRadius: 4 }}
                   />
                 </Box>
 
-                {group.metrics.averageScore != null && (
+                {group.metrics?.averageScore != null && (
                   <Typography variant="caption" color="text.secondary">
                     Avg score: {group.metrics.averageScore}
                   </Typography>
                 )}
               </CardContent>
               <CardActions sx={{ px: 2, pb: 1.5 }}>
-                <Typography variant="caption" color="text.secondary">
-                  {group.metrics.completedCount} completed · {group.metrics.inProgressCount} in progress · {group.metrics.invitedCount} invited
+                <Typography variant="caption" color="text.secondary" noWrap>
+                  {group.metrics?.completedCount ?? 0} completed · {group.metrics?.inProgressCount ?? 0} in progress · {group.metrics?.invitedCount ?? 0} invited
                 </Typography>
               </CardActions>
             </Card>

@@ -49,7 +49,16 @@ interface TabPanelProps {
 
 function TabPanel({ children, value, index }: TabPanelProps) {
   if (value !== index) return null;
-  return <Box sx={{ pt: 3 }}>{children}</Box>;
+  return (
+    <Box
+      role="tabpanel"
+      id={`help-tabpanel-${index}`}
+      aria-labelledby={`help-tab-${index}`}
+      sx={{ pt: 3 }}
+    >
+      {children}
+    </Box>
+  );
 }
 
 export default function HelpCenter() {
@@ -150,6 +159,7 @@ export default function HelpCenter() {
       <TextField
         fullWidth
         placeholder="Search across all help content..."
+        aria-label="Search help content"
         value={search}
         onChange={e => setSearch(e.target.value)}
         slotProps={{
@@ -172,7 +182,7 @@ export default function HelpCenter() {
 
       {/* Search results summary */}
       {term && (
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }} aria-live="polite">
           Found {matchCounts.gs + matchCounts.faqs + matchCounts.guides} results
           across all sections
         </Typography>
@@ -191,21 +201,29 @@ export default function HelpCenter() {
           icon={<RocketLaunchIcon sx={{ fontSize: 20 }} />}
           iconPosition="start"
           label={`Getting Started${term ? ` (${matchCounts.gs})` : ''}`}
+          id="help-tab-0"
+          aria-controls="help-tabpanel-0"
         />
         <Tab
           icon={<QuizIcon sx={{ fontSize: 20 }} />}
           iconPosition="start"
           label={`FAQs${term ? ` (${matchCounts.faqs})` : ''}`}
+          id="help-tab-1"
+          aria-controls="help-tabpanel-1"
         />
         <Tab
           icon={<MenuBookIcon sx={{ fontSize: 20 }} />}
           iconPosition="start"
           label={`Assessment Guides${term ? ` (${matchCounts.guides})` : ''}`}
+          id="help-tab-2"
+          aria-controls="help-tabpanel-2"
         />
         <Tab
           icon={<SupportAgentIcon sx={{ fontSize: 20 }} />}
           iconPosition="start"
           label="Contact"
+          id="help-tab-3"
+          aria-controls="help-tabpanel-3"
         />
       </Tabs>
 

@@ -4,7 +4,7 @@ import {
   Box, Typography, Button, Paper, Chip, LinearProgress,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Dialog, DialogTitle, DialogContent, DialogActions, TextField,
-  IconButton, Tooltip, Snackbar, Alert, CircularProgress,
+  IconButton, Tooltip, Snackbar, Alert,
   Breadcrumbs, Link, Divider,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -16,6 +16,8 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import { groupCoordinatorApi, AssessmentGroup } from '@/api/group-coordinator';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import EmptyState from '@/components/common/EmptyState';
 import { tokens } from '@/theme/theme';
 
 const STATUS_CONFIG = {
@@ -29,7 +31,14 @@ function ScoreBar({ label, value, total, color }: { label: string; value: number
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
       <Typography variant="caption" sx={{ minWidth: 70 }}>{label}</Typography>
-      <Box sx={{ flex: 1, height: 16, bgcolor: 'grey.100', borderRadius: 2, overflow: 'hidden' }}>
+      <Box
+        role="progressbar"
+        aria-valuenow={Math.round(pct)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`${label}: ${value} of ${total}`}
+        sx={{ flex: 1, height: 16, bgcolor: 'grey.100', borderRadius: 2, overflow: 'hidden' }}
+      >
         <Box sx={{ width: `${pct}%`, height: '100%', bgcolor: color, borderRadius: 2, transition: 'width 0.4s' }} />
       </Box>
       <Typography variant="caption" fontWeight={600} sx={{ minWidth: 24, textAlign: 'right' }}>{value}</Typography>
@@ -50,21 +59,27 @@ export default function GroupDetail() {
     open: false, message: '', severity: 'success',
   });
 
-  const fetchGroup = useCallback(async () => {
+  const fetchGroup = useCallback(async (signal?: AbortSignal) => {
     if (!id) return;
     try {
       setLoading(true);
       const data = await groupCoordinatorApi.getGroup(id);
+      if (signal?.aborted) return;
       setGroup(data);
       setError(null);
-    } catch {
-      setError('Failed to load group');
+    } catch (err) {
+      if (signal?.aborted) return;
+      setError(err instanceof Error ? err.message : 'Failed to load group');
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [id]);
 
-  useEffect(() => { fetchGroup(); }, [fetchGroup]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchGroup(controller.signal);
+    return () => controller.abort();
+  }, [fetchGroup]);
 
   const handleInvite = async () => {
     if (!id || !inviteEmails.trim()) return;
@@ -102,11 +117,7 @@ export default function GroupDetail() {
   };
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', pt: 8 }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <LoadingSpinner message="Loading group…" />;
   }
 
   if (error || !group) {
@@ -119,7 +130,7 @@ export default function GroupDetail() {
   }
 
   const { metrics } = group;
-  const scoreDist = metrics.scoreDistribution;
+  const scoreDist = metrics?.scoreDistribution ?? { low: 0, medium: 0, high: 0, excellent: 0 };
   const totalScored = scoreDist.low + scoreDist.medium + scoreDist.high + scoreDist.excellent;
 
   return (
@@ -133,7 +144,7 @@ export default function GroupDetail() {
         >
           <ArrowBackIcon fontSize="small" /> Groups
         </Link>
-        <Typography color="text.primary">{group.name}</Typography>
+        <Typography color="text.primary" noWrap sx={{ maxWidth: 200 }}>{group.name}</Typography>
       </Breadcrumbs>
 
       {/* Header */}
@@ -267,6 +278,7 @@ export default function GroupDetail() {
                         <IconButton
                           size="small"
                           onClick={() => handleRemoveMember(member.userId, member.displayName)}
+                          aria-label={`Remove ${member.displayName}`}
                         >
                           <PersonRemoveIcon fontSize="small" />
                         </IconButton>
