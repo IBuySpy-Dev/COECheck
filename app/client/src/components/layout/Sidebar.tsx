@@ -17,6 +17,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import FlagIcon from '@mui/icons-material/Flag';
 import GroupsIcon from '@mui/icons-material/Groups';
 import WorkspacesIcon from '@mui/icons-material/Workspaces';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import { useRbac } from '@/hooks/useRbac';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { tokens } from '@/theme/theme';
@@ -42,6 +43,7 @@ const NAV_ITEMS: NavItem[] = [
   { path: '/help', label: 'Help', icon: HelpOutlineIcon },
   { path: '/help-center', label: 'Help Center', icon: HelpOutlineIcon },
   { path: '/groups', label: 'Groups', icon: WorkspacesIcon },
+  { path: '/supplier-history', label: 'Performance History', icon: TrendingUpIcon },
 ];
 
 const ADMIN_NAV_ITEMS: NavItem[] = [

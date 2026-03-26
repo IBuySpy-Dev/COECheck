@@ -36,6 +36,7 @@ const GroupCoordinator = lazy(() => import('./pages/GroupCoordinator'));
 const GroupDetail = lazy(() => import('./pages/GroupDetail'));
 const FaqEditor = lazy(() => import('./pages/FaqEditor'));
 const HelpCenter = lazy(() => import('./pages/HelpCenter'));
+const SupplierPerformanceHistory = lazy(() => import('./pages/SupplierPerformanceHistory'));
 
 function PageLoader() {
   return (
@@ -257,6 +258,13 @@ function App() {
                 <ProtectedRoute>
                   <AppLayout>
                     <HelpCenter />
+                  </AppLayout>
+                </ProtectedRoute>
+              } />
+              <Route path="/supplier-history" element={
+                <ProtectedRoute>
+                  <AppLayout>
+                    <SupplierPerformanceHistory />
                   </AppLayout>
                 </ProtectedRoute>
               } />
