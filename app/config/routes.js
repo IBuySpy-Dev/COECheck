@@ -6,6 +6,16 @@ module.exports = function (app) {
   // Create versioned router — all API routes live under /api/v1
   var v1 = apiVersion.createVersionedRouter(1);
 
+  // Version info endpoint (no auth required)
+  v1.get("/version", function (req, res) {
+    res.json({
+      version: apiVersion.CURRENT_VERSION,
+      supported: apiVersion.SUPPORTED_VERSIONS,
+      deprecated: [],
+      latest: apiVersion.CURRENT_VERSION,
+    });
+  });
+
   // In development mode, use the simplified routes without authentication
   // Use production_local to test MSAL authentication locally
   if (process.env.NODE_ENV === "development") {

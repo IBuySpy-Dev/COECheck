@@ -13,6 +13,60 @@ This document lists all routes in the NextRung application and their minimum req
 
 ---
 
+## API Versioning
+
+All API endpoints are served under a versioned prefix. The current (and only) version is **v1**.
+
+### Base URL
+
+All requests should use the `/api/v1/` prefix:
+
+```
+GET /api/v1/assessments
+POST /api/v1/assessments
+GET /api/v1/version
+```
+
+### Backward Compatibility (Deprecated)
+
+Unversioned `/api/*` requests are automatically redirected to `/api/v1/*`:
+- **GET/HEAD** requests receive a `302` redirect
+- **POST/PUT/DELETE** requests receive a `307` redirect (preserves HTTP method)
+
+> ⚠️ **Deprecated**: Unversioned `/api/*` access is deprecated and will be removed in a future release. Migrate all clients to use the `/api/v1/` prefix.
+
+Redirected responses include a `Deprecation` header indicating the deprecation status.
+
+### Response Headers
+
+| Header | Description |
+|--------|-------------|
+| `X-API-Version` | Indicates the API version serving the request (e.g., `1`) |
+| `Deprecation` | Present on redirected unversioned calls; signals deprecated usage |
+
+### Version Endpoint
+
+```
+GET /api/v1/version
+```
+
+Returns version metadata (no authentication required):
+
+```json
+{
+  "version": 1,
+  "supported": [1],
+  "deprecated": [],
+  "latest": 1
+}
+```
+
+### Future Versions
+
+Future API versions will be mounted at `/api/v2/`, `/api/v3/`, etc. Unsupported version prefixes (e.g., `/api/v99/`) return a `404` with a list of supported versions.
+
+---
+
 ## Frontend Routes (Legacy AngularJS — deprecated, kept for Docker fallback)
 
 | Route | Template | Controller | Min Role Required | Description |

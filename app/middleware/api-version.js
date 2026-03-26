@@ -5,6 +5,8 @@
  * from unversioned /api/* paths to /api/v1/*.
  */
 
+const { logger } = require('../utility/logger');
+
 const CURRENT_VERSION = 1;
 const SUPPORTED_VERSIONS = [1];
 
@@ -65,11 +67,16 @@ function backwardCompatibleRedirect() {
       return next();
     }
 
+    // Log deprecation warning for unversioned API calls
+    logger.warn('Deprecated unversioned API call: %s %s — use /api/v1/ prefix', req.method, req.originalUrl);
+
     // Build redirect URL preserving query string
     var remainder = req.path.substring(4); // strip '/api'
     var queryIndex = req.originalUrl.indexOf('?');
     var query = queryIndex !== -1 ? req.originalUrl.substring(queryIndex) : '';
     var newUrl = '/api/v1' + remainder + query;
+
+    res.set('Deprecation', 'version=unversioned; date="2025-01-01"; ref="https://github.com/ivegamsft/COECheck/docs/ROUTES_AND_ROLES.md"');
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       res.redirect(302, newUrl);

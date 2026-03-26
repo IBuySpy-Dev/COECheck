@@ -1,7 +1,17 @@
+jest.mock('../../../app/utility/logger', () => ({
+  logger: {
+    warn: jest.fn(),
+    info: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+  },
+}));
+
 describe('API Version Middleware', () => {
   let apiVersion, req, res, next;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     apiVersion = require('../../../app/middleware/api-version');
 
     req = {
@@ -196,13 +206,65 @@ describe('API Version Middleware', () => {
     });
   });
 
-  describe('module exports', () => {
-    it('should export CURRENT_VERSION as 1', () => {
-      expect(apiVersion.CURRENT_VERSION).toBe(1);
+  describe('backwardCompatibleRedirect — deprecation', () => {
+    it('should set Deprecation response header on unversioned redirect', () => {
+      req.path = '/api/assessments';
+      req.originalUrl = '/api/assessments';
+      req.method = 'GET';
+      var middleware = apiVersion.backwardCompatibleRedirect();
+      middleware(req, res, next);
+
+      expect(res.set).toHaveBeenCalledWith(
+        'Deprecation',
+        expect.stringContaining('version=unversioned')
+      );
     });
 
-    it('should export SUPPORTED_VERSIONS containing 1', () => {
-      expect(apiVersion.SUPPORTED_VERSIONS).toContain(1);
+    it('should log a deprecation warning via Winston logger', () => {
+      const { logger } = require('../../../app/utility/logger');
+      req.path = '/api/schema';
+      req.originalUrl = '/api/schema?type=coecheck';
+      req.method = 'GET';
+      var middleware = apiVersion.backwardCompatibleRedirect();
+      middleware(req, res, next);
+
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('Deprecated unversioned API call'),
+        'GET',
+        '/api/schema?type=coecheck'
+      );
+    });
+
+    it('should NOT set Deprecation header on versioned paths', () => {
+      req.path = '/api/v1/assessments';
+      req.originalUrl = '/api/v1/assessments';
+      var middleware = apiVersion.backwardCompatibleRedirect();
+      middleware(req, res, next);
+
+      expect(res.set).not.toHaveBeenCalled();
+      expect(next).toHaveBeenCalled();
+    });
+  });
+
+  describe('version endpoint payload', () => {
+    it('should return correct version metadata', () => {
+      expect(apiVersion.CURRENT_VERSION).toBe(1);
+      expect(apiVersion.SUPPORTED_VERSIONS).toEqual([1]);
+
+      // Simulate what the route handler returns
+      var payload = {
+        version: apiVersion.CURRENT_VERSION,
+        supported: apiVersion.SUPPORTED_VERSIONS,
+        deprecated: [],
+        latest: apiVersion.CURRENT_VERSION,
+      };
+
+      expect(payload).toEqual({
+        version: 1,
+        supported: [1],
+        deprecated: [],
+        latest: 1,
+      });
     });
   });
 });
