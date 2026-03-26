@@ -2,10 +2,12 @@ const jwt = require('jsonwebtoken');
 const jwksClient = require('jwks-rsa');
 const { logger, withReq } = require('../utility/logger');
 
-//TODO: Move this to a centrail config file or environment variables
-// Create a JWKS client for Azure AD
+// Auth endpoints derived from environment variables (set via .env or App Service config)
+const tenantId = process.env.AAD_TENANT_ID || 'common';
+const clientId = process.env.AAD_CLIENT_ID;
+
 const client = jwksClient({
-    jwksUri: `https://login.microsoftonline.com/REDACTED-TENANT-ID/discovery/v2.0/keys`,
+    jwksUri: `https://login.microsoftonline.com/${tenantId}/discovery/v2.0/keys`,
     cache: true,
     cacheMaxEntries: 5,
     cacheMaxAge: 600000 // 10 minutes
@@ -33,13 +35,11 @@ function jwtAuthenticate(req, res, next) {
     }
 
     const token = authHeader.substring(7); // Remove 'Bearer ' prefix
-    
-    //TODO: Do not hardcode audience and issuer values, move to config or environment variables
 
-    // Verify and decode the token
+    // Verify and decode the token using env-driven config
     jwt.verify(token, getKey, {
-        audience: 'api://REDACTED-CLIENT-ID',
-        issuer: 'https://sts.windows.net/REDACTED-TENANT-ID/',
+        audience: clientId ? `api://${clientId}` : undefined,
+        issuer: `https://sts.windows.net/${tenantId}/`,
         algorithms: ['RS256']
     }, (err, decoded) => {
         if (err) {

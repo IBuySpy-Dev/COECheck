@@ -3,6 +3,7 @@
 
 const { APP_SCOPES, SCOPE_SETS } = require('./scopes');
 const { logger } = require('../utility/logger');
+const { APP_ROLES } = require('../middleware/authorize');
 
 // Log auth configuration (no secrets)
 logger.info('Auth configuration loading', { nodeEnv: process.env.NODE_ENV, hasClientId: !!process.env.AAD_CLIENT_ID, hasTenantId: !!process.env.AAD_TENANT_ID });
@@ -13,13 +14,6 @@ const ENV = {
     AAD_CLIENT_ID: process.env.AAD_CLIENT_ID || null,
     AAD_CLIENT_SECRET: process.env.AAD_CLIENT_SECRET || null,
     AAD_TENANT_ID: process.env.AAD_TENANT_ID || process.env.TENANT_ID || 'common'
-};
-
-// App role definitions (must match Azure AD app registration)
-const APP_ROLES = {
-    ADMIN: 'Assessment.Admin',
-    CONTRIBUTOR: 'Assessment.Contributor',
-    READER: 'Assessment.Reader'
 };
 
 module.exports = function (app) {

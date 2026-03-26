@@ -177,7 +177,7 @@ app.use((err, req, res, next) => {
 });
 
 // Start Server  
-var port = process.env.PORT || 8090; // Use port 8090 to avoid firewall issues
+var port = process.env.PORT || 3001;
 
 // Check if we have local SSL certificates for development HTTPS
 var httpsOptions = null;
@@ -250,9 +250,10 @@ process.on('SIGTERM', () => {
         processLogger.info('HTTP server closed');
         process.exit(0);
     });
-    // Force exit after 10s if connections don't drain
+    // Force exit if connections don't drain
+    const shutdownMs = parseInt(process.env.GRACEFUL_SHUTDOWN_MS) || 10000;
     setTimeout(() => {
         processLogger.warn('Graceful shutdown timed out — forcing exit');
         process.exit(1);
-    }, 10000);
+    }, shutdownMs);
 });

@@ -98,7 +98,7 @@ az webapp config appsettings set --resource-group $ResourceGroupName --name $App
     "USE_MANAGED_IDENTITY=true" `
     "NODE_ENV=production" `
     "COSMOS_DB_ENDPOINT=$($cosmosAccount.documentEndpoint)" `
-    "COSMOS_DB_DATABASE=coecheck" `
+    "COSMOS_DB_DATABASE=nextrung" `
     -o table
 
 # Remove the key from app settings for security (keep it in Key Vault if needed)

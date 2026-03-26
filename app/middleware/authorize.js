@@ -1,6 +1,6 @@
-//TODO: Move the roles to a centralized config file or environment variables for easier management and to avoid hardcoding values in the codebase. This will also allow for dynamic role management without code changes.
 // Role-based authorization middleware for API endpoints
 // Provides middleware functions to check user roles and permissions
+// APP_ROLES is the single source of truth — imported by config/auth.js
 
 const { logger, withReq } = require('../utility/logger');
 

@@ -1,10 +1,9 @@
 // Centralized scope configuration for Azure AD and Microsoft Graph
 // This ensures consistency across all authentication flows
 
-//TODO: This should not have secrets. Throw if not configured properly. For development, use .env file or local config that is not checked in.
 const ENV = {
-    AAD_CLIENT_ID: process.env.AAD_CLIENT_ID || 'REDACTED-CLIENT-ID',
-    AAD_TENANT_ID: process.env.AAD_TENANT_ID || 'REDACTED-TENANT-ID'
+    AAD_CLIENT_ID: process.env.AAD_CLIENT_ID || '',
+    AAD_TENANT_ID: process.env.AAD_TENANT_ID || 'common'
 };
 
 // Application-specific scopes for our NextRung API
