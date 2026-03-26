@@ -10,18 +10,18 @@ resource "azurerm_linux_web_app" "coecheck_app" {
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
     "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
-    
+
     # Working Directory and Startup Configuration
-    "PROJECT"                             = "app"
-    "WEBSITE_WEBDEPLOY_USE_SCM"          = "true"
-    
+    "PROJECT"                   = "app"
+    "WEBSITE_WEBDEPLOY_USE_SCM" = "true"
+
     # Managed Identity Configuration
-    "AZURE_CLIENT_ID"                     = var.managed_identity_client_id
-    
+    "AZURE_CLIENT_ID" = var.managed_identity_client_id
+
     # Performance and Debugging
-    "WEBSITE_TIME_ZONE"                   = "UTC"
-    "WEBSITE_LOAD_CERTIFICATES"           = "*"
-    "WEBSITE_LOCAL_CACHE_OPTION"          = "Never"
+    "WEBSITE_TIME_ZONE"          = "UTC"
+    "WEBSITE_LOAD_CERTIFICATES"  = "*"
+    "WEBSITE_LOCAL_CACHE_OPTION" = "Never"
   }, var.app_settings)
 
   # Use UserAssigned identity from the security module
@@ -34,14 +34,14 @@ resource "azurerm_linux_web_app" "coecheck_app" {
   logs {
     detailed_error_messages = true
     failed_request_tracing  = true
-    
+
     http_logs {
       file_system {
         retention_in_days = 7
         retention_in_mb   = 35
       }
     }
-    
+
     application_logs {
       file_system_level = "Information"
     }
@@ -52,7 +52,7 @@ resource "azurerm_linux_web_app" "coecheck_app" {
     http2_enabled      = true
     ftps_state         = "Disabled"
     websockets_enabled = true
-    
+
     # Linux-specific application stack configuration
     application_stack {
       node_version = "22-lts"

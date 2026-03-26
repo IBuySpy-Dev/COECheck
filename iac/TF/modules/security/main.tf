@@ -26,7 +26,7 @@ resource "random_uuid" "oauth2_permission_scope_access_as_user" {}
 
 resource "azuread_application" "app_registration" {
   display_name = "app-${var.app_name}"
-  
+
   # Set Application ID URI for API exposure (required for OBO flow)
   # Note: Uses lifecycle to avoid self-reference - will be set after creation
   identifier_uris = []
@@ -44,7 +44,7 @@ resource "azuread_application" "app_registration" {
       id_token_issuance_enabled     = true
     }
   }
-  
+
   # Add SPA configuration for MSAL.js cross-origin token redemption
   single_page_application {
     redirect_uris = var.spa_redirect_uris
@@ -95,8 +95,8 @@ resource "azuread_application" "app_registration" {
     description          = "Assessment administrators with full management permissions"
     display_name         = "Admin"
     enabled              = true
-  id                   = random_uuid.app_role_admin.result
-  value                = "Assessment.Admin"
+    id                   = random_uuid.app_role_admin.result
+    value                = "Assessment.Admin"
   }
 
   app_role {
@@ -104,8 +104,8 @@ resource "azuread_application" "app_registration" {
     description          = "Assessment contributors with read-write permissions"
     display_name         = "Contributor"
     enabled              = true
-  id                   = random_uuid.app_role_contributor.result
-  value                = "Assessment.Contributor"
+    id                   = random_uuid.app_role_contributor.result
+    value                = "Assessment.Contributor"
   }
 
   app_role {
@@ -113,8 +113,8 @@ resource "azuread_application" "app_registration" {
     description          = "Assessment readers with read-only permissions"
     display_name         = "Reader"
     enabled              = true
-  id                   = random_uuid.app_role_reader.result
-  value                = "Assessment.Reader"
+    id                   = random_uuid.app_role_reader.result
+    value                = "Assessment.Reader"
   }
 }
 

@@ -1,0 +1,14 @@
+{
+  "name": "coecheck-load-testing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "k6 load testing scripts for NextRung (COECheck)",
+  "scripts": {
+    "load-test:reader": "k6 run scripts/reader-browsing.js",
+    "load-test:contributor": "k6 run scripts/contributor-assessment.js",
+    "load-test:admin": "k6 run scripts/admin-management.js",
+    "load-test:mixed": "k6 run scripts/mixed-load.js",
+    "load-test:smoke": "k6 run --duration 30s --vus 1 scripts/reader-browsing.js",
+    "load-test:stress": "k6 run --env K6_VUS=100 scripts/mixed-load.js"
+  }
+}

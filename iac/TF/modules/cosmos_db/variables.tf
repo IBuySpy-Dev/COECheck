@@ -22,13 +22,13 @@ variable "database_name" {
 variable "containers" {
   description = "List of container names to create"
   type        = list(string)
-  default     = [
+  default = [
     "Assessments",
-    "Groups", 
+    "Groups",
     "Schema",
     "ui_definitions",
     "AssessmentTypes",
-    "AssessmentVersions", 
+    "AssessmentVersions",
     "AssessmentInstances",
     "AssessmentAnalytics"
   ]

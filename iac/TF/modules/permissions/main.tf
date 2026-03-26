@@ -40,7 +40,7 @@ resource "azurerm_role_assignment" "contributor_subscription" {
   scope                = "/subscriptions/${var.subscription_id}"
   role_definition_name = "Contributor"
   principal_id         = local.target_principal_id
-  
+
   lifecycle {
     ignore_changes = [
       # Ignore changes to prevent conflicts if role already exists
@@ -57,7 +57,7 @@ resource "azurerm_role_assignment" "user_access_admin_subscription" {
   scope                = "/subscriptions/${var.subscription_id}"
   role_definition_name = "User Access Administrator"
   principal_id         = local.target_principal_id
-  
+
   lifecycle {
     ignore_changes = [
       # Ignore changes to prevent conflicts if role already exists
