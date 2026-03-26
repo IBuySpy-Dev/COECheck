@@ -14,10 +14,12 @@ export interface FaqItem {
   q: string;
   a: string;
   order: number;
+  category?: string;
 }
 
 export const documentationApi = {
   getHelp: () => apiClient.get<HelpContent>('documentation/help').then(r => r.data),
+  getFaqs: () => apiClient.get<FaqItem[]>('documentation/faqs').then(r => r.data),
 };
 
 export const faqApi = {

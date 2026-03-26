@@ -129,4 +129,23 @@ router.get("/help", async function (req, res) {
   }
 });
 
+/* GET public FAQs */
+router.get("/faqs", function (req, res) {
+  const faqsPath = path.join(__dirname, '../config/dev-fallback/coecheck/data/faqs.json');
+  try {
+    if (!fs.existsSync(faqsPath)) {
+      return res.json([]);
+    }
+    const data = fs.readFileSync(faqsPath, 'utf8');
+    const faqs = JSON.parse(data).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    res.json(faqs);
+  } catch (error) {
+    logger.error('Error reading FAQs', withReq(req, { error: error.message }));
+    res.status(500).json({
+      error: 'Failed to load FAQs',
+      message: 'Sorry, there was an error loading the FAQ content. Please try again later.',
+    });
+  }
+});
+
 module.exports = router;

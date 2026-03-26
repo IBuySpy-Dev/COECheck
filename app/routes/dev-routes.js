@@ -436,6 +436,22 @@ function getDocumentation(req, res) {
     res.json({ message: 'Documentation API is available but not implemented in dev mode' });
 }
 
+// Development fallback for public FAQs
+function getFaqs(req, res) {
+    try {
+        const faqsPath = path.join(__dirname, '../config/dev-fallback/coecheck/data/faqs.json');
+        if (fs.existsSync(faqsPath)) {
+            const data = fs.readFileSync(faqsPath, 'utf8');
+            const faqs = JSON.parse(data).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            return res.json(faqs);
+        }
+        res.json([]);
+    } catch (error) {
+        console.error('Error reading FAQs:', error);
+        res.status(500).json({ error: 'Failed to load FAQs' });
+    }
+}
+
 // Development fallback for help content
 function getHelp(req, res) {
     const helpContent = `
@@ -839,5 +855,6 @@ module.exports = {
     deleteAssessmentType,
     getUserInfo,
     switchMockUser,
-    getMockUsers
+    getMockUsers,
+    getFaqs
 };
