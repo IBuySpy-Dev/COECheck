@@ -4,7 +4,7 @@ import {
   Box, Typography, Paper, TextField, InputAdornment,
   Tabs, Tab, Card, CardContent, CardActionArea,
   Accordion, AccordionSummary, AccordionDetails,
-  Chip, Stack, Grid,
+  Chip, Stack, Grid, Alert,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SearchIcon from '@mui/icons-material/Search';
@@ -69,19 +69,29 @@ export default function HelpCenter() {
   const [guides, setGuides] = useState<GuideItem[]>([]);
   const [gettingStarted, setGettingStarted] = useState<GettingStartedItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [faqCategory, setFaqCategory] = useState<string | null>(null);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     Promise.all([
       documentationApi.getFaqs().catch(() => [] as FaqItem[]),
       documentationApi.getGuides().catch(() => [] as GuideItem[]),
       documentationApi.getGettingStarted().catch(() => [] as GettingStartedItem[]),
     ]).then(([faqData, guideData, gsData]) => {
+      if (controller.signal.aborted) return;
       setFaqs(faqData.sort((a, b) => a.order - b.order));
       setGuides(guideData);
       setGettingStarted(gsData);
-    }).finally(() => setLoading(false));
+      setError(null);
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
+      setError(err instanceof Error ? err.message : 'Failed to load help content');
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
   }, []);
 
   const term = search.toLowerCase().trim();
@@ -154,6 +164,8 @@ export default function HelpCenter() {
           Everything you need to get started, find answers, and make the most of NextRung.
         </Typography>
       </Paper>
+
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
 
       {/* Search */}
       <TextField
@@ -269,7 +281,7 @@ export default function HelpCenter() {
                           >
                             <Icon fontSize="small" />
                           </Box>
-                          <Typography variant="subtitle1" fontWeight={700}>
+                          <Typography variant="subtitle1" fontWeight={700} noWrap>
                             {item.title}
                           </Typography>
                         </Box>
@@ -403,11 +415,11 @@ export default function HelpCenter() {
                         >
                           <AssignmentIcon fontSize="small" />
                         </Box>
-                        <Typography variant="subtitle1" fontWeight={700}>
+                        <Typography variant="subtitle1" fontWeight={700} noWrap>
                           {guide.title}
                         </Typography>
                       </Box>
-                      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6, mb: 1.5 }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6, mb: 1.5, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                         {guide.description || 'Evaluate your maturity and receive personalized recommendations.'}
                       </Typography>
                       {guide.categoryCount > 0 && (

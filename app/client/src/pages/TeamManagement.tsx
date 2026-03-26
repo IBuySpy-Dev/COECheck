@@ -67,20 +67,26 @@ export default function TeamManagement() {
 
   // ── Fetch teams ──────────────────────────────────────────────────────
 
-  const fetchTeams = useCallback(async () => {
+  const fetchTeams = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
     setError(null);
     try {
       const result = await adminTeamsApi.getTeams();
+      if (signal?.aborted) return;
       setTeams(result);
     } catch (err: unknown) {
+      if (signal?.aborted) return;
       setError(err instanceof Error ? err.message : 'Failed to load teams');
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { fetchTeams(); }, [fetchTeams]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchTeams(controller.signal);
+    return () => controller.abort();
+  }, [fetchTeams]);
 
   // ── Team detail ──────────────────────────────────────────────────────
 
@@ -222,11 +228,11 @@ export default function TeamManagement() {
           </Breadcrumbs>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <GroupsIcon sx={{ fontSize: 32, color: tokens.colors.primary }} />
-            <Typography variant="h4" fontWeight={700}>{selectedTeam.name}</Typography>
+            <Typography variant="h4" fontWeight={700} noWrap sx={{ maxWidth: 400 }}>{selectedTeam.name}</Typography>
             <IconButton onClick={() => openEditDialog(selectedTeam)} size="small" aria-label="Edit team"><EditIcon /></IconButton>
           </Box>
           {selectedTeam.description && (
-            <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>{selectedTeam.description}</Typography>
+            <Typography variant="body1" color="text.secondary" sx={{ mt: 1, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{selectedTeam.description}</Typography>
           )}
           <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
             Created {formatDate(selectedTeam.createdAt)} · Updated {formatDate(selectedTeam.updatedAt)}
@@ -418,7 +424,7 @@ export default function TeamManagement() {
               >
                 <CardContent>
                   <Typography variant="h6" fontWeight={600} noWrap>{team.name}</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5, minHeight: 40 }}>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5, minHeight: 40, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                     {team.description || 'No description'}
                   </Typography>
                   <Chip

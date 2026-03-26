@@ -152,10 +152,10 @@ export default function GroupDetail() {
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
             <GroupsIcon color="primary" />
-            <Typography variant="h5" fontWeight={600}>{group.name}</Typography>
+            <Typography variant="h5" fontWeight={600} noWrap sx={{ maxWidth: 500 }}>{group.name}</Typography>
           </Box>
           {group.description && (
-            <Typography color="text.secondary" sx={{ mb: 1 }}>{group.description}</Typography>
+            <Typography color="text.secondary" sx={{ mb: 1, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{group.description}</Typography>
           )}
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <Chip label={group.assessmentTypeKey} size="small" variant="outlined" />
@@ -180,14 +180,14 @@ export default function GroupDetail() {
         <Paper sx={{ p: 2.5 }}>
           <Typography variant="subtitle2" color="text.secondary" gutterBottom>Completion</Typography>
           <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, mb: 1 }}>
-            <Typography variant="h3" fontWeight={700}>{metrics.completionRate}%</Typography>
+            <Typography variant="h3" fontWeight={700}>{metrics?.completionRate ?? 0}%</Typography>
             <Typography variant="body2" color="text.secondary">
-              ({metrics.completedCount}/{metrics.totalMembers})
+              ({metrics?.completedCount ?? 0}/{metrics?.totalMembers ?? 0})
             </Typography>
           </Box>
           <LinearProgress
             variant="determinate"
-            value={metrics.completionRate}
+            value={metrics?.completionRate ?? 0}
             sx={{ height: 10, borderRadius: 5 }}
           />
         </Paper>
@@ -196,11 +196,11 @@ export default function GroupDetail() {
         <Paper sx={{ p: 2.5 }}>
           <Typography variant="subtitle2" color="text.secondary" gutterBottom>Average Score</Typography>
           <Typography variant="h3" fontWeight={700}>
-            {metrics.averageScore != null ? metrics.averageScore : '—'}
+            {metrics?.averageScore != null ? metrics.averageScore : '—'}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {metrics.averageScore != null
-              ? `Based on ${metrics.completedCount} completed assessment${metrics.completedCount !== 1 ? 's' : ''}`
+            {metrics?.averageScore != null
+              ? `Based on ${metrics.completedCount ?? 0} completed assessment${(metrics.completedCount ?? 0) !== 1 ? 's' : ''}`
               : 'No completed assessments'}
           </Typography>
         </Paper>
@@ -231,9 +231,13 @@ export default function GroupDetail() {
       </Box>
 
       {(!group.members || group.members.length === 0) ? (
-        <Paper sx={{ p: 3, textAlign: 'center' }}>
-          <Typography color="text.secondary">No members yet. Invite people to get started.</Typography>
-        </Paper>
+        <EmptyState
+          icon={GroupsIcon}
+          title="No members yet"
+          description="Invite people to get started."
+          actionLabel="Invite Members"
+          onAction={() => setInviteOpen(true)}
+        />
       ) : (
         <TableContainer component={Paper}>
           <Table>
@@ -253,8 +257,16 @@ export default function GroupDetail() {
                 const statusCfg = STATUS_CONFIG[member.status] || STATUS_CONFIG.invited;
                 return (
                   <TableRow key={member.userId}>
-                    <TableCell>{member.displayName}</TableCell>
-                    <TableCell>{member.email}</TableCell>
+                    <TableCell>
+                      <Tooltip title={member.displayName ?? ''} placement="top-start">
+                        <Typography noWrap sx={{ maxWidth: 180 }}>{member.displayName ?? '—'}</Typography>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell>
+                      <Tooltip title={member.email ?? ''} placement="top-start">
+                        <Typography noWrap sx={{ maxWidth: 200 }}>{member.email ?? '—'}</Typography>
+                      </Tooltip>
+                    </TableCell>
                     <TableCell>
                       <Chip
                         icon={statusCfg.icon}

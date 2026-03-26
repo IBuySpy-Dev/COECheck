@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   Box, Typography, Paper, TextField, InputAdornment,
   Accordion, AccordionSummary, AccordionDetails,
-  Chip, Stack,
+  Chip, Stack, Alert,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SearchIcon from '@mui/icons-material/Search';
@@ -15,14 +15,27 @@ import { tokens, pageHeaderGradient } from '@/theme/theme';
 export default function HelpFaq() {
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     documentationApi.getFaqs()
-      .then(data => setFaqs(data.sort((a, b) => a.order - b.order)))
-      .catch(() => setFaqs([]))
-      .finally(() => setLoading(false));
+      .then(data => {
+        if (controller.signal.aborted) return;
+        setFaqs(data.sort((a, b) => a.order - b.order));
+        setError(null);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setError(err instanceof Error ? err.message : 'Failed to load FAQs');
+        setFaqs([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, []);
 
   // Derive categories from FAQ data
@@ -74,6 +87,7 @@ export default function HelpFaq() {
       </Paper>
 
       {/* Search */}
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       <TextField
         fullWidth
         placeholder="Search FAQs..."

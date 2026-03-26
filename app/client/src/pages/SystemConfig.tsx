@@ -11,6 +11,7 @@ import SaveIcon from '@mui/icons-material/Save';
 import RestoreIcon from '@mui/icons-material/Restore';
 import { adminConfigApi } from '@/api/admin-config';
 import type { SystemConfig as SystemConfigType } from '@/api/admin-config';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { tokens, pageHeaderGradient } from '@/theme/theme';
 
 const DEFAULT_CONFIG: SystemConfigType = {
@@ -89,20 +90,26 @@ export default function SystemConfig() {
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
 
-  const fetchConfig = useCallback(async () => {
+  const fetchConfig = useCallback(async (signal?: AbortSignal) => {
     try {
       setLoading(true);
       setError(null);
       const data = await adminConfigApi.getConfig();
+      if (signal?.aborted) return;
       setConfig(data);
     } catch (err) {
+      if (signal?.aborted) return;
       setError(err instanceof Error ? err.message : 'Failed to load configuration');
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { fetchConfig(); }, [fetchConfig]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchConfig(controller.signal);
+    return () => controller.abort();
+  }, [fetchConfig]);
 
   const handleSaveSection = async (section: 'display' | 'features' | 'assessment') => {
     const errors = validate(config);
@@ -153,11 +160,7 @@ export default function SystemConfig() {
   };
 
   if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <LoadingSpinner message="Loading configuration…" />;
   }
 
   const sectionNames = ['display', 'features', 'assessment'] as const;

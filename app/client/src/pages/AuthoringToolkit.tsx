@@ -159,10 +159,8 @@ function TypeListView() {
                   />
                 </Box>
                 {type.description && (
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                    {type.description.length > 120
-                      ? type.description.slice(0, 120) + '…'
-                      : type.description}
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    {type.description}
                   </Typography>
                 )}
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
