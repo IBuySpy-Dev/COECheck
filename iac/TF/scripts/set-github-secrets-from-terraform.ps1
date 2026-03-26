@@ -102,10 +102,19 @@ function Get-OutVal {
 function Resolve-TfStateStorageAccount {
   param([string]$Explicit, [string]$TfDir)
   if ($Explicit) { return $Explicit }
-  # Try to read from backend.hcl next to the TF directory
   $backendFile = Join-Path $TfDir 'backend.hcl'
   if (Test-Path $backendFile) {
     $match = Select-String -Path $backendFile -Pattern 'storage_account_name\s*=\s*"([^"]+)"' | Select-Object -First 1
+    if ($match) { return $match.Matches.Groups[1].Value }
+  }
+  return $null
+}
+
+function Resolve-TfStateResourceGroup {
+  param([string]$TfDir)
+  $backendFile = Join-Path $TfDir 'backend.hcl'
+  if (Test-Path $backendFile) {
+    $match = Select-String -Path $backendFile -Pattern 'resource_group_name\s*=\s*"([^"]+)"' | Select-Object -First 1
     if ($match) { return $match.Matches.Groups[1].Value }
   }
   return $null
@@ -201,7 +210,9 @@ $map = [ordered]@{
   # Terraform State Management (from backend.hcl or -TfStateStorageAccount parameter)
   'TF_STATE_STORAGE_ACCOUNT' = $resolvedStateAccount
   'TF_STATE_CONTAINER'       = 'tfstate'
-  'TF_STATE_KEY'            = 'nextrung/terraform.tfstate'
+  'TF_STATE_KEY'             = 'nextrung/terraform.tfstate'
+  'TF_STATE_KEY_AI'          = 'nextrung/ai-foundry.tfstate'
+  'TF_STATE_RESOURCE_GROUP'  = (Resolve-TfStateResourceGroup -TfDir $tfDir)
   
   # Application Authentication & Configuration (Critical for app runtime)
   'AAD_CLIENT_SECRET'     = (Get-OutVal $outs 'app_client_secret')
@@ -217,6 +228,7 @@ $map = [ordered]@{
   
   # Identity and Storage
   'USER_ASSIGNED_IDENTITY_CLIENT_ID' = (Get-OutVal $outs 'user_assigned_identity_client_id')
+  'USER_ASSIGNED_IDENTITY_PRINCIPAL_ID' = (Get-OutVal $outs 'user_assigned_identity_principal_id')
   'MANAGED_STORAGE_ACCOUNT_NAME' = (Get-OutVal $outs 'managed_storage_account_name')
   
   # CDN Configuration
@@ -239,6 +251,33 @@ Write-Host "Setting GitHub repository-level secrets:" -ForegroundColor Cyan
 
 $map.GetEnumerator() | ForEach-Object {
   Set-RepoSecret -Slug $repoSlug -Key $_.Key -Value $_.Value -Environment $Environment -DryRun:$DryRun -GhExe $script:GhExe
+}
+
+# ── AI Foundry secrets (from separate TF-ai deployment) ─────────────────────
+$aiTfDir = Join-Path (Split-Path $tfDir -Parent) "TF-ai"
+if (Test-Path $aiTfDir) {
+    Write-Host "`nChecking AI Foundry deployment (iac/TF-ai/)..." -ForegroundColor Cyan
+    $aiOuts = $null
+    try {
+        $aiOuts = Read-TerraformOutputsJson -TfDir $aiTfDir
+    } catch {
+        Write-Warning "AI Foundry outputs not available (TF-ai may not be deployed yet)"
+    }
+
+    if ($aiOuts) {
+        $aiMap = [ordered]@{
+            'AI_SERVICES_ENDPOINT'   = (Get-OutVal $aiOuts 'ai_services_endpoint')
+            'AI_GPT_DEPLOYMENT_NAME' = (Get-OutVal $aiOuts 'gpt_deployment_name')
+            'AI_FOUNDRY_NAME'        = (Get-OutVal $aiOuts 'ai_foundry_workspace_name')
+        }
+
+        Write-Host "Setting AI Foundry secrets:" -ForegroundColor Cyan
+        $aiMap.GetEnumerator() | ForEach-Object {
+            Set-RepoSecret -Slug $repoSlug -Key $_.Key -Value $_.Value -Environment $Environment -DryRun:$DryRun -GhExe $script:GhExe
+        }
+    }
+} else {
+    Write-Host "`nAI Foundry directory (iac/TF-ai/) not found — skipping AI secrets" -ForegroundColor Yellow
 }
 
 Write-Host "Done." -ForegroundColor Green

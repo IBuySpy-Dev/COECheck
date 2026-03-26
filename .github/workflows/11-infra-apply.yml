@@ -56,7 +56,7 @@ jobs:
             if [ -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ]; then
               echo "Ensuring Storage Blob Data Contributor on state account for SP ${{ secrets.AZURE_CLIENT_ID }}"
               SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
-              RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+              RG="${{ secrets.TF_STATE_RESOURCE_GROUP }}"
               SA="${{ secrets.TF_STATE_STORAGE_ACCOUNT }}"
               SCOPE="/subscriptions/${SUB}/resourceGroups/${RG}/providers/Microsoft.Storage/storageAccounts/${SA}"
               ROLE="Storage Blob Data Contributor"
@@ -69,37 +69,23 @@ jobs:
         run: |
           set -e
           if [ -f backend.hcl ]; then
-            if ! terraform init -reconfigure -backend-config=backend.hcl -input=false; then
-              echo "Remote backend init failed; falling back to local backend by disabling backend block."
-              # Remove the azurerm backend stanza (one-liner) to allow local backend usage
-              sed -i '/backend "azurerm" {}/d' provider.tf || true
-              terraform init -reconfigure -input=false
-            fi
+            terraform init -reconfigure -backend-config=backend.hcl -input=false
+          elif [ -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ] && [ -n "${{ secrets.TF_STATE_CONTAINER }}" ] && [ -n "${{ secrets.TF_STATE_KEY }}" ]; then
+            echo "Using secret-based backend config"
+            terraform init -reconfigure \
+              -backend-config="use_azuread_auth=true" \
+              -backend-config="use_oidc=true" \
+              -backend-config="resource_group_name=${{ secrets.TF_STATE_RESOURCE_GROUP }}" \
+              -backend-config="storage_account_name=${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
+              -backend-config="container_name=${{ secrets.TF_STATE_CONTAINER }}" \
+              -backend-config="key=${{ secrets.TF_STATE_KEY }}" \
+              -backend-config="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}" \
+              -backend-config="tenant_id=${{ secrets.AZURE_TENANT_ID }}" \
+              -backend-config="client_id=${{ secrets.AZURE_CLIENT_ID }}" \
+              -input=false
           else
-            echo "backend.hcl not found; attempting to init with secret-based backend config if provided"
-            if [ -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ] && [ -n "${{ secrets.TF_STATE_CONTAINER }}" ] && [ -n "${{ secrets.TF_STATE_KEY }}" ]; then
-              if ! terraform init -reconfigure \
-                -backend-config="use_azuread_auth=true" \
-                -backend-config="use_oidc=true" \
-                -backend-config="resource_group_name=${{ secrets.AZURE_RESOURCE_GROUP }}" \
-                -backend-config="storage_account_name=${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
-                -backend-config="container_name=${{ secrets.TF_STATE_CONTAINER }}" \
-                -backend-config="key=${{ secrets.TF_STATE_KEY }}" \
-                -backend-config="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}" \
-                -backend-config="tenant_id=${{ secrets.AZURE_TENANT_ID }}" \
-                -backend-config="client_id=${{ secrets.AZURE_CLIENT_ID }}" \
-                -input=false; then
-                echo "Remote backend init failed; falling back to local backend by disabling backend block."
-                # Remove the azurerm backend stanza (one-liner) to allow local backend usage
-                sed -i '/backend "azurerm" {}/d' provider.tf || true
-                terraform init -reconfigure -input=false
-              fi
-            else
-              echo "backend config secrets not set; falling back to local backend"
-              # Remove the azurerm backend stanza (one-liner) to allow local backend usage
-              sed -i '/backend "azurerm" {}/d' provider.tf || true
-              terraform init -reconfigure -input=false
-            fi
+            echo "::error::No backend configuration available. Run bootstrap-infra.ps1 and set-github-secrets-from-terraform.ps1 first."
+            exit 1
           fi
       - name: Terraform Plan
         working-directory: ${{ env.TF_WORKING_DIR }}

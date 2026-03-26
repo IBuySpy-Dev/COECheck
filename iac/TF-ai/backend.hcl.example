@@ -1,12 +1,14 @@
 # AzureRM backend config for AI Foundry state (separate from main TF state)
-# Copy to backend.hcl and fill in your values, then run:
+# Generated automatically by scripts/bootstrap-infra.ps1
+# Uses the SAME state storage account as main iac/TF but a different state key.
+#
+# To generate: run scripts/bootstrap-infra.ps1 from the repo root
+# To use manually: copy to backend.hcl and fill in your values, then run:
 #   terraform init -reconfigure -backend-config=backend.hcl
-# Note: Ensure your signed-in principal has 'Storage Blob Data Contributor' on the storage account.
 
 resource_group_name  = "rg-nextrung-STATE"
-storage_account_name = "stnextrungstate001"
+storage_account_name = "stnextrungstatedev"
 container_name       = "tfstate"
 key                  = "nextrung/ai-foundry.tfstate"
 subscription_id      = "00000000-0000-0000-0000-000000000000"
-# optional: tenant_id can be inferred from your login; set if needed
-# tenant_id           = "00000000-0000-0000-0000-000000000000"
+tenant_id            = "00000000-0000-0000-0000-000000000000"
