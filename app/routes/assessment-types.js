@@ -600,6 +600,200 @@ router.get('/:typeKey/analytics', authenticate, requireAdmin, async (req, res) =
     }
 });
 
+// GET /api/assessment-types/:typeKey/export - Export full assessment type definition as JSON
+router.get('/:typeKey/export', authenticate, requireAdmin, async (req, res) => {
+    try {
+        const { typeKey } = req.params;
+
+        // Development mode – use file-based storage
+        if (process.env.NODE_ENV === 'development') {
+            const assessmentTypes = readAssessmentTypesFromFile();
+            const typeData = assessmentTypes.find(t => t.id === typeKey || t.typeKey === typeKey);
+            if (!typeData) {
+                return res.status(404).json({ error: 'Assessment type not found' });
+            }
+            const exportPayload = {
+                exportVersion: 1,
+                exportedAt: new Date().toISOString(),
+                assessmentType: typeData,
+            };
+            return res.json(exportPayload);
+        }
+
+        // Production mode – Cosmos DB
+        const query = {
+            query: 'SELECT * FROM c WHERE c.typeKey = @typeKey AND c.isLatestVersion = true',
+            parameters: [{ name: '@typeKey', value: typeKey }]
+        };
+        const results = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, query);
+
+        if (results.length === 0) {
+            return res.status(404).json({ error: 'Assessment type not found' });
+        }
+
+        const typeData = results[0];
+
+        // Fetch version history
+        const versionQuery = {
+            query: 'SELECT * FROM c WHERE c.typeKey = @typeKey ORDER BY c.version DESC',
+            parameters: [{ name: '@typeKey', value: typeKey }]
+        };
+        const versions = await cosmosManager.queryDocuments(ASSESSMENT_VERSIONS_COLLECTION, versionQuery);
+
+        const exportPayload = {
+            exportVersion: 1,
+            exportedAt: new Date().toISOString(),
+            assessmentType: typeData,
+            versions,
+        };
+
+        logger.info('Assessment type exported', withReq(req, { typeKey }));
+        res.json(exportPayload);
+    } catch (error) {
+        logger.error('Error exporting assessment type', withReq(req, { error: error.message, stack: error.stack }));
+        res.status(500).json({ error: 'Failed to export assessment type' });
+    }
+});
+
+// POST /api/assessment-types/import - Import an assessment type definition as a new draft
+router.post('/import', authenticate, requireAdmin, async (req, res) => {
+    try {
+        const importData = req.body;
+        const userUPN = req.user?.emails?.[0]?.value || 'system';
+        const now = new Date().toISOString();
+
+        // Validate import payload structure
+        if (!importData || typeof importData !== 'object') {
+            return res.status(400).json({ error: 'Import body must be a JSON object' });
+        }
+
+        const typeDef = importData.assessmentType || importData;
+
+        // Validate required fields on the assessment type
+        if (!typeDef.name && !typeDef.title) {
+            return res.status(400).json({ error: 'Imported type must have a name or title' });
+        }
+        if (!typeDef.description) {
+            return res.status(400).json({ error: 'Imported type must have a description' });
+        }
+
+        // Validate sections structure if present
+        if (typeDef.sections && !Array.isArray(typeDef.sections)) {
+            return res.status(400).json({ error: 'Sections must be an array' });
+        }
+        if (typeDef.sections) {
+            for (let i = 0; i < typeDef.sections.length; i++) {
+                const section = typeDef.sections[i];
+                if (!section || typeof section !== 'object') {
+                    return res.status(400).json({ error: `Section at index ${i} is invalid` });
+                }
+                if (!section.title && !section.name && !section.key) {
+                    return res.status(400).json({ error: `Section at index ${i} must have a title, name, or key` });
+                }
+            }
+        }
+
+        // Development mode – file-based storage
+        if (process.env.NODE_ENV === 'development') {
+            const assessmentTypes = readAssessmentTypesFromFile();
+            const newType = {
+                id: uuidv4(),
+                title: typeDef.title || typeDef.name,
+                description: typeDef.description,
+                schema: typeDef.schema || null,
+                isDefault: false,
+                isActive: false,
+                created: now,
+                creator: userUPN,
+                sections: typeDef.sections || [],
+                importedFrom: typeDef.typeKey || typeDef.id || null,
+            };
+            assessmentTypes.push(newType);
+            if (writeAssessmentTypesToFile(assessmentTypes)) {
+                logger.info('Assessment type imported (dev)', { typeId: newType.id });
+                return res.status(201).json({ message: 'Assessment type imported as draft', assessmentType: newType });
+            }
+            return res.status(500).json({ error: 'Failed to save imported assessment type' });
+        }
+
+        // Production mode – Cosmos DB
+        const newTypeKey = `imported-${uuidv4().slice(0, 8)}`;
+        const assessmentType = {
+            id: uuidv4(),
+            typeKey: newTypeKey,
+            name: typeDef.name || typeDef.title,
+            description: typeDef.description,
+            category: typeDef.category || 'general',
+            status: 'draft',
+            version: '1.0.0',
+            isLatestVersion: true,
+            isDefault: false,
+            publishedBy: null,
+            publishedDate: null,
+            createdBy: userUPN,
+            createdDate: now,
+            lastModifiedBy: userUPN,
+            lastModifiedDate: now,
+            importedFrom: typeDef.typeKey || typeDef.id || null,
+            metadata: typeDef.metadata || {
+                estimatedDuration: 30,
+                targetAudience: [],
+                prerequisites: [],
+                tags: [],
+                icon: 'fa-clipboard-list',
+                color: '#007cba'
+            },
+            settings: typeDef.settings || {
+                allowAnonymous: false,
+                requiresApproval: false,
+                maxAttempts: 0,
+                timeLimit: 0,
+                showScores: true,
+                showRecommendations: true
+            },
+            sections: typeDef.sections || [],
+            telemetry: {
+                totalAttempts: 0,
+                completedAttempts: 0,
+                averageCompletionTime: 0,
+                averageScore: 0,
+                lastUsed: null
+            }
+        };
+
+        const versionDoc = {
+            id: uuidv4(),
+            typeKey: newTypeKey,
+            version: '1.0.0',
+            isLatest: true,
+            schemaVersion: 1,
+            compatibilityLevel: '1.0.0',
+            changeLog: [{
+                version: '1.0.0',
+                date: now,
+                changes: ['Imported from external definition'],
+                breakingChanges: false,
+                migrationRequired: false,
+                author: userUPN
+            }],
+            schemaDefinition: typeDef.schemaDefinition || typeDef.schema || {}
+        };
+
+        await cosmosManager.createDocument(ASSESSMENT_TYPES_COLLECTION, assessmentType);
+        await cosmosManager.createDocument(ASSESSMENT_VERSIONS_COLLECTION, versionDoc);
+
+        logger.info('Assessment type imported', withReq(req, { typeKey: newTypeKey }));
+        res.status(201).json({
+            message: 'Assessment type imported as draft',
+            assessmentType,
+            version: versionDoc
+        });
+    } catch (error) {
+        logger.error('Error importing assessment type', withReq(req, { error: error.message, stack: error.stack }));
+        res.status(500).json({ error: 'Failed to import assessment type' });
+    }
+});
+
 // GET /api/assessment-types/:id/schema — Get schema for a specific version
 router.get('/:id/schema', authenticate, async (req, res) => {
     try {
