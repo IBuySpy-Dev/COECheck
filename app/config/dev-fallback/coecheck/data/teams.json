@@ -1,0 +1,40 @@
+[
+  {
+    "id": "team-1",
+    "name": "Platform Engineering",
+    "description": "Core platform team responsible for infrastructure and DevOps practices",
+    "members": [
+      {
+        "userId": "dev-admin-id",
+        "displayName": "Admin User",
+        "email": "admin.user@example.com",
+        "joinedAt": "2024-01-20T10:00:00Z"
+      },
+      {
+        "userId": "dev-contributor-id",
+        "displayName": "Contributor User",
+        "email": "contributor.user@example.com",
+        "joinedAt": "2024-02-05T09:00:00Z"
+      }
+    ],
+    "createdBy": "dev-admin-id",
+    "createdAt": "2024-01-20T10:00:00Z",
+    "updatedAt": "2024-02-05T09:00:00Z"
+  },
+  {
+    "id": "team-2",
+    "name": "Cloud Adoption",
+    "description": "Team focused on cloud migration and adoption assessments",
+    "members": [
+      {
+        "userId": "dev-reader-id",
+        "displayName": "Reader User",
+        "email": "reader.user@example.com",
+        "joinedAt": "2024-03-01T08:00:00Z"
+      }
+    ],
+    "createdBy": "dev-admin-id",
+    "createdAt": "2024-03-01T08:00:00Z",
+    "updatedAt": "2024-03-01T08:00:00Z"
+  }
+]

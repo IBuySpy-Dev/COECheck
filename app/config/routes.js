@@ -55,6 +55,7 @@ module.exports = function (app) {
     v1.delete("/assessment-types/:id", devRoutes.deleteAssessmentType);
     v1.get("/documentation", devRoutes.getDocumentation);
     v1.get("/documentation/help", devRoutes.getHelp);
+    v1.get("/documentation/faqs", devRoutes.getFaqs);
     v1.get("/user", devRoutes.getUserInfo); // Override user info for development
 
     // OBO test routes for development
@@ -101,6 +102,7 @@ module.exports = function (app) {
     v1.use("/admin/assessment-types", require("../routes/assessment-type-authoring"));
     v1.use("/admin", require("../routes/admin-config"));
     v1.use("/admin/group-mappings", require("../routes/admin-group-mappings"));
+    v1.use("/admin/teams", require("../routes/admin-teams"));
     v1.use("/admin/faqs", require("../routes/admin-faqs"));
 
     // User auto-registration middleware (development)
@@ -168,6 +170,7 @@ module.exports = function (app) {
     v1.use("/admin/assessment-types", authenticate, enrichRoles, require("../routes/assessment-type-authoring"));
     v1.use("/admin", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-config"));
     v1.use("/admin/group-mappings", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-group-mappings"));
+    v1.use("/admin/teams", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-teams"));
     v1.use("/admin/faqs", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-faqs"));
 
     // User auto-registration middleware (production)

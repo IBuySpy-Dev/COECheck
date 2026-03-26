@@ -7,6 +7,7 @@ import HomeIcon from '@mui/icons-material/Home';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import QuizIcon from '@mui/icons-material/Quiz';
 import SettingsIcon from '@mui/icons-material/Settings';
 import StorageIcon from '@mui/icons-material/Storage';
 import PeopleIcon from '@mui/icons-material/People';
@@ -38,6 +39,7 @@ const NAV_ITEMS: NavItem[] = [
   { path: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
   { path: '/assessment/new', label: 'New Assessment', icon: AddCircleOutlineIcon },
   { path: '/help', label: 'Help', icon: HelpOutlineIcon },
+  { path: '/faqs', label: 'FAQs', icon: QuizIcon },
 ];
 
 const ADMIN_NAV_ITEMS: NavItem[] = [
@@ -45,6 +47,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { path: '/admin/toolkit', label: 'Authoring Toolkit', icon: BuildIcon, flag: 'authoring-toolkit' },
   { path: '/admin/users', label: 'User Management', icon: PeopleIcon, flag: 'user-management' },
   { path: '/admin/group-mappings', label: 'Group Mappings', icon: GroupsIcon, flag: 'user-management' },
+  { path: '/admin/teams', label: 'Teams', icon: GroupsIcon, flag: 'user-management' },
   { path: '/admin/activity', label: 'Activity Log', icon: HistoryIcon, flag: 'activity-log' },
   { path: '/admin/system', label: 'System Setup', icon: StorageIcon, flag: 'system-setup' },
   { path: '/admin/config', label: 'Configuration', icon: TuneIcon, flag: 'system-config' },
