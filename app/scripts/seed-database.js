@@ -25,6 +25,25 @@ const ASSESSMENT_TYPES_DIR = path.join(APP_ROOT, 'config', 'assessment-types');
 const DEV_FALLBACK_DATA = path.join(APP_ROOT, 'config', 'dev-fallback', 'coecheck', 'data');
 const DEV_FALLBACK_UI = path.join(APP_ROOT, 'config', 'dev-fallback', 'fallback-ui');
 
+// ── logger ─────────────────────────────────────────────────────────────────
+// Use Winston when available (running inside app context), fall back to
+// a console-based shim when running standalone (e.g. CI or direct CLI).
+let _logger;
+function getLogger() {
+  if (_logger) return _logger;
+  try {
+    const { logger } = require('../utility/logger');
+    _logger = logger;
+  } catch {
+    _logger = {
+      info: (msg, meta) => console.log(msg, meta || ''),
+      warn: (msg, meta) => console.warn(msg, meta || ''),
+      error: (msg, meta) => console.error(msg, meta || ''),
+    };
+  }
+  return _logger;
+}
+
 // ── helpers ────────────────────────────────────────────────────────────────
 
 function loadEnv() {
@@ -79,7 +98,6 @@ function discoverSchemaFiles(typeName) {
 
 /** Build assessment type metadata from its directory contents. */
 function buildAssessmentTypeMeta(typeName) {
-  // Check for data/goals markdown
   const dataDir = path.join(ASSESSMENT_TYPES_DIR, typeName, 'data');
   const schemasDir = path.join(ASSESSMENT_TYPES_DIR, typeName, 'schemas');
 
@@ -91,7 +109,6 @@ function buildAssessmentTypeMeta(typeName) {
     hasData: fs.existsSync(dataDir),
   };
 
-  // Try to read schema to extract section info
   const schemaPath = path.join(schemasDir, 'schema.json');
   if (fs.existsSync(schemaPath)) {
     try {
@@ -113,7 +130,7 @@ function readJsonSafe(filePath) {
   try {
     return JSON.parse(fs.readFileSync(filePath, 'utf8'));
   } catch (err) {
-    console.error(`  ⚠️  Could not read ${filePath}: ${err.message}`);
+    getLogger().warn('Could not read JSON file', { file: filePath, error: err.message });
     return null;
   }
 }
@@ -127,215 +144,268 @@ function writeJsonSafe(filePath, data) {
 // ── Dev-mode seed (writes to JSON files) ───────────────────────────────────
 
 async function seedDev(types, opts) {
+  const log = getLogger();
   const summary = { uiDefinitions: 0, schemas: 0, assessmentTypes: 0 };
+  const seeded = [];
+  const errors = [];
 
-  // Seed UI definitions
-  if (!opts.schemasOnly && !opts.typesOnly) {
-    console.log('\n📄 Seeding UI definitions (dev-fallback)...');
-    for (const typeName of types) {
-      const uiFiles = discoverUIFiles(typeName);
-      for (const ui of uiFiles) {
-        const content = readJsonSafe(ui.file);
-        if (!content) continue;
-        const targetPath = path.join(DEV_FALLBACK_UI, `${ui.assessmentType}-${ui.pageKey}.json`);
-        if (opts.dryRun) {
-          console.log(`  [DRY-RUN] Would write ${targetPath}`);
-        } else {
-          writeJsonSafe(targetPath, content);
-          console.log(`  ✅ ${ui.assessmentType}/${ui.pageKey}`);
+  for (const typeName of types) {
+    try {
+      let typeSeeded = false;
+
+      // Seed UI definitions
+      if (!opts.schemasOnly && !opts.typesOnly) {
+        const uiFiles = discoverUIFiles(typeName);
+        for (const ui of uiFiles) {
+          const content = readJsonSafe(ui.file);
+          if (!content) continue;
+          const targetPath = path.join(DEV_FALLBACK_UI, `${ui.assessmentType}-${ui.pageKey}.json`);
+          if (opts.dryRun) {
+            log.info('Dry-run: would write UI definition', { type: typeName, pageKey: ui.pageKey });
+          } else {
+            writeJsonSafe(targetPath, content);
+            log.info('Seeded UI definition', { type: typeName, pageKey: ui.pageKey });
+          }
+          summary.uiDefinitions++;
+          typeSeeded = true;
         }
-        summary.uiDefinitions++;
       }
+
+      // Seed schemas
+      if (!opts.uiOnly && !opts.typesOnly) {
+        const schemaFiles = discoverSchemaFiles(typeName);
+        for (const sf of schemaFiles) {
+          const content = readJsonSafe(sf.file);
+          if (!content) continue;
+          if (opts.dryRun) {
+            log.info('Dry-run: would seed schema', { type: typeName, schema: sf.schemaName });
+          } else {
+            log.info('Seeded schema', { type: typeName, schema: sf.schemaName });
+          }
+          summary.schemas++;
+          typeSeeded = true;
+        }
+      }
+
+      // Seed assessment type metadata
+      if (!opts.uiOnly && !opts.schemasOnly) {
+        const meta = buildAssessmentTypeMeta(typeName);
+        const typesFilePath = path.join(DEV_FALLBACK_DATA, 'assessment-types.json');
+        const existingTypes = readJsonSafe(typesFilePath) || [];
+        const existingIdx = existingTypes.findIndex(t => t.id === typeName);
+
+        if (existingIdx >= 0) {
+          existingTypes[existingIdx] = { ...existingTypes[existingIdx], ...meta, id: typeName };
+          log.info(opts.dryRun ? 'Dry-run: would update type' : 'Updated assessment type', { type: typeName });
+        } else {
+          existingTypes.push({
+            id: typeName,
+            title: typeName.charAt(0).toUpperCase() + typeName.slice(1) + ' Assessment',
+            description: `Assessment type: ${typeName}`,
+            schema: `${typeName}/schemas/schema.json`,
+            isDefault: false,
+            isActive: true,
+            created: new Date().toISOString(),
+            creator: 'seed-script',
+            sections: meta.sections || [],
+            ...meta,
+          });
+          log.info(opts.dryRun ? 'Dry-run: would create type' : 'Created assessment type', { type: typeName });
+        }
+
+        if (!opts.dryRun) {
+          writeJsonSafe(typesFilePath, existingTypes);
+        }
+        summary.assessmentTypes++;
+        typeSeeded = true;
+      }
+
+      if (typeSeeded) seeded.push(typeName);
+    } catch (err) {
+      log.error('Failed to seed assessment type', { type: typeName, error: err.message });
+      errors.push({ type: typeName, error: err.message });
     }
   }
 
-  // Seed schemas
-  if (!opts.uiOnly && !opts.typesOnly) {
-    console.log('\n📐 Seeding schemas (dev-fallback)...');
-    for (const typeName of types) {
-      const schemaFiles = discoverSchemaFiles(typeName);
-      for (const sf of schemaFiles) {
-        const content = readJsonSafe(sf.file);
-        if (!content) continue;
-        if (opts.dryRun) {
-          console.log(`  [DRY-RUN] Would register schema ${sf.assessmentType}/${sf.schemaName}`);
-        } else {
-          console.log(`  ✅ ${sf.assessmentType}/${sf.schemaName}`);
-        }
-        summary.schemas++;
-      }
-    }
-  }
-
-  // Seed assessment type metadata
-  if (!opts.uiOnly && !opts.schemasOnly) {
-    console.log('\n📋 Seeding assessment type metadata (dev-fallback)...');
-    const existingTypes = readJsonSafe(path.join(DEV_FALLBACK_DATA, 'assessment-types.json')) || [];
-
-    for (const typeName of types) {
-      const meta = buildAssessmentTypeMeta(typeName);
-      const existingIdx = existingTypes.findIndex(t => t.id === typeName);
-
-      if (existingIdx >= 0) {
-        // Upsert: merge new meta into existing
-        existingTypes[existingIdx] = { ...existingTypes[existingIdx], ...meta, id: typeName };
-        if (opts.dryRun) {
-          console.log(`  [DRY-RUN] Would update ${typeName}`);
-        } else {
-          console.log(`  ✅ Updated ${typeName}`);
-        }
-      } else {
-        // Create new entry with sensible defaults
-        existingTypes.push({
-          id: typeName,
-          title: typeName.charAt(0).toUpperCase() + typeName.slice(1) + ' Assessment',
-          description: `Assessment type: ${typeName}`,
-          schema: `${typeName}/schemas/schema.json`,
-          isDefault: false,
-          isActive: true,
-          created: new Date().toISOString(),
-          creator: 'seed-script',
-          sections: meta.sections || [],
-          ...meta,
-        });
-        if (opts.dryRun) {
-          console.log(`  [DRY-RUN] Would create ${typeName}`);
-        } else {
-          console.log(`  ✅ Created ${typeName}`);
-        }
-      }
-      summary.assessmentTypes++;
-    }
-
-    if (!opts.dryRun) {
-      writeJsonSafe(path.join(DEV_FALLBACK_DATA, 'assessment-types.json'), existingTypes);
-    }
-  }
-
-  return summary;
+  return { ...summary, seeded, errors };
 }
 
 // ── Production seed (writes to Cosmos DB) ──────────────────────────────────
 
 async function seedProduction(types, opts) {
+  const log = getLogger();
   const CosmosConnectionManager = require(path.join(APP_ROOT, 'config', 'cosmos-connection-manager'));
   const cosmosManager = new CosmosConnectionManager();
   await cosmosManager.getClient();
 
   const summary = { uiDefinitions: 0, schemas: 0, assessmentTypes: 0 };
+  const seeded = [];
+  const errors = [];
 
-  // Seed UI definitions
-  if (!opts.schemasOnly && !opts.typesOnly) {
-    console.log('\n📄 Seeding UI definitions (Cosmos DB)...');
-    for (const typeName of types) {
-      const uiFiles = discoverUIFiles(typeName);
-      for (const ui of uiFiles) {
-        const content = readJsonSafe(ui.file);
-        if (!content) continue;
+  for (const typeName of types) {
+    try {
+      let typeSeeded = false;
+
+      // Seed UI definitions
+      if (!opts.schemasOnly && !opts.typesOnly) {
+        const uiFiles = discoverUIFiles(typeName);
+        for (const ui of uiFiles) {
+          const content = readJsonSafe(ui.file);
+          if (!content) continue;
+
+          const document = {
+            id: ui.id,
+            type: 'ui-definition',
+            pageKey: ui.pageKey,
+            assessmentType: ui.assessmentType,
+            ...content,
+            _ts: Math.floor(Date.now() / 1000),
+          };
+
+          if (opts.dryRun) {
+            log.info('Dry-run: would upsert UI definition', { id: ui.id });
+          } else {
+            await cosmosManager.upsertDocument('UIDefinitions', ui.id, document);
+            log.info('Seeded UI definition', { id: ui.id });
+          }
+          summary.uiDefinitions++;
+          typeSeeded = true;
+        }
+      }
+
+      // Seed schemas
+      if (!opts.uiOnly && !opts.typesOnly) {
+        const schemaFiles = discoverSchemaFiles(typeName);
+        for (const sf of schemaFiles) {
+          const content = readJsonSafe(sf.file);
+          if (!content) continue;
+
+          const document = {
+            id: sf.id,
+            type: 'schema',
+            schemaName: sf.schemaName,
+            assessmentType: sf.assessmentType,
+            ...content,
+            _ts: Math.floor(Date.now() / 1000),
+          };
+
+          if (opts.dryRun) {
+            log.info('Dry-run: would upsert schema', { id: sf.id });
+          } else {
+            await cosmosManager.upsertDocument('Schema', sf.id, document);
+            log.info('Seeded schema', { id: sf.id });
+          }
+          summary.schemas++;
+          typeSeeded = true;
+        }
+      }
+
+      // Seed assessment type metadata
+      if (!opts.uiOnly && !opts.schemasOnly) {
+        const meta = buildAssessmentTypeMeta(typeName);
+        const typeDataFile = path.join(DEV_FALLBACK_DATA, 'assessment-types.json');
+        const allTypes = readJsonSafe(typeDataFile) || [];
+        const existingDef = allTypes.find(t => t.id === typeName);
 
         const document = {
-          id: ui.id,
-          type: 'ui-definition',
-          pageKey: ui.pageKey,
-          assessmentType: ui.assessmentType,
-          ...content,
+          id: typeName,
+          type: 'assessment-type',
+          title: existingDef?.title || (typeName.charAt(0).toUpperCase() + typeName.slice(1) + ' Assessment'),
+          description: existingDef?.description || `Assessment type: ${typeName}`,
+          schema: `${typeName}/schemas/schema.json`,
+          isDefault: existingDef?.isDefault || false,
+          isActive: existingDef?.isActive !== undefined ? existingDef.isActive : true,
+          created: existingDef?.created || new Date().toISOString(),
+          creator: existingDef?.creator || 'seed-script',
+          sections: existingDef?.sections || meta.sections || [],
           _ts: Math.floor(Date.now() / 1000),
         };
 
         if (opts.dryRun) {
-          console.log(`  [DRY-RUN] Would upsert UI ${ui.id}`);
+          log.info('Dry-run: would upsert assessment type', { type: typeName });
         } else {
-          await cosmosManager.upsertDocument('UIDefinitions', ui.id, document);
-          console.log(`  ✅ ${ui.id}`);
+          await cosmosManager.upsertDocument('AssessmentTypes', typeName, document);
+          log.info('Seeded assessment type', { type: typeName });
         }
-        summary.uiDefinitions++;
+        summary.assessmentTypes++;
+        typeSeeded = true;
       }
+
+      if (typeSeeded) seeded.push(typeName);
+    } catch (err) {
+      log.error('Failed to seed assessment type', { type: typeName, error: err.message });
+      errors.push({ type: typeName, error: err.message });
     }
   }
 
-  // Seed schemas
-  if (!opts.uiOnly && !opts.typesOnly) {
-    console.log('\n📐 Seeding schemas (Cosmos DB)...');
-    for (const typeName of types) {
-      const schemaFiles = discoverSchemaFiles(typeName);
-      for (const sf of schemaFiles) {
-        const content = readJsonSafe(sf.file);
-        if (!content) continue;
+  return { ...summary, seeded, errors };
+}
 
-        const document = {
-          id: sf.id,
-          type: 'schema',
-          schemaName: sf.schemaName,
-          assessmentType: sf.assessmentType,
-          ...content,
-          _ts: Math.floor(Date.now() / 1000),
-        };
+// ── Seed status — report what is currently seeded ──────────────────────────
 
-        if (opts.dryRun) {
-          console.log(`  [DRY-RUN] Would upsert schema ${sf.id}`);
-        } else {
-          await cosmosManager.upsertDocument('Schema', sf.id, document);
-          console.log(`  ✅ ${sf.id}`);
-        }
-        summary.schemas++;
-      }
+async function getSeedStatus() {
+  const log = getLogger();
+  const isDevMode = (process.env.NODE_ENV || 'development') === 'development';
+  const allTypes = discoverAssessmentTypes();
+
+  const status = {
+    mode: isDevMode ? 'dev' : 'production',
+    discoveredTypes: allTypes,
+    seededTypes: [],
+    typeDetails: {},
+  };
+
+  for (const typeName of allTypes) {
+    const uiFiles = discoverUIFiles(typeName);
+    const schemaFiles = discoverSchemaFiles(typeName);
+    const meta = buildAssessmentTypeMeta(typeName);
+
+    const detail = {
+      hasSchemas: meta.hasSchemas,
+      hasUI: meta.hasUI,
+      hasData: meta.hasData,
+      uiFileCount: uiFiles.length,
+      schemaFileCount: schemaFiles.length,
+    };
+
+    if (isDevMode) {
+      // Check if the type appears in the dev-fallback assessment-types.json
+      const typesFilePath = path.join(DEV_FALLBACK_DATA, 'assessment-types.json');
+      const existingTypes = readJsonSafe(typesFilePath) || [];
+      detail.isSeeded = existingTypes.some(t => t.id === typeName);
+    } else {
+      // In production we report based on discovery; actual Cosmos state
+      // requires a connection, so we flag as "discovered" without querying.
+      detail.isSeeded = meta.hasSchemas || meta.hasUI;
     }
+
+    if (detail.isSeeded) status.seededTypes.push(typeName);
+    status.typeDetails[typeName] = detail;
   }
 
-  // Seed assessment type metadata
-  if (!opts.uiOnly && !opts.schemasOnly) {
-    console.log('\n📋 Seeding assessment type metadata (Cosmos DB)...');
-    for (const typeName of types) {
-      const meta = buildAssessmentTypeMeta(typeName);
-
-      // Check if an assessment-types.json exists in the type's data dir
-      const typeDataFile = path.join(DEV_FALLBACK_DATA, 'assessment-types.json');
-      const allTypes = readJsonSafe(typeDataFile) || [];
-      const existingDef = allTypes.find(t => t.id === typeName);
-
-      const document = {
-        id: typeName,
-        type: 'assessment-type',
-        title: existingDef?.title || (typeName.charAt(0).toUpperCase() + typeName.slice(1) + ' Assessment'),
-        description: existingDef?.description || `Assessment type: ${typeName}`,
-        schema: `${typeName}/schemas/schema.json`,
-        isDefault: existingDef?.isDefault || false,
-        isActive: existingDef?.isActive !== undefined ? existingDef.isActive : true,
-        created: existingDef?.created || new Date().toISOString(),
-        creator: existingDef?.creator || 'seed-script',
-        sections: existingDef?.sections || meta.sections || [],
-        _ts: Math.floor(Date.now() / 1000),
-      };
-
-      if (opts.dryRun) {
-        console.log(`  [DRY-RUN] Would upsert type ${typeName}`);
-      } else {
-        await cosmosManager.upsertDocument('AssessmentTypes', typeName, document);
-        console.log(`  ✅ ${typeName}`);
-      }
-      summary.assessmentTypes++;
-    }
-  }
-
-  return summary;
+  log.info('Seed status checked', { discovered: allTypes.length, seeded: status.seededTypes.length });
+  return status;
 }
 
 // ── Exported entry point (also used by admin API) ──────────────────────────
 
 async function runSeed(opts = {}) {
+  const log = getLogger();
   const isDevMode = (process.env.NODE_ENV || 'development') === 'development';
 
   const filterType = opts.type || null;
   const types = discoverAssessmentTypes(filterType);
 
   if (types.length === 0) {
-    console.log('⚠️  No assessment types found' + (filterType ? ` matching "${filterType}"` : ''));
-    return { uiDefinitions: 0, schemas: 0, assessmentTypes: 0, mode: isDevMode ? 'dev' : 'production' };
+    log.warn('No assessment types found', { filter: filterType || 'none' });
+    return {
+      uiDefinitions: 0, schemas: 0, assessmentTypes: 0,
+      seeded: [], errors: [],
+      mode: isDevMode ? 'dev' : 'production',
+    };
   }
 
-  console.log(`\n🌱 Seeding ${types.length} assessment type(s): ${types.join(', ')}`);
-  console.log(`   Mode: ${isDevMode ? 'development (JSON files)' : 'production (Cosmos DB)'}`);
-  if (opts.dryRun) console.log('   🔍 DRY RUN — no changes will be made');
+  log.info('Starting seed', { types, count: types.length, mode: isDevMode ? 'dev' : 'production', dryRun: !!opts.dryRun });
 
   const summary = isDevMode
     ? await seedDev(types, opts)
@@ -343,13 +413,14 @@ async function runSeed(opts = {}) {
 
   summary.mode = isDevMode ? 'dev' : 'production';
 
-  console.log('\n── Seed Summary ─────────────────────────────');
-  console.log(`  UI Definitions : ${summary.uiDefinitions}`);
-  console.log(`  Schemas        : ${summary.schemas}`);
-  console.log(`  Assessment Types: ${summary.assessmentTypes}`);
-  console.log(`  Mode           : ${summary.mode}`);
-  if (opts.dryRun) console.log('  ⚠️  Dry run — nothing was written');
-  console.log('──────────────────────────────────────────────\n');
+  log.info('Seed complete', {
+    uiDefinitions: summary.uiDefinitions,
+    schemas: summary.schemas,
+    assessmentTypes: summary.assessmentTypes,
+    seeded: summary.seeded,
+    errors: summary.errors,
+    dryRun: !!opts.dryRun,
+  });
 
   return summary;
 }
@@ -387,11 +458,25 @@ Options:
     schemasOnly: args['schemas-only'],
     typesOnly: args['types-only'],
   })
-    .then(() => process.exit(0))
+    .then(summary => {
+      if (summary.errors.length > 0) {
+        process.exit(1);
+      }
+      process.exit(0);
+    })
     .catch(err => {
-      console.error('❌ Seed failed:', err);
+      getLogger().error('Seed failed', { error: err.message, stack: err.stack });
       process.exit(1);
     });
 }
 
-module.exports = { runSeed, discoverAssessmentTypes, discoverUIFiles, discoverSchemaFiles };
+module.exports = {
+  runSeed,
+  getSeedStatus,
+  discoverAssessmentTypes,
+  discoverUIFiles,
+  discoverSchemaFiles,
+  buildAssessmentTypeMeta,
+  // Exposed for testing
+  _paths: { APP_ROOT, ASSESSMENT_TYPES_DIR, DEV_FALLBACK_DATA, DEV_FALLBACK_UI },
+};

@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs');
-const { runSeed, discoverAssessmentTypes, discoverUIFiles, discoverSchemaFiles } = require('../scripts/seed-database');
+const { runSeed, getSeedStatus, discoverAssessmentTypes, discoverUIFiles, discoverSchemaFiles } = require('../scripts/seed-database');
+const { logger } = require('../utility/logger');
 
 const DEV_FALLBACK_DATA = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data');
 
@@ -87,7 +88,20 @@ router.get('/database-status', async (_req, res) => {
       discoveredTypes: types,
     });
   } catch (err) {
+    logger.error('Failed to get database status', { error: err.message });
     return res.status(500).json({ error: 'Failed to get database status', details: err.message });
+  }
+});
+
+// ── GET /api/admin/seed/status ─────────────────────────────────────────────
+
+router.get('/seed/status', async (_req, res) => {
+  try {
+    const status = await getSeedStatus();
+    return res.json(status);
+  } catch (err) {
+    logger.error('Failed to get seed status', { error: err.message });
+    return res.status(500).json({ error: 'Failed to get seed status', details: err.message });
   }
 });
 
@@ -96,9 +110,16 @@ router.get('/database-status', async (_req, res) => {
 router.post('/seed', async (req, res) => {
   try {
     const { type, dryRun } = req.body || {};
+    logger.info('Seed requested via API', { type: type || 'all', dryRun: !!dryRun });
     const summary = await runSeed({ type, dryRun: !!dryRun });
-    return res.json({ message: 'Seed completed', summary });
+    return res.json({
+      message: 'Seed completed',
+      seeded: summary.seeded,
+      errors: summary.errors,
+      summary,
+    });
   } catch (err) {
+    logger.error('Seed failed via API', { error: err.message });
     return res.status(500).json({ error: 'Seed failed', details: err.message });
   }
 });
@@ -108,9 +129,16 @@ router.post('/seed', async (req, res) => {
 router.post('/seed/assessment-types', async (req, res) => {
   try {
     const { type, dryRun } = req.body || {};
+    logger.info('Seed assessment types requested', { type: type || 'all', dryRun: !!dryRun });
     const summary = await runSeed({ type, dryRun: !!dryRun, typesOnly: true });
-    return res.json({ message: 'Assessment types seeded', summary });
+    return res.json({
+      message: 'Assessment types seeded',
+      seeded: summary.seeded,
+      errors: summary.errors,
+      summary,
+    });
   } catch (err) {
+    logger.error('Seed assessment types failed', { error: err.message });
     return res.status(500).json({ error: 'Seed assessment types failed', details: err.message });
   }
 });
@@ -120,9 +148,16 @@ router.post('/seed/assessment-types', async (req, res) => {
 router.post('/seed/ui-definitions', async (req, res) => {
   try {
     const { type, dryRun } = req.body || {};
+    logger.info('Seed UI definitions requested', { type: type || 'all', dryRun: !!dryRun });
     const summary = await runSeed({ type, dryRun: !!dryRun, uiOnly: true });
-    return res.json({ message: 'UI definitions seeded', summary });
+    return res.json({
+      message: 'UI definitions seeded',
+      seeded: summary.seeded,
+      errors: summary.errors,
+      summary,
+    });
   } catch (err) {
+    logger.error('Seed UI definitions failed', { error: err.message });
     return res.status(500).json({ error: 'Seed UI definitions failed', details: err.message });
   }
 });
@@ -131,10 +166,16 @@ router.post('/seed/ui-definitions', async (req, res) => {
 
 router.post('/reset-defaults', async (req, res) => {
   try {
-    // Full reseed with all types
+    logger.info('Reset defaults requested — reseeding all types');
     const summary = await runSeed({});
-    return res.json({ message: 'Database reset to defaults', summary });
+    return res.json({
+      message: 'Database reset to defaults',
+      seeded: summary.seeded,
+      errors: summary.errors,
+      summary,
+    });
   } catch (err) {
+    logger.error('Reset defaults failed', { error: err.message });
     return res.status(500).json({ error: 'Reset failed', details: err.message });
   }
 });

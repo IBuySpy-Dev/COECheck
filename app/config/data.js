@@ -1,17 +1,13 @@
 const fs = require('fs');
 const CosmosConnectionManager = require('./cosmos-connection-manager');
 const { logger } = require('../utility/logger');
+const { discoverAssessmentTypes, discoverSchemaFiles } = require('../scripts/seed-database');
 
 // Initialize the connection manager
 const connectionManager = new CosmosConnectionManager();
 
-// Define collection names and starter JSON documents
-// Seed data lives in dev-fallback/coecheck/data/ and assessment-types/*/schemas/
-const collectionDefinitions = [
-    { body: { id: "Assessments" }, docsRef: __dirname + '/dev-fallback/coecheck/data/assessments.json' },
-    { body: { id: "Groups" }, docsRef: __dirname + '/dev-fallback/coecheck/data/groups.json' },
-    { body: { id: "Schema" }, docsRef: __dirname + '/assessment-types/coecheck/schemas/schema.json' },
-];
+// Seed data paths discovered dynamically from assessment-types
+const DEV_FALLBACK_DATA = __dirname + '/dev-fallback/coecheck/data';
 
 module.exports = {
 
@@ -82,14 +78,40 @@ async function createDatabase(client, databaseId) {
 
         const { database } = await client.databases.createIfNotExists({ id: databaseId });
 
+        // Build collection definitions dynamically from assessment types
+        const collectionDefinitions = [
+            { body: { id: "Assessments" }, docsRef: DEV_FALLBACK_DATA + '/assessments.json' },
+            { body: { id: "Groups" }, docsRef: DEV_FALLBACK_DATA + '/groups.json' },
+        ];
+
+        // Add schema collections discovered from all assessment types
+        const types = discoverAssessmentTypes();
+        for (const typeName of types) {
+            const schemas = discoverSchemaFiles(typeName);
+            for (const sf of schemas) {
+                collectionDefinitions.push({
+                    body: { id: "Schema" },
+                    docsRef: sf.file,
+                });
+            }
+        }
+
+        // De-duplicate by collection id (only create container once)
+        const seenContainers = new Set();
         for (const collectionDefinition of collectionDefinitions) {
+            if (!seenContainers.has(collectionDefinition.body.id)) {
+                await database.containers.createIfNotExists(collectionDefinition.body);
+                seenContainers.add(collectionDefinition.body.id);
+            }
+
             const { container } = await database.containers.createIfNotExists(collectionDefinition.body);
 
             try {
                 const data = fs.readFileSync(collectionDefinition.docsRef, 'utf8');
                 const parsedDocuments = JSON.parse(data);
+                const docs = Array.isArray(parsedDocuments) ? parsedDocuments : [parsedDocuments];
 
-                for (const document of parsedDocuments) {
+                for (const document of docs) {
                     await container.items.create(document);
                 }
                 logger.info('Created collection', { collection: collectionDefinition.body.id });
