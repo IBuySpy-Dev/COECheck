@@ -17,9 +17,26 @@ export interface FaqItem {
   category?: string;
 }
 
+export interface GuideItem {
+  typeKey: string;
+  title: string;
+  description: string;
+  categoryCount: number;
+}
+
+export interface GettingStartedItem {
+  id: string;
+  title: string;
+  summary: string;
+  icon: string;
+  content: string;
+}
+
 export const documentationApi = {
   getHelp: () => apiClient.get<HelpContent>('documentation/help').then(r => r.data),
   getFaqs: () => apiClient.get<FaqItem[]>('documentation/faqs').then(r => r.data),
+  getGuides: () => apiClient.get<GuideItem[]>('documentation/guides').then(r => r.data),
+  getGettingStarted: () => apiClient.get<GettingStartedItem[]>('documentation/getting-started').then(r => r.data),
 };
 
 export const faqApi = {

@@ -129,6 +129,74 @@ router.get("/help", async function (req, res) {
   }
 });
 
+/* GET assessment guides — returns assessment types with descriptions */
+router.get("/guides", function (req, res) {
+  const typesDir = path.join(__dirname, '../config/assessment-types');
+  try {
+    if (!fs.existsSync(typesDir)) {
+      return res.json([]);
+    }
+    const entries = fs.readdirSync(typesDir, { withFileTypes: true })
+      .filter(e => e.isDirectory())
+      .map(e => e.name);
+
+    const guides = [];
+    for (const typeKey of entries) {
+      // Try new-assessment-ui.json for display name & description
+      const uiPath = path.join(typesDir, typeKey, 'ui', 'new-assessment-ui.json');
+      const schemaPath = path.join(typesDir, typeKey, 'schemas', 'schema.json');
+
+      let title = typeKey;
+      let description = '';
+      let categoryCount = 0;
+
+      if (fs.existsSync(uiPath)) {
+        try {
+          const ui = JSON.parse(fs.readFileSync(uiPath, 'utf8'));
+          if (ui.title) title = ui.title.replace(/^New\s+/, '').replace(/^Create a New\s+/, '');
+          if (ui.description) description = ui.description;
+        } catch (_) { /* ignore parse errors */ }
+      }
+
+      if (fs.existsSync(schemaPath)) {
+        try {
+          const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+          if (schema.values) categoryCount = Object.keys(schema.values).length;
+          if (!description && schema.description) description = schema.description;
+        } catch (_) { /* ignore parse errors */ }
+      }
+
+      guides.push({ typeKey, title, description, categoryCount });
+    }
+
+    res.json(guides);
+  } catch (error) {
+    logger.error('Error reading assessment guides', withReq(req, { error: error.message }));
+    res.status(500).json({
+      error: 'Failed to load guides',
+      message: 'Sorry, there was an error loading assessment guides. Please try again later.',
+    });
+  }
+});
+
+/* GET getting-started content */
+router.get("/getting-started", function (req, res) {
+  const gsPath = path.join(__dirname, '../config/assessment-common/help/getting-started.json');
+  try {
+    if (!fs.existsSync(gsPath)) {
+      return res.json([]);
+    }
+    const data = fs.readFileSync(gsPath, 'utf8');
+    res.json(JSON.parse(data));
+  } catch (error) {
+    logger.error('Error reading getting-started content', withReq(req, { error: error.message }));
+    res.status(500).json({
+      error: 'Failed to load content',
+      message: 'Sorry, there was an error loading help content. Please try again later.',
+    });
+  }
+});
+
 /* GET public FAQs */
 router.get("/faqs", function (req, res) {
   const faqsPath = path.join(__dirname, '../config/dev-fallback/coecheck/data/faqs.json');
