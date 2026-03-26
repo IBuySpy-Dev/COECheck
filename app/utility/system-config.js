@@ -5,7 +5,7 @@ const { logger } = require('./logger');
 const CONFIG_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'system-config.json');
 
 const DEFAULT_CONFIG = {
-  display: { appName: 'NextRung', tagline: 'Maturity Assessment Platform', logoUrl: '', defaultViewMode: 'card' },
+  display: { appName: 'NextRung', tagline: 'Maturity Assessment Platform', logoUrl: '', primaryColor: '#1976d2', defaultViewMode: 'card' },
   features: { enableAIAssistant: false, enableGroupAssessments: false, enableExport: true, enablePrintPreview: true, maxAssessmentsPerUser: 0 },
   assessment: { defaultLevelDisplay: 'descriptive', showScoreNumbers: true, allowSelfAssessment: true, requireApproval: false, allowEditCompleted: false },
 };

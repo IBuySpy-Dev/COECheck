@@ -1,4 +1,5 @@
 # GitHub Secrets Configuration Guide
+**Project:** NextRung  
 **Date:** 2025-08-17  
 **Repository:** ivegamsft/COECheck  
 

@@ -10,6 +10,7 @@ const INITIAL_CONFIG = {
         appName: 'NextRung',
         tagline: 'Maturity Assessment Platform',
         logoUrl: '',
+        primaryColor: '#1976d2',
         defaultViewMode: 'card',
     },
     features: {
@@ -24,6 +25,7 @@ const INITIAL_CONFIG = {
         showScoreNumbers: true,
         allowSelfAssessment: true,
         requireApproval: false,
+        allowEditCompleted: false,
     },
 };
 
@@ -194,6 +196,133 @@ describe('admin-config routes', () => {
             });
             expect(res.statusCode).toBe(400);
             expect(result.body.error).toContain('valid section object');
+        });
+    });
+
+    // ── Deep-merge defaults ─────────────────────────────────────────────────
+
+    describe('deep-merge with defaults', () => {
+        it('should fill missing fields from defaults on GET /config', async () => {
+            // Store a config that is missing some fields
+            const incomplete = {
+                display: { appName: 'Custom' },
+                features: { enableExport: false },
+            };
+            const fs = require('fs');
+            fs.readFileSync.mockImplementation((filePath) => {
+                if (filePath.includes('system-config.json')) {
+                    return JSON.stringify(incomplete);
+                }
+                return jest.requireActual('fs').readFileSync(filePath, 'utf8');
+            });
+
+            const result = await callRoute('get', '/config');
+            // Missing display fields should be filled from defaults
+            expect(result.body.display.appName).toBe('Custom');
+            expect(result.body.display.tagline).toBe('Maturity Assessment Platform');
+            expect(result.body.display.primaryColor).toBe('#1976d2');
+            expect(result.body.display.defaultViewMode).toBe('card');
+            // Missing features fields should be filled from defaults
+            expect(result.body.features.enableExport).toBe(false);
+            expect(result.body.features.enableAIAssistant).toBe(false);
+            // Assessment section should be fully default
+            expect(result.body.assessment).toEqual(INITIAL_CONFIG.assessment);
+        });
+    });
+
+    // ── Assessment section updates ──────────────────────────────────────────
+
+    describe('assessment section operations', () => {
+        it('should update assessment section with allowEditCompleted', async () => {
+            const result = await callRoute('put', '/config/:section', {
+                params: { section: 'assessment' },
+                body: { allowEditCompleted: true },
+            });
+            expect(result.body.section.allowEditCompleted).toBe(true);
+            // Other fields preserved
+            expect(result.body.section.showScoreNumbers).toBe(true);
+            expect(result.body.section.requireApproval).toBe(false);
+        });
+
+        it('should return assessment section via GET', async () => {
+            const result = await callRoute('get', '/config/:section', {
+                params: { section: 'assessment' },
+            });
+            expect(result.body.defaultLevelDisplay).toBe('descriptive');
+            expect(result.body.allowEditCompleted).toBe(false);
+        });
+    });
+
+    // ── Full config update scenarios ────────────────────────────────────────
+
+    describe('PUT /config — additional scenarios', () => {
+        it('should update multiple sections at once', async () => {
+            const result = await callRoute('put', '/config', {
+                body: {
+                    display: { appName: 'MultiUpdate' },
+                    features: { enableAIAssistant: true },
+                    assessment: { requireApproval: true },
+                },
+            });
+            expect(result.body.config.display.appName).toBe('MultiUpdate');
+            expect(result.body.config.features.enableAIAssistant).toBe(true);
+            expect(result.body.config.assessment.requireApproval).toBe(true);
+            // Non-updated fields preserved
+            expect(result.body.config.display.primaryColor).toBe('#1976d2');
+            expect(result.body.config.features.enableExport).toBe(true);
+        });
+
+        it('should ignore unknown sections without error', async () => {
+            const result = await callRoute('put', '/config', {
+                body: { unknownSection: { foo: 'bar' }, display: { appName: 'Valid' } },
+            });
+            expect(result.body.message).toBe('Configuration updated');
+            expect(result.body.config.display.appName).toBe('Valid');
+            expect(result.body.config).not.toHaveProperty('unknownSection');
+        });
+    });
+
+    // ── Admin middleware ─────────────────────────────────────────────────────
+
+    describe('requireAdmin middleware', () => {
+        it('should allow requests in development mode', async () => {
+            const result = await callRoute('get', '/config', { user: {} });
+            expect(result.body).toHaveProperty('display');
+        });
+
+        it('should block non-admin users in production mode', () => {
+            process.env.NODE_ENV = 'production';
+            jest.resetModules();
+
+            // Re-require the router in production mode — use mock-prefixed var
+            const mockDefaultConfig = JSON.parse(JSON.stringify(INITIAL_CONFIG));
+            jest.mock('fs', () => {
+                const actual = jest.requireActual('fs');
+                return {
+                    ...actual,
+                    readFileSync: jest.fn(() => JSON.stringify(mockDefaultConfig)),
+                    writeFileSync: jest.fn(),
+                    existsSync: actual.existsSync,
+                };
+            });
+
+            const prodRouter = require('../../../app/routes/admin-config');
+            const middleware = prodRouter.stack.find(
+                layer => layer.name === 'requireAdmin'
+            );
+            expect(middleware).toBeDefined();
+
+            const mockReq = { user: { roles: ['Reader'] } };
+            const mockRes = {
+                status: jest.fn(function () { return this; }),
+                json: jest.fn(),
+            };
+            const mockNext = jest.fn();
+
+            middleware.handle(mockReq, mockRes, mockNext);
+
+            expect(mockRes.status).toHaveBeenCalledWith(403);
+            expect(mockNext).not.toHaveBeenCalled();
         });
     });
 });

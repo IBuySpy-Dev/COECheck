@@ -49,9 +49,15 @@ router.use(requireAdmin);
 
 function readDevConfig() {
   try {
-    return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
+    const stored = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
+    // Deep-merge with defaults so missing fields are filled
+    const merged = {};
+    for (const section of VALID_SECTIONS) {
+      merged[section] = { ...DEFAULT_CONFIG[section], ...(stored[section] || {}) };
+    }
+    return merged;
   } catch {
-    return { ...DEFAULT_CONFIG };
+    return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
   }
 }
 

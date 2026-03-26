@@ -18,6 +18,7 @@ const DEFAULT_CONFIG: SystemConfigType = {
     appName: 'NextRung',
     tagline: 'Maturity Assessment Platform',
     logoUrl: '',
+    primaryColor: '#1976d2',
     defaultViewMode: 'card',
   },
   features: {
@@ -35,6 +36,26 @@ const DEFAULT_CONFIG: SystemConfigType = {
     allowEditCompleted: false,
   },
 };
+
+interface ValidationErrors {
+  appName?: string;
+  maxAssessmentsPerUser?: string;
+  primaryColor?: string;
+}
+
+function validate(config: SystemConfigType): ValidationErrors {
+  const errors: ValidationErrors = {};
+  if (!config.display.appName.trim()) {
+    errors.appName = 'Application name is required';
+  }
+  if (config.features.maxAssessmentsPerUser < 0) {
+    errors.maxAssessmentsPerUser = 'Must be 0 (unlimited) or a positive number';
+  }
+  if (config.display.primaryColor && !/^#[0-9A-Fa-f]{6}$/.test(config.display.primaryColor)) {
+    errors.primaryColor = 'Must be a valid hex color (e.g. #1976d2)';
+  }
+  return errors;
+}
 
 interface TabPanelProps {
   children: React.ReactNode;
@@ -66,6 +87,7 @@ export default function SystemConfig() {
     open: false, message: '', severity: 'success',
   });
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
 
   const fetchConfig = useCallback(async () => {
     try {
@@ -83,6 +105,12 @@ export default function SystemConfig() {
   useEffect(() => { fetchConfig(); }, [fetchConfig]);
 
   const handleSaveSection = async (section: 'display' | 'features' | 'assessment') => {
+    const errors = validate(config);
+    setValidationErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setSnackbar({ open: true, message: 'Please fix validation errors before saving', severity: 'error' });
+      return;
+    }
     try {
       setSaving(true);
       await adminConfigApi.updateSection(section, config[section] as unknown as Record<string, unknown>);
@@ -100,6 +128,7 @@ export default function SystemConfig() {
       setResetDialogOpen(false);
       await adminConfigApi.updateConfig(DEFAULT_CONFIG);
       setConfig(DEFAULT_CONFIG);
+      setValidationErrors({});
       setSnackbar({ open: true, message: 'Configuration reset to defaults', severity: 'success' });
     } catch (err) {
       setSnackbar({ open: true, message: err instanceof Error ? err.message : 'Failed to reset defaults', severity: 'error' });
@@ -110,10 +139,13 @@ export default function SystemConfig() {
 
   const updateDisplay = (field: string, value: string) => {
     setConfig(prev => ({ ...prev, display: { ...prev.display, [field]: value } }));
+    if (field === 'appName') setValidationErrors(prev => ({ ...prev, appName: undefined }));
+    if (field === 'primaryColor') setValidationErrors(prev => ({ ...prev, primaryColor: undefined }));
   };
 
   const updateFeature = (field: string, value: boolean | number) => {
     setConfig(prev => ({ ...prev, features: { ...prev.features, [field]: value } }));
+    if (field === 'maxAssessmentsPerUser') setValidationErrors(prev => ({ ...prev, maxAssessmentsPerUser: undefined }));
   };
 
   const updateAssessment = (field: string, value: string | boolean) => {
@@ -170,6 +202,9 @@ export default function SystemConfig() {
               value={config.display.appName}
               onChange={e => updateDisplay('appName', e.target.value)}
               fullWidth
+              required
+              error={!!validationErrors.appName}
+              helperText={validationErrors.appName}
             />
             <TextField
               label="Tagline"
@@ -184,6 +219,37 @@ export default function SystemConfig() {
               fullWidth
               placeholder="https://example.com/logo.png"
             />
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
+              <TextField
+                label="Primary Color"
+                value={config.display.primaryColor}
+                onChange={e => updateDisplay('primaryColor', e.target.value)}
+                placeholder="#1976d2"
+                error={!!validationErrors.primaryColor}
+                helperText={validationErrors.primaryColor || 'Hex color code for the primary theme color'}
+                sx={{ width: 250 }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <Box
+                        sx={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: 1,
+                          mr: 1,
+                          flexShrink: 0,
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          backgroundColor: /^#[0-9A-Fa-f]{6}$/.test(config.display.primaryColor)
+                            ? config.display.primaryColor
+                            : 'transparent',
+                        }}
+                      />
+                    ),
+                  },
+                }}
+              />
+            </Box>
             <FormControl sx={{ width: 250 }}>
               <InputLabel id="view-mode-label">Default View Mode</InputLabel>
               <Select
@@ -223,9 +289,14 @@ export default function SystemConfig() {
               label="Max Assessments Per User"
               type="number"
               value={config.features.maxAssessmentsPerUser}
-              onChange={e => updateFeature('maxAssessmentsPerUser', parseInt(e.target.value, 10) || 0)}
-              helperText="0 = unlimited"
+              onChange={e => {
+                const val = parseInt(e.target.value, 10);
+                updateFeature('maxAssessmentsPerUser', isNaN(val) ? 0 : val);
+              }}
+              error={!!validationErrors.maxAssessmentsPerUser}
+              helperText={validationErrors.maxAssessmentsPerUser || '0 = unlimited'}
               sx={{ width: 250, mt: 1 }}
+              slotProps={{ htmlInput: { min: 0 } }}
             />
           </Box>
         </TabPanel>
