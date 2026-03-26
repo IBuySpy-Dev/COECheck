@@ -447,6 +447,7 @@ export default function AssessmentTypeEditor() {
             publishedVersion={versionHistory.length > 0 ? versionHistory[versionHistory.length - 1]?.version ?? 0 : 0}
             onViewVersion={handleViewVersion}
             onRollback={handleRollback}
+            onCompareVersions={(v1, v2) => assessmentTypeAuthoringApi.compareVersions(id!, v1, v2)}
             loading={versionLoading}
           />
         </Box>

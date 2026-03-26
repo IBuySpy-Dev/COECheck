@@ -21,6 +21,12 @@ export const assessmentTypeApi = {
   unpublish: (id: string) => apiClient.put(`assessment-types/${id}`, { isActive: false, status: 'draft' }).then(r => r.data),
 
   delete: (id: string) => apiClient.delete(`assessment-types/${id}`).then(r => r.data),
+
+  exportType: (typeKey: string) =>
+    apiClient.get(`assessment-types/${typeKey}/export`).then(r => r.data),
+
+  importType: (data: Record<string, unknown>) =>
+    apiClient.post<{ message: string; assessmentType: AssessmentType }>('assessment-types/import', data).then(r => r.data),
 };
 
 // Admin authoring API for full assessment type editing (sections, questions, rubric levels)
@@ -48,6 +54,12 @@ export const assessmentTypeAuthoringApi = {
 
   rollback: (id: string, version: number) =>
     apiClient.post(`admin/assessment-types/${id}/rollback/${version}`).then(r => r.data),
+
+  compareVersions: (id: string, v1: number, v2: number) =>
+    Promise.all([
+      apiClient.get(`admin/assessment-types/${id}/versions/${v1}`).then(r => r.data),
+      apiClient.get(`admin/assessment-types/${id}/versions/${v2}`).then(r => r.data),
+    ]),
 
   addSection: (id: string, data: Record<string, unknown>) =>
     apiClient.post(`admin/assessment-types/${id}/sections`, data).then(r => r.data),

@@ -220,9 +220,12 @@ async function getCosmosManager() {
 router.post('/', async (req, res) => {
   try {
     const { title, description, icon, sections, schema } = req.body;
-    if (!title) return res.status(400).json({ error: 'Title is required' });
+    if (!title || !String(title).trim()) return res.status(400).json({ error: 'Title is required' });
 
-    const id = req.body.id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const id = req.body.id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!id || !/^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/.test(id)) {
+      return res.status(400).json({ error: 'Key must be URL-safe (lowercase alphanumeric and hyphens, cannot start/end with hyphen)' });
+    }
     const now = new Date().toISOString();
 
     const newType = {
@@ -250,6 +253,7 @@ router.post('/', async (req, res) => {
       }
       types.push(newType);
       writeTypesToFile(types);
+      logger.info('Assessment type created', withReq(req, { id, title }));
       return res.status(201).json(newType);
     }
 
@@ -257,6 +261,7 @@ router.post('/', async (req, res) => {
     const mgr = await getCosmosManager();
     await mgr.getClient();
     await mgr.createDocument(COLLECTION, newType);
+    logger.info('Assessment type created', withReq(req, { id, title }));
     return res.status(201).json(newType);
   } catch (err) {
     logger.error('Error creating assessment type', withReq(req, { error: err.message, stack: err.stack }));
@@ -270,6 +275,10 @@ router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const updates = req.body;
+
+    if (updates.title !== undefined && !String(updates.title).trim()) {
+      return res.status(400).json({ error: 'Title cannot be empty' });
+    }
 
     if (process.env.NODE_ENV === 'development') {
       const types = readTypesFromFile();
@@ -289,6 +298,7 @@ router.put('/:id', async (req, res) => {
         lastModified: new Date().toISOString(),
       };
       writeTypesToFile(types);
+      logger.info('Assessment type updated', withReq(req, { id }));
       return res.json(types[idx]);
     }
 
@@ -309,6 +319,7 @@ router.put('/:id', async (req, res) => {
       lastModified: new Date().toISOString(),
     };
     await mgr.replaceDocument(COLLECTION, id, updated, id);
+    logger.info('Assessment type updated', withReq(req, { id }));
     return res.json(updated);
   } catch (err) {
     logger.error('Error updating assessment type', withReq(req, { error: err.message, stack: err.stack }));
@@ -331,6 +342,7 @@ router.delete('/:id', async (req, res) => {
       types[idx].isActive = false;
       types[idx].lastModified = new Date().toISOString();
       writeTypesToFile(types);
+      logger.info('Assessment type deleted', withReq(req, { id }));
       return res.json({ message: `Assessment type '${id}' deleted` });
     }
 
@@ -343,12 +355,29 @@ router.delete('/:id', async (req, res) => {
     existing.isActive = false;
     existing.lastModified = new Date().toISOString();
     await mgr.replaceDocument(COLLECTION, id, existing, id);
+    logger.info('Assessment type deleted', withReq(req, { id }));
     return res.json({ message: `Assessment type '${id}' deleted` });
   } catch (err) {
     logger.error('Error deleting assessment type', withReq(req, { error: err.message, stack: err.stack }));
     return res.status(500).json({ error: 'Failed to delete assessment type', details: err.message });
   }
 });
+
+/** Validates that a type has at least 1 section with at least 1 question */
+function validatePublishable(type) {
+  const sections = type.sections || [];
+  if (sections.length === 0) {
+    return 'Cannot publish: assessment type must have at least 1 section';
+  }
+  const hasQuestion = sections.some(s => {
+    const qKeys = s.questionKeys || [];
+    return qKeys.length > 0;
+  });
+  if (!hasQuestion) {
+    return 'Cannot publish: at least 1 section must have at least 1 question';
+  }
+  return null;
+}
 
 // ── POST /:id/publish — Publish draft → active ────────────────────────────
 
@@ -363,10 +392,16 @@ router.post('/:id/publish', async (req, res) => {
       if (idx === -1) return res.status(404).json({ error: 'Assessment type not found' });
 
       const type = types[idx];
+
+      // Validate publishable
+      const publishError = validatePublishable(type);
+      if (publishError) return res.status(400).json({ error: publishError });
+
       const currentVersion = type.version || 1;
       const publishedBy = req.user?.displayName || req.user?.email || 'dev-user';
 
       // Create version snapshot
+      logger.info('Publishing assessment type', withReq(req, { id, version: currentVersion, publishedBy }));
       const snapshot = createVersionSnapshot(type, changeNotes || `Published version ${currentVersion}`, publishedBy);
       if (!type.versionHistory) type.versionHistory = [];
       type.versionHistory.push(snapshot);
@@ -384,6 +419,10 @@ router.post('/:id/publish', async (req, res) => {
     await mgr.getClient();
     const existing = await mgr.readDocument(COLLECTION, id, id);
     if (!existing) return res.status(404).json({ error: 'Assessment type not found' });
+
+    // Validate publishable
+    const publishError = validatePublishable(existing);
+    if (publishError) return res.status(400).json({ error: publishError });
 
     const currentVersion = existing.version || 1;
     const publishedBy = req.user?.displayName || req.user?.email || 'unknown';
@@ -484,6 +523,7 @@ router.post('/:id/sections', async (req, res) => {
       types[idx].sections.push(newSection);
       types[idx].lastModified = new Date().toISOString();
       writeTypesToFile(types);
+      logger.info('Section added', withReq(req, { typeId: id, sectionKey }));
       return res.status(201).json(newSection);
     }
 
@@ -499,6 +539,7 @@ router.post('/:id/sections', async (req, res) => {
     type.sections.push(newSection);
     type.lastModified = new Date().toISOString();
     await mgr.replaceDocument(COLLECTION, id, type, id);
+    logger.info('Section added', withReq(req, { typeId: id, sectionKey }));
     return res.status(201).json(newSection);
   } catch (err) {
     logger.error('Error adding section', withReq(req, { error: err.message, stack: err.stack }));
@@ -528,6 +569,7 @@ router.put('/:id/sections/:sectionId', async (req, res) => {
       };
       types[typeIdx].lastModified = new Date().toISOString();
       writeTypesToFile(types);
+      logger.info('Section updated', withReq(req, { typeId: id, sectionId }));
       return res.json(types[typeIdx].sections[secIdx]);
     }
 
@@ -542,6 +584,7 @@ router.put('/:id/sections/:sectionId', async (req, res) => {
     type.sections[secIdx] = { ...type.sections[secIdx], ...updates, key: type.sections[secIdx].key };
     type.lastModified = new Date().toISOString();
     await mgr.replaceDocument(COLLECTION, id, type, id);
+    logger.info('Section updated', withReq(req, { typeId: id, sectionId }));
     return res.json(type.sections[secIdx]);
   } catch (err) {
     logger.error('Error updating section', withReq(req, { error: err.message, stack: err.stack }));
@@ -574,6 +617,7 @@ router.delete('/:id/sections/:sectionId', async (req, res) => {
       types[typeIdx].sections.splice(secIdx, 1);
       types[typeIdx].lastModified = new Date().toISOString();
       writeTypesToFile(types);
+      logger.info('Section removed', withReq(req, { typeId: id, sectionId }));
       return res.json({ message: `Section '${sectionId}' removed` });
     }
 
@@ -595,6 +639,7 @@ router.delete('/:id/sections/:sectionId', async (req, res) => {
     type.sections.splice(secIdx, 1);
     type.lastModified = new Date().toISOString();
     await mgr.replaceDocument(COLLECTION, id, type, id);
+    logger.info('Section removed', withReq(req, { typeId: id, sectionId }));
     return res.json({ message: `Section '${sectionId}' removed` });
   } catch (err) {
     logger.error('Error removing section', withReq(req, { error: err.message, stack: err.stack }));
@@ -643,6 +688,7 @@ router.post('/:id/sections/:sectionId/questions', async (req, res) => {
       types[typeIdx].sections[secIdx].questionKeys.push(questionKey);
       types[typeIdx].lastModified = new Date().toISOString();
       writeTypesToFile(types);
+      logger.info('Question added', withReq(req, { typeId: id, sectionId, questionKey }));
       return res.status(201).json({ key: questionKey, ...question });
     }
 
@@ -666,6 +712,7 @@ router.post('/:id/sections/:sectionId/questions', async (req, res) => {
     type.sections[secIdx].questionKeys.push(questionKey);
     type.lastModified = new Date().toISOString();
     await mgr.replaceDocument(COLLECTION, id, type, id);
+    logger.info('Question added', withReq(req, { typeId: id, sectionId, questionKey }));
     return res.status(201).json({ key: questionKey, ...question });
   } catch (err) {
     logger.error('Error adding question', withReq(req, { error: err.message, stack: err.stack }));
@@ -698,6 +745,7 @@ router.put('/:id/sections/:sectionId/questions/:qId', async (req, res) => {
       };
       types[typeIdx].lastModified = new Date().toISOString();
       writeTypesToFile(types);
+      logger.info('Question updated', withReq(req, { typeId: id, sectionId, questionId: qId }));
       return res.json({ key: qId, ...types[typeIdx].schema.values[qId] });
     }
 
@@ -716,6 +764,7 @@ router.put('/:id/sections/:sectionId/questions/:qId', async (req, res) => {
     type.schema.values[qId] = { ...type.schema.values[qId], ...updates };
     type.lastModified = new Date().toISOString();
     await mgr.replaceDocument(COLLECTION, id, type, id);
+    logger.info('Question updated', withReq(req, { typeId: id, sectionId, questionId: qId }));
     return res.json({ key: qId, ...type.schema.values[qId] });
   } catch (err) {
     logger.error('Error updating question', withReq(req, { error: err.message, stack: err.stack }));
@@ -747,6 +796,7 @@ router.delete('/:id/sections/:sectionId/questions/:qId', async (req, res) => {
       types[typeIdx].sections[secIdx].questionKeys = qKeys.filter(k => k !== qId);
       types[typeIdx].lastModified = new Date().toISOString();
       writeTypesToFile(types);
+      logger.info('Question removed', withReq(req, { typeId: id, sectionId, questionId: qId }));
       return res.json({ message: `Question '${qId}' removed` });
     }
 
@@ -767,6 +817,7 @@ router.delete('/:id/sections/:sectionId/questions/:qId', async (req, res) => {
     type.sections[secIdx].questionKeys = qKeys.filter(k => k !== qId);
     type.lastModified = new Date().toISOString();
     await mgr.replaceDocument(COLLECTION, id, type, id);
+    logger.info('Question removed', withReq(req, { typeId: id, sectionId, questionId: qId }));
     return res.json({ message: `Question '${qId}' removed` });
   } catch (err) {
     logger.error('Error removing question', withReq(req, { error: err.message, stack: err.stack }));
@@ -785,7 +836,10 @@ router.get('/:id/versions', async (req, res) => {
       const type = findTypeById(types, id);
       if (!type) return res.status(404).json({ error: 'Assessment type not found' });
 
-      const history = (type.versionHistory || []).map(({ snapshot, ...meta }) => meta);
+      const history = (type.versionHistory || []).map(({ snapshot, ...meta }) => ({
+        ...meta,
+        hasSnapshot: !!snapshot,
+      }));
       return res.json({
         id: type.id,
         currentVersion: type.version || 1,
@@ -800,7 +854,10 @@ router.get('/:id/versions', async (req, res) => {
     const type = await mgr.readDocument(COLLECTION, id, id);
     if (!type) return res.status(404).json({ error: 'Assessment type not found' });
 
-    const history = (type.versionHistory || []).map(({ snapshot, ...meta }) => meta);
+    const history = (type.versionHistory || []).map(({ snapshot, ...meta }) => ({
+      ...meta,
+      hasSnapshot: !!snapshot,
+    }));
     return res.json({
       id: type.id,
       currentVersion: type.version || 1,
@@ -866,6 +923,7 @@ router.post('/:id/rollback/:version', async (req, res) => {
 
       // Restore snapshot into a new draft version
       const currentVersion = type.version || 1;
+      logger.info('Rolling back assessment type', withReq(req, { id, fromVersion: currentVersion, toVersion: versionNum }));
       types[idx] = {
         ...type,
         title: entry.snapshot.title,
@@ -875,6 +933,7 @@ router.post('/:id/rollback/:version', async (req, res) => {
         schema: JSON.parse(JSON.stringify(entry.snapshot.schema)),
         version: currentVersion + 1,
         status: 'draft',
+        isActive: false,
         lastModified: new Date().toISOString(),
       };
       writeTypesToFile(types);
@@ -891,6 +950,7 @@ router.post('/:id/rollback/:version', async (req, res) => {
     if (!entry.snapshot) return res.status(400).json({ error: 'Version snapshot is missing' });
 
     const currentVersion = existing.version || 1;
+    logger.info('Rolling back assessment type', withReq(req, { id, fromVersion: currentVersion, toVersion: versionNum }));
     const updated = {
       ...existing,
       title: entry.snapshot.title,
@@ -900,6 +960,7 @@ router.post('/:id/rollback/:version', async (req, res) => {
       schema: JSON.parse(JSON.stringify(entry.snapshot.schema)),
       version: currentVersion + 1,
       status: 'draft',
+      isActive: false,
       lastModified: new Date().toISOString(),
     };
     await mgr.replaceDocument(COLLECTION, id, updated, id);

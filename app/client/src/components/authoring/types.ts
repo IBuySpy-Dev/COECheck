@@ -49,6 +49,7 @@ export interface VersionHistoryEntry {
   publishedAt: string;
   publishedBy: string;
   changeNotes: string;
+  hasSnapshot?: boolean;
   snapshot?: {
     title: string;
     description: string;
