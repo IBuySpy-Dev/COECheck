@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Grid, Button,
-  Tabs, Tab, Paper, Alert,
+  Tabs, Tab, Paper, Alert, useMediaQuery, useTheme,
 } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { useMyAssessments } from '@/hooks/useAssessments';
@@ -38,6 +38,8 @@ function sortAssessments(items: Assessment[], sortBy: string): Assessment[] {
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { assessments, loading, error, refresh } = useMyAssessments();
   const { canCreateAssessment, canEditAssessment } = useRbac();
   const [tab, setTab] = useState(0);
@@ -51,6 +53,9 @@ export default function Dashboard() {
   });
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(getStoredPageSize);
+
+  // On mobile, always use card view regardless of stored preference
+  const effectiveViewMode: ViewMode = isMobile ? 'card' : viewMode;
 
   // Apply admin default view mode unless the user has explicitly toggled
   useEffect(() => {
@@ -179,7 +184,7 @@ export default function Dashboard() {
           <Tab label={`In Progress (${inProgress.length})`} />
           <Tab label={`Completed (${completed.length})`} />
         </Tabs>
-        <ViewModeToggle value={viewMode} onChange={setViewMode} />
+        <ViewModeToggle value={viewMode} onChange={setViewMode} sx={{ display: { xs: 'none', sm: 'flex' } }} />
       </Box>
 
       {/* Filters */}
@@ -205,7 +210,7 @@ export default function Dashboard() {
         </Paper>
       ) : (
         <AssessmentViewRenderer
-          viewMode={viewMode}
+          viewMode={effectiveViewMode}
           assessments={paginated}
           canEdit={canEditAssessment}
           allowEditCompleted={allowEditCompleted}

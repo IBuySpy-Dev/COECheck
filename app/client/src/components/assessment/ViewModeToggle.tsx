@@ -1,12 +1,13 @@
 import { ToggleButtonGroup, ToggleButton, Tooltip } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
 import ViewModuleIcon from '@mui/icons-material/ViewModule';
 import ViewListIcon from '@mui/icons-material/ViewList';
 import TableChartIcon from '@mui/icons-material/TableChart';
 
 export type ViewMode = 'card' | 'list' | 'table';
 
-const STORAGE_KEY = 'nextrung_viewMode';
-const USER_CHOICE_KEY = `${STORAGE_KEY}_userSet`;
+const STORAGE_KEY = 'nextrung-view-mode';
+const USER_CHOICE_KEY = 'nextrung-view-mode-user-set';
 
 /** Returns true only if the user explicitly clicked the view toggle. */
 export function hasExplicitViewModeChoice(): boolean {
@@ -24,9 +25,10 @@ export function getStoredViewMode(): ViewMode {
 interface ViewModeToggleProps {
   value: ViewMode;
   onChange: (mode: ViewMode) => void;
+  sx?: SxProps<Theme>;
 }
 
-export default function ViewModeToggle({ value, onChange }: ViewModeToggleProps) {
+export default function ViewModeToggle({ value, onChange, sx }: ViewModeToggleProps) {
   const handleChange = (_: React.MouseEvent<HTMLElement>, newMode: ViewMode | null) => {
     if (newMode) {
       localStorage.setItem(STORAGE_KEY, newMode);
@@ -42,6 +44,7 @@ export default function ViewModeToggle({ value, onChange }: ViewModeToggleProps)
       onChange={handleChange}
       size="small"
       aria-label="view mode"
+      sx={sx}
     >
       <ToggleButton value="card" aria-label="card view">
         <Tooltip title="Card view">

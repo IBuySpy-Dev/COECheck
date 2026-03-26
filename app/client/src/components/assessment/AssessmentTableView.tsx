@@ -74,7 +74,7 @@ export default function AssessmentTableView({ assessments, canEdit, allowEditCom
   });
 
   return (
-    <TableContainer component={Paper} elevation={0} sx={{ border: `1px solid ${tokens.colors.outlineVariant}`, borderRadius: 2 }}>
+    <TableContainer component={Paper} elevation={0} sx={{ border: `1px solid ${tokens.colors.outlineVariant}`, borderRadius: 2, overflowX: 'auto' }}>
       <Table size="small">
         <TableHead>
           <TableRow sx={{ backgroundColor: tokens.colors.surfaceContainerLow }}>

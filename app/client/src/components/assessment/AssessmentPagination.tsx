@@ -1,11 +1,11 @@
 import { TablePagination } from '@mui/material';
 
-const STORAGE_KEY = 'nextrung_pageSize';
+const STORAGE_KEY = 'nextrung-page-size';
 
 export function getStoredPageSize(): number {
   const stored = localStorage.getItem(STORAGE_KEY);
   const parsed = stored ? parseInt(stored, 10) : NaN;
-  if ([10, 25, 50].includes(parsed)) return parsed;
+  if ([10, 25, 50, 100].includes(parsed)) return parsed;
   return 10;
 }
 
@@ -36,7 +36,7 @@ export default function AssessmentPagination({
         localStorage.setItem(STORAGE_KEY, String(newSize));
         onPageSizeChange(newSize);
       }}
-      rowsPerPageOptions={[10, 25, 50]}
+      rowsPerPageOptions={[10, 25, 50, 100]}
       labelRowsPerPage="Per page:"
     />
   );
