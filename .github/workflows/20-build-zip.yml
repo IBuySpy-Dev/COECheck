@@ -68,7 +68,7 @@ jobs:
             [ -f "$f" ] && cp "$f" "$STAGING/" || true
           done
           # Selected directories (skip if absent)
-          for d in public config routes middleware utility; do
+          for d in public config routes middleware utility scripts; do
             [ -d "$d" ] && cp -R "$d" "$STAGING/" || true
           done
           # React frontend build

@@ -269,7 +269,8 @@ variable "spa_redirect_uris" {
   type        = list(string)
   default = [
     "http://localhost:3001/",
-    "http://localhost:3004/"
+    "http://localhost:3004/",
+    "http://localhost:5173/"
   ]
 }
 
