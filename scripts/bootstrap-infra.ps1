@@ -227,12 +227,27 @@ if ($DryRun) {
             --location $Location `
             --sku Standard_LRS `
             --kind StorageV2 `
+            --allow-blob-public-access false `
+            --allow-shared-key-access false `
+            --default-action Deny `
             --output none
-        Write-Ok "Storage account created: $StateStorage"
+        Write-Ok "Storage account created: $StateStorage (default-action=Deny)"
     } else {
         Write-Info "Storage account already exists or name unavailable — skipping create"
     }
 }
+
+# Ensure firewall is Deny and add current IP
+Write-Info "Securing state storage firewall..."
+$currentDefault = az storage account show -n $StateStorage -g $StateRG --query "networkRuleSet.defaultAction" -o tsv 2>$null
+if ($currentDefault -ne 'Deny') {
+    az storage account update -n $StateStorage -g $StateRG --default-action Deny --output none 2>$null
+    Write-Info "Set default network action to Deny"
+}
+$myIp = (Invoke-RestMethod -Uri 'https://api.ipify.org' -TimeoutSec 10)
+az storage account network-rule add -n $StateStorage -g $StateRG --ip-address $myIp --output none 2>$null
+Write-Ok "Added bootstrap IP $myIp to storage firewall allowlist"
+Start-Sleep -Seconds 15
 
 # ── Step 3: Create blob container ─────────────────────────────────────────────
 Write-Step "Step 3/9 — Create blob container"
