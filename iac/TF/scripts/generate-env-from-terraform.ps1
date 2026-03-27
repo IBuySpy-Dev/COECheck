@@ -158,10 +158,12 @@ try {
     if ($aiEndpoint) {
         $envMap.AZURE_AI_ENDPOINT   = $aiEndpoint
         $envMap.AZURE_AI_DEPLOYMENT = (Get-AIOutVal 'gpt_deployment_name')
+        $envMap.USE_AI_FOUNDRY      = 'true'
     } else {
         # Leave placeholders so the user knows these exist
         $envMap.AZURE_AI_ENDPOINT   = ''
         $envMap.AZURE_AI_DEPLOYMENT = ''
+        $envMap.USE_AI_FOUNDRY      = 'false'
     }
 
     # Server defaults

@@ -21,13 +21,15 @@
     "update": "npm update",
     "check-updates": "npx npm-check-updates",
     "apply-updates": "npx npm-check-updates -u && npm install",
-  "build": "echo Legacy Gulp build removed — use cd client && npm run build for React",
-  "seed": "node scripts/seed-database.js",
-  "guard:public-ui": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/guard-public-ui-json.ps1"
+    "build": "echo Legacy Gulp build removed — use cd client && npm run build for React",
+    "seed": "node scripts/seed-database.js",
+    "guard:public-ui": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/guard-public-ui-json.ps1"
   },
   "dependencies": {
     "@azure/cosmos": "^4.5.1",
+    "@azure/identity": "^4.13.1",
     "@azure/msal-node": "^3.8.10",
+    "@azure/openai": "^2.0.0",
     "applicationinsights": "^3.14.0",
     "axios": "^1.13.5",
     "body-parser": "^2.2.2",

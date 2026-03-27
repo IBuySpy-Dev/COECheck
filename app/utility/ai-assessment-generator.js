@@ -1,12 +1,55 @@
 /**
- * AI Assessment Generator — mock service for generating assessment types from prompts.
+ * AI Assessment Generator — generates assessment types from natural language prompts.
  *
- * When USE_AI_FOUNDRY=true, delegates to Azure AI Foundry (stubbed).
- * Otherwise returns a deterministic mock assessment shaped by prompt keywords.
+ * When USE_AI_FOUNDRY=true and AZURE_AI_ENDPOINT is configured, delegates to
+ * Azure OpenAI via managed identity. Otherwise returns a deterministic mock
+ * assessment shaped by prompt keywords.
  */
 
 const { v4: uuidv4 } = require('uuid');
 const { logger } = require('./logger');
+
+// ── Azure OpenAI integration (lazy-loaded) ─────────────────────────────────
+
+let _aiClient = null;
+
+function getAIClient() {
+    if (_aiClient) return _aiClient;
+
+    const { AzureOpenAI } = require('@azure/openai');
+    const { DefaultAzureCredential, ManagedIdentityCredential, AzureCliCredential } = require('@azure/identity');
+
+    const endpoint = process.env.AZURE_AI_ENDPOINT;
+    const deployment = process.env.AZURE_AI_DEPLOYMENT || 'gpt-4o';
+
+    if (!endpoint) {
+        throw new Error('AZURE_AI_ENDPOINT is required when USE_AI_FOUNDRY=true');
+    }
+
+    // Mirror the Cosmos connection manager credential strategy
+    let credential;
+    const nodeEnv = process.env.NODE_ENV || 'development';
+    const clientId = process.env.AZURE_CLIENT_ID;
+
+    if (nodeEnv === 'development' || nodeEnv === 'production-local') {
+        credential = new AzureCliCredential();
+        logger.info('AI client: using AzureCliCredential (local dev)');
+    } else if (clientId) {
+        credential = new ManagedIdentityCredential(clientId);
+        logger.info('AI client: using ManagedIdentityCredential (user-assigned)');
+    } else {
+        credential = new DefaultAzureCredential();
+        logger.info('AI client: using DefaultAzureCredential');
+    }
+
+    _aiClient = {
+        client: new AzureOpenAI({ endpoint, credential, deployment, apiVersion: '2024-10-21' }),
+        deployment,
+    };
+
+    logger.info('AI client initialized', { endpoint: endpoint.replace(/\/+$/, ''), deployment });
+    return _aiClient;
+}
 
 // ── Keyword → theme mapping ────────────────────────────────────────────────
 
@@ -251,40 +294,177 @@ function buildMockAssessment(prompt, options = {}) {
   };
 }
 
+// ── System prompt for assessment generation ────────────────────────────────
+
+const SYSTEM_PROMPT = `You are an expert assessment designer. Generate a structured maturity assessment based on the user's description.
+
+Return ONLY valid JSON matching this schema (no markdown, no explanation):
+{
+  "title": "Assessment Title",
+  "description": "Brief description",
+  "sections": [
+    {
+      "key": "section-key",
+      "title": "Section Title",
+      "description": "Section description",
+      "weight": 1,
+      "questions": [
+        {
+          "key": "q1",
+          "text": "Question text",
+          "description": "Optional guidance",
+          "weight": 1,
+          "rubricLevels": [
+            { "level": 1, "label": "Initial", "description": "Level 1 criteria" },
+            { "level": 2, "label": "Developing", "description": "Level 2 criteria" },
+            { "level": 3, "label": "Defined", "description": "Level 3 criteria" },
+            { "level": 4, "label": "Managed", "description": "Level 4 criteria" },
+            { "level": 5, "label": "Optimizing", "description": "Level 5 criteria" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+Rules:
+- Each rubric level description must be specific and measurable
+- Questions should be open-ended and assessable on the maturity scale
+- Section weights should sum to a reasonable distribution
+- Use kebab-case for keys
+- Rubric levels should progress from ad-hoc (1) to optimizing (5)`;
+
+function buildUserPrompt(prompt, options) {
+    const parts = [`Create a maturity assessment for: ${prompt}`];
+    if (options.sectionCount) parts.push(`Include exactly ${options.sectionCount} sections.`);
+    if (options.questionsPerSection) parts.push(`Each section should have ${options.questionsPerSection} questions.`);
+    if (options.rubricLevels) parts.push(`Use ${options.rubricLevels} rubric levels per question.`);
+    return parts.join(' ');
+}
+
+// ── Real AI generation via Azure OpenAI ────────────────────────────────────
+
+async function generateWithAI(prompt, options = {}) {
+    const { client, deployment } = getAIClient();
+    const userPrompt = buildUserPrompt(prompt, options);
+
+    const startTime = Date.now();
+    const response = await client.chat.completions.create({
+        model: deployment,
+        messages: [
+            { role: 'system', content: SYSTEM_PROMPT },
+            { role: 'user', content: userPrompt },
+        ],
+        temperature: 0.7,
+        max_tokens: 4000,
+        response_format: { type: 'json_object' },
+    });
+
+    const generationTime = Date.now() - startTime;
+    const choice = response.choices && response.choices[0];
+    if (!choice || !choice.message || !choice.message.content) {
+        throw new Error('Empty response from Azure OpenAI');
+    }
+
+    const parsed = JSON.parse(choice.message.content);
+    const tokensUsed = response.usage
+        ? response.usage.total_tokens
+        : 0;
+
+    // Enrich sections/questions with IDs
+    const now = new Date().toISOString();
+    const typeKey = `ai-generated-${Date.now()}`;
+    const sections = (parsed.sections || []).map((sec, sIdx) => ({
+        id: uuidv4(),
+        key: sec.key || `section-${sIdx + 1}`,
+        title: sec.title,
+        description: sec.description || '',
+        weight: sec.weight || 1,
+        questions: (sec.questions || []).map((q, qIdx) => ({
+            id: uuidv4(),
+            key: q.key || `q${sIdx + 1}-${qIdx + 1}`,
+            text: q.text,
+            description: q.description || '',
+            weight: q.weight || 1,
+            rubricLevels: (q.rubricLevels || []).map(r => ({
+                level: r.level,
+                label: r.label,
+                description: r.description,
+            })),
+        })),
+    }));
+
+    const assessment = {
+        id: uuidv4(),
+        typeKey,
+        title: parsed.title || 'AI-Generated Assessment',
+        name: parsed.title || 'AI-Generated Assessment',
+        description: parsed.description || '',
+        status: 'draft',
+        version: '1.0.0',
+        isActive: false,
+        isDefault: false,
+        metadata: {
+            author: 'AI Generator (Azure OpenAI)',
+            createdAt: now,
+            updatedAt: now,
+            generatedFrom: prompt,
+            theme: detectTheme(prompt),
+        },
+        settings: {
+            allowPartialCompletion: true,
+            showProgressBar: true,
+            requireComments: false,
+        },
+        sections,
+        schemaDefinition: { sections },
+    };
+
+    return { assessment, generationTime, tokensUsed, model: deployment, theme: assessment.metadata.theme };
+}
+
 // ── Public API ──────────────────────────────────────────────────────────────
 
 async function generateAssessment(prompt, options = {}) {
-  const useAI = process.env.USE_AI_FOUNDRY === 'true';
+    const useAI = process.env.USE_AI_FOUNDRY === 'true' && !!process.env.AZURE_AI_ENDPOINT;
 
-  if (useAI) {
-    // TODO: Integrate with Azure AI Foundry endpoint
-    // const endpoint = process.env.AI_FOUNDRY_ENDPOINT;
-    // const apiKey   = process.env.AI_FOUNDRY_KEY;
-    // Call the AI model, parse response, return structured assessment
-    logger.warn('USE_AI_FOUNDRY is enabled but real AI integration is not yet implemented — falling back to mock');
-  }
+    if (useAI) {
+        try {
+            logger.info('Generating assessment via Azure OpenAI', { promptLength: prompt.length });
+            return await generateWithAI(prompt, options);
+        } catch (err) {
+            logger.error('Azure OpenAI generation failed — falling back to mock', {
+                error: err.message,
+                stack: err.stack,
+            });
+            // Fall through to mock generator
+        }
+    }
 
-  // Simulate processing delay (200-600ms)
-  const delay = 200 + Math.floor(Math.random() * 400);
-  await new Promise(resolve => setTimeout(resolve, delay));
+    // Mock path: simulate processing delay (200-600ms)
+    const delay = 200 + Math.floor(Math.random() * 400);
+    await new Promise(resolve => setTimeout(resolve, delay));
 
-  const startTime = Date.now();
-  const assessment = buildMockAssessment(prompt, options);
-  const generationTime = Date.now() - startTime + delay;
+    const startTime = Date.now();
+    const assessment = buildMockAssessment(prompt, options);
+    const generationTime = Date.now() - startTime + delay;
 
-  return {
-    assessment,
-    generationTime,
-    tokensUsed: Math.floor(800 + Math.random() * 1200),
-    model: useAI ? 'azure-ai-foundry' : 'mock-generator',
-    theme: assessment.metadata.theme,
-  };
+    return {
+        assessment,
+        generationTime,
+        tokensUsed: Math.floor(800 + Math.random() * 1200),
+        model: 'mock-generator',
+        theme: assessment.metadata.theme,
+    };
 }
 
 module.exports = {
   generateAssessment,
+  generateWithAI,
   detectTheme,
   buildMockAssessment,
   generateRubricLevels,
+  buildUserPrompt,
   THEME_MAP,
+  SYSTEM_PROMPT,
 };
