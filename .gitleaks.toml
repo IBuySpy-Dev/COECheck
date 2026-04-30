@@ -1,0 +1,49 @@
+# =============================================================================
+# .gitleaks.toml — Gitleaks Secret Scanning Configuration
+#
+# USAGE:
+#   gitleaks detect --config .gitleaks.toml           # scan working tree
+#   gitleaks protect --config .gitleaks.toml          # scan staged changes (pre-commit)
+#   gitleaks detect --config .gitleaks.toml --source . --log-opts "HEAD~1..HEAD"
+#
+# CUSTOMIZATION:
+#   Add project-specific allowlist entries under [[rules.allowlist]] or
+#   the top-level [allowlist] block.
+# =============================================================================
+
+title = "NextRung secret scanning rules"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Global allowlist for known safe patterns and false positives"
+
+paths = [
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)yarn\.lock$''',
+  '''(^|/)pnpm-lock\.yaml$''',
+  '''(^|/)test[s]?/fixtures/''',
+  '''(^|/)test[s]?/data/''',
+  '''(^|/)tests/unit/''',
+  '''(^|/)docs/templates/''',
+  '''(^|/)docs/CONFIG_PATTERN\.md$''',
+  '''(^|/)docs/guardrails/''',
+  '''(^|/)\.gitleaks\.toml$''',
+  '''(^|/)app/\.env\.example$''',
+  '''(^|/)app/\.env\.docker\.example$''',
+  '''(^|/)iac/TF/terraform\.tfvars\.example$''',
+  '''(^|/)iac/TF/backend\.hcl\.example$''',
+]
+
+regexes = [
+  '''EXAMPLE_TOKEN''',
+  '''YOUR_TOKEN_HERE''',
+  '''<your[_-].*>''',
+  '''00000000-0000-0000-0000-000000000000''',
+  '''[Ff]{8}-[Ff]{4}-[Ff]{4}-[Ff]{4}-[Ff]{12}''',
+  '''(?i)test[-_]?(key|secret|token|password)''',
+  '''(?i)fake[-_]?(key|secret|token|password)''',
+  '''(?i)dummy[-_]?(key|secret|token|password)''',
+  '''(?i)placeholder[-_]?(key|secret|token|password)''',
+]
