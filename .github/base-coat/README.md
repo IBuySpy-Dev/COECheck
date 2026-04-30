@@ -1,0 +1,304 @@
+# Base Coat
+
+**Enterprise-grade shared repository for GitHub Copilot customizations.**
+
+Base Coat provides a curated library of agents, skills, instructions, and prompts that teams adopt across repositories through a single sync command. Instead of every team writing Copilot customizations from scratch, Base Coat gives you production-ready assets that enforce consistent standards, accelerate development workflows, and scale across an entire GitHub Enterprise organization.
+
+**29 agents** · **19 skills** · **19 instruction files** · **3 prompt starters** · **6 guardrail policies**
+**30 agents** · **19 skills** · **19 instruction files** · **3 prompt starters** · **6 guardrail policies**
+
+---
+
+## Quick Start
+
+### Method 1: Manual Copy (simplest)
+
+```bash
+# Download latest release
+curl -L https://github.com/IBuySpy-Shared/basecoat/releases/latest/download/basecoat-ghcp.zip -o basecoat.zip
+unzip basecoat.zip -d .github/base-coat/
+
+# Copy Copilot-discoverable files
+cp -r .github/base-coat/agents .github/agents
+cp -r .github/base-coat/instructions .github/instructions
+cp -r .github/base-coat/prompts .github/prompts
+```
+
+### Method 2: Sync Script (recommended for updates)
+
+**macOS / Linux:**
+
+```bash
+BASECOAT_REPO=https://github.com/IBuySpy-Shared/basecoat.git ./sync.sh
+```
+
+**Windows PowerShell:**
+
+```powershell
+$env:BASECOAT_REPO = 'https://github.com/IBuySpy-Shared/basecoat.git'; .\sync.ps1
+```
+
+**Pin to a release tag (recommended for production):**
+
+```powershell
+$env:BASECOAT_REPO = 'https://github.com/IBuySpy-Shared/basecoat.git'
+$env:BASECOAT_REF  = 'v1.0.0'
+irm https://raw.githubusercontent.com/IBuySpy-Shared/basecoat/$env:BASECOAT_REF/sync.ps1 | iex
+```
+
+The sync script clones Base Coat, copies the standard assets into `.github/base-coat/`, and cleans up. The whole process takes under a minute.
+
+### Environment Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `BASECOAT_REPO` | `https://github.com/YOUR-ORG/basecoat.git` | Source repository URL |
+| `BASECOAT_REF` | `main` | Branch or tag to sync from |
+| `BASECOAT_TARGET_DIR` | `.github/base-coat` | Target directory inside your repo (relative to repo root) |
+
+### What Gets Synced
+
+The sync script copies these items into `BASECOAT_TARGET_DIR`:
+
+`README.md` · `CHANGELOG.md` · `INVENTORY.md` · `version.json` · `instructions/` · `skills/` · `prompts/` · `agents/`
+
+Everything else (tests, scripts, CI workflows, examples) stays in the source repo and is **not** copied into consumers.
+
+### ⚠️ Do Not Copy Files Manually
+
+Always use `sync.ps1` or `sync.sh`. Manual copying leads to stale assets, missing files, and incorrect target paths. The scripts handle cloning, copying, and cleanup in a single idempotent operation.
+
+---
+
+## Architecture Overview
+
+Base Coat is built on four GitHub Copilot customization primitives:
+
+```text
+┌─────────────────────────────────────────────────────┐
+│                    Base Coat                         │
+├──────────┬──────────┬───────────────┬───────────────┤
+│  Agents  │  Skills  │ Instructions  │   Prompts     │
+│ (30)     │ (19)     │ (19)          │   (3)         │
+│          │          │               │               │
+│ Multi-   │ Reusable │ Coding        │ Quick task    │
+│ step     │ workflow │ standards &   │ entry points  │
+│ flows    │ recipes  │ guardrails    │               │
+└──────────┴──────────┴───────────────┴───────────────┘
+        ▲                    ▲
+        │   Agents reference │ Instructions are
+        │   skills for       │ auto-loaded by
+        │   templates        │ Copilot in every
+        └────────────────────┘ conversation
+```
+
+- **Agents** (`agents/`) — Multi-step workflow definitions for complex tasks like backend development, code review, sprint planning, and security analysis. Each agent has a defined role, instructions, and often references paired skills.
+- **Skills** (`skills/`) — Reusable workflow recipes with templates. A skill contains a `SKILL.md` workflow definition plus template files (checklists, specs, scaffolds) that agents and users invoke during work.
+- **Instructions** (`instructions/`) — Coding standards and guardrails that Copilot loads automatically. These govern how code is written, reviewed, tested, and deployed across every conversation.
+- **Prompts** (`prompts/`) — Quick-start entry points for common tasks like architecture planning, code review, and bugfixing.
+
+---
+
+## Agent Catalog
+
+| Agent | Description |
+|---|---|
+| [agent-designer](agents/agent-designer.agent.md) | Designs and authors Copilot agent definitions |
+| [agentops](agents/agentops.agent.md) | Agent lifecycle, versioning, rollout, health monitoring, and rollback |
+| [api-designer](agents/api-designer.agent.md) | API design for OpenAPI, REST, GraphQL, and governance |
+| [backend-dev](agents/backend-dev.agent.md) | APIs, service layers, business logic, and data access |
+| [code-review](agents/code-review.agent.md) | Structured multi-step code review workflow |
+| [config-auditor](agents/config-auditor.agent.md) | Scans for committed or unprotected config secrets |
+| [data-tier](agents/data-tier.agent.md) | Schema design, migrations, query optimization, data access |
+| [devops-engineer](agents/devops-engineer.agent.md) | CI/CD, IaC, deployment, rollback, and observability |
+| [exploratory-charter](agents/exploratory-charter.agent.md) | Time-boxed exploratory testing charters with evidence capture |
+| [frontend-dev](agents/frontend-dev.agent.md) | UI components, responsive layouts, state, accessibility |
+| [guardrail](agents/guardrail.agent.md) | Post-processing validation for safety, quality, compliance, and formatting |
+| [identity-architect](agents/identity-architect.agent.md) | Azure RBAC, managed identities, Entra ID app registrations, conditional access, and workload identity federation |
+| [issue-triage](agents/issue-triage.agent.md) | Triage, classify, label, and prioritize GitHub issues |
+| [manual-test-strategy](agents/manual-test-strategy.agent.md) | Manual testing strategy with rubric, charter, checklist, and automation backlog |
+| [mcp-developer](agents/mcp-developer.agent.md) | MCP servers, tools, and integrations |
+| [merge-coordinator](agents/merge-coordinator.agent.md) | Parallel branch merge coordination |
+| [middleware-dev](agents/middleware-dev.agent.md) | API gateways, integration layers, event-driven architectures |
+| [new-customization](agents/new-customization.agent.md) | Creates or updates Base Coat customization assets |
+| [performance-analyst](agents/performance-analyst.agent.md) | Profiling, load testing, and performance optimization |
+| [product-manager](agents/product-manager.agent.md) | Requirements, user stories, acceptance criteria, roadmaps |
+| [project-onboarding](agents/project-onboarding.agent.md) | Base Coat repository onboarding and setup |
+| [prompt-engineer](agents/prompt-engineer.agent.md) | Prompt and system-prompt optimization |
+| [prompt-coach](agents/prompt-coach.agent.md) | Interactive prompt review, scoring, and refinement coaching |
+| [release-manager](agents/release-manager.agent.md) | Versioned release workflow, changelog, tagging, and publishing |
+| [retro-facilitator](agents/retro-facilitator.agent.md) | Sprint retrospective summary and improvement issue creation |
+| [rollout-basecoat](agents/rollout-basecoat.agent.md) | Enterprise Base Coat onboarding and rollout |
+| [security-analyst](agents/security-analyst.agent.md) | Vulnerability assessment, threat modeling, secure code review |
+| [solution-architect](agents/solution-architect.agent.md) | System design, C4 diagrams, ADRs, and technology selection |
+| [sprint-planner](agents/sprint-planner.agent.md) | Sprint goal-to-issues breakdown and wave planning |
+| [strategy-to-automation](agents/strategy-to-automation.agent.md) | Converts manual test paths into tiered automation candidates |
+| [tech-writer](agents/tech-writer.agent.md) | Technical docs, runbooks, tutorials, and changelogs |
+| [ux-designer](agents/ux-designer.agent.md) | Journey mapping, wireframes, and accessibility audits |
+
+> Full machine-readable catalog with skill pairings and model recommendations: [`CATALOG.md`](CATALOG.md)
+
+---
+
+## Skill Catalog
+
+| Skill | Templates | Paired Agent(s) |
+|---|---|---|
+| [agent-design](skills/agent-design/) | agent-template, instruction-template, skill-template | agent-designer |
+| [api-design](skills/api-design/) | openapi-template, governance-checklist, breaking-change-checklist, versioning-decision-tree | api-designer |
+| [azure-waf-review](skills/azure-waf-review/) | waf-assessment-report-template, pillar-scoring-rubric, remediation-action-plan-template | solution-architect, security-analyst, devops-engineer |
+| [azure-policy](skills/azure-policy/) | policy-definition-template, initiative-definition-template, remediation-task-template, compliance-report-template | policy-as-code-compliance |
+| [architecture](skills/architecture/) | adr-template, c4-diagram-template, risk-register-template, tech-selection-matrix-template | solution-architect |
+| [azure-networking](skills/azure-networking/) | hub-spoke-topology, cidr-allocation, private-endpoint-dns-zones, nsg-rule-matrix | solution-architect, devops-engineer |
+| [azure-identity](skills/azure-identity/) | rbac-role-assignment-template, managed-identity-mapping-template, app-registration-checklist, workload-identity-federation-template, conditional-access-policy-template | identity-architect |
+| [backend-dev](skills/backend-dev/) | api-spec-template, error-catalog-template, repository-pattern-template, service-template | backend-dev |
+| [code-review](skills/code-review/) | SKILL.md workflow | code-review |
+| [create-instruction](skills/create-instruction/) | SKILL.md workflow | new-customization |
+| [create-skill](skills/create-skill/) | SKILL.md workflow | new-customization |
+| [data-tier](skills/data-tier/) | schema-design-template, migration-template, query-review-checklist, data-dictionary-template | data-tier |
+| [devops](skills/devops/) | deployment-checklist, environment-promotion-template, github-actions-template, rollback-runbook-template | devops-engineer |
+| [documentation](skills/documentation/) | readme-template, runbook-template, adr-template | tech-writer |
+| [frontend-dev](skills/frontend-dev/) | component-spec-template, accessibility-checklist, state-management-template | frontend-dev |
+| [manual-test-strategy](skills/manual-test-strategy/) | charter-template, checklist-template, defect-template, rubric-template | manual-test-strategy, exploratory-charter |
+| [mcp-development](skills/mcp-development/) | mcp-server-template, tool-definition-template, transport-config-template | mcp-developer |
+| [performance-profiling](skills/performance-profiling/) | SKILL.md workflow | performance-analyst |
+| [refactoring](skills/refactoring/) | SKILL.md workflow | — |
+| [security](skills/security/) | owasp-checklist, stride-threat-model-template, vulnerability-report-template, dependency-audit-template | security-analyst |
+| [sprint-management](skills/sprint-management/) | sprint-planning-template, backlog-grooming-template, retrospective-template | sprint-planner, retro-facilitator |
+| [ux](skills/ux/) | user-journey-template, wireframe-spec-template, component-spec-template, accessibility-audit-checklist | ux-designer |
+
+---
+
+## Instruction Files
+
+Instructions are automatically loaded by GitHub Copilot to enforce standards across every conversation.
+
+| Instruction | Scope |
+|---|---|
+| [agents](instructions/agents.instructions.md) | Agent authoring standards |
+| [architecture](instructions/architecture.instructions.md) | Architecture, API, and design-diagram guidance |
+| [azure](instructions/azure.instructions.md) | Azure service, SDK, and deployment guidance |
+| [backend](instructions/backend.instructions.md) | Backend APIs, services, workers, and data access |
+| [bicep](instructions/bicep.instructions.md) | Azure Bicep authoring and validation |
+| [config](instructions/config.instructions.md) | Config file safety and secrets prevention |
+| [development](instructions/development.instructions.md) | Shared dev standards for all dev-core agents |
+| [documentation](instructions/documentation.instructions.md) | Documentation and change-note expectations |
+| [frontend](instructions/frontend.instructions.md) | Frontend, UI, state management, and accessibility |
+| [governance](instructions/governance.instructions.md) | Repository-wide AI governance rules |
+| [mcp](instructions/mcp.instructions.md) | MCP server, tooling, and trust-boundary guidance |
+| [naming](instructions/naming.instructions.md) | Naming conventions across repos, code, and infrastructure |
+| [process](instructions/process.instructions.md) | Delivery lifecycle, sprint, triage, and release process |
+| [quality](instructions/quality.instructions.md) | PR review, security, performance, and coverage gates |
+| [reliability](instructions/reliability.instructions.md) | Retries, uptime, background work, and dependency failure |
+| [security](instructions/security.instructions.md) | Secure coding, auth, authz, secrets, and input handling |
+| [terraform](instructions/terraform.instructions.md) | Terraform guidance for Azure-oriented IaC |
+| [testing](instructions/testing.instructions.md) | Testing best practices and validation expectations |
+| [ux](instructions/ux.instructions.md) | UX, accessibility, and design-system guidance |
+
+---
+
+## Guardrails
+
+Guardrail policies in [`docs/guardrails/`](docs/guardrails/) enforce non-negotiable standards:
+
+| Guardrail | Purpose |
+|---|---|
+| [caf-naming](docs/guardrails/caf-naming.md) | CAF naming conventions for Azure resources |
+| [container-image-tags](docs/guardrails/container-image-tags.md) | Container image tags must include Git SHA |
+| [db-deployment-concurrency](docs/guardrails/db-deployment-concurrency.md) | Database deployment concurrency rules |
+| [env-example](docs/guardrails/env-example.md) | `.env.example` required for every repo |
+| [oidc-federation](docs/guardrails/oidc-federation.md) | GitHub Actions to Azure OIDC federation |
+| [secrets-in-workflows](docs/guardrails/secrets-in-workflows.md) | No hardcoded secrets in workflow files |
+
+Additional security docs: [`docs/security/BRANCH_PROTECTION.md`](docs/security/BRANCH_PROTECTION.md) · [`docs/security/SECRET_SCANNING.md`](docs/security/SECRET_SCANNING.md)
+
+---
+
+## Governance
+
+Base Coat operates under a lightweight enterprise governance framework:
+
+- **Issue-first**: All changes must be backed by a logged GitHub issue.
+- **PRs only**: Never commit directly to `main`. Open a pull request; self-approval is permitted.
+- **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
+- **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
+
+Full reference: [`docs/GOVERNANCE.md`](docs/GOVERNANCE.md) · Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+
+---
+
+## Repository Layout
+
+```text
+basecoat/
+├── agents/              # 30 agent definitions
+├── skills/              # 19 skill directories with templates
+├── instructions/        # 19 instruction files (auto-loaded)
+├── prompts/             # 3 prompt starters
+├── docs/                # Governance, guardrails, security, guides
+│   ├── guardrails/      # 6 guardrail policies
+│   └── security/        # Branch protection, secret scanning
+├── examples/            # IaC samples, workflows, repo templates
+├── scripts/             # Packaging, validation, hook installers
+├── tests/               # Smoke tests
+├── .github/workflows/   # CI/CD pipelines
+├── sync.ps1             # Windows sync script
+├── sync.sh              # macOS/Linux sync script
+├── CATALOG.md           # Machine-readable asset registry
+├── CHANGELOG.md         # Release history
+├── CONTRIBUTING.md      # Contribution guidelines
+├── INVENTORY.md         # Asset inventory
+└── version.json         # Current version metadata
+```
+
+---
+
+## Adoption Options
+
+### Option 1 — Sync Script (Recommended)
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/YOUR-ORG/basecoat/main/sync.sh | bash
+
+# Windows PowerShell
+irm https://raw.githubusercontent.com/YOUR-ORG/basecoat/main/sync.ps1 | iex
+```
+
+### Option 2 — Pinned Release (Enterprise)
+
+```bash
+tag=v1.0.0
+curl -fsSL https://raw.githubusercontent.com/YOUR-ORG/basecoat/${tag}/sync.sh | bash
+```
+
+### Option 3 — Git Submodule
+
+```bash
+git submodule add https://github.com/YOUR-ORG/basecoat.git .github/base-coat
+```
+
+---
+
+## Enterprise Setup
+
+For GitHub Enterprise onboarding, organization-level configuration, and custom agent development, see the **[Enterprise Setup Guide](docs/enterprise-setup.md)**.
+
+---
+
+## Test Suite
+
+```powershell
+./tests/run-tests.ps1          # Windows
+bash tests/run-tests.sh        # macOS / Linux
+```
+
+---
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for guidelines on adding agents, skills, instructions, and prompts.
+
+## License
+
+See [`LICENSE`](LICENSE) if present, or contact your organization's open-source program office for licensing terms.
