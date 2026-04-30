@@ -4,10 +4,22 @@ const path = require('path');
 const fs = require('fs');
 const authenticate = require('../middleware/authenticate');
 const CosmosConnectionManager = require('../config/cosmos-connection-manager');
+const { safePath } = require('../utility/safe-path');
 
 const cosmosManager = new CosmosConnectionManager();
 
 const UI_COLLECTION = 'ui_definitions';
+
+// Base directories for path validation
+const configBaseDir = path.resolve(__dirname, '../config/assessments');
+const publicBaseDir = path.resolve(__dirname, '../public/app');
+
+// Validate a pageKey: must be alphanumeric/hyphens only, no traversal
+function validatePageKey(pageKey) {
+  if (!pageKey || typeof pageKey !== 'string') return false;
+  // Allow only lowercase letters, digits, and hyphens
+  return /^[a-z0-9][a-z0-9-]*$/.test(pageKey);
+}
 
 // Helper function to load and extend UI components
 function loadUIWithExtends(filePath) {
@@ -47,26 +59,31 @@ function loadUIWithExtends(filePath) {
 router.get('/:pageKey', async (req, res) => {
   try {
     const pageKey = req.params.pageKey;
+
+    // Validate pageKey to prevent path traversal
+    if (!validatePageKey(pageKey)) {
+      return res.status(400).json({ error: 'Invalid page key' });
+    }
     
     // In development mode, try local files first
     if (process.env.NODE_ENV === 'development') {
       // Try config documents first (COECheck)
-      const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);
-      if (fs.existsSync(configFilePath)) {
+      const configFilePath = safePath(configBaseDir, 'coecheck', 'ui', `${pageKey}-ui.json`);
+      if (configFilePath && fs.existsSync(configFilePath)) {
         const uiData = loadUIWithExtends(configFilePath);
         if (uiData) return res.json(uiData);
       }
       
       // Try GitHub Skills assessment
-      const ghSkillsPath = path.join(__dirname, `../config/assessments/ghskills/ui/${pageKey}-ui.json`);
-      if (fs.existsSync(ghSkillsPath)) {
+      const ghSkillsPath = safePath(configBaseDir, 'ghskills', 'ui', `${pageKey}-ui.json`);
+      if (ghSkillsPath && fs.existsSync(ghSkillsPath)) {
         const uiData = loadUIWithExtends(ghSkillsPath);
         if (uiData) return res.json(uiData);
       }
       
       // Then try the public app directory (legacy)
-      const filePath = path.join(__dirname, `../public/app/${pageKey}/${pageKey}-ui.json`);
-      if (fs.existsSync(filePath)) {
+      const filePath = safePath(publicBaseDir, pageKey, `${pageKey}-ui.json`);
+      if (filePath && fs.existsSync(filePath)) {
         const uiData = loadUIWithExtends(filePath);
         if (uiData) return res.json(uiData);
       }
@@ -87,21 +104,21 @@ router.get('/:pageKey', async (req, res) => {
     }
     
     // Fallback to local files if not found in Cosmos
-    const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);
-    if (fs.existsSync(configFilePath)) {
+    const configFilePath = safePath(configBaseDir, 'coecheck', 'ui', `${pageKey}-ui.json`);
+    if (configFilePath && fs.existsSync(configFilePath)) {
       const uiData = loadUIWithExtends(configFilePath);
       if (uiData) return res.json(uiData);
     }
     
     // Try GitHub Skills assessment
-    const ghSkillsPath = path.join(__dirname, `../config/assessments/ghskills/ui/${pageKey}-ui.json`);
-    if (fs.existsSync(ghSkillsPath)) {
+    const ghSkillsPath = safePath(configBaseDir, 'ghskills', 'ui', `${pageKey}-ui.json`);
+    if (ghSkillsPath && fs.existsSync(ghSkillsPath)) {
       const uiData = loadUIWithExtends(ghSkillsPath);
       if (uiData) return res.json(uiData);
     }
 
-    const filePath = path.join(__dirname, `../public/app/${pageKey}/${pageKey}-ui.json`);
-    if (fs.existsSync(filePath)) {
+    const filePath = safePath(publicBaseDir, pageKey, `${pageKey}-ui.json`);
+    if (filePath && fs.existsSync(filePath)) {
       const uiData = loadUIWithExtends(filePath);
       if (uiData) return res.json(uiData);
     }
@@ -112,21 +129,24 @@ router.get('/:pageKey', async (req, res) => {
     
     // In case of any error, try fallback to local files
     const pageKey = req.params.pageKey;
+    if (!validatePageKey(pageKey)) {
+      return res.status(400).json({ error: 'Invalid page key' });
+    }
     try {
-      const configFilePath = path.join(__dirname, `../config/assessments/coecheck/ui/${pageKey}-ui.json`);
-      if (fs.existsSync(configFilePath)) {
+      const configFilePath = safePath(configBaseDir, 'coecheck', 'ui', `${pageKey}-ui.json`);
+      if (configFilePath && fs.existsSync(configFilePath)) {
         const uiData = loadUIWithExtends(configFilePath);
         if (uiData) return res.json(uiData);
       }
       
-      const ghSkillsPath = path.join(__dirname, `../config/assessments/ghskills/ui/${pageKey}-ui.json`);
-      if (fs.existsSync(ghSkillsPath)) {
+      const ghSkillsPath = safePath(configBaseDir, 'ghskills', 'ui', `${pageKey}-ui.json`);
+      if (ghSkillsPath && fs.existsSync(ghSkillsPath)) {
         const uiData = loadUIWithExtends(ghSkillsPath);
         if (uiData) return res.json(uiData);
       }
       
-      const filePath = path.join(__dirname, `../public/app/${pageKey}/${pageKey}-ui.json`);
-      if (fs.existsSync(filePath)) {
+      const filePath = safePath(publicBaseDir, pageKey, `${pageKey}-ui.json`);
+      if (filePath && fs.existsSync(filePath)) {
         const uiData = loadUIWithExtends(filePath);
         if (uiData) return res.json(uiData);
       }

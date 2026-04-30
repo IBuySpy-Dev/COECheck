@@ -2,6 +2,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const { safePath, VALID_ASSESSMENT_TYPES } = require('../utility/safe-path');
 
 console.log('Using development routes with no authentication');
 
@@ -215,7 +216,18 @@ function addGroup(req, res) {
 function getSchema(req, res) {
     try {
         const assessmentType = req.params.assessmentType || 'coecheck'; // Default to coecheck
-        const schemaPath = path.join(__dirname, `../config/assessments/${assessmentType}/schemas/schema.json`);
+
+        // Validate assessment type against allowlist
+        if (!VALID_ASSESSMENT_TYPES.includes(assessmentType)) {
+            return res.status(400).json({ error: 'Invalid assessment type' });
+        }
+
+        const schemasBaseDir = path.resolve(__dirname, '../config/assessments');
+        const schemaPath = safePath(schemasBaseDir, assessmentType, 'schemas', 'schema.json');
+
+        if (!schemaPath) {
+            return res.status(400).json({ error: 'Invalid path' });
+        }
         
         console.log('Schema request for assessment type:', assessmentType);
         console.log('Schema path:', schemaPath);
@@ -227,7 +239,7 @@ function getSchema(req, res) {
         } else {
             console.warn('Schema not found for assessment type:', assessmentType, 'at path:', schemaPath);
             // Fallback to default coecheck schema
-            const fallbackPath = path.join(__dirname, '../config/assessments/coecheck/schemas/schema.json');
+            const fallbackPath = path.join(schemasBaseDir, 'coecheck/schemas/schema.json');
             if (fs.existsSync(fallbackPath)) {
                 const schemaData = fs.readFileSync(fallbackPath, 'utf8');
                 const schema = JSON.parse(schemaData);

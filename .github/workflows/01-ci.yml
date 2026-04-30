@@ -51,8 +51,8 @@ jobs:
       NODE_ENV: test
       CI: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
@@ -84,8 +84,8 @@ jobs:
       # Managed Identity for testing
       USER_ASSIGNED_IDENTITY_CLIENT_ID: ${{ secrets.USER_ASSIGNED_IDENTITY_CLIENT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
@@ -186,7 +186,7 @@ jobs:
       
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-${{ steps.test-env.outputs.test_environment }}
           path: app/test-results/

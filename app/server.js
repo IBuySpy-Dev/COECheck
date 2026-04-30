@@ -53,6 +53,10 @@ app.get('/health', function(req, res) {
     });
 });
 
+// Apply rate limiting to API routes (after health check, before route handlers)
+const { apiLimiter } = require('./middleware/rate-limiter');
+app.use('/api/', apiLimiter);
+
 // Configure routes
 require('./config/routes')(app);
 
