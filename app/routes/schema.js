@@ -3,6 +3,7 @@ var router = express.Router();
 var authenticate = require('../middleware/authenticate');
 var path = require('path');
 var fs = require('fs');
+var { safePath, VALID_ASSESSMENT_TYPES } = require('../utility/safe-path');
 
 // setup DocDB
 var client = require('../config/data').docDbClient();
@@ -50,15 +51,26 @@ module.exports = router;
  */
 
 // Helper: serve local schema file with coecheck fallback
+var schemasBaseDir = path.resolve(__dirname, '../config/assessments');
+
 function serveLocalSchema(res, assessmentType) {
     try {
-        var schemaPath = path.join(__dirname, `../config/assessments/${assessmentType}/schemas/schema.json`);
+        // Validate assessment type against allowlist
+        if (!VALID_ASSESSMENT_TYPES.includes(assessmentType)) {
+            return res.status(400).json({ error: 'Invalid assessment type' });
+        }
+
+        var schemaPath = safePath(schemasBaseDir, assessmentType, 'schemas', 'schema.json');
+        if (!schemaPath) {
+            return res.status(400).json({ error: 'Invalid path' });
+        }
+
         if (fs.existsSync(schemaPath)) {
             var schemaData = fs.readFileSync(schemaPath, 'utf8');
             return res.json(JSON.parse(schemaData));
         }
         // Fallback to coecheck schema
-        var fallbackPath = path.join(__dirname, '../config/assessments/coecheck/schemas/schema.json');
+        var fallbackPath = path.join(schemasBaseDir, 'coecheck/schemas/schema.json');
         if (fs.existsSync(fallbackPath)) {
             var fallbackData = fs.readFileSync(fallbackPath, 'utf8');
             return res.json(JSON.parse(fallbackData));
