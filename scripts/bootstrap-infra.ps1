@@ -114,34 +114,7 @@ if (-not $PrereqOk) {
     exit 1
 }
 
-# ── Interactive prompts for missing values ────────────────────────────────────
-function Read-Required {
-    param([string]$Name, [string]$Prompt, [string]$Default)
-    $val = (Get-Variable -Name $Name -ValueOnly -ErrorAction SilentlyContinue)
-    if ([string]::IsNullOrWhiteSpace($val)) {
-        if ($Default) {
-            $val = Read-Host "$Prompt [$Default]"
-            if ([string]::IsNullOrWhiteSpace($val)) { $val = $Default }
-        } else {
-            $val = Read-Host "$Prompt"
-        }
-        if ([string]::IsNullOrWhiteSpace($val)) {
-            Write-Err "$Name is required."
-            exit 1
-        }
-        Set-Variable -Name $Name -Value $val -Scope Script
-    }
-}
-
-Read-Required -Name 'SubscriptionId' -Prompt 'Azure Subscription ID' -Default ''
-Read-Required -Name 'EnvSuffix'      -Prompt 'Environment suffix (dev, staging, prod)' -Default 'dev'
-
-# Derive state storage name if not provided
-if ([string]::IsNullOrWhiteSpace($StateStorage)) {
-    $StateStorage = "stnextrungstate$EnvSuffix"
-}
-
-# ── Azure login check ────────────────────────────────────────────────────────
+# ── Azure login check (must happen first so we can auto-detect values) ────────
 Write-Step "Checking Azure authentication"
 
 $loggedIn = $false
@@ -158,19 +131,74 @@ if ($loggedIn) {
     Invoke-Checked "az login" { az login }
 }
 
-# Auto-detect tenant ID
+# ── Auto-detect values from context ───────────────────────────────────────────
+Write-Step "Resolving configuration from context"
+
+# SubscriptionId: param > env var > az CLI current subscription
+if ([string]::IsNullOrWhiteSpace($SubscriptionId)) {
+    $SubscriptionId = $env:AZURE_SUBSCRIPTION_ID
+}
+if ([string]::IsNullOrWhiteSpace($SubscriptionId)) {
+    $SubscriptionId = az account show --query id -o tsv 2>$null
+}
+if ([string]::IsNullOrWhiteSpace($SubscriptionId)) {
+    Write-Err "Could not detect Subscription ID. Provide via -SubscriptionId, `$env:AZURE_SUBSCRIPTION_ID, or az account set."
+    exit 1
+}
+Write-Ok "Subscription ID: $SubscriptionId"
+
+# TenantId: param > env var > az CLI
 if ([string]::IsNullOrWhiteSpace($TenantId)) {
-    if ($DryRun) {
-        $TenantId = "AUTO_DETECTED_TENANT_ID"
-        Write-Info "[DRY RUN] Would auto-detect tenant ID"
-    } else {
-        $TenantId = az account show --subscription $SubscriptionId --query tenantId -o tsv 2>$null
-        if ([string]::IsNullOrWhiteSpace($TenantId)) {
-            Write-Err "Could not auto-detect tenant ID. Provide it with -TenantId."
-            exit 1
+    $TenantId = $env:AZURE_TENANT_ID
+}
+if ([string]::IsNullOrWhiteSpace($TenantId)) {
+    $TenantId = az account show --subscription $SubscriptionId --query tenantId -o tsv 2>$null
+}
+if ([string]::IsNullOrWhiteSpace($TenantId)) {
+    Write-Err "Could not detect Tenant ID. Provide via -TenantId or `$env:AZURE_TENANT_ID."
+    exit 1
+}
+Write-Ok "Tenant ID: $TenantId"
+
+# EnvSuffix: param > detect from existing resource groups matching rg-nextrung-*
+if ([string]::IsNullOrWhiteSpace($EnvSuffix)) {
+    $rgList = az group list --subscription $SubscriptionId --query "[?starts_with(name,'rg-nextrung-')].name" -o tsv 2>$null
+    if ($LASTEXITCODE -eq 0 -and $rgList) {
+        $firstRg = ($rgList -split "`n" | Where-Object { $_ -match '^rg-nextrung-' } | Select-Object -First 1).Trim()
+        if ($firstRg -match '^rg-nextrung-(.+)$') {
+            $EnvSuffix = $Matches[1]
+            Write-Ok "Auto-detected env suffix from resource group '$firstRg': $EnvSuffix"
         }
-        Write-Ok "Auto-detected tenant ID: $TenantId"
     }
+}
+if ([string]::IsNullOrWhiteSpace($EnvSuffix)) {
+    # Fallback: check existing terraform.tfvars
+    $existingTfvars = Join-Path $TfDir "terraform.tfvars"
+    if (Test-Path $existingTfvars) {
+        $tfContent = Get-Content $existingTfvars -Raw
+        if ($tfContent -match 'environment\s*=\s*"([^"]+)"') {
+            $EnvSuffix = $Matches[1]
+            Write-Ok "Auto-detected env suffix from terraform.tfvars: $EnvSuffix"
+        }
+    }
+}
+if ([string]::IsNullOrWhiteSpace($EnvSuffix)) {
+    $EnvSuffix = 'dev'
+    Write-Info "Defaulting env suffix to: $EnvSuffix"
+}
+
+# GitHubRepo: param > git remote origin
+if ([string]::IsNullOrWhiteSpace($GitHubRepo)) {
+    $remote = git config --get remote.origin.url 2>$null
+    if ($remote -match "github.com[:/](.+?)/(.+?)(\.git)?$") {
+        $GitHubRepo = "$($Matches[1])/$($Matches[2])"
+        Write-Ok "Auto-detected GitHub repo: $GitHubRepo"
+    }
+}
+
+# Derive state storage name if not provided
+if ([string]::IsNullOrWhiteSpace($StateStorage)) {
+    $StateStorage = "stnextrungstate$EnvSuffix"
 }
 
 # ── Set subscription ─────────────────────────────────────────────────────────
@@ -237,6 +265,14 @@ if ($DryRun) {
     }
 }
 
+# Ensure publicNetworkAccess is Enabled (required for IP-allowlist to work)
+$publicAccess = az storage account show -n $StateStorage -g $StateRG --query "publicNetworkAccess" -o tsv 2>$null
+if ($publicAccess -eq 'Disabled') {
+    Write-Info "Enabling public network access (required for firewall IP rules)..."
+    az storage account update -n $StateStorage -g $StateRG --public-network-access Enabled --output none 2>$null
+    Write-Ok "Public network access enabled"
+}
+
 # Ensure firewall is Deny and add current IP
 Write-Info "Securing state storage firewall..."
 $currentDefault = az storage account show -n $StateStorage -g $StateRG --query "networkRuleSet.defaultAction" -o tsv 2>$null
@@ -247,17 +283,27 @@ if ($currentDefault -ne 'Deny') {
 $myIp = (Invoke-RestMethod -Uri 'https://api.ipify.org' -TimeoutSec 10)
 az storage account network-rule add -n $StateStorage -g $StateRG --ip-address $myIp --output none 2>$null
 Write-Ok "Added bootstrap IP $myIp to storage firewall allowlist"
-Start-Sleep -Seconds 15
+Write-Info "Waiting for firewall rule propagation (30s)..."
+Start-Sleep -Seconds 30
 
 # ── Step 3: Create blob container ─────────────────────────────────────────────
 Write-Step "Step 3/9 — Create blob container"
 Write-Info "Container: $StateContainer on $StateStorage"
 Invoke-Checked "az storage container create --account-name $StateStorage --name $StateContainer" {
-    az storage container create `
-        --account-name $StateStorage `
-        --name $StateContainer `
-        --auth-mode login `
-        --output none
+    # Retry up to 3 times — firewall propagation can be slow
+    $maxRetries = 3
+    for ($i = 1; $i -le $maxRetries; $i++) {
+        $output = az storage container create `
+            --account-name $StateStorage `
+            --name $StateContainer `
+            --auth-mode login `
+            --output none 2>&1
+        if ($LASTEXITCODE -eq 0) { break }
+        if ($i -lt $maxRetries) {
+            Write-Warn "Attempt $i failed (firewall propagation?) — retrying in 15s..."
+            Start-Sleep -Seconds 15
+        }
+    }
 }
 Write-Ok "Blob container ready: $StateContainer"
 
@@ -315,6 +361,7 @@ container_name       = "$StateContainer"
 key                  = "$StateKey"
 subscription_id      = "$SubscriptionId"
 tenant_id            = "$TenantId"
+use_azuread_auth     = true
 "@ | Set-Content -Path $backendFile -Encoding UTF8
     Write-Ok "Created: $backendFile"
 }
@@ -374,6 +421,7 @@ container_name       = "$StateContainer"
 key                  = "$AiStateKey"
 subscription_id      = "$SubscriptionId"
 tenant_id            = "$TenantId"
+use_azuread_auth     = true
 "@ | Set-Content -Path $aiBackendFile -Encoding UTF8
         Write-Ok "Created: $aiBackendFile"
     }
@@ -429,7 +477,9 @@ if ($SkipInit) {
 } else {
     Write-Info "Running terraform init for main infrastructure..."
     $backendFile = Join-Path $TfDir "backend.hcl"
-    terraform "-chdir=$TfDir" init "-backend-config=$backendFile"
+    # Use -reconfigure to avoid interactive migration prompt when backend.hcl is regenerated
+    # The state is already in the correct remote location — we just need to re-point at it
+    terraform "-chdir=$TfDir" init "-backend-config=$backendFile" -reconfigure
     if ($LASTEXITCODE -ne 0) { Write-Err "Main Terraform init failed"; exit 1 }
     Write-Ok "Main Terraform initialized"
 }
@@ -447,7 +497,7 @@ if (-not (Test-Path $TfAiDir)) {
     $aiBackendFile = Join-Path $TfAiDir "backend.hcl"
     if (Test-Path $aiBackendFile) {
         Write-Info "Running terraform init for AI Foundry..."
-        terraform "-chdir=$TfAiDir" init "-backend-config=$aiBackendFile"
+        terraform "-chdir=$TfAiDir" init "-backend-config=$aiBackendFile" -reconfigure
         if ($LASTEXITCODE -ne 0) { Write-Err "AI Foundry Terraform init failed"; exit 1 }
         Write-Ok "AI Foundry Terraform initialized"
     } else {
