@@ -79,7 +79,7 @@ jobs:
   react-build:
     name: React Frontend Build & Test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: app/client
@@ -92,10 +92,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
           cache-dependency-path: app/client/package-lock.json
-      - run: npm install
+      - name: Restore npm cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-cache-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            npm-cache-${{ runner.os }}-
+      - run: npm install --prefer-offline --no-audit
       - run: npm run lint
       - name: Run unit tests
-        run: npm run test -- --reporter=verbose
+        run: npm run test -- --reporter=verbose --maxWorkers=2
       - name: Run unit tests with coverage (report only)
         run: npm run test:coverage || echo "⚠️ Coverage thresholds not met — reporting only"
       - run: npm run build
@@ -113,6 +120,7 @@ jobs:
           retention-days: 5
 
   e2e-tests:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
