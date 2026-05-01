@@ -73,10 +73,8 @@ describe('SystemConfig', () => {
 
   it('shows display settings by default', async () => {
     renderPage();
-    await waitFor(() => {
-      expect(screen.getByLabelText('Application Name')).toBeInTheDocument();
-      expect(screen.getByLabelText('Tagline')).toBeInTheDocument();
-    });
+    expect(await screen.findByLabelText(/Application Name/i)).toBeInTheDocument();
+    expect(await screen.findByLabelText(/Tagline/i)).toBeInTheDocument();
   });
 
   it('switches to Features tab and shows toggles', async () => {
