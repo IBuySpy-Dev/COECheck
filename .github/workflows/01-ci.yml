@@ -1,6 +1,7 @@
 name: 01 - CI (Build and Test)
 env:
-  NODE_VERSION: "22"
+  NODE_VERSION: "24"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 on:
   push:
