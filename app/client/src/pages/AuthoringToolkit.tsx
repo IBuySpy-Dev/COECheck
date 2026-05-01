@@ -764,6 +764,7 @@ function AuthoringEditor({ typeId }: { typeId: string }) {
                 variant="contained"
                 onClick={handlePublish}
                 disabled={errorCount > 0 || saveStatus === 'saving'}
+                data-testid="publish-button"
               >
                 Publish
               </Button>

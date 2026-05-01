@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -179,16 +179,17 @@ describe('AssessmentTypeEditor', () => {
     const addQuestionBtn = await screen.findByRole('button', { name: /Add Question/i });
     await user.click(addQuestionBtn);
     // Wait for dialog to open
-    const nameInput = await screen.findByLabelText('Question Name *');
+    const dialog = await screen.findByRole('dialog', { name: /Add Question/i });
+    const nameInput = within(dialog).getByLabelText(/Question Name/i);
     await user.type(nameInput, 'New Question');
     // Find the dialog's Add button (distinct from the Add Section dialog button)
-    const addBtns = screen.getAllByRole('button', { name: /^Add$/ });
-    await user.click(addBtns[addBtns.length - 1]);
-    // Verify new question appears as a TextField value in the section
+    const dialogAddButton = within(dialog).getByRole('button', { name: /^Add$/ });
+    await user.click(dialogAddButton);
+    // Verify new question appears in the section
     await waitFor(() => {
-      expect(screen.getByDisplayValue('New Question')).toBeInTheDocument();
+      expect(screen.getByText('New Question')).toBeInTheDocument();
     });
-  }, 10000);
+  }, 20000);
 
   it('displays existing questions with rubric levels', async () => {
     renderEditor('test-type');

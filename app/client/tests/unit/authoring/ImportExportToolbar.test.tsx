@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import ImportExportToolbar from '../../../src/components/authoring/ImportExportToolbar';
@@ -82,7 +82,9 @@ describe('ImportExportToolbar', () => {
     const fileInput = screen.getByTestId('import-file-input') as HTMLInputElement;
     await user.upload(fileInput, file);
 
-    expect(onImport).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(onImport).toHaveBeenCalledTimes(1);
+    });
     expect(onImport.mock.calls[0][0].title).toBe('Imported');
   });
 

@@ -15,6 +15,8 @@ describe('activity-logger', () => {
     let activityLogger;
     let mockFs;
     let originalNodeEnv;
+    let mockCreateDocumentAsync;
+    let mockQueryDocuments;
 
     beforeEach(() => {
         originalNodeEnv = process.env.NODE_ENV;
@@ -29,6 +31,11 @@ describe('activity-logger', () => {
             writeFileSync: jest.fn(),
         };
 
+        mockCreateDocumentAsync = jest.fn().mockResolvedValue({});
+        mockQueryDocuments = jest.fn().mockReturnValue({
+            toArrayAsync: jest.fn().mockResolvedValue({ feed: [] })
+        });
+
         jest.mock('fs', () => {
             const actual = jest.requireActual('fs');
             return { ...actual, ...mockFs };
@@ -37,10 +44,8 @@ describe('activity-logger', () => {
         // Mock the data module for Cosmos DB calls
         jest.mock(path.resolve(__dirname, '..', '..', '..', 'app', 'config', 'data'), () => ({
             docDbClient: jest.fn().mockResolvedValue({
-                createDocumentAsync: jest.fn().mockResolvedValue({}),
-                queryDocuments: jest.fn().mockReturnValue({
-                    toArrayAsync: jest.fn().mockResolvedValue({ feed: [] })
-                }),
+                createDocumentAsync: mockCreateDocumentAsync,
+                queryDocuments: mockQueryDocuments,
             }),
             db: 'testdb',
         }), { virtual: true });
@@ -142,19 +147,12 @@ describe('activity-logger', () => {
         });
 
         it('should call Cosmos DB createDocument', async () => {
-            const mockCreateDocument = jest.fn().mockResolvedValue({ resource: {} });
-            jest.mock(path.resolve(__dirname, '..', '..', '..', 'app', 'config', 'cosmos-connection-manager'), () => {
-                return jest.fn().mockImplementation(() => ({
-                    createDocument: mockCreateDocument,
-                    queryDocuments: jest.fn().mockResolvedValue([]),
-                }));
-            }, { virtual: true });
             loadModule();
 
             await activityLogger.logActivity('user1', 'LOGIN', { source: 'web' });
 
-            expect(mockCreateDocument).toHaveBeenCalledWith(
-                'Activity',
+            expect(mockCreateDocumentAsync).toHaveBeenCalledWith(
+                'dbs/testdb/colls/Activity',
                 expect.objectContaining({
                     id: 'test-uuid-001',
                     userId: 'user1',
@@ -165,11 +163,7 @@ describe('activity-logger', () => {
         });
 
         it('should not throw when Cosmos DB write fails', async () => {
-            jest.mock(path.resolve(__dirname, '..', '..', '..', 'app', 'config', 'cosmos-connection-manager'), () => {
-                return jest.fn().mockImplementation(() => ({
-                    createDocument: jest.fn().mockRejectedValue(new Error('cosmos down')),
-                }));
-            }, { virtual: true });
+            mockCreateDocumentAsync.mockRejectedValue(new Error('cosmos down'));
             loadModule();
 
             await expect(activityLogger.logActivity('user1', 'LOGIN', {})).resolves.toBeUndefined();
@@ -261,15 +255,13 @@ describe('activity-logger', () => {
         });
 
         it('should return paginated results from Cosmos DB', async () => {
-            const mockQueryDocuments = jest.fn()
-                .mockResolvedValueOnce([5]) // count query
-                .mockResolvedValueOnce([{ id: 'c1' }, { id: 'c2' }]); // data query
-            jest.mock(path.resolve(__dirname, '..', '..', '..', 'app', 'config', 'cosmos-connection-manager'), () => {
-                return jest.fn().mockImplementation(() => ({
-                    createDocument: jest.fn().mockResolvedValue({ resource: {} }),
-                    queryDocuments: mockQueryDocuments,
-                }));
-            }, { virtual: true });
+            mockQueryDocuments
+                .mockReturnValueOnce({
+                    toArrayAsync: jest.fn().mockResolvedValue({ feed: [5] })
+                })
+                .mockReturnValueOnce({
+                    toArrayAsync: jest.fn().mockResolvedValue({ feed: [{ id: 'c1' }, { id: 'c2' }] })
+                });
             loadModule();
 
             const result = await activityLogger.getActivities({ page: 1, pageSize: 10 });
@@ -279,12 +271,9 @@ describe('activity-logger', () => {
         });
 
         it('should return empty result on Cosmos DB error', async () => {
-            jest.mock(path.resolve(__dirname, '..', '..', '..', 'app', 'config', 'cosmos-connection-manager'), () => {
-                return jest.fn().mockImplementation(() => ({
-                    createDocument: jest.fn(),
-                    queryDocuments: jest.fn().mockRejectedValue(new Error('connection failed')),
-                }));
-            }, { virtual: true });
+            mockQueryDocuments.mockImplementation(() => {
+                throw new Error('connection failed');
+            });
             loadModule();
 
             const result = await activityLogger.getActivities();

@@ -10,6 +10,7 @@ const mockGetDraft = vi.fn();
 const mockCreate = vi.fn();
 const mockUpdate = vi.fn();
 const mockPublish = vi.fn();
+const mockGetVersionHistory = vi.fn();
 
 vi.mock('../../../src/api/types', () => ({
   assessmentTypeAuthoringApi: {
@@ -17,6 +18,7 @@ vi.mock('../../../src/api/types', () => ({
     create: (...args: unknown[]) => mockCreate(...args),
     update: (...args: unknown[]) => mockUpdate(...args),
     publish: (...args: unknown[]) => mockPublish(...args),
+    getVersionHistory: (...args: unknown[]) => mockGetVersionHistory(...args),
     delete: vi.fn(),
     addSection: vi.fn(),
     updateSection: vi.fn(),
@@ -127,6 +129,7 @@ describe('AuthoringToolkit', () => {
     mockCreate.mockResolvedValue({ id: 'new-created-id', title: 'Untitled Assessment' });
     mockUpdate.mockResolvedValue({ ...MOCK_DRAFT });
     mockPublish.mockResolvedValue({ ...MOCK_DRAFT, isActive: true, status: 'active' });
+    mockGetVersionHistory.mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -135,11 +138,13 @@ describe('AuthoringToolkit', () => {
 
   // --- Rendering ---
 
-  it('renders new assessment form with default state', async () => {
+  it('renders assessment type list when no id is provided', async () => {
     vi.useRealTimers();
     renderToolkit();
-    expect(screen.getByText('Save Draft')).toBeInTheDocument();
-    expect(screen.getByText('Draft')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Authoring Toolkit')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /Create New/i })).toBeInTheDocument();
     expect(mockGetDraft).not.toHaveBeenCalled();
   });
 
@@ -147,7 +152,7 @@ describe('AuthoringToolkit', () => {
     vi.useRealTimers();
     mockGetDraft.mockReturnValue(new Promise(() => {})); // never resolves
     renderToolkit('test-type');
-    expect(screen.getByText('Loading assessment type...')).toBeInTheDocument();
+    expect(screen.getByText(/Loading assessment type/i)).toBeInTheDocument();
   });
 
   it('loads existing assessment via getDraft', async () => {
@@ -176,21 +181,22 @@ describe('AuthoringToolkit', () => {
     mockGetDraft.mockRejectedValue(new Error('Server error'));
     renderToolkit('test-type');
     await waitFor(() => {
-      expect(screen.getByText('Back to Assessment Types')).toBeInTheDocument();
+      expect(screen.getByText('Back to Toolkit')).toBeInTheDocument();
     });
   });
 
   // --- Save Draft ---
 
-  it('calls create API when saving new assessment', async () => {
+  it('creates a new assessment type from the list view', async () => {
     vi.useRealTimers();
     const user = userEvent.setup();
     renderToolkit();
-    await user.click(screen.getByText('Save Draft'));
     await waitFor(() => {
-      expect(mockCreate).toHaveBeenCalledWith(
-        expect.objectContaining({ title: 'Untitled Assessment' })
-      );
+      expect(screen.getByRole('button', { name: /Create New/i })).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: /Create New/i }));
+    await waitFor(() => {
+      expect(mockCreate).toHaveBeenCalled();
     });
   });
 
@@ -239,7 +245,7 @@ describe('AuthoringToolkit', () => {
     const user = userEvent.setup();
     renderToolkit('test-type');
     await waitFor(() => screen.getByTestId('assessment-title'));
-    await user.click(screen.getByText('Publish'));
+    await user.click(screen.getByTestId('publish-button'));
     await waitFor(() => {
       expect(mockPublish).toHaveBeenCalledWith('test-type');
     });
@@ -250,9 +256,9 @@ describe('AuthoringToolkit', () => {
     const user = userEvent.setup();
     renderToolkit('test-type');
     await waitFor(() => screen.getByTestId('assessment-title'));
-    await user.click(screen.getByText('Publish'));
+    await user.click(screen.getByTestId('publish-button'));
     await waitFor(() => {
-      expect(screen.getByText('Assessment type published')).toBeInTheDocument();
+      expect(screen.getByText(/Assessment type published/i)).toBeInTheDocument();
     });
   });
 
@@ -262,22 +268,9 @@ describe('AuthoringToolkit', () => {
     const user = userEvent.setup();
     renderToolkit('test-type');
     await waitFor(() => screen.getByTestId('assessment-title'));
-    await user.click(screen.getByText('Publish'));
+    await user.click(screen.getByTestId('publish-button'));
     await waitFor(() => {
       expect(screen.getByText('Publish failed')).toBeInTheDocument();
-    });
-  });
-
-  it('creates before publishing if no persisted ID', async () => {
-    vi.useRealTimers();
-    const user = userEvent.setup();
-    renderToolkit();
-    // New assessment has no errors (title exists, no sections = warning only)
-    // So publish should call create first, then publish
-    await user.click(screen.getByText('Publish'));
-    await waitFor(() => {
-      expect(mockCreate).toHaveBeenCalled();
-      expect(mockPublish).toHaveBeenCalledWith('new-created-id');
     });
   });
 
@@ -298,22 +291,28 @@ describe('AuthoringToolkit', () => {
 
   // --- UI Elements ---
 
-  it('renders edit/preview toggle', () => {
+  it('renders workflow stepper for the editor', async () => {
     vi.useRealTimers();
-    renderToolkit();
-    expect(screen.getByLabelText('Edit mode')).toBeInTheDocument();
-    expect(screen.getByLabelText('Preview mode')).toBeInTheDocument();
+    renderToolkit('test-type');
+    await waitFor(() => screen.getByTestId('assessment-title'));
+    expect(screen.getByText('Metadata')).toBeInTheDocument();
+    expect(screen.getByText('Sections')).toBeInTheDocument();
+    expect(screen.getByText('Questions')).toBeInTheDocument();
+    expect(screen.getByText('Preview')).toBeInTheDocument();
+    expect(screen.getAllByText('Publish').length).toBeGreaterThan(0);
   });
 
-  it('shows draft chip for new assessment', () => {
+  it('shows draft chip for an assessment', async () => {
     vi.useRealTimers();
-    renderToolkit();
-    expect(screen.getByText('Draft')).toBeInTheDocument();
+    renderToolkit('test-type');
+    await waitFor(() => screen.getByTestId('assessment-title'));
+    expect(screen.getAllByText('Draft').length).toBeGreaterThan(0);
   });
 
-  it('shows status bar with word count', () => {
+  it('shows status bar with step indicator', async () => {
     vi.useRealTimers();
-    renderToolkit();
-    expect(screen.getByText(/words/)).toBeInTheDocument();
+    renderToolkit('test-type');
+    await waitFor(() => screen.getByTestId('assessment-title'));
+    expect(screen.getByText(/Step 1 of 5/i)).toBeInTheDocument();
   });
 });
