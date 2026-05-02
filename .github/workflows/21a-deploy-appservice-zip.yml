@@ -23,6 +23,10 @@ permissions:
   id-token: write
   deployments: write
 
+concurrency:
+  group: 'deploy-appservice-${{ github.event.inputs.environment || "dev" }}'
+  cancel-in-progress: false
+
 env:
   AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name }}
   ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'app-zip' }}
