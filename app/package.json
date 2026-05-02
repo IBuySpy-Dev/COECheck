@@ -30,7 +30,7 @@
   "dependencies": {
     "@azure/cosmos": "^4.0.0",
     "applicationinsights": "^3.9.0",
-    "axios": "^1.6.7",
+    "axios": "^1.15.0",
     "body-parser": "^1.20.2",
     "del": "^6.0.0",
     "dotenv": "^16.4.7",
