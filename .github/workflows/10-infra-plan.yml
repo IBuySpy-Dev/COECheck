@@ -14,7 +14,7 @@ on:
       terraform_version:
         description: 'Terraform version'
         required: false
-        default: '1.9.5'
+        default: '1.15.1'
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ permissions:
 
 env:
   TF_WORKING_DIR: ${{ github.event.inputs.tf_working_dir || 'iac/TF' }}
-  TERRAFORM_VERSION: ${{ github.event.inputs.terraform_version || '1.9.5' }}
+  TERRAFORM_VERSION: ${{ github.event.inputs.terraform_version || '1.15.1' }}
   ARM_USE_OIDC: 'true'
   ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
   ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
