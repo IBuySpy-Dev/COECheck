@@ -56,6 +56,7 @@ param(
     [string]$AiStateKey = "nextrung/ai-foundry.tfstate",
     [string]$AiLocation = "eastus2",
     [string]$GitHubRepo,
+    [string]$ServicePrincipalId,
     [switch]$SkipInit,
     [switch]$DryRun
 )
@@ -313,24 +314,43 @@ Write-Step "Step 4/9 — Assign RBAC for state access"
 if ($DryRun) {
     Write-Info "[DRY RUN] Would assign 'Storage Blob Data Contributor' on $StateStorage"
 } else {
+    $scope = "/subscriptions/$SubscriptionId/resourceGroups/$StateRG/providers/Microsoft.Storage/storageAccounts/$StateStorage"
+    
+    # Grant to current user
     $principalId = $null
     try {
         $principalId = az ad signed-in-user show --query id -o tsv 2>$null
     } catch { }
 
     if ($principalId) {
-        $scope = "/subscriptions/$SubscriptionId/resourceGroups/$StateRG/providers/Microsoft.Storage/storageAccounts/$StateStorage"
-        Write-Info "Assigning Storage Blob Data Contributor to $principalId"
+        Write-Info "Granting Storage Blob Data Contributor to current user: $principalId"
         try {
             az role assignment create `
                 --assignee-object-id $principalId `
                 --role "Storage Blob Data Contributor" `
                 --scope $scope `
                 --output none 2>$null
-        } catch { }
-        Write-Ok "RBAC role assigned (or already exists)"
+            Write-Ok "RBAC role assigned to current user"
+        } catch { 
+            Write-Warn "Could not assign role to current user (may already exist)"
+        }
     } else {
-        Write-Warn "Could not detect signed-in user — assign 'Storage Blob Data Contributor' manually"
+        Write-Warn "Could not detect current user — ensure you have Storage Blob Data Contributor role manually"
+    }
+    
+    # Grant to service principal if provided
+    if ($ServicePrincipalId) {
+        Write-Info "Granting Storage Blob Data Contributor to SPN: $ServicePrincipalId"
+        try {
+            az role assignment create `
+                --assignee-object-id $ServicePrincipalId `
+                --role "Storage Blob Data Contributor" `
+                --scope $scope `
+                --output none 2>$null
+            Write-Ok "RBAC role assigned to service principal"
+        } catch {
+            Write-Warn "Could not assign role to SPN (may already exist or insufficient permissions)"
+        }
     }
 }
 
