@@ -20,6 +20,10 @@ permissions:
   id-token: write
   deployments: write
 
+concurrency:
+  group: 'infra-apply-${{ github.event.inputs.environment || "dev" }}'
+  cancel-in-progress: false
+
 env:
   TF_WORKING_DIR: ${{ github.event.inputs.tf_working_dir || 'iac/TF' }}
   TERRAFORM_VERSION: ${{ github.event.inputs.terraform_version || '1.15.1' }}

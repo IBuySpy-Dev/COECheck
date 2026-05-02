@@ -18,6 +18,10 @@ permissions:
   contents: read
   id-token: write
 
+concurrency:
+  group: 'build-container-${{ github.event.inputs.environment || "dev" }}'
+  cancel-in-progress: false
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
