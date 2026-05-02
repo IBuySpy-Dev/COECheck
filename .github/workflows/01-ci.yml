@@ -61,7 +61,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Guard against legacy public UI JSON definitions
         run: npm run guard:public-ui
       - name: Security audit
@@ -100,7 +100,7 @@ jobs:
           key: npm-cache-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
             npm-cache-${{ runner.os }}-
-      - run: npm install --prefer-offline --no-audit
+      - run: npm ci --prefer-offline --no-audit
       - run: npm run lint
       - name: Run unit tests
         run: npm run test -- --reporter=verbose --maxWorkers=2
@@ -149,7 +149,7 @@ jobs:
           cache: "npm"
           cache-dependency-path: app/package-lock.json
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
 
@@ -257,3 +257,4 @@ jobs:
     steps:
       - name: Quality gate passed
         run: echo "All quality checks passed! 🎉"
+
