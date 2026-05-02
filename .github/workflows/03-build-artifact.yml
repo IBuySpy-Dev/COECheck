@@ -1,0 +1,122 @@
+name: 03 - Build Artifact
+
+# Build the Node.js application, install dependencies, and package for deployment.
+# Runs automatically on push to master/main, or manual dispatch.
+
+env:
+  NODE_VERSION: "24"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+on:
+  push:
+    branches:
+      - "main"
+      - "master"
+    paths:
+      - "app/**"
+      - "iac/TF/outputs.tf"
+      - ".github/workflows/03-build-artifact.yml"
+  workflow_dispatch:
+    inputs:
+      artifact_name:
+        description: "Name for the output artifact"
+        required: false
+        default: "app-zip"
+      reason:
+        description: "Reason for manual build"
+        required: false
+        default: "Manual build for deployment"
+
+permissions:
+  contents: read
+
+jobs:
+  build-artifact:
+    name: Build & Package App
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    env:
+      ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'app-zip' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install app dependencies
+        run: npm ci
+
+      - name: Security audit (info only)
+        run: npm audit --audit-level=moderate || echo "⚠️ Security audit found issues — check #253-#258"
+        continue-on-error: true
+
+      - name: Build React frontend
+        working-directory: app/client
+        run: |
+          npm ci
+          npm run build
+          echo "✅ React frontend built to dist/"
+
+      - name: Verify build output
+        run: |
+          set -e
+          echo "Verifying build artifacts..."
+          if [ -d "client/dist" ]; then
+            echo "✅ React build verified"
+            ls -la client/dist/ | head -20
+          else
+            echo "❌ React build missing!"; exit 1
+          fi
+
+      - name: Prepare deployment package
+        run: |
+          echo "Creating deployment package..."
+          STAGING=deploy-staging
+          rm -rf "$STAGING"
+          mkdir "$STAGING"
+          
+          # Core application files
+          for f in server.js package.json package-lock.json web.config; do
+            [ -f "$f" ] && cp "$f" "$STAGING/" || true
+          done
+          
+          # Application directories
+          for d in public config routes middleware utility scripts; do
+            [ -d "$d" ] && cp -R "$d" "$STAGING/" || true
+          done
+          
+          # React frontend build output
+          if [ -d "client/dist" ]; then
+            mkdir -p "$STAGING/client/dist"
+            cp -R client/dist/* "$STAGING/client/dist/"
+            echo "  ✅ Included React frontend"
+          fi
+          
+          echo "Staging prepared. Contents:"
+          find "$STAGING" -maxdepth 2 -type f | head -20
+          
+          # Create zip without node_modules
+          cd "$STAGING"
+          zip -r "../${{ env.ARTIFACT_NAME }}.zip" . \
+            -x "**/node_modules/**" "**/tests/**" "**/coverage/**" "**/*.log" || true
+          cd ..
+          
+          # Verify no node_modules leaked
+          if unzip -l "${{ env.ARTIFACT_NAME }}.zip" | grep -q node_modules; then
+            echo "❌ ERROR: node_modules leaked into artifact!"; exit 1
+          fi
+          
+          echo "✅ Package created: ${{ env.ARTIFACT_NAME }}.zip"
+          ls -lh "${{ env.ARTIFACT_NAME }}.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: app/${{ env.ARTIFACT_NAME }}.zip
+          retention-days: 7

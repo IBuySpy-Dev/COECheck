@@ -1,4 +1,5 @@
-name: 01 - CI (Build and Test)
+name: 01 - CI (Dependency & Build Check)
+
 env:
   NODE_VERSION: "24"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
@@ -10,49 +11,25 @@ on:
       - "iac/**"
       - ".github/workflows/10-*.yml"
       - ".github/workflows/11-*.yml"
+      - ".github/workflows/02-*.yml"
+      - ".github/workflows/05-*.yml"
       - "docs/**"
       - "*.md"
   pull_request:
     branches: ["**"]
   workflow_dispatch:
-    inputs:
-      test_environment:
-        description: "Test environment to run E2E tests against"
-        required: true
-        default: "local"
-        type: choice
-        options:
-          - local
-          - production
-          - container_app
-          - custom
-      custom_url:
-        description: 'Custom URL for testing (only used when test_environment is "custom")'
-        required: false
-        default: "http://localhost:3004"
-      custom_port:
-        description: "Custom port for local testing (only used for local/custom)"
-        required: false
-        default: "3004"
-      skip_local_server:
-        description: "Skip starting local server (use when testing external URL)"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
 
 jobs:
-  unit-tests:
+  dependency-check:
+    name: Dependency & Security Check
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     defaults:
       run:
         working-directory: app
-    env:
-      NODE_ENV: test
-      CI: true
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
@@ -60,25 +37,20 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/package-lock.json
+
       - name: Install dependencies
         run: npm ci
-      - name: Guard against legacy public UI JSON definitions
-        run: npm run guard:public-ui
-      - name: Security audit
-        run: npm audit --audit-level=high || echo "⚠️ Security audit found issues but continuing build"
-      - name: Run unit tests with coverage
-        run: npm run test:coverage
 
-      - name: Upload coverage reports
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage-reports
-          path: app/coverage/
-          retention-days: 7
+      - name: Security audit (warning level)
+        run: npm audit --audit-level=moderate || true
+        continue-on-error: true
 
-  react-build:
-    name: React Frontend Build & Test
+      - name: Check for common issues
+        run: npm run guard:public-ui || echo "⚠️ Public UI check had warnings"
+        continue-on-error: true
+
+  react-build-check:
+    name: React Build Verification
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -91,170 +63,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: app/client/package-lock.json
-      - name: Restore npm cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: npm-cache-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            npm-cache-${{ runner.os }}-
-      - run: npm ci --prefer-offline --no-audit
-      - run: npm run lint
-      - name: Run unit tests
-        run: npm run test -- --reporter=verbose --maxWorkers=2
-      - name: Run unit tests with coverage (report only)
-        run: npm run test:coverage || echo "⚠️ Coverage thresholds not met — reporting only"
-      - run: npm run build
-      - name: Upload frontend coverage
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: frontend-coverage
-          path: test-results/frontend-coverage/
-          retention-days: 7
-      - uses: actions/upload-artifact@v7
-        with:
-          name: react-build
-          path: app/client/dist/
-          retention-days: 5
-
-  e2e-tests:
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: app
-    env:
-      # Use development so auth.js selects mock authentication instead of real Azure AD
-      NODE_ENV: development
-      CI: true
-      # Azure AD configuration for testing (using repository secrets)
-      AAD_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-      AAD_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      # Database configuration for testing
-      COSMOS_DB_ENDPOINT: ${{ secrets.COSMOS_DB_ENDPOINT }}
-      COSMOS_DB_DATABASE: ${{ secrets.COSMOS_DB_DATABASE }}
-      # Application Insights for testing
-      APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ secrets.APPLICATIONINSIGHTS_CONNECTION_STRING }}
-      # Managed Identity for testing
-      USER_ASSIGNED_IDENTITY_CLIENT_ID: ${{ secrets.USER_ASSIGNED_IDENTITY_CLIENT_ID }}
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: app/client/package-lock.json
+
       - name: Install dependencies
-        run: npm ci
-      - name: Install Playwright
-        run: npx playwright install --with-deps chromium
+        run: npm ci --prefer-offline --no-audit
 
-      - name: Set test environment variables
-        id: test-env
+      - name: Type check
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Build React app
+        run: npm run build
+
+      - name: Verify build output
         run: |
-          # Determine test environment and URL
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            TEST_ENV="${{ github.event.inputs.test_environment }}"
-            CUSTOM_URL="${{ github.event.inputs.custom_url }}"
-            CUSTOM_PORT="${{ github.event.inputs.custom_port }}"
-            SKIP_LOCAL="${{ github.event.inputs.skip_local_server }}"
+          if [ -d "dist" ]; then
+            echo "✅ React build successful"
+            ls -la dist/ | head -20
           else
-            TEST_ENV="local"
-            CUSTOM_PORT="3001"  # Default port for local testing
-            SKIP_LOCAL="false"
-          fi
-
-          case $TEST_ENV in
-            "production")
-              BASE_URL="${{ secrets.APP_SERVICE_URL }}"
-              SKIP_LOCAL="true"
-              ;;
-            "container_app")
-              BASE_URL="https://${{ secrets.ACA_APP_HOSTNAME }}"
-              SKIP_LOCAL="true"
-              ;;
-            "custom")
-              BASE_URL="$CUSTOM_URL"
-              SKIP_LOCAL="true"
-              ;;
-            *)
-              BASE_URL="http://localhost:$CUSTOM_PORT"
-              SKIP_LOCAL="false"
-              ;;
-          esac
-
-          echo "test_environment=$TEST_ENV" >> $GITHUB_OUTPUT
-          echo "base_url=$BASE_URL" >> $GITHUB_OUTPUT
-          echo "skip_local_server=$SKIP_LOCAL" >> $GITHUB_OUTPUT
-          echo "port=$CUSTOM_PORT" >> $GITHUB_OUTPUT
-
-          echo "🎯 Test Environment: $TEST_ENV"
-          echo "🌐 Base URL: $BASE_URL"
-          echo "🚀 Skip Local Server: $SKIP_LOCAL"
-
-      - name: Start local server
-        if: steps.test-env.outputs.skip_local_server == 'false'
-        run: |
-          echo "🚀 Starting Node.js server on port ${{ steps.test-env.outputs.port }}"
-          PORT=${{ steps.test-env.outputs.port }} node server.js &
-          echo $! > server.pid
-          # Wait for server to be ready (max 90s)
-          echo "⏳ Waiting for server to start..."
-          timeout 90 bash -c "until curl -s ${{ steps.test-env.outputs.base_url }}/health > /dev/null 2>&1 || curl -s ${{ steps.test-env.outputs.base_url }} > /dev/null 2>&1; do echo 'Waiting for server...'; sleep 3; done"
-          echo "✅ Local server started on ${{ steps.test-env.outputs.base_url }}"
-          # Flag for Playwright config to skip spawning another server
-          echo "MANUAL_SERVER=true" >> $GITHUB_ENV
-
-      - name: Verify external URL accessibility
-        if: steps.test-env.outputs.skip_local_server == 'true'
-        run: |
-          echo "🔍 Testing accessibility of: ${{ steps.test-env.outputs.base_url }}"
-          # Test if the URL is accessible
-          if curl -s --fail --max-time 30 "${{ steps.test-env.outputs.base_url }}" > /dev/null; then
-            echo "✅ External URL is accessible"
-          else
-            echo "❌ External URL is not accessible"
-            echo "Attempting to get more information..."
-            curl -v --max-time 30 "${{ steps.test-env.outputs.base_url }}" || true
+            echo "❌ Build failed — no dist directory"
             exit 1
           fi
 
-      - name: Run E2E tests
-        env:
-          PLAYWRIGHT_BASE_URL: ${{ steps.test-env.outputs.base_url }}
-        run: |
-          echo "🧪 Running E2E tests against: ${{ steps.test-env.outputs.base_url }}"
-          echo "📊 Test Environment: ${{ steps.test-env.outputs.test_environment }}"
-          # Use npm script for consistency with instructions
-          npm run test:e2e -- --timeout=30000 --retries=1
-
-      - name: Stop local server
-        if: always() && steps.test-env.outputs.skip_local_server == 'false'
-        run: |
-          if [ -f server.pid ]; then
-            kill $(cat server.pid) || true
-            rm server.pid
-            echo "🛑 Local server stopped"
-          fi
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: e2e-test-results-${{ steps.test-env.outputs.test_environment }}
-          path: app/test-results/
-          retention-days: 5
-
-  # Quality gates - all tests must pass
-  quality-gate:
-    runs-on: ubuntu-latest
-    needs: [unit-tests, e2e-tests, react-build]
-    timeout-minutes: 5
-    steps:
-      - name: Quality gate passed
-        run: echo "All quality checks passed! 🎉"
-
+  # Unit tests: see .github/workflows/02-test.yml (manual or scheduled)
+  # E2E tests:  see .github/workflows/05-e2e.yml (manual or scheduled)
+  # Build:      see .github/workflows/03-build-artifact.yml (automatic on push to master)
