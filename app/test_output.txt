@@ -1,0 +1,15 @@
+
+> nextrung@1.0.0 test
+> jest --no-coverage
+
+Error: Cannot find module 'F:\Git\COECheck\app\node_modules\yargs\index.cjs'
+    at createEsmNotFoundErr (node:internal/modules/cjs/loader:1401:15)
+    at finalizeEsmResolution (node:internal/modules/cjs/loader:1390:15)
+    at resolveExports (node:internal/modules/cjs/loader:646:14)
+    at Function._findPath (node:internal/modules/cjs/loader:713:31)
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1351:27)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1021:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1026:22)
+    at Function._load (node:internal/modules/cjs/loader:1175:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)

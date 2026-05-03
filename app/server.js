@@ -95,9 +95,16 @@ app.get('/health', async function(req, res) {
         overallStatus = 503;
     }
 
-    // Check Cosmos DB connectivity
+    // Check Cosmos DB connectivity with timeout protection
+    // Fix for #261: Add timeout to prevent AAD credential acquisition hang
     try {
-        const cosmosClient = require('./config/data').docDbClient();
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Health check timeout')), 5000)
+        );
+        
+        const clientPromise = Promise.resolve(require('./config/data').docDbClient());
+        const cosmosClient = await Promise.race([clientPromise, timeoutPromise]);
+        
         if (cosmosClient) {
             // Test basic connectivity without requiring authentication
             health.checks.database = { 
@@ -112,12 +119,23 @@ app.get('/health', async function(req, res) {
             };
         }
     } catch (error) {
-        health.checks.database = { 
-            status: 'ERROR', 
-            message: 'Database connection error',
-            error: error.message 
-        };
-        overallStatus = 503;
+        // If Cosmos check times out, return partial health (service up, DB unknown)
+        if (error.message === 'Health check timeout') {
+            health.checks.database = { 
+                status: 'PARTIAL', 
+                message: 'Database timeout - check in progress or unavailable',
+                timeout: true
+            };
+            // Partial health is not fatal - liveness probe succeeds, readiness probe may fail
+            // This prevents cascading failures due to AAD credential acquisition delays
+        } else {
+            health.checks.database = { 
+                status: 'ERROR', 
+                message: 'Database connection error',
+                error: error.message 
+            };
+            overallStatus = 503;
+        }
     }
 
     // Check critical dependencies
