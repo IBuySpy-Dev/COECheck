@@ -181,8 +181,14 @@ if (fs.existsSync(reactBuildPath)) {
   });
 }
 
-// Final error handler (after routes)
+// Final error handlers (after routes)
 const { logger } = require('./utility/logger');
+const { rateLimitErrorHandler } = require('./middleware/rate-limit-handler');
+
+// Rate limit error handler (must come before generic error handler)
+app.use(rateLimitErrorHandler);
+
+// Generic error handler (catches all other errors)
 app.use((err, req, res, next) => {
     logger.error('Unhandled error', {
         correlationId: req && req.correlationId,

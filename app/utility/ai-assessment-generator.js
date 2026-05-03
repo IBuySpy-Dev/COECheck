@@ -8,6 +8,7 @@
 
 const { v4: uuidv4 } = require('uuid');
 const { logger } = require('./logger');
+const { withRateLimitRetry } = require('../middleware/rate-limit-handler');
 
 // ── Azure OpenAI integration (lazy-loaded) ─────────────────────────────────
 
@@ -349,16 +350,27 @@ async function generateWithAI(prompt, options = {}) {
     const userPrompt = buildUserPrompt(prompt, options);
 
     const startTime = Date.now();
-    const response = await client.chat.completions.create({
-        model: deployment,
-        messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.7,
-        max_tokens: 4000,
-        response_format: { type: 'json_object' },
-    });
+
+    // Wrap Azure OpenAI call with exponential backoff rate-limit handling
+    const response = await withRateLimitRetry(
+        async () => {
+            return await client.chat.completions.create({
+                model: deployment,
+                messages: [
+                    { role: 'system', content: SYSTEM_PROMPT },
+                    { role: 'user', content: userPrompt },
+                ],
+                temperature: 0.7,
+                max_tokens: 4000,
+                response_format: { type: 'json_object' },
+            });
+        },
+        {
+            maxRetries: 3,
+            initialDelayMs: 1000,
+            maxDelayMs: 8000,
+        }
+    );
 
     const generationTime = Date.now() - startTime;
     const choice = response.choices && response.choices[0];
