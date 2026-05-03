@@ -47,3 +47,95 @@ GitHub Actions workflow files (`*.yml` / `*.yaml` in `.github/workflows/`) must 
 - Keep commit messages descriptive but non-sensitive.
 - Reference issue IDs or work items instead of embedding payloads, tokens, emails, or credentials.
 - If a commit message accidentally contains sensitive content, rewrite history immediately and rotate affected credentials.
+
+## NextRung-Specific: Cosmos DB Secure Access
+
+### Managed Identity Authentication
+
+NextRung uses Azure Managed Identity for Cosmos DB access — no connection strings or keys are stored in configuration.
+
+```typescript
+// ✅ CORRECT — Use managed identity
+import { DefaultAzureCredential } from "@azure/identity";
+import { CosmosClient } from "@azure/cosmos";
+
+const credential = new DefaultAzureCredential();
+const client = new CosmosClient({
+  endpoint: process.env.COSMOS_DB_ENDPOINT,
+  aadCredentials: credential,
+});
+
+// ❌ WRONG — Never hardcode keys
+const client = new CosmosClient({
+  endpoint: "https://myapp.documents.azure.com/",
+  key: "xxxx-secret-key-xxxx", // LEAK — rotate immediately
+});
+```
+
+### Parameterized Queries
+
+Assessment data (scoring algorithms, user responses) must never be concatenated into queries.
+
+```typescript
+// ✅ CORRECT — Parameterized query
+const query = `
+  SELECT * FROM assessments a
+  WHERE a.id = @assessmentId
+    AND a.assessmentType = @type
+`;
+const { resources } = await container.items
+  .query(query, {
+    parameters: [
+      { name: "@assessmentId", value: assessmentId },
+      { name: "@type", value: "coecheck" },
+    ],
+  })
+  .fetchAll();
+
+// ❌ WRONG — String concatenation
+const query = `SELECT * FROM assessments WHERE id = '${assessmentId}'`; // SQL injection risk
+```
+
+### Role-Based Access Control (RBAC)
+
+Assessment access is enforced by user role: `admin` (all assessments), `contributor` (own assessments), `reader` (view-only).
+
+```typescript
+// ✅ CORRECT — RBAC check before Cosmos access
+async function getAssessment(assessmentId: string, userRole: string) {
+  // 1. Check authorization
+  if (userRole === "reader") {
+    throw new UnauthorizedError("Readers cannot fetch full assessment data");
+  }
+
+  // 2. Query after auth check
+  const { resource } = await container.item(assessmentId).read();
+  return resource;
+}
+
+// ❌ WRONG — No authorization check
+async function getAssessment(assessmentId: string) {
+  const { resource } = await container.item(assessmentId).read();
+  return resource; // Anyone can read any assessment
+}
+```
+
+### PII Masking in Logs
+
+Assessment responses may contain sensitive information. Mask PII before logging.
+
+```typescript
+// ✅ CORRECT — Mask PII
+function sanitizeForLogging(response: AssessmentResponse) {
+  return {
+    ...response,
+    userEmail: "[redacted]",
+    responseText: response.responseText?.substring(0, 50) + "[...]",
+  };
+}
+
+logger.info("Assessment submitted", sanitizeForLogging(response));
+
+// ❌ WRONG — Leaks PII
+logger.info("Assessment submitted", { ...response, userEmail, responseText });
+```

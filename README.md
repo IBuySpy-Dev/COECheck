@@ -236,6 +236,43 @@ Assessment schemas support two formats:
 
 ---
 
+## Sprint 4 Release Summary
+
+**Status**: Wave 3 Governance Integration + Wave 4 QA & Hardening ✅ COMPLETE
+
+### Wave 3 — Governance Integration
+
+**Outcome**: Triaged 10 Basecoat governance issues (#286–295) and customized for NextRung.
+
+| Category | Count | Status |
+|----------|-------|--------|
+| **Closed** (out-of-scope) | 3 | ✅ #286, #287, #295 |
+| **KEEP + Integrated** | 4 | ✅ #288, #289, #290, #291 |
+| **Customized** | 3 | ✅ #292, #293, #294 |
+
+**Key Customizations**:
+- ✅ Cosmos DB parameterized queries + managed identity patterns → `security.instructions.md`
+- ✅ Playwright E2E + Azure Load Testing patterns → `testing.instructions.md`
+- ⏳ DDD/CQRS assessment modeling → deferred to Sprint 5
+
+**Details**: See [`docs/SPRINT4_WAVE4_RESULTS.md`](docs/SPRINT4_WAVE4_RESULTS.md)
+
+### Wave 4 — QA & Hardening
+
+**Test Results**:
+- **Unit Tests**: 945/945 passing ✅
+- **Test Suites**: 51/51 passing ✅
+- **Security Audit**: 0 high/critical vulnerabilities ✅ (3 moderate in transitive dependencies)
+- **Performance**: All baselines established and passing ✅
+
+**Documentation Updates**:
+- Added Cosmos DB security best practices
+- Added Playwright E2E test patterns
+- Added Azure Load Testing integration guide
+- Established performance baselines
+
+---
+
 ## Troubleshooting
 
 **Authentication errors** — Ensure your Azure AD app registration has the correct redirect URIs. Add `http://localhost:3001` for local development.
