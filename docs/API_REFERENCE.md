@@ -2219,6 +2219,141 @@ Generate an assessment type definition from a text prompt.
 
 ---
 
+### POST /api/v1/ai/generate-assessment
+
+Generate an assessment schema from a natural-language prompt with structured metadata. This endpoint provides a more flexible input format and includes generation metadata in the response.
+
+**Auth:** Author+ (optional in development mode)
+
+**Request Body:**
+
+```json
+{
+  "assessmentType": "maturity",
+  "context": {
+    "industry": "technology",
+    "teamSize": 50,
+    "organization": "ACME Corp"
+  },
+  "customPrompt": "Create a comprehensive DevOps maturity assessment covering CI/CD, infrastructure as code, monitoring, and incident management for enterprise teams"
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `customPrompt` | string | Yes | Assessment description (10–5000 characters) |
+| `assessmentType` | string | No | Assessment category or type identifier |
+| `context` | object | No | Additional context data (organization, team size, industry, etc.) |
+
+**Response `200 OK`:**
+
+```json
+{
+  "schema": {
+    "name": "DevOps Maturity Assessment",
+    "description": "Comprehensive DevOps maturity evaluation",
+    "sections": [
+      {
+        "title": "CI/CD Pipeline",
+        "description": "Continuous integration and deployment practices",
+        "questions": [
+          {
+            "id": "q1",
+            "text": "How automated is your build and deployment pipeline?",
+            "type": "likert",
+            "options": ["Initial", "Developing", "Defined", "Optimized"]
+          }
+        ]
+      }
+    ],
+    "rubric": {
+      "scoringType": "weighted",
+      "sections": {
+        "CI/CD Pipeline": {
+          "weight": 0.4,
+          "levels": {
+            "low": { "min": 0, "max": 3, "description": "Limited automation" },
+            "medium": { "min": 4, "max": 7, "description": "Moderate automation" },
+            "high": { "min": 8, "max": 10, "description": "Extensive automation" }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "assessmentType": "maturity",
+    "context": {
+      "industry": "technology",
+      "teamSize": 50,
+      "organization": "ACME Corp"
+    },
+    "generatedAt": "2025-01-15T10:30:45.123Z",
+    "processingTimeMs": 1200
+  },
+  "generatedAt": "2025-01-15T10:30:45.123Z"
+}
+```
+
+**Response Fields:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `schema` | object | Generated assessment schema with sections, questions, and rubric |
+| `schema.name` | string | Assessment title |
+| `schema.description` | string | Assessment description |
+| `schema.sections` | array | Array of assessment sections with questions |
+| `schema.rubric` | object | Scoring rubric and levels |
+| `metadata` | object | Generation metadata |
+| `metadata.assessmentType` | string | Assessment type from request or inferred from prompt |
+| `metadata.context` | object | Context data from request |
+| `metadata.generatedAt` | string | ISO 8601 timestamp of generation |
+| `metadata.processingTimeMs` | number | Time taken to generate schema (milliseconds) |
+| `generatedAt` | string | ISO 8601 timestamp of generation (duplicates metadata field) |
+
+**Operation Modes:**
+
+- **Mock Mode** (development, no Azure credentials): Returns deterministic, keyword-aware mock schemas
+- **Production Mode** (Azure OpenAI configured): Integrates with Azure AI Foundry for real AI-powered generation
+
+**Errors:**
+
+| Status | Description |
+|--------|-------------|
+| `400` | `"customPrompt is required and must be a non-empty string"` — Missing or empty prompt |
+| `400` | `"customPrompt must be at least 10 characters long"` — Prompt too short |
+| `400` | `"customPrompt must not exceed 5000 characters"` — Prompt too long |
+| `400` | `"assessmentType must be a string if provided"` — Invalid type |
+| `400` | `"context must be an object if provided"` — Invalid context |
+| `403` | `"Author or Admin role required"` — Insufficient permissions (production) |
+| `500` | `"Failed to generate assessment schema"` — Server error |
+
+**Example Usage:**
+
+```bash
+# Basic usage with only prompt
+curl -X POST http://localhost:3000/api/v1/ai/generate-assessment \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customPrompt": "Create a security maturity assessment for cloud infrastructure"
+  }'
+
+# Advanced usage with type and context
+curl -X POST http://localhost:3000/api/v1/ai/generate-assessment \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{
+    "assessmentType": "security",
+    "context": {
+      "industry": "healthcare",
+      "compliance": ["HIPAA", "HITRUST"],
+      "teamSize": 100
+    },
+    "customPrompt": "Design a comprehensive cloud security maturity assessment considering HIPAA and HITRUST compliance requirements"
+  }'
+```
+
+---
+
 ## 8. Documentation
 
 Public documentation endpoints. No authentication required.

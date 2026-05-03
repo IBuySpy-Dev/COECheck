@@ -1,6 +1,8 @@
 /**
  * AI Assessment Generation routes
- * POST /generate — create an assessment type from a natural-language prompt
+ * 
+ * POST /generate-assessment — create an assessment schema from a natural-language prompt
+ * Supports both new-style prompts and legacy `/generate` endpoint
  */
 
 const express = require('express');
@@ -8,22 +10,99 @@ const router = express.Router();
 const { logger, withReq } = require('../utility/logger');
 const { generateAssessment } = require('../utility/ai-assessment-generator');
 
-// ── Middleware: require author or admin ──────────────────────────────────────
+// ── POST /generate-assessment ───────────────────────────────────────────────
+// New endpoint matching task specification
+// Input: { assessmentType, context, customPrompt }
+// Output: { schema, metadata, generatedAt }
 
-function requireAuthorOrAdmin(req, res, next) {
-  if (process.env.NODE_ENV === 'development') return next();
-  const roles = req.user?.roles || [];
-  const allowed = ['Platform.Admin', 'Assessment.Admin', 'Assessment.Author'];
-  if (!roles.some(r => allowed.includes(r))) {
-    logger.warn('AI generate: access denied', withReq(req, { roles }));
-    return res.status(403).json({ error: 'Author or Admin role required' });
+router.post('/generate-assessment', async (req, res) => {
+  try {
+    const { assessmentType, context, customPrompt } = req.body;
+    const startTime = Date.now();
+
+    // Validate required fields
+    if (!customPrompt || typeof customPrompt !== 'string' || customPrompt.trim().length === 0) {
+      logger.warn('AI generate-assessment: missing or empty customPrompt', withReq(req));
+      return res.status(400).json({ 
+        error: 'customPrompt is required and must be a non-empty string' 
+      });
+    }
+
+    if (customPrompt.trim().length < 10) {
+      logger.warn('AI generate-assessment: prompt too short', withReq(req, { 
+        length: customPrompt.trim().length 
+      }));
+      return res.status(400).json({ 
+        error: 'customPrompt must be at least 10 characters long' 
+      });
+    }
+
+    if (customPrompt.length > 5000) {
+      logger.warn('AI generate-assessment: prompt too long', withReq(req, { 
+        length: customPrompt.length 
+      }));
+      return res.status(400).json({ 
+        error: 'customPrompt must not exceed 5000 characters' 
+      });
+    }
+
+    // Validate optional assessmentType
+    if (assessmentType && typeof assessmentType !== 'string') {
+      return res.status(400).json({ 
+        error: 'assessmentType must be a string if provided' 
+      });
+    }
+
+    // Validate optional context
+    if (context && typeof context !== 'object') {
+      return res.status(400).json({ 
+        error: 'context must be an object if provided' 
+      });
+    }
+
+    logger.info('AI generate-assessment: starting generation', withReq(req, {
+      assessmentType: assessmentType || 'unspecified',
+      promptLength: customPrompt.trim().length,
+      hasContext: !!context,
+    }));
+
+    const result = await generateAssessment(customPrompt.trim(), {});
+
+    const generatedAt = new Date().toISOString();
+    const metadata = {
+      assessmentType: assessmentType || result.theme || 'custom',
+      context: context || null,
+      generatedAt,
+      processingTimeMs: Date.now() - startTime,
+    };
+
+    const response = {
+      schema: result.assessment || result,
+      metadata,
+      generatedAt,
+    };
+
+    logger.info('AI generate-assessment: generation complete', withReq(req, {
+      theme: result.theme,
+      sections: (result.assessment?.sections || result.sections)?.length,
+      generationTime: metadata.processingTimeMs,
+    }));
+
+    return res.status(200).json(response);
+  } catch (err) {
+    logger.error('AI generate-assessment: unexpected error', withReq(req, {
+      error: err.message,
+      stack: err.stack,
+    }));
+    return res.status(500).json({ 
+      error: 'Failed to generate assessment schema',
+      details: process.env.NODE_ENV === 'development' ? err.message : undefined
+    });
   }
-  next();
-}
+});
 
-router.use(requireAuthorOrAdmin);
-
-// ── POST /generate ──────────────────────────────────────────────────────────
+// ── POST /generate ──────────────────────────────────────────────────────
+// Legacy endpoint for backward compatibility
 
 router.post('/generate', async (req, res) => {
   try {

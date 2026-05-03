@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NextRung Assessment Export Schema",
+  "description": "Complete schema for exporting assessments, teams, and results from NextRung platform.",
+  "version": "1.0",
+  "type": "object",
+  "required": ["version", "exportedAt", "exportedBy", "metadata", "assessments"],
+  "properties": {
+    "version": {"type": "string", "enum": ["1.0"]},
+    "exportedAt": {"type": "string", "format": "date-time"},
+    "exportedBy": {
+      "type": "object",
+      "required": ["userId", "email"],
+      "properties": {
+        "userId": {"type": "string"},
+        "email": {"type": "string", "format": "email"},
+        "displayName": {"type": "string"}
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["totalRecords", "exportType", "filtersCriteria"],
+      "properties": {
+        "totalRecords": {"type": "integer"},
+        "exportType": {"type": "string", "enum": ["full", "filtered"]},
+        "filtersCriteria": {"type": "object"},
+        "privacyLevel": {"type": "string", "enum": ["public", "internal", "restricted"]},
+        "dataClassification": {"type": "string", "enum": ["public", "internal", "confidential", "restricted"]}
+      }
+    },
+    "assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "type"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "type": {"type": "string"},
+          "description": {"type": "string"},
+          "version": {"type": "string"},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "sections": {"type": "array"},
+          "rubric": {"type": "object"}
+        }
+      }
+    },
+    "teams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "description": {"type": "string"},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "members": {"type": "array"}
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "assessmentId", "teamId", "completedAt", "score"],
+        "properties": {
+          "id": {"type": "string"},
+          "assessmentId": {"type": "string"},
+          "teamId": {"type": "string"},
+          "completedBy": {"type": "string"},
+          "completedAt": {"type": "string", "format": "date-time"},
+          "startedAt": {"type": "string", "format": "date-time"},
+          "score": {"type": "number"},
+          "scorePercentage": {"type": "number"},
+          "sectionScores": {"type": "object"},
+          "status": {"type": "string"},
+          "responses": {"type": "array"},
+          "comments": {"type": "string"},
+          "nextSteps": {"type": "array"}
+        }
+      }
+    },
+    "importCompatibility": {
+      "type": "object",
+      "properties": {
+        "canBeImported": {"type": "boolean"},
+        "targetVersion": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

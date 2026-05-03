@@ -1,0 +1,66 @@
+{
+  "version": "1.0",
+  "exportedAt": "2026-05-03T14:30:00Z",
+  "exportedBy": {
+    "userId": "user-2847",
+    "email": "alice.johnson@contoso.com",
+    "displayName": "Alice Johnson"
+  },
+  "metadata": {
+    "totalRecords": 3,
+    "exportType": "filtered",
+    "filtersCriteria": {
+      "teamIds": ["team-eng-platform", "team-devops"],
+      "assessmentTypes": ["devops-maturity", "cloud-readiness"],
+      "dateRange": {
+        "startDate": "2026-04-01T00:00:00Z",
+        "endDate": "2026-05-03T23:59:59Z"
+      }
+    },
+    "privacyLevel": "internal",
+    "dataClassification": "confidential"
+  },
+  "assessments": [
+    {
+      "id": "assess-001",
+      "name": "DevOps Maturity Assessment v2.1",
+      "type": "devops-maturity",
+      "description": "Comprehensive evaluation of DevOps practices",
+      "version": "2.1",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "sections": [],
+      "rubric": {"scoringType": "weighted", "maxScore": 100}
+    }
+  ],
+  "teams": [
+    {
+      "id": "team-eng-platform",
+      "name": "Engineering Platform",
+      "description": "Core platform engineering team",
+      "createdAt": "2025-06-01T08:00:00Z",
+      "members": [
+        {"userId": "user-1001", "displayName": "Bob Smith", "role": "lead", "joinedAt": "2025-06-01T08:00:00Z"}
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "result-2601",
+      "assessmentId": "assess-001",
+      "teamId": "team-eng-platform",
+      "completedBy": "user-1001",
+      "completedAt": "2026-04-29T14:30:00Z",
+      "score": 78.5,
+      "scorePercentage": 78.5,
+      "status": "completed",
+      "responses": [],
+      "comments": "Strong automation overall",
+      "nextSteps": []
+    }
+  ],
+  "importCompatibility": {
+    "canBeImported": true,
+    "targetVersion": "1.0+",
+    "notes": "This export can be re-imported using /api/import/assessments"
+  }
+}
