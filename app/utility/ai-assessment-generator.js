@@ -10,6 +10,8 @@ const { v4: uuidv4 } = require('uuid');
 const { logger } = require('./logger');
 const { withRateLimitRetry } = require('../middleware/rate-limit-handler');
 const { validateAssessmentResponse } = require('./assessment-response-validator');
+const { maskPIIInAssessment } = require('./pii-detection');
+const { recordTokenUsage, recordLatency, recordCost } = require('./observability-metrics');
 
 // ── Azure OpenAI integration (lazy-loaded) ─────────────────────────────────
 
@@ -445,7 +447,19 @@ async function generateWithAI(prompt, options = {}) {
         schemaDefinition: { sections },
     };
 
-    return { assessment, generationTime, tokensUsed, model: deployment, theme: assessment.metadata.theme };
+    // Mask PII in assessment before returning
+    const maskedAssessment = maskPIIInAssessment(assessment, { logMasking: true });
+
+    // Record observability metrics
+    recordTokenUsage(deployment, response.usage?.prompt_tokens || 0, response.usage?.completion_tokens || 0, deployment);
+    recordLatency('generateWithAI', generationTime, 200);
+    
+    // Estimate cost: typical pricing is ~$0.003 per 1K input tokens, ~$0.006 per 1K output tokens
+    const estimatedInputCost = (response.usage?.prompt_tokens || 0) * 0.000003;
+    const estimatedOutputCost = (response.usage?.completion_tokens || 0) * 0.000006;
+    recordCost(deployment, response.usage?.total_tokens || 0, (estimatedInputCost + estimatedOutputCost) / (response.usage?.total_tokens || 1));
+
+    return { assessment: maskedAssessment, generationTime, tokensUsed, model: deployment, theme: maskedAssessment.metadata.theme };
 }
 
 // ── Public API ──────────────────────────────────────────────────────────────
