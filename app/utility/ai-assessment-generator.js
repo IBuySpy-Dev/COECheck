@@ -9,6 +9,7 @@
 const { v4: uuidv4 } = require('uuid');
 const { logger } = require('./logger');
 const { withRateLimitRetry } = require('../middleware/rate-limit-handler');
+const { validateAssessmentResponse } = require('./assessment-response-validator');
 
 // ── Azure OpenAI integration (lazy-loaded) ─────────────────────────────────
 
@@ -379,6 +380,18 @@ async function generateWithAI(prompt, options = {}) {
     }
 
     const parsed = JSON.parse(choice.message.content);
+
+    // Validate the parsed response against the assessment schema
+    const validation = validateAssessmentResponse(parsed, { logErrors: true });
+    if (!validation.valid) {
+        logger.error('Azure OpenAI response validation failed', {
+            errors: validation.errors.slice(0, 5),
+            errorCount: validation.errors.length,
+            prompt: prompt.substring(0, 100),
+        });
+        throw new Error(`Invalid assessment schema from Azure OpenAI: ${validation.errors[0]}`);
+    }
+
     const tokensUsed = response.usage
         ? response.usage.total_tokens
         : 0;
