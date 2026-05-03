@@ -1,0 +1,56 @@
+{
+  "pageKey": "login",
+  "title": "Sign In - {ASSESSMENT_NAME}",
+  "description": "Secure authentication for {SKILL_AREA} assessments",
+  "authentication": {
+    "title": "Welcome to {ASSESSMENT_NAME}",
+    "subtitle": "Sign in to access your assessment dashboard",
+    "description": "Evaluate your {SKILL_AREA} skills and get personalized development recommendations.",
+    "loginButton": {
+      "text": "Sign in with Microsoft",
+      "loadingText": "Signing in...",
+      "icon": "fab fa-microsoft"
+    },
+    "devModeNotice": {
+      "title": "Development Mode",
+      "text": "You are in development mode. Authentication is simplified for testing purposes.",
+      "continueButton": "Continue to Dashboard"
+    }
+  },
+  "security": {
+    "notice": "Your data is protected with enterprise-grade security and Microsoft Azure Active Directory authentication.",
+    "privacy": "By signing in, you agree to our privacy policy and terms of service.",
+    "dataProtection": "All assessment data is encrypted and stored securely in compliance with organizational policies."
+  },
+  "features": [
+    {
+      "title": "Skill Assessment",
+      "description": "Comprehensive evaluation of your {SKILL_AREA} capabilities",
+      "icon": "fa-clipboard-check"
+    },
+    {
+      "title": "Progress Tracking",
+      "description": "Monitor your professional development journey over time",
+      "icon": "fa-chart-line"
+    },
+    {
+      "title": "Personalized Recommendations",
+      "description": "Get tailored suggestions for skill improvement",
+      "icon": "fa-lightbulb"
+    }
+  ],
+  "support": {
+    "title": "Need Help?",
+    "text": "If you're experiencing issues signing in, please contact your system administrator.",
+    "helpLink": "#/help",
+    "helpText": "View Help Documentation"
+  },
+  "footer": {
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "links": [
+      { "text": "Privacy", "url": "https://privacy.microsoft.com" },
+      { "text": "Terms", "url": "https://www.microsoft.com/servicesagreement" },
+      { "text": "Support", "url": "#/help" }
+    ]
+  }
+}

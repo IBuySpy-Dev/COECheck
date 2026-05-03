@@ -1,0 +1,66 @@
+{
+  "title": "Administration",
+  "subtitle": "System Administration & Configuration",
+  "description": "Manage users, assessment types, and system configuration.",
+  "sections": {
+    "userManagement": {
+      "title": "User Management",
+      "description": "Manage user accounts and permissions",
+      "actions": [
+        {
+          "title": "View Users",
+          "icon": "fas fa-users",
+          "url": "/#!/admin/users",
+          "permission": "admin"
+        },
+        {
+          "title": "Add User",
+          "icon": "fas fa-user-plus",
+          "url": "/#!/admin/users/new",
+          "permission": "admin"
+        }
+      ]
+    },
+    "assessmentTypes": {
+      "title": "Assessment Types",
+      "description": "Configure assessment categories and scoring",
+      "actions": [
+        {
+          "title": "Manage Types",
+          "icon": "fas fa-list",
+          "url": "/#!/admin/assessment-types",
+          "permission": "admin"
+        },
+        {
+          "title": "Create Type",
+          "icon": "fas fa-plus",
+          "url": "/#!/admin/assessment-types/new",
+          "permission": "admin"
+        }
+      ]
+    },
+    "systemConfig": {
+      "title": "System Configuration",
+      "description": "System settings and configuration",
+      "actions": [
+        {
+          "title": "Settings",
+          "icon": "fas fa-cogs",
+          "url": "/#!/admin/settings",
+          "permission": "admin"
+        },
+        {
+          "title": "Logs",
+          "icon": "fas fa-file-text",
+          "url": "/#!/admin/logs",
+          "permission": "admin"
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "lastUpdated": "2025-09-12T00:00:00Z",
+    "version": "1.0.0",
+    "requiredRole": "admin"
+  }
+}

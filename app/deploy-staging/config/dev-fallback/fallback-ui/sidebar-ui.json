@@ -1,0 +1,83 @@
+{
+  "brand": {
+    "title": "NextRung",
+    "subtitle": "Assessment Maturity Tool",
+    "companyName": "Your Company"
+  },
+  "navigation": [
+    {
+      "id": "dashboard",
+      "label": "Dashboard", 
+      "icon": "bi-speedometer2",
+      "href": "#/",
+      "tooltip": "Main dashboard with overview"
+    },
+    {
+      "id": "assessments",
+      "label": "Assessments",
+      "icon": "bi-clipboard-check",
+      "hasSubmenu": true,
+      "items": [
+        {
+          "id": "new-assessment",
+          "label": "New Assessment",
+          "icon": "bi-plus-circle",
+          "href": "#/assessments/new",
+          "tooltip": "Create a new assessment"
+        },
+        {
+          "id": "my-assessments", 
+          "label": "My Assessments",
+          "icon": "bi-list-check",
+          "href": "#/dashboard",
+          "tooltip": "View and manage your assessments"
+        },
+        {
+          "id": "assessment-types",
+          "label": "Assessment Types",
+          "icon": "bi-collection",
+          "href": "#/admin/assessment-types",
+          "tooltip": "Manage available assessment types",
+          "requiresRole": "Assessment.Admin"
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "label": "Reports",
+      "icon": "bi-graph-up",
+      "href": "#/dashboard",
+      "tooltip": "View assessment reports and analytics"
+    },
+    {
+      "id": "help",
+      "label": "Help",
+      "icon": "bi-question-circle",
+      "href": "#/help",
+      "tooltip": "Help and documentation"
+    },
+    {
+      "id": "admin",
+      "label": "Admin",
+      "icon": "bi-gear",
+      "href": "#/admin",
+      "tooltip": "Administration panel",
+      "requiresRole": "Assessment.Admin"
+    }
+  ],
+  "userMenu": {
+    "greeting": "Welcome",
+    "switchUser": {
+      "label": "Switch User",
+      "icon": "bi-person-circle"
+    },
+    "logout": {
+      "label": "Sign Out", 
+      "icon": "bi-box-arrow-right"
+    }
+  },
+  "mobile": {
+    "toggleLabel": "Toggle navigation",
+    "closeLabel": "Close menu"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "extends": "/common/ui/login-common.json",
+  "title": "Sign In to NextRung",
+  "subtitle": "Microsoft 365 Center of Excellence",
+  "branding": {
+    "logo": {
+      "url": "/images/coe-logo.png",
+      "alt": "NextRung Assessment Tool",
+      "width": "200px"
+    },
+    "tagline": "Assess your Azure practice maturity"
+  },
+  "welcome_message": {
+    "title": "Welcome to NextRung",
+    "content": [
+      "Assess your Azure practice maturity across multiple domains.",
+      "Track improvement and progress over time.",
+      "Generate comprehensive reports and recommendations."
+    ]
+  },
+  "features": {
+    "title": "What you can do with NextRung:",
+    "items": [
+      {
+        "icon": "fa-chart-bar",
+        "title": "Assess Azure Maturity",
+        "description": "Evaluate your Azure practice across multiple domains"
+      },
+      {
+        "icon": "fa-trend-up",
+        "title": "Track Progress",
+        "description": "Monitor improvement and progress over time"
+      },
+      {
+        "icon": "fa-file-alt",
+        "title": "Generate Reports",
+        "description": "Create comprehensive reports and recommendations"
+      },
+      {
+        "icon": "fa-users",
+        "title": "Team Collaboration",
+        "description": "Collaborate with your team and share insights"
+      },
+      {
+        "icon": "fa-lightbulb",
+        "title": "Best Practices",
+        "description": "Access industry best practices and guidance"
+      }
+    ]
+  }
+}

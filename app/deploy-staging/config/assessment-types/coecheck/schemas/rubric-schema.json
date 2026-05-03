@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$id": "https://nextrung.com/schemas/rubric-schema.json",
+  "title": "COE Assessment Rubric Schema",
+  "description": "JSON Schema for Center of Excellence (COE) Assessment Rubric data structure",
+  "type": "object",
+  "required": ["version", "values"],
+  "properties": {
+    "version": {
+      "type": "number",
+      "description": "Version number of the rubric schema",
+      "minimum": 1
+    },
+    "values": {
+      "type": "object",
+      "description": "Main assessment categories and their associated groups",
+      "required": ["readiness", "delivery", "business development"],
+      "properties": {
+        "readiness": {
+          "$ref": "#/definitions/assessmentCategory",
+          "description": "Activities supporting ongoing technical readiness across the organization"
+        },
+        "delivery": {
+          "$ref": "#/definitions/assessmentCategory", 
+          "description": "Activities enhancing delivery capability through reusable IP and processes"
+        },
+        "business development": {
+          "$ref": "#/definitions/assessmentCategory",
+          "description": "Activities strengthening business development capabilities"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/assessmentCategory"
+      }
+    }
+  },
+  "definitions": {
+    "assessmentCategory": {
+      "type": "object",
+      "description": "A category of assessment containing multiple assessment groups",
+      "patternProperties": {
+        "^[a-z_]+$": {
+          "$ref": "#/definitions/assessmentGroup"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assessmentGroup": {
+      "type": "array",
+      "description": "An assessment group containing exactly 4 maturity levels (Basic, Standardized, Advanced, Dynamic)",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/definitions/maturityLevel"
+      }
+    },
+    "maturityLevel": {
+      "type": "object",
+      "description": "A single maturity level option within an assessment group",
+      "required": ["value", "title", "suggested", "resources"],
+      "properties": {
+        "value": {
+          "type": "integer",
+          "description": "Numeric value representing maturity level (1=Basic, 2=Standardized, 3=Advanced, 4=Dynamic)",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title for this maturity level option",
+          "minLength": 1
+        },
+        "suggested": {
+          "type": "array",
+          "description": "Array of suggested improvement steps for this maturity level",
+          "items": {
+            "$ref": "#/definitions/suggestion"
+          }
+        },
+        "resources": {
+          "type": "array", 
+          "description": "Array of helpful resources related to this maturity level",
+          "items": {
+            "$ref": "#/definitions/resource"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "suggestion": {
+      "type": "object",
+      "description": "A suggested improvement step",
+      "required": ["title"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Text describing the suggested improvement action",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "resource": {
+      "type": "object", 
+      "description": "A helpful resource with title and URL",
+      "required": ["title", "url"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Display title for the resource",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "description": "URL to the resource",
+          "format": "uri"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "version": 1,
+      "values": {
+        "readiness": {
+          "organizational_support": [
+            {
+              "value": 1,
+              "title": "No COE exists",
+              "suggested": [
+                {
+                  "title": "Become familiar with COE concepts."
+                },
+                {
+                  "title": "Define, document and share a common COE vocabulary."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "How to Build More Impactful Centers of Excellence",
+                  "url": "http://www.industryweek.com/operations/how-build-more-impactful-centers-excellence"
+                }
+              ]
+            },
+            {
+              "value": 2,
+              "title": "COE exists as a loosely-defined group",
+              "suggested": [
+                {
+                  "title": "Identify and establish a COE lead."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Centers of Excellence Revisited",
+                  "url": "https://agileelements.wordpress.com/2014/04/01/centers-of-excellence-revisited/"
+                }
+              ]
+            },
+            {
+              "value": 3,
+              "title": "COE exists as a formally-defined group with roles and responsibilities",
+              "suggested": [
+                {
+                  "title": "Educate organization on the role of the COE."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Practice Building Through a COE",
+                  "url": "https://example.com/practice-building"
+                }
+              ]
+            },
+            {
+              "value": 4,
+              "title": "COE drives organizational change and continuous improvement",
+              "suggested": [
+                {
+                  "title": "Continue to drive organizational improvements."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Continuous Improvement Best Practices",
+                  "url": "https://example.com/continuous-improvement"
+                }
+              ]
+            }
+          ]
+        },
+        "delivery": {
+          "best_practices": [
+            {
+              "value": 1,
+              "title": "Ad-hoc sharing of best practices",
+              "suggested": [
+                {
+                  "title": "Establish a central repository for sharing best practices."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Cloud Design Patterns",
+                  "url": "https://msdn.microsoft.com/en-us/library/dn568099.aspx"
+                }
+              ]
+            },
+            {
+              "value": 2,
+              "title": "Community contributes to centralized best practices repository",
+              "suggested": [
+                {
+                  "title": "Organize best practices using categories, tagging, search."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Azure Web Development Best Practices", 
+                  "url": "http://www.asp.net/aspnet/overview/developing-apps-with-windows-azure/building-real-world-cloud-apps-with-windows-azure/web-development-best-practices"
+                }
+              ]
+            },
+            {
+              "value": 3,
+              "title": "Best practices are formally reviewed and updated regularly",
+              "suggested": [
+                {
+                  "title": "Implement automated validation of best practices."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Best Practices for ARM Templates",
+                  "url": "https://azure.microsoft.com/en-us/documentation/articles/best-practices-resource-manager-design-templates/"
+                }
+              ]
+            },
+            {
+              "value": 4,
+              "title": "Best practices drive organizational standards and continuous improvement",
+              "suggested": [
+                {
+                  "title": "Continue refining and expanding best practices."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Run a Good Workshop",
+                  "url": "http://scottberkun.com/2013/run-a-good-workshop/"
+                }
+              ]
+            }
+          ]
+        },
+        "business development": {
+          "solution_areas": [
+            {
+              "value": 1,
+              "title": "No defined solution areas",
+              "suggested": [
+                {
+                  "title": "Begin identifying and defining solution areas."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Solution Development Framework",
+                  "url": "https://example.com/sdf"
+                }
+              ]
+            },
+            {
+              "value": 2,
+              "title": "One or more defined solution areas",
+              "suggested": [
+                {
+                  "title": "Expand and continue to define solution areas."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Business Development Best Practices",
+                  "url": "https://example.com/bizdev"
+                }
+              ]
+            },
+            {
+              "value": 3,
+              "title": "Multiple solution areas with documented best practices",
+              "suggested": [
+                {
+                  "title": "Create cross-solution area synergies."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Cross-Solution Integration",
+                  "url": "https://example.com/cross-solution"
+                }
+              ]
+            },
+            {
+              "value": 4,
+              "title": "Solution areas drive business strategy and market differentiation",
+              "suggested": [
+                {
+                  "title": "Continue market leadership in solution areas."
+                }
+              ],
+              "resources": [
+                {
+                  "title": "Market Leadership Strategies",
+                  "url": "https://example.com/market-leadership"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

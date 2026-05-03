@@ -1,0 +1,566 @@
+
+> nextrung@1.0.0 test:e2e
+> playwright test
+
+
+Running 177 tests using 2 workers
+
+[1A[2K[1/177] [chromium] ΓÇ║ tests\e2e\api-version.spec.js:10:3 ΓÇ║ API Versioning ΓÇ║ GET /api/v1/version should return version payload
+[1A[2K[2/177] [chromium] ΓÇ║ tests\e2e\admin-config.spec.js:31:3 ΓÇ║ Admin Configuration ΓÇ║ loads system configuration page with all tabs
+[1A[2K[3/177] [chromium] ΓÇ║ tests\e2e\api-version.spec.js:25:3 ΓÇ║ API Versioning ΓÇ║ unversioned /api/assessments should redirect to /api/v1/assessments
+[1A[2K[4/177] [chromium] ΓÇ║ tests\e2e\api-version.spec.js:43:3 ΓÇ║ API Versioning ΓÇ║ versioned /api/v1/assessment-types should include X-API-Version header
+[1A[2K[5/177] [chromium] ΓÇ║ tests\e2e\api-version.spec.js:53:3 ΓÇ║ API Versioning ΓÇ║ unversioned API call should include Deprecation header
+[1A[2K[6/177] [chromium] ΓÇ║ tests\e2e\api-version.spec.js:67:3 ΓÇ║ API Versioning ΓÇ║ unsupported API version should return error
+[1A[2K[7/177] [chromium] ΓÇ║ tests\e2e\api-version.spec.js:77:3 ΓÇ║ API Versioning ΓÇ║ GET /api/v1/user should return current user
+[1A[2K[8/177] [chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:36:3 ΓÇ║ Assessment Flow - GitHub Skills ΓÇ║ complete assessment lifecycle with score verification
+[1A[2K[9/177] [chromium] ΓÇ║ tests\e2e\admin-config.spec.js:50:3 ΓÇ║ Admin Configuration ΓÇ║ displays Display tab fields by default
+[1A[2K[10/177] [chromium] ΓÇ║ tests\e2e\admin-config.spec.js:62:3 ΓÇ║ Admin Configuration ΓÇ║ switches between config tabs
+[1A[2K[chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:36:3 ΓÇ║ Assessment Flow - GitHub Skills ΓÇ║ complete assessment lifecycle with score verification
+Found 16 assessment type cards
+
+[1A[2KFound 1 question groups
+
+[1A[2KAnswered questions in first section
+
+[1A[2K[11/177] [chromium] ΓÇ║ tests\e2e\admin-config.spec.js:83:3 ΓÇ║ Admin Configuration ΓÇ║ saves a display setting and shows success notification
+[1A[2K[12/177] [chromium] ΓÇ║ tests\e2e\admin-config.spec.js:109:3 ΓÇ║ Admin Configuration ΓÇ║ persists saved settings after page refresh
+[1A[2K[13/177] [chromium] ΓÇ║ tests\e2e\admin-config.spec.js:140:3 ΓÇ║ Admin Configuration ΓÇ║ non-admin user is redirected from admin config
+[1A[2KPost-submit URL: http://localhost:3001/#/dashboard
+
+[1A[2KDid not redirect to review page
+
+[1A[2K[14/177] [chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:136:3 ΓÇ║ Assessment Flow - GitHub Skills ΓÇ║ prevents empty submission
+[1A[2K[15/177] [chromium] ΓÇ║ tests\e2e\authoring.spec.js:30:3 ΓÇ║ Authoring Toolkit ΓÇ║ should navigate to authoring toolkit page
+[1A[2K[16/177] [chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:173:3 ΓÇ║ Assessment Flow - RBAC ΓÇ║ reader cannot access new assessment page
+[1A[2K[17/177] [chromium] ΓÇ║ tests\e2e\authoring.spec.js:41:3 ΓÇ║ Authoring Toolkit ΓÇ║ should render assessment type list
+[1A[2K[18/177] [chromium] ΓÇ║ tests\e2e\authoring.spec.js:73:3 ΓÇ║ Authoring Toolkit ΓÇ║ should click into an assessment type and see stepper
+[1A[2K[19/177] [chromium] ΓÇ║ tests\e2e\authoring.spec.js:126:3 ΓÇ║ Authoring Toolkit ΓÇ║ should navigate into editor and show workflow UI
+[1A[2K[chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:173:3 ΓÇ║ Assessment Flow - RBAC ΓÇ║ reader cannot access new assessment page
+Reader URL after /assessment/new: http://localhost:3001/#/
+
+[1A[2KReader was redirected: true
+
+[1A[2K[20/177] [chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:211:3 ΓÇ║ Assessment Flow - RBAC ΓÇ║ contributor can access new assessment page
+[1A[2K[21/177] [chromium] ΓÇ║ tests\e2e\authoring.spec.js:170:3 ΓÇ║ Authoring Toolkit ΓÇ║ should render toolkit page for reader in read-only mode
+[1A[2K[22/177] [chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:234:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/assessment-types returns valid types
+[1A[2K[23/177] [chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:251:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/schema/:type returns valid schema for each type
+[1A[2K[chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:251:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/schema/:type returns valid schema for each type
+Γ£à Schema valid for coecheck: 15 questions
+
+[1A[2KΓ£à Schema valid for ghskills: 11 questions
+
+[1A[2KΓ£à Schema valid for appseskills: 6 questions
+
+[1A[2KΓ£à Schema valid for dataseskills: 6 questions
+
+[1A[2KΓ£à Schema valid for infraeskills: 6 questions
+
+[1A[2KΓ£à Schema valid for semanagerskills: 6 questions
+
+[1A[2KΓ£à Schema valid for azureseskills: 16 questions
+
+[1A[2KΓ£à Schema valid for supplierskills: 27 questions
+
+[1A[2K[24/177] [chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:302:3 ΓÇ║ Assessment API Validation ΓÇ║ POST /api/v1/assessments creates assessment and returns valid response
+[1A[2K[chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:302:3 ΓÇ║ Assessment API Validation ΓÇ║ POST /api/v1/assessments creates assessment and returns valid response
+Γ£à Assessment created with ID: 2e7808d8-af90-44e4-86ff-cef65dfd418d
+
+[1A[2KΓ£à Assessment retrieved successfully
+
+[1A[2KΓ£à Assessment deleted successfully
+
+[1A[2K[25/177] [chromium] ΓÇ║ tests\e2e\assessment-flow.spec.js:358:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/user returns current mock user info
+[1A[2K[26/177] [chromium] ΓÇ║ tests\e2e\groups.spec.js:27:3 ΓÇ║ Group Coordinator ΓÇ║ should navigate to groups page
+[1A[2K[27/177] [chromium] ΓÇ║ tests\e2e\help-center.spec.js:30:3 ΓÇ║ Help Center ΓÇ║ should navigate to help center page
+[1A[2K[28/177] [chromium] ΓÇ║ tests\e2e\groups.spec.js:38:3 ΓÇ║ Group Coordinator ΓÇ║ should render group list with create button
+[1A[2K[29/177] [chromium] ΓÇ║ tests\e2e\help-center.spec.js:39:3 ΓÇ║ Help Center ΓÇ║ should render tabs
+[1A[2K[30/177] [chromium] ΓÇ║ tests\e2e\groups.spec.js:54:3 ΓÇ║ Group Coordinator ΓÇ║ should show group cards or empty state
+[1A[2K[31/177] [chromium] ΓÇ║ tests\e2e\help-center.spec.js:64:3 ΓÇ║ Help Center ΓÇ║ should switch between tabs
+[1A[2K[32/177] [chromium] ΓÇ║ tests\e2e\groups.spec.js:83:3 ΓÇ║ Group Coordinator ΓÇ║ should open create group dialog
+[1A[2K[33/177] [chromium] ΓÇ║ tests\e2e\help-center.spec.js:102:3 ΓÇ║ Help Center ΓÇ║ should search FAQs and filter results
+[1A[2K[34/177] [chromium] ΓÇ║ tests\e2e\groups.spec.js:103:3 ΓÇ║ Group Coordinator ΓÇ║ should navigate to group detail and show metrics
+[1A[2K[35/177] [chromium] ΓÇ║ tests\e2e\help-center.spec.js:142:3 ΓÇ║ Help Center ΓÇ║ should expand an FAQ accordion item
+[1A[2K[36/177] [chromium] ΓÇ║ tests\e2e\help-page.spec.js:30:3 ΓÇ║ Help Center ΓÇ║ displays Help Center heading and subtitle
+[1A[2K[37/177] [chromium] ΓÇ║ tests\e2e\help-center.spec.js:183:3 ΓÇ║ Help Center ΓÇ║ should be accessible to non-admin users
+[1A[2K[38/177] [chromium] ΓÇ║ tests\e2e\help-page.spec.js:45:3 ΓÇ║ Help Center ΓÇ║ displays quick guide cards
+[1A[2K[39/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:31:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Home via sidebar
+[1A[2K[40/177] [chromium] ΓÇ║ tests\e2e\help-page.spec.js:59:3 ΓÇ║ Help Center ΓÇ║ displays FAQ section with questions
+[1A[2K[41/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:45:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Dashboard via sidebar
+[1A[2K[42/177] [chromium] ΓÇ║ tests\e2e\help-page.spec.js:76:3 ΓÇ║ Help Center ΓÇ║ expands and collapses FAQ accordion
+[1A[2K[43/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:57:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to New Assessment via sidebar
+[1A[2K[44/177] [chromium] ΓÇ║ tests\e2e\help-page.spec.js:103:3 ΓÇ║ Help Center ΓÇ║ help page is accessible to non-admin users
+[1A[2K[45/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar
+[1A[2K[46/177] [chromium] ΓÇ║ tests\e2e\sidebar-toggle.spec.js:7:7 ΓÇ║ Sidebar Toggle Smoke ΓÇ║ toggles sidebar via hamburger menu
+[1A[2K[47/177] [chromium] ΓÇ║ tests\e2e\simple-test-fixed.spec.js:3:1 ΓÇ║ Simple connectivity test
+[1A[2K[48/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar (retry #1)
+[1A[2K[chromium] ΓÇ║ tests\e2e\simple-test-fixed.spec.js:3:1 ΓÇ║ Simple connectivity test
+Γ£à Simple connectivity test passed
+
+[1A[2K[49/177] [chromium] ΓÇ║ tests\e2e\simple-test.spec.js:3:1 ΓÇ║ Simple connectivity test
+[1A[2K[chromium] ΓÇ║ tests\e2e\simple-test.spec.js:3:1 ΓÇ║ Simple connectivity test
+Γ£à Simple connectivity test passed
+
+[1A[2K[50/177] [chromium] ΓÇ║ tests\e2e\teams.spec.js:27:3 ΓÇ║ Team Management ΓÇ║ should navigate to team management page
+[1A[2K  1) [chromium] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar 
+
+    Error: locator.click: Error: strict mode violation: locator('[class*="MuiDrawer"]').getByText('Help') resolved to 2 elements:
+        1) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help</span> aka getByRole('button', { name: 'Help', exact: true })
+        2) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help Center</span> aka getByRole('button', { name: 'Help Center', exact: true })
+
+    Call log:
+    [2m  - waiting for locator('[class*="MuiDrawer"]').getByText('Help')[22m
+
+
+      78 |     await screenshot(page, "nav-help");
+      79 |   });
+    > 80 |
+         | ^
+      81 |   test("navigates to Admin page via sidebar", async ({ page }) => {
+      82 |     await page.goto("/#/");
+      83 |     await waitForApp(page);
+        at F:\Git\COECheck\app\tests\e2e\navigation.spec.js:80:37
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-chromium\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    attachment #2: video (video/webm) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-chromium\video.webm
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: locator.click: Error: strict mode violation: locator('[class*="MuiDrawer"]').getByText('Help') resolved to 2 elements:
+        1) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help</span> aka getByRole('button', { name: 'Help', exact: true })
+        2) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help Center</span> aka getByRole('button', { name: 'Help Center', exact: true })
+
+    Call log:
+    [2m  - waiting for locator('[class*="MuiDrawer"]').getByText('Help')[22m
+
+
+      78 |     await screenshot(page, "nav-help");
+      79 |   });
+    > 80 |
+         | ^
+      81 |   test("navigates to Admin page via sidebar", async ({ page }) => {
+      82 |     await page.goto("/#/");
+      83 |     await waitForApp(page);
+        at F:\Git\COECheck\app\tests\e2e\navigation.spec.js:80:37
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-chromium-retry1\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    attachment #2: video (video/webm) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-chromium-retry1\video.webm
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-chromium-retry1\error-context.md
+
+    attachment #4: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+
+[1A[2K[51/177] [chromium] ΓÇ║ tests\e2e\teams.spec.js:38:3 ΓÇ║ Team Management ΓÇ║ should render team list or empty state
+[1A[2K[52/177] [chromium] ΓÇ║ tests\e2e\teams.spec.js:55:3 ΓÇ║ Team Management ΓÇ║ should open create team dialog
+[1A[2K[53/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:81:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Admin page via sidebar
+[1A[2K[54/177] [chromium] ΓÇ║ tests\e2e\teams.spec.js:76:3 ΓÇ║ Team Management ΓÇ║ should create a new team
+[1A[2K[55/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:100:3 ΓÇ║ App Navigation and Routing ΓÇ║ redirects unknown routes to home
+[1A[2K[56/177] [chromium] ΓÇ║ tests\e2e\teams.spec.js:112:3 ΓÇ║ Team Management ΓÇ║ should view team details
+[1A[2K[57/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:109:3 ΓÇ║ App Navigation and Routing ΓÇ║ deep linking to dashboard works
+[1A[2K[58/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:119:3 ΓÇ║ App Navigation and Routing ΓÇ║ deep linking to help works
+[1A[2K[59/177] [firefox] ΓÇ║ tests\e2e\admin-config.spec.js:31:3 ΓÇ║ Admin Configuration ΓÇ║ loads system configuration page with all tabs
+[1A[2K[60/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:128:3 ΓÇ║ App Navigation and Routing ΓÇ║ browser back/forward navigation works
+[1A[2K[61/177] [chromium] ΓÇ║ tests\e2e\navigation.spec.js:157:3 ΓÇ║ App Navigation and Routing ΓÇ║ admin sidebar links are hidden for non-admin users
+[1A[2K[62/177] [firefox] ΓÇ║ tests\e2e\admin-config.spec.js:50:3 ΓÇ║ Admin Configuration ΓÇ║ displays Display tab fields by default
+[1A[2K[63/177] [firefox] ΓÇ║ tests\e2e\admin-config.spec.js:62:3 ΓÇ║ Admin Configuration ΓÇ║ switches between config tabs
+[1A[2K[64/177] [firefox] ΓÇ║ tests\e2e\api-version.spec.js:10:3 ΓÇ║ API Versioning ΓÇ║ GET /api/v1/version should return version payload
+[1A[2K[65/177] [firefox] ΓÇ║ tests\e2e\admin-config.spec.js:83:3 ΓÇ║ Admin Configuration ΓÇ║ saves a display setting and shows success notification
+[1A[2K[66/177] [firefox] ΓÇ║ tests\e2e\admin-config.spec.js:109:3 ΓÇ║ Admin Configuration ΓÇ║ persists saved settings after page refresh
+[1A[2K[67/177] [firefox] ΓÇ║ tests\e2e\api-version.spec.js:25:3 ΓÇ║ API Versioning ΓÇ║ unversioned /api/assessments should redirect to /api/v1/assessments
+[1A[2K[68/177] [firefox] ΓÇ║ tests\e2e\api-version.spec.js:43:3 ΓÇ║ API Versioning ΓÇ║ versioned /api/v1/assessment-types should include X-API-Version header
+[1A[2K[69/177] [firefox] ΓÇ║ tests\e2e\api-version.spec.js:53:3 ΓÇ║ API Versioning ΓÇ║ unversioned API call should include Deprecation header
+[1A[2K[70/177] [firefox] ΓÇ║ tests\e2e\api-version.spec.js:67:3 ΓÇ║ API Versioning ΓÇ║ unsupported API version should return error
+[1A[2K[71/177] [firefox] ΓÇ║ tests\e2e\api-version.spec.js:77:3 ΓÇ║ API Versioning ΓÇ║ GET /api/v1/user should return current user
+[1A[2K[72/177] [firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:36:3 ΓÇ║ Assessment Flow - GitHub Skills ΓÇ║ complete assessment lifecycle with score verification
+[1A[2K[73/177] [firefox] ΓÇ║ tests\e2e\admin-config.spec.js:140:3 ΓÇ║ Admin Configuration ΓÇ║ non-admin user is redirected from admin config
+[1A[2K[firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:36:3 ΓÇ║ Assessment Flow - GitHub Skills ΓÇ║ complete assessment lifecycle with score verification
+Found 16 assessment type cards
+
+[1A[2KFound 1 question groups
+
+[1A[2KAnswered questions in first section
+
+[1A[2K[74/177] [firefox] ΓÇ║ tests\e2e\authoring.spec.js:30:3 ΓÇ║ Authoring Toolkit ΓÇ║ should navigate to authoring toolkit page
+[1A[2K[75/177] [firefox] ΓÇ║ tests\e2e\authoring.spec.js:41:3 ΓÇ║ Authoring Toolkit ΓÇ║ should render assessment type list
+[1A[2K[76/177] [firefox] ΓÇ║ tests\e2e\authoring.spec.js:73:3 ΓÇ║ Authoring Toolkit ΓÇ║ should click into an assessment type and see stepper
+[1A[2K[77/177] [firefox] ΓÇ║ tests\e2e\authoring.spec.js:126:3 ΓÇ║ Authoring Toolkit ΓÇ║ should navigate into editor and show workflow UI
+[1A[2K[78/177] [firefox] ΓÇ║ tests\e2e\authoring.spec.js:170:3 ΓÇ║ Authoring Toolkit ΓÇ║ should render toolkit page for reader in read-only mode
+[1A[2KPost-submit URL: http://localhost:3001/#/dashboard
+
+[1A[2KDid not redirect to review page
+
+[1A[2K[79/177] [firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:136:3 ΓÇ║ Assessment Flow - GitHub Skills ΓÇ║ prevents empty submission
+[1A[2K[80/177] [firefox] ΓÇ║ tests\e2e\groups.spec.js:27:3 ΓÇ║ Group Coordinator ΓÇ║ should navigate to groups page
+[1A[2K[81/177] [firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:173:3 ΓÇ║ Assessment Flow - RBAC ΓÇ║ reader cannot access new assessment page
+[1A[2K[82/177] [firefox] ΓÇ║ tests\e2e\groups.spec.js:38:3 ΓÇ║ Group Coordinator ΓÇ║ should render group list with create button
+[1A[2K[83/177] [firefox] ΓÇ║ tests\e2e\groups.spec.js:54:3 ΓÇ║ Group Coordinator ΓÇ║ should show group cards or empty state
+[1A[2K[84/177] [firefox] ΓÇ║ tests\e2e\groups.spec.js:83:3 ΓÇ║ Group Coordinator ΓÇ║ should open create group dialog
+[1A[2K[firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:173:3 ΓÇ║ Assessment Flow - RBAC ΓÇ║ reader cannot access new assessment page
+Reader URL after /assessment/new: http://localhost:3001/#/
+
+[1A[2KReader was redirected: true
+
+[1A[2K[85/177] [firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:211:3 ΓÇ║ Assessment Flow - RBAC ΓÇ║ contributor can access new assessment page
+[1A[2K[86/177] [firefox] ΓÇ║ tests\e2e\groups.spec.js:103:3 ΓÇ║ Group Coordinator ΓÇ║ should navigate to group detail and show metrics
+[1A[2K[87/177] [firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:234:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/assessment-types returns valid types
+[1A[2K[88/177] [firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:251:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/schema/:type returns valid schema for each type
+[1A[2K[firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:251:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/schema/:type returns valid schema for each type
+Γ£à Schema valid for coecheck: 15 questions
+
+[1A[2KΓ£à Schema valid for ghskills: 11 questions
+
+[1A[2KΓ£à Schema valid for appseskills: 6 questions
+
+[1A[2KΓ£à Schema valid for dataseskills: 6 questions
+
+[1A[2KΓ£à Schema valid for infraeskills: 6 questions
+
+[1A[2KΓ£à Schema valid for semanagerskills: 6 questions
+
+[1A[2KΓ£à Schema valid for azureseskills: 16 questions
+
+[1A[2KΓ£à Schema valid for supplierskills: 27 questions
+
+[1A[2K[89/177] [firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:302:3 ΓÇ║ Assessment API Validation ΓÇ║ POST /api/v1/assessments creates assessment and returns valid response
+[1A[2K[firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:302:3 ΓÇ║ Assessment API Validation ΓÇ║ POST /api/v1/assessments creates assessment and returns valid response
+Γ£à Assessment created with ID: 8cba02d6-c676-48b6-9c84-f1a90a1d0686
+
+[1A[2KΓ£à Assessment retrieved successfully
+
+[1A[2KΓ£à Assessment deleted successfully
+
+[1A[2K[90/177] [firefox] ΓÇ║ tests\e2e\assessment-flow.spec.js:358:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/user returns current mock user info
+[1A[2K[91/177] [firefox] ΓÇ║ tests\e2e\help-center.spec.js:30:3 ΓÇ║ Help Center ΓÇ║ should navigate to help center page
+[1A[2K[92/177] [firefox] ΓÇ║ tests\e2e\help-page.spec.js:30:3 ΓÇ║ Help Center ΓÇ║ displays Help Center heading and subtitle
+[1A[2K[93/177] [firefox] ΓÇ║ tests\e2e\help-center.spec.js:39:3 ΓÇ║ Help Center ΓÇ║ should render tabs
+[1A[2K[94/177] [firefox] ΓÇ║ tests\e2e\help-page.spec.js:45:3 ΓÇ║ Help Center ΓÇ║ displays quick guide cards
+[1A[2K[95/177] [firefox] ΓÇ║ tests\e2e\help-center.spec.js:64:3 ΓÇ║ Help Center ΓÇ║ should switch between tabs
+[1A[2K[96/177] [firefox] ΓÇ║ tests\e2e\help-page.spec.js:59:3 ΓÇ║ Help Center ΓÇ║ displays FAQ section with questions
+[1A[2K[97/177] [firefox] ΓÇ║ tests\e2e\help-center.spec.js:102:3 ΓÇ║ Help Center ΓÇ║ should search FAQs and filter results
+[1A[2K[98/177] [firefox] ΓÇ║ tests\e2e\help-page.spec.js:76:3 ΓÇ║ Help Center ΓÇ║ expands and collapses FAQ accordion
+[1A[2K[99/177] [firefox] ΓÇ║ tests\e2e\help-center.spec.js:142:3 ΓÇ║ Help Center ΓÇ║ should expand an FAQ accordion item
+[1A[2K[100/177] [firefox] ΓÇ║ tests\e2e\help-page.spec.js:103:3 ΓÇ║ Help Center ΓÇ║ help page is accessible to non-admin users
+[1A[2K[101/177] [firefox] ΓÇ║ tests\e2e\help-center.spec.js:183:3 ΓÇ║ Help Center ΓÇ║ should be accessible to non-admin users
+[1A[2K[102/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:31:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Home via sidebar
+[1A[2K[103/177] [firefox] ΓÇ║ tests\e2e\sidebar-toggle.spec.js:7:7 ΓÇ║ Sidebar Toggle Smoke ΓÇ║ toggles sidebar via hamburger menu
+[1A[2K[104/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:45:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Dashboard via sidebar
+[1A[2K[105/177] [firefox] ΓÇ║ tests\e2e\simple-test-fixed.spec.js:3:1 ΓÇ║ Simple connectivity test
+[1A[2K[106/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:57:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to New Assessment via sidebar
+[1A[2K[firefox] ΓÇ║ tests\e2e\simple-test-fixed.spec.js:3:1 ΓÇ║ Simple connectivity test
+Γ£à Simple connectivity test passed
+
+[1A[2K[107/177] [firefox] ΓÇ║ tests\e2e\simple-test.spec.js:3:1 ΓÇ║ Simple connectivity test
+[1A[2K[firefox] ΓÇ║ tests\e2e\simple-test.spec.js:3:1 ΓÇ║ Simple connectivity test
+Γ£à Simple connectivity test passed
+
+[1A[2K[108/177] [firefox] ΓÇ║ tests\e2e\teams.spec.js:27:3 ΓÇ║ Team Management ΓÇ║ should navigate to team management page
+[1A[2K[109/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar
+[1A[2K[110/177] [firefox] ΓÇ║ tests\e2e\teams.spec.js:38:3 ΓÇ║ Team Management ΓÇ║ should render team list or empty state
+[1A[2K[111/177] [firefox] ΓÇ║ tests\e2e\teams.spec.js:55:3 ΓÇ║ Team Management ΓÇ║ should open create team dialog
+[1A[2K[112/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar (retry #1)
+[1A[2K[113/177] [firefox] ΓÇ║ tests\e2e\teams.spec.js:76:3 ΓÇ║ Team Management ΓÇ║ should create a new team
+[1A[2K[114/177] [firefox] ΓÇ║ tests\e2e\teams.spec.js:112:3 ΓÇ║ Team Management ΓÇ║ should view team details
+[1A[2K  2) [firefox] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar 
+
+    Error: locator.click: Error: strict mode violation: locator('[class*="MuiDrawer"]').getByText('Help') resolved to 2 elements:
+        1) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help</span> aka getByRole('button', { name: 'Help', exact: true })
+        2) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help Center</span> aka getByRole('button', { name: 'Help Center', exact: true })
+
+    Call log:
+    [2m  - waiting for locator('[class*="MuiDrawer"]').getByText('Help')[22m
+
+
+      78 |     await screenshot(page, "nav-help");
+      79 |   });
+    > 80 |
+         | ^
+      81 |   test("navigates to Admin page via sidebar", async ({ page }) => {
+      82 |     await page.goto("/#/");
+      83 |     await waitForApp(page);
+        at F:\Git\COECheck\app\tests\e2e\navigation.spec.js:80:37
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-firefox\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    attachment #2: video (video/webm) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-firefox\video.webm
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-firefox\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: locator.click: Error: strict mode violation: locator('[class*="MuiDrawer"]').getByText('Help') resolved to 2 elements:
+        1) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help</span> aka getByRole('button', { name: 'Help', exact: true })
+        2) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help Center</span> aka getByRole('button', { name: 'Help Center', exact: true })
+
+    Call log:
+    [2m  - waiting for locator('[class*="MuiDrawer"]').getByText('Help')[22m
+
+
+      78 |     await screenshot(page, "nav-help");
+      79 |   });
+    > 80 |
+         | ^
+      81 |   test("navigates to Admin page via sidebar", async ({ page }) => {
+      82 |     await page.goto("/#/");
+      83 |     await waitForApp(page);
+        at F:\Git\COECheck\app\tests\e2e\navigation.spec.js:80:37
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-firefox-retry1\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    attachment #2: video (video/webm) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-firefox-retry1\video.webm
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-firefox-retry1\error-context.md
+
+    attachment #4: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-firefox-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-firefox-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+
+[1A[2K[115/177] [webkit] ΓÇ║ tests\e2e\admin-config.spec.js:31:3 ΓÇ║ Admin Configuration ΓÇ║ loads system configuration page with all tabs
+[1A[2K[116/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:81:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Admin page via sidebar
+[1A[2K[117/177] [webkit] ΓÇ║ tests\e2e\admin-config.spec.js:50:3 ΓÇ║ Admin Configuration ΓÇ║ displays Display tab fields by default
+[1A[2K[118/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:100:3 ΓÇ║ App Navigation and Routing ΓÇ║ redirects unknown routes to home
+[1A[2K[119/177] [webkit] ΓÇ║ tests\e2e\admin-config.spec.js:62:3 ΓÇ║ Admin Configuration ΓÇ║ switches between config tabs
+[1A[2K[120/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:109:3 ΓÇ║ App Navigation and Routing ΓÇ║ deep linking to dashboard works
+[1A[2K[121/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:119:3 ΓÇ║ App Navigation and Routing ΓÇ║ deep linking to help works
+[1A[2K[122/177] [webkit] ΓÇ║ tests\e2e\admin-config.spec.js:83:3 ΓÇ║ Admin Configuration ΓÇ║ saves a display setting and shows success notification
+[1A[2K[123/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:128:3 ΓÇ║ App Navigation and Routing ΓÇ║ browser back/forward navigation works
+[1A[2K[124/177] [firefox] ΓÇ║ tests\e2e\navigation.spec.js:157:3 ΓÇ║ App Navigation and Routing ΓÇ║ admin sidebar links are hidden for non-admin users
+[1A[2K[125/177] [webkit] ΓÇ║ tests\e2e\admin-config.spec.js:109:3 ΓÇ║ Admin Configuration ΓÇ║ persists saved settings after page refresh
+[1A[2K[126/177] [webkit] ΓÇ║ tests\e2e\admin-config.spec.js:140:3 ΓÇ║ Admin Configuration ΓÇ║ non-admin user is redirected from admin config
+[1A[2K[127/177] [webkit] ΓÇ║ tests\e2e\api-version.spec.js:10:3 ΓÇ║ API Versioning ΓÇ║ GET /api/v1/version should return version payload
+[1A[2K[128/177] [webkit] ΓÇ║ tests\e2e\api-version.spec.js:25:3 ΓÇ║ API Versioning ΓÇ║ unversioned /api/assessments should redirect to /api/v1/assessments
+[1A[2K[129/177] [webkit] ΓÇ║ tests\e2e\api-version.spec.js:43:3 ΓÇ║ API Versioning ΓÇ║ versioned /api/v1/assessment-types should include X-API-Version header
+[1A[2K[130/177] [webkit] ΓÇ║ tests\e2e\api-version.spec.js:53:3 ΓÇ║ API Versioning ΓÇ║ unversioned API call should include Deprecation header
+[1A[2K[131/177] [webkit] ΓÇ║ tests\e2e\api-version.spec.js:67:3 ΓÇ║ API Versioning ΓÇ║ unsupported API version should return error
+[1A[2K[132/177] [webkit] ΓÇ║ tests\e2e\api-version.spec.js:77:3 ΓÇ║ API Versioning ΓÇ║ GET /api/v1/user should return current user
+[1A[2K[133/177] [webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:36:3 ΓÇ║ Assessment Flow - GitHub Skills ΓÇ║ complete assessment lifecycle with score verification
+[1A[2K[134/177] [webkit] ΓÇ║ tests\e2e\authoring.spec.js:30:3 ΓÇ║ Authoring Toolkit ΓÇ║ should navigate to authoring toolkit page
+[1A[2K[webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:36:3 ΓÇ║ Assessment Flow - GitHub Skills ΓÇ║ complete assessment lifecycle with score verification
+Found 16 assessment type cards
+
+[1A[2KFound 1 question groups
+
+[1A[2KAnswered questions in first section
+
+[1A[2K[135/177] [webkit] ΓÇ║ tests\e2e\authoring.spec.js:41:3 ΓÇ║ Authoring Toolkit ΓÇ║ should render assessment type list
+[1A[2K[136/177] [webkit] ΓÇ║ tests\e2e\authoring.spec.js:73:3 ΓÇ║ Authoring Toolkit ΓÇ║ should click into an assessment type and see stepper
+[1A[2K[137/177] [webkit] ΓÇ║ tests\e2e\authoring.spec.js:73:3 ΓÇ║ Authoring Toolkit ΓÇ║ should click into an assessment type and see stepper (retry #1)
+[1A[2K  3) [webkit] ΓÇ║ tests\e2e\authoring.spec.js:73:3 ΓÇ║ Authoring Toolkit ΓÇ║ should click into an assessment type and see stepper 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThan[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: > [32m0[39m
+    Received:   [31m0[39m
+
+      124 |   });
+      125 |
+    > 126 |   test("should navigate into editor and show workflow UI", async ({
+          |                          ^
+      127 |     page,
+      128 |   }) => {
+      129 |     await page.goto("/#/admin/toolkit");
+        at F:\Git\COECheck\app\tests\e2e\authoring.spec.js:126:26
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\authoring-Authoring-Toolki-26ed3-ssment-type-and-see-stepper-webkit\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    attachment #2: video (video/webm) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\authoring-Authoring-Toolki-26ed3-ssment-type-and-see-stepper-webkit\video.webm
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: ..\.temp\artifacts\test-results\authoring-Authoring-Toolki-26ed3-ssment-type-and-see-stepper-webkit\error-context.md
+
+
+[1A[2K[138/177] [webkit] ΓÇ║ tests\e2e\authoring.spec.js:126:3 ΓÇ║ Authoring Toolkit ΓÇ║ should navigate into editor and show workflow UI
+[1A[2K[139/177] [webkit] ΓÇ║ tests\e2e\authoring.spec.js:170:3 ΓÇ║ Authoring Toolkit ΓÇ║ should render toolkit page for reader in read-only mode
+[1A[2K[140/177] [webkit] ΓÇ║ tests\e2e\groups.spec.js:27:3 ΓÇ║ Group Coordinator ΓÇ║ should navigate to groups page
+[1A[2KPost-submit URL: http://localhost:3001/#/dashboard
+
+[1A[2KDid not redirect to review page
+
+[1A[2K[141/177] [webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:136:3 ΓÇ║ Assessment Flow - GitHub Skills ΓÇ║ prevents empty submission
+[1A[2K[142/177] [webkit] ΓÇ║ tests\e2e\groups.spec.js:38:3 ΓÇ║ Group Coordinator ΓÇ║ should render group list with create button
+[1A[2K[143/177] [webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:173:3 ΓÇ║ Assessment Flow - RBAC ΓÇ║ reader cannot access new assessment page
+[1A[2K[144/177] [webkit] ΓÇ║ tests\e2e\groups.spec.js:54:3 ΓÇ║ Group Coordinator ΓÇ║ should show group cards or empty state
+[1A[2K[145/177] [webkit] ΓÇ║ tests\e2e\groups.spec.js:83:3 ΓÇ║ Group Coordinator ΓÇ║ should open create group dialog
+[1A[2K[webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:173:3 ΓÇ║ Assessment Flow - RBAC ΓÇ║ reader cannot access new assessment page
+Reader URL after /assessment/new: http://localhost:3001/#/
+
+[1A[2KReader was redirected: true
+
+[1A[2K[146/177] [webkit] ΓÇ║ tests\e2e\groups.spec.js:103:3 ΓÇ║ Group Coordinator ΓÇ║ should navigate to group detail and show metrics
+[1A[2K[147/177] [webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:211:3 ΓÇ║ Assessment Flow - RBAC ΓÇ║ contributor can access new assessment page
+[1A[2K[148/177] [webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:234:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/assessment-types returns valid types
+[1A[2K[149/177] [webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:251:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/schema/:type returns valid schema for each type
+[1A[2K[webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:251:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/schema/:type returns valid schema for each type
+Γ£à Schema valid for coecheck: 15 questions
+
+[1A[2KΓ£à Schema valid for ghskills: 11 questions
+
+[1A[2KΓ£à Schema valid for appseskills: 6 questions
+
+[1A[2KΓ£à Schema valid for dataseskills: 6 questions
+
+[1A[2KΓ£à Schema valid for infraeskills: 6 questions
+
+[1A[2KΓ£à Schema valid for semanagerskills: 6 questions
+
+[1A[2KΓ£à Schema valid for azureseskills: 16 questions
+
+[1A[2KΓ£à Schema valid for supplierskills: 27 questions
+
+[1A[2K[150/177] [webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:302:3 ΓÇ║ Assessment API Validation ΓÇ║ POST /api/v1/assessments creates assessment and returns valid response
+[1A[2K[webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:302:3 ΓÇ║ Assessment API Validation ΓÇ║ POST /api/v1/assessments creates assessment and returns valid response
+Γ£à Assessment created with ID: 09605100-3630-49f1-b2cd-03621134a7ac
+
+[1A[2KΓ£à Assessment retrieved successfully
+
+[1A[2KΓ£à Assessment deleted successfully
+
+[1A[2K[151/177] [webkit] ΓÇ║ tests\e2e\assessment-flow.spec.js:358:3 ΓÇ║ Assessment API Validation ΓÇ║ GET /api/v1/user returns current mock user info
+[1A[2K[152/177] [webkit] ΓÇ║ tests\e2e\help-center.spec.js:30:3 ΓÇ║ Help Center ΓÇ║ should navigate to help center page
+[1A[2K[153/177] [webkit] ΓÇ║ tests\e2e\help-page.spec.js:30:3 ΓÇ║ Help Center ΓÇ║ displays Help Center heading and subtitle
+[1A[2K[154/177] [webkit] ΓÇ║ tests\e2e\help-center.spec.js:39:3 ΓÇ║ Help Center ΓÇ║ should render tabs
+[1A[2K[155/177] [webkit] ΓÇ║ tests\e2e\help-page.spec.js:45:3 ΓÇ║ Help Center ΓÇ║ displays quick guide cards
+[1A[2K[156/177] [webkit] ΓÇ║ tests\e2e\help-center.spec.js:64:3 ΓÇ║ Help Center ΓÇ║ should switch between tabs
+[1A[2K[157/177] [webkit] ΓÇ║ tests\e2e\help-page.spec.js:59:3 ΓÇ║ Help Center ΓÇ║ displays FAQ section with questions
+[1A[2K[158/177] [webkit] ΓÇ║ tests\e2e\help-page.spec.js:76:3 ΓÇ║ Help Center ΓÇ║ expands and collapses FAQ accordion
+[1A[2K[159/177] [webkit] ΓÇ║ tests\e2e\help-center.spec.js:102:3 ΓÇ║ Help Center ΓÇ║ should search FAQs and filter results
+[1A[2K[160/177] [webkit] ΓÇ║ tests\e2e\help-page.spec.js:103:3 ΓÇ║ Help Center ΓÇ║ help page is accessible to non-admin users
+[1A[2K[161/177] [webkit] ΓÇ║ tests\e2e\help-center.spec.js:142:3 ΓÇ║ Help Center ΓÇ║ should expand an FAQ accordion item
+[1A[2K[162/177] [webkit] ΓÇ║ tests\e2e\navigation.spec.js:31:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Home via sidebar
+[1A[2K[163/177] [webkit] ΓÇ║ tests\e2e\help-center.spec.js:183:3 ΓÇ║ Help Center ΓÇ║ should be accessible to non-admin users
+[1A[2K[164/177] [webkit] ΓÇ║ tests\e2e\navigation.spec.js:45:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Dashboard via sidebar
+[1A[2K[165/177] [webkit] ΓÇ║ tests\e2e\sidebar-toggle.spec.js:7:7 ΓÇ║ Sidebar Toggle Smoke ΓÇ║ toggles sidebar via hamburger menu
+[1A[2K[166/177] [webkit] ΓÇ║ tests\e2e\navigation.spec.js:57:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to New Assessment via sidebar
+[1A[2K[167/177] [webkit] ΓÇ║ tests\e2e\simple-test-fixed.spec.js:3:1 ΓÇ║ Simple connectivity test
+[1A[2K[webkit] ΓÇ║ tests\e2e\simple-test-fixed.spec.js:3:1 ΓÇ║ Simple connectivity test
+Γ£à Simple connectivity test passed
+
+[1A[2K[168/177] [webkit] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar
+[1A[2K[169/177] [webkit] ΓÇ║ tests\e2e\simple-test.spec.js:3:1 ΓÇ║ Simple connectivity test
+[1A[2K[webkit] ΓÇ║ tests\e2e\simple-test.spec.js:3:1 ΓÇ║ Simple connectivity test
+Γ£à Simple connectivity test passed
+
+[1A[2K[170/177] [webkit] ΓÇ║ tests\e2e\teams.spec.js:27:3 ΓÇ║ Team Management ΓÇ║ should navigate to team management page
+[1A[2K[171/177] [webkit] ΓÇ║ tests\e2e\teams.spec.js:38:3 ΓÇ║ Team Management ΓÇ║ should render team list or empty state
+[1A[2K[172/177] [webkit] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar (retry #1)
+[1A[2K[173/177] [webkit] ΓÇ║ tests\e2e\teams.spec.js:55:3 ΓÇ║ Team Management ΓÇ║ should open create team dialog
+[1A[2K  4) [webkit] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar 
+
+    Error: locator.click: Error: strict mode violation: locator('[class*="MuiDrawer"]').getByText('Help') resolved to 2 elements:
+        1) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help</span> aka getByRole('button', { name: 'Help', exact: true })
+        2) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help Center</span> aka getByRole('button', { name: 'Help Center', exact: true })
+
+    Call log:
+    [2m  - waiting for locator('[class*="MuiDrawer"]').getByText('Help')[22m
+
+
+      78 |     await screenshot(page, "nav-help");
+      79 |   });
+    > 80 |
+         | ^
+      81 |   test("navigates to Admin page via sidebar", async ({ page }) => {
+      82 |     await page.goto("/#/");
+      83 |     await waitForApp(page);
+        at F:\Git\COECheck\app\tests\e2e\navigation.spec.js:80:37
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-webkit\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    attachment #2: video (video/webm) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-webkit\video.webm
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-webkit\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: locator.click: Error: strict mode violation: locator('[class*="MuiDrawer"]').getByText('Help') resolved to 2 elements:
+        1) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help</span> aka getByRole('button', { name: 'Help', exact: true })
+        2) <span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap MuiListItemText-primary css-1wssiid">Help Center</span> aka getByRole('button', { name: 'Help Center', exact: true })
+
+    Call log:
+    [2m  - waiting for locator('[class*="MuiDrawer"]').getByText('Help')[22m
+
+
+      78 |     await screenshot(page, "nav-help");
+      79 |   });
+    > 80 |
+         | ^
+      81 |   test("navigates to Admin page via sidebar", async ({ page }) => {
+      82 |     await page.goto("/#/");
+      83 |     await waitForApp(page);
+        at F:\Git\COECheck\app\tests\e2e\navigation.spec.js:80:37
+
+    attachment #1: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-webkit-retry1\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    attachment #2: video (video/webm) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-webkit-retry1\video.webm
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-webkit-retry1\error-context.md
+
+    attachment #4: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-webkit-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\.temp\artifacts\test-results\navigation-App-Navigation--4c147-vigates-to-Help-via-sidebar-webkit-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+
+[1A[2K[174/177] [webkit] ΓÇ║ tests\e2e\teams.spec.js:76:3 ΓÇ║ Team Management ΓÇ║ should create a new team
+[1A[2K[175/177] [webkit] ΓÇ║ tests\e2e\navigation.spec.js:81:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Admin page via sidebar
+[1A[2K[176/177] [webkit] ΓÇ║ tests\e2e\navigation.spec.js:100:3 ΓÇ║ App Navigation and Routing ΓÇ║ redirects unknown routes to home
+[1A[2K[177/177] [webkit] ΓÇ║ tests\e2e\teams.spec.js:112:3 ΓÇ║ Team Management ΓÇ║ should view team details
+[1A[2K[178/177] (retries) [webkit] ΓÇ║ tests\e2e\navigation.spec.js:109:3 ΓÇ║ App Navigation and Routing ΓÇ║ deep linking to dashboard works
+[1A[2K[179/177] (retries) [webkit] ΓÇ║ tests\e2e\navigation.spec.js:119:3 ΓÇ║ App Navigation and Routing ΓÇ║ deep linking to help works
+[1A[2K[180/177] (retries) [webkit] ΓÇ║ tests\e2e\navigation.spec.js:128:3 ΓÇ║ App Navigation and Routing ΓÇ║ browser back/forward navigation works
+[1A[2K[181/177] (retries) [webkit] ΓÇ║ tests\e2e\navigation.spec.js:157:3 ΓÇ║ App Navigation and Routing ΓÇ║ admin sidebar links are hidden for non-admin users
+[1A[2K  3 failed
+    [chromium] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar 
+    [firefox] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar 
+    [webkit] ΓÇ║ tests\e2e\navigation.spec.js:69:3 ΓÇ║ App Navigation and Routing ΓÇ║ navigates to Help via sidebar 
+  1 flaky
+    [webkit] ΓÇ║ tests\e2e\authoring.spec.js:73:3 ΓÇ║ Authoring Toolkit ΓÇ║ should click into an assessment type and see stepper 
+  173 passed (4.4m)
+
+To open last HTML report run:
+[36m[39m
+[36m  npx playwright show-report ..\.temp\artifacts\playwright-report[39m
+[36m[39m

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "what-is-nextrung",
+    "title": "What is NextRung?",
+    "summary": "Learn about the platform and how it helps teams measure and improve their maturity.",
+    "icon": "RocketLaunch",
+    "content": "NextRung is a maturity assessment platform that helps organizations evaluate their capabilities across multiple technology domains. Whether you're measuring your Center of Excellence readiness, GitHub skills proficiency, or Azure engineering expertise, NextRung provides structured assessments with actionable recommendations to help your team reach the next level."
+  },
+  {
+    "id": "first-assessment",
+    "title": "Taking Your First Assessment",
+    "summary": "Step-by-step guide to starting and completing your first assessment.",
+    "icon": "PlayCircleOutline",
+    "content": "To start your first assessment, click 'New Assessment' in the sidebar. Select the assessment type that matches your focus area, fill in the basic details, and work through each category by selecting the maturity level that best describes your current state. You can save your progress at any time and return to complete it later. Once submitted, you'll receive a detailed scorecard with personalized recommendations."
+  },
+  {
+    "id": "understanding-results",
+    "title": "Understanding Your Results",
+    "summary": "How to read your scorecard and interpret maturity levels.",
+    "icon": "Insights",
+    "content": "After completing an assessment, your results are displayed as a scorecard with individual category scores and an overall maturity level. Each category shows your current level along with suggested actions and curated learning resources to help you advance. Use the radar chart to quickly identify strengths and areas for improvement. Compare scores over time by taking follow-up assessments to track your team's growth."
+  },
+  {
+    "id": "improving-score",
+    "title": "Improving Your Score",
+    "summary": "Practical tips for advancing your maturity level across categories.",
+    "icon": "TrendingUp",
+    "content": "Each assessment category includes level-specific suggested actions and learning resources. Focus on the categories where you scored lowest for the biggest impact. Review the suggested actions for your current level and the next level up, then create a roadmap with your team. Retake the assessment periodically — quarterly is a good cadence — to measure progress and update your improvement plan."
+  },
+  {
+    "id": "for-administrators",
+    "title": "For Administrators",
+    "summary": "Managing users, assessment types, and platform configuration.",
+    "icon": "AdminPanelSettings",
+    "content": "Administrators can manage the platform through the Admin section in the sidebar. Key capabilities include: managing users and role assignments, configuring assessment types and scoring schemas, viewing activity logs, editing FAQs, and adjusting feature flags. Use the Authoring Toolkit to create or customize assessment types with the visual schema editor."
+  }
+]

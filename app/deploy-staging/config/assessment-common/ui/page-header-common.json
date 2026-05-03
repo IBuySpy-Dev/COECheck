@@ -1,0 +1,58 @@
+{
+  "header": {
+    "title_prefix": "COE Check",
+    "show_breadcrumb": true,
+    "show_user_menu": true,
+    "show_help_button": true
+  },
+  "breadcrumb": {
+    "separator": "›",
+    "show_home": true,
+    "home_label": "Home",
+    "home_route": "#/"
+  },
+  "user_menu": {
+    "show_profile": true,
+    "show_settings": false,
+    "show_logout": true,
+    "profile_label": "Profile",
+    "logout_label": "Sign Out"
+  },
+  "help_button": {
+    "label": "Help",
+    "icon": "fa-question-circle",
+    "tooltip": "Get help and support"
+  },
+  "loading": {
+    "text": "Loading page...",
+    "icon": "fa-spinner fa-spin"
+  },
+  "page_headers": {
+    "assessment_review": {
+      "title": "Assessment Review",
+      "subtitle": "Review and manage assessment results"
+    },
+    "assessment_types": {
+      "title": "Assessment Types Management",
+      "subtitle": "Assessment Type Administration"
+    },
+    "admin": {
+      "title": "Admin", 
+      "subtitle": "Administration Panel"
+    },
+    "home": {
+      "title": "NextRung",
+      "subtitle": "Multi-Framework Assessment Platform"
+    }
+  },
+  "error_pages": {
+    "loading_error": {
+      "title": "Error Loading Page",
+      "message": "Unable to load the requested page. Please try again."
+    },
+    "access_denied": {
+      "title": "Access Denied",
+      "message": "You do not have the required permissions to access this page. Please contact your administrator."
+    }
+  }
+}

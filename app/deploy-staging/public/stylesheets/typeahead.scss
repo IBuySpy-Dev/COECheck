@@ -1,0 +1,194 @@
+/* Typeahead and Form Enhancements */
+
+.group-typeahead-container {
+    margin-bottom: 2rem;
+    
+    .form-label {
+        font-weight: 600;
+        color: var(--m3-on-surface);
+        margin-bottom: 0.75rem;
+        font-size: 1.1rem;
+    }
+    
+    .typeahead-wrapper {
+        position: relative;
+        width: 100%;
+        
+        .group-typeahead-input {
+            padding: 0.875rem 3rem 0.875rem 1rem;
+            font-size: 1rem;
+            border: 2px solid var(--m3-outline-variant);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition-normal);
+            background-color: var(--m3-surface-container-lowest);
+            box-shadow: var(--shadow-sm);
+            
+            &:focus {
+                outline: none;
+                border-color: var(--m3-primary);
+                box-shadow: 0 0 0 3px rgba(0, 99, 135, 0.1);
+                background-color: var(--m3-surface-container-lowest);
+            }
+            
+            &::placeholder {
+                color: var(--m3-outline);
+                opacity: 0.8;
+            }
+        }
+        
+        .typeahead-search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--m3-outline);
+            font-size: 1rem;
+            pointer-events: none;
+        }
+    }
+    
+    .help-text {
+        margin-top: 0.75rem;
+        color: var(--m3-outline);
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        
+        .fas {
+            color: var(--m3-secondary);
+            font-size: 0.8rem;
+        }
+        
+        .add-group-link {
+            color: var(--m3-primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color var(--transition-fast);
+            
+            &:hover {
+                color: var(--m3-primary-container);
+                text-decoration: underline;
+            }
+        }
+    }
+}
+
+/* Custom Typeahead Dropdown Styling */
+.dropdown-menu.uib-typeahead {
+    border: 2px solid var(--m3-outline-variant);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem 0;
+    margin-top: 0.25rem;
+    min-width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+    
+    .uib-typeahead-match {
+        padding: 0;
+        
+        a,
+        .typeahead-item {
+            padding: 0.875rem 1.25rem;
+            color: var(--m3-on-surface);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all var(--transition-fast);
+            border: none;
+            background: none;
+            font-size: 1rem;
+            
+            .typeahead-icon {
+                color: var(--m3-outline);
+                font-size: 0.9rem;
+                width: 1rem;
+                text-align: center;
+            }
+            
+            .typeahead-text {
+                flex: 1;
+            }
+            
+            &:hover,
+            &:focus {
+                background-color: var(--m3-surface-container-low);
+                color: var(--m3-primary);
+                text-decoration: none;
+                
+                .typeahead-icon {
+                    color: var(--m3-primary);
+                }
+            }
+        }
+        
+        &.active a,
+        &.active .typeahead-item,
+        &.active a:hover,
+        &.active .typeahead-item:hover,
+        &.active a:focus,
+        &.active .typeahead-item:focus {
+            background-color: var(--m3-primary);
+            color: var(--m3-on-primary);
+            
+            .typeahead-icon {
+                color: var(--m3-on-primary);
+            }
+        }
+    }
+}
+
+/* No results message styling */
+.uib-typeahead .dropdown-header {
+    padding: 1rem 1.25rem;
+    color: var(--m3-outline);
+    font-style: italic;
+    background-color: var(--m3-surface-container-low);
+    border-bottom: 1px solid var(--m3-outline-variant);
+}
+
+/* Loading state */
+.group-typeahead-container .typeahead-wrapper.loading {
+    .typeahead-search-icon {
+        animation: spin 1s linear infinite;
+    }
+}
+
+@keyframes spin {
+    from { transform: translateY(-50%) rotate(0deg); }
+    to { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .group-typeahead-container {
+        .typeahead-wrapper {
+            .group-typeahead-input {
+                padding: 0.75rem 2.5rem 0.75rem 0.875rem;
+                font-size: 0.95rem;
+            }
+            
+            .typeahead-search-icon {
+                right: 0.875rem;
+                font-size: 0.9rem;
+            }
+        }
+    }
+}
+
+/* Enhanced focus states for accessibility */
+.group-typeahead-input:focus-visible {
+    outline: 2px solid var(--m3-primary);
+    outline-offset: 2px;
+}
+
+/* Improved group selection visual feedback */
+.group-selection {
+    padding: 2rem 0;
+    
+    .form-group {
+        margin-bottom: 2rem;
+    }
+}

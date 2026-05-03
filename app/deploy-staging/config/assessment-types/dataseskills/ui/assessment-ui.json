@@ -1,0 +1,49 @@
+{
+  "title": "Data SE Skills Assessment",
+  "subtitle": "Evaluate your current skill level in data solutions engineering",
+  "description": "Please select your current level for each skill area. Be honest in your self-assessment to receive the most valuable development recommendations.",
+  "levels": {
+    "level_100": "Foundational",
+    "level_200": "Functional", 
+    "level_300": "Proficient",
+    "level_400": "Expert"
+  },
+  "sections": {
+    "unified_data_platform_analytics": {
+      "title": "Unified Data Platform & Analytics",
+      "description": "Microsoft Fabric, Azure Synapse Analytics, Azure Purview, and Azure Databricks expertise",
+      "icon": "fa-database",
+      "weight": 1.0
+    },
+    "azure_consumed_revenue": {
+      "title": "Azure Consumed Revenue (ACR)",
+      "description": "Data service consumption monitoring, cost optimization, and migration opportunities", 
+      "icon": "fa-chart-line",
+      "weight": 1.0
+    },
+    "azure_marketplace_partner_solutions": {
+      "title": "Azure Marketplace & Partner Solutions",
+      "description": "ISV integrations and data analytics partner collaboration",
+      "icon": "fa-store",
+      "weight": 1.0
+    },
+    "azure_ai_integration": {
+      "title": "Azure AI Integration", 
+      "description": "Machine Learning, Cognitive Services, and Azure OpenAI integration with data platforms",
+      "icon": "fa-brain",
+      "weight": 1.0
+    },
+    "sales_skills": {
+      "title": "Sales Skills",
+      "description": "Technical sales for data solutions and competitive positioning",
+      "icon": "fa-handshake",
+      "weight": 1.0
+    },
+    "business_acumen": {
+      "title": "Business Acumen",
+      "description": "Industry-specific data requirements and business strategy alignment",
+      "icon": "fa-briefcase", 
+      "weight": 1.0
+    }
+  }
+}

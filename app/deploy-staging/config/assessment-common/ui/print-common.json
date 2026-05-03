@@ -1,0 +1,161 @@
+{
+  "print_layout": {
+    "page_format": "A4",
+    "orientation": "portrait",
+    "margins": {
+      "top": "1in",
+      "bottom": "1in",
+      "left": "0.75in",
+      "right": "0.75in"
+    },
+    "page_breaks": {
+      "before_sections": true,
+      "avoid_inside_sections": true,
+      "orphans": 2,
+      "widows": 2
+    }
+  },
+  "header_template": {
+    "company_section": {
+      "show_logo": true,
+      "logo_max_height": "60px",
+      "title_font_size": "24pt",
+      "subtitle_font_size": "14pt"
+    },
+    "assessment_info": {
+      "title_label": "Assessment Report",
+      "date_label": "Generated on:",
+      "date_format": "MMMM DD, YYYY"
+    }
+  },
+  "participant_info": {
+    "section_title": "Participant Information",
+    "fields": [
+      {
+        "label": "Name",
+        "key": "userName"
+      },
+      {
+        "label": "Email",
+        "key": "userEmail"
+      },
+      {
+        "label": "Department",
+        "key": "department"
+      },
+      {
+        "label": "Assessment Date",
+        "key": "assessmentDate"
+      }
+    ]
+  },
+  "executive_summary": {
+    "title": "Executive Summary",
+    "components": [
+      {
+        "type": "overall_score",
+        "title": "Overall Score",
+        "display": "large_number_with_description"
+      },
+      {
+        "type": "key_strengths",
+        "title": "Key Strengths",
+        "max_items": 3
+      },
+      {
+        "type": "improvement_areas",
+        "title": "Areas for Improvement",
+        "max_items": 3
+      }
+    ]
+  },
+  "detailed_results": {
+    "title": "Detailed Results",
+    "category_layout": {
+      "show_score": true,
+      "show_level": true,
+      "show_description": true,
+      "max_subcategories": 10
+    },
+    "scoring_legend": {
+      "title": "Scoring Legend",
+      "levels": [
+        {
+          "level": 1,
+          "title": "Developing",
+          "color": "#dc3545",
+          "description": "Basic awareness and foundational knowledge"
+        },
+        {
+          "level": 2,
+          "title": "Functional",
+          "color": "#fd7e14",
+          "description": "Working knowledge with guidance needed"
+        },
+        {
+          "level": 3,
+          "title": "Proficient",
+          "color": "#20c997",
+          "description": "Independent operation and application"
+        },
+        {
+          "level": 4,
+          "title": "Advanced",
+          "color": "#28a745",
+          "description": "Expert-level knowledge and leadership ability"
+        }
+      ]
+    }
+  },
+  "recommendations": {
+    "title": "Recommendations",
+    "structure": {
+      "per_category": true,
+      "priority_levels": ["high", "medium", "low"],
+      "max_recommendations_per_category": 5
+    }
+  },
+  "resources": {
+    "title": "Learning Resources",
+    "categories": [
+      {
+        "title": "Microsoft Documentation",
+        "icon": "fa-book"
+      },
+      {
+        "title": "Training Courses",
+        "icon": "fa-graduation-cap"
+      },
+      {
+        "title": "Community Resources",
+        "icon": "fa-users"
+      }
+    ]
+  },
+  "footer_template": {
+    "show_page_numbers": true,
+    "show_generation_date": true,
+    "confidentiality_notice": "This assessment report is confidential and intended solely for the participant.",
+    "contact_info": {
+      "support_email": "assessment-support@microsoft.com",
+      "help_url": "/help"
+    }
+  },
+  "typography": {
+    "base_font_size": "12pt",
+    "headings": {
+      "h1": "20pt",
+      "h2": "16pt", 
+      "h3": "14pt",
+      "h4": "12pt"
+    },
+    "line_height": "1.4",
+    "font_family": "Arial, sans-serif"
+  },
+  "colors": {
+    "primary_text": "#333333",
+    "secondary_text": "#666666",
+    "header_background": "#f8f9fa",
+    "border_color": "#dee2e6"
+  }
+}

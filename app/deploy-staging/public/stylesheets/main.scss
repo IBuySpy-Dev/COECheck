@@ -1,0 +1,44 @@
+// Main SCSS entry point
+// NOTE: Orphan compiled file page-wrapper.css removed; all related styles merged into sidebar/globals.
+
+// Modern Sass modules (migrated)
+// @use 'sass:math';  // Enable when needed for calculations
+// @use 'sass:color'; // Enable when needed for color manipulations
+
+// M3 Design System tokens (must load before all other styles)
+@import "design-tokens";
+@import "bottom-nav";
+
+// Legacy imports (to be gradually migrated to @use/@forward)
+// MIGRATION PLAN: These @import statements will be gradually replaced with @use/@forward
+// Start with leaf dependencies (no dependencies) first, then work up the dependency tree
+@import "compat"; // legacy bootstrap 3 class shims (panels, glyphicons subset)
+@import "dashboard";
+@import "help";
+// Imports all stylesheets in proper order for the NextRung application
+
+// Core framework and overrides
+@import "bootstrap-overrides"; // PRIORITY 1: Migrate this first as it affects everything
+
+// Global styles and variables  
+@import "globals"; // PRIORITY 2: Contains variables needed by other modules
+
+// Layout components
+@import "dropdown-stability"; // extracted dropdown stability & width-lock styles
+@import "sidebar"; // replaced temporary sidebar-test with full implementation
+
+// Component-specific styles (PRIORITY 3: Can be migrated in parallel)
+@import "assessment";
+@import "options";
+@import "table";
+@import "home";
+
+// Layout and utility styles (PRIORITY 4: Utilities should be migrated last)
+@import "sticky-footer";
+@import "animations";
+@import "print";
+@import "typeahead";
+
+// New modular styles
+@import "utilities";
+@import "admin";

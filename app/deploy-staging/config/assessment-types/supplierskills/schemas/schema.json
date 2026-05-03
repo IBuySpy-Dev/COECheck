@@ -1,0 +1,1257 @@
+{
+  "version": 2,
+  "scoring": {
+    "type": "rubric",
+    "scale": { "min": 100, "max": 400, "divideBy": 1 },
+    "labels": {
+      "100": "Reactive",
+      "200": "Managed",
+      "300": "Strategic",
+      "400": "Transformative"
+    }
+  },
+  "values": {
+    "pricing_transparency": {
+      "name": "Pricing Transparency",
+      "description": "How transparent and predictable is the supplier's pricing model?",
+      "helpText": "Consider your specific technology vendor's pricing structure. Evaluate whether costs are clearly documented, predictable month-over-month, and free from unexpected charges or opaque billing practices.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "Pricing is opaque and difficult to predict. The organization has limited visibility into what drives costs, and invoices frequently contain unexpected line items. There is no standardized pricing documentation from the supplier.",
+        "suggestedActions": [
+          "Request a complete pricing breakdown and rate card from the supplier",
+          "Establish a monthly cost review cadence to identify billing anomalies",
+          "Document all pricing components and create an internal pricing reference guide"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Basic pricing documentation exists and the supplier provides rate cards or pricing sheets. Costs are somewhat predictable for standard usage, but complex scenarios or scaling events still produce surprises. The organization reviews invoices regularly.",
+        "suggestedActions": [
+          "Negotiate pricing transparency clauses into the contract renewal",
+          "Implement cost forecasting based on historical usage patterns",
+          "Request access to real-time cost dashboards or usage portals from the supplier"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Pricing is well-documented with clear per-unit economics and scaling tiers. The organization can accurately forecast costs for planned growth scenarios. The supplier proactively communicates pricing changes with adequate lead time.",
+        "suggestedActions": [
+          "Collaborate with the supplier on joint cost modeling for long-term planning",
+          "Benchmark pricing against market alternatives and share findings with the supplier",
+          "Establish contractual commitments for pricing stability over multi-year terms"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier offers fully transparent, consumption-based pricing with real-time visibility, predictive cost tools, and proactive optimization recommendations. Pricing models are jointly designed to align with the organization's business outcomes and growth trajectory.",
+        "suggestedActions": [
+          "Co-develop outcome-based pricing models tied to business value metrics",
+          "Share cost optimization insights with peers and contribute to industry benchmarks",
+          "Pilot innovative commercial models such as gain-sharing or value-based pricing"
+        ],
+        "resources": []
+      }
+    },
+    "tco_analysis": {
+      "name": "Total Cost of Ownership Analysis",
+      "description": "How well does the organization track total cost of ownership including licenses, integration, training, and maintenance?",
+      "helpText": "Consider the full lifecycle costs for your specific vendor relationship. This includes not just license fees but also integration effort, staff training, ongoing maintenance, and opportunity costs.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "TCO is not tracked beyond the direct license or subscription fee. Integration, training, and maintenance costs are absorbed into general budgets without attribution. There is no framework for understanding the full cost of the supplier relationship.",
+        "suggestedActions": [
+          "Identify and catalog all cost categories associated with the supplier relationship",
+          "Create a TCO tracking spreadsheet covering licenses, integration, training, and support",
+          "Assign ownership for TCO tracking to a specific role or team"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The organization tracks major cost categories such as license fees and primary support costs. Some indirect costs like integration effort are recognized but not consistently measured. TCO reviews happen during contract renewals.",
+        "suggestedActions": [
+          "Implement a comprehensive TCO model that includes indirect and hidden cost categories",
+          "Conduct quarterly TCO reviews rather than only at renewal time",
+          "Benchmark TCO against alternative solutions to validate value"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "A comprehensive TCO model is maintained that includes direct costs, integration effort, training investment, internal support overhead, and opportunity costs. TCO is reviewed quarterly and used as input to strategic planning and renewal negotiations.",
+        "suggestedActions": [
+          "Integrate TCO data into procurement decision-making frameworks for all supplier evaluations",
+          "Automate TCO data collection through integration with financial and project management systems",
+          "Use TCO trends to drive proactive supplier negotiations and architectural decisions"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "TCO analysis is automated, real-time, and deeply integrated into financial planning. The organization uses predictive TCO modeling to inform technology decisions. TCO insights are shared with the supplier as part of a collaborative cost optimization partnership.",
+        "suggestedActions": [
+          "Develop industry-leading TCO frameworks that can be shared as best practices",
+          "Collaborate with the supplier on joint TCO reduction initiatives with shared savings",
+          "Use AI-driven cost analytics to continuously identify optimization opportunities"
+        ],
+        "resources": []
+      }
+    },
+    "cost_optimization": {
+      "name": "Cost Optimization Mechanisms",
+      "description": "What cost optimization mechanisms exist such as volume discounts, reserved capacity, and commitment tiers?",
+      "helpText": "Evaluate the specific cost optimization levers available from your vendor. Consider whether you are taking advantage of volume discounts, reserved instances, enterprise agreements, or other commercial mechanisms.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The organization pays list price or has minimal negotiated terms. No volume discounts, commitment tiers, or reserved capacity arrangements are in place. Cost optimization is not a regular topic of discussion with the supplier.",
+        "suggestedActions": [
+          "Review the supplier's published discount programs and volume tiers",
+          "Analyze historical usage to identify commitment-based savings opportunities",
+          "Engage procurement to lead an initial cost optimization discussion with the supplier"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Basic discount structures are negotiated, such as volume tiers or annual commitment pricing. The organization is aware of some optimization levers but does not systematically pursue them. Cost discussions happen primarily at renewal.",
+        "suggestedActions": [
+          "Conduct a comprehensive review of all available discount and optimization programs",
+          "Implement usage monitoring to right-size commitments and avoid over-provisioning",
+          "Negotiate multi-year agreements with built-in optimization milestones"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The organization actively leverages multiple optimization mechanisms including reserved capacity, enterprise agreements, and usage-based right-sizing. Regular optimization reviews are conducted and savings are tracked against targets.",
+        "suggestedActions": [
+          "Implement automated cost optimization tooling that continuously identifies savings opportunities",
+          "Negotiate outcome-based pricing that ties costs to business value delivered",
+          "Develop a FinOps practice that governs cost optimization across all supplier relationships"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Cost optimization is a joint, continuous practice between the organization and supplier. Advanced mechanisms like gain-sharing, dynamic pricing, and innovation credits are in place. The organization operates a mature FinOps function with real-time optimization capabilities.",
+        "suggestedActions": [
+          "Pioneer new commercial models that align supplier incentives with cost efficiency",
+          "Contribute to industry FinOps standards and best practices",
+          "Use machine learning to predict and preemptively optimize spend patterns"
+        ],
+        "resources": []
+      }
+    },
+    "hidden_cost_management": {
+      "name": "Hidden Cost Management",
+      "description": "How are hidden costs such as migration, data egress, support tiers, and overage charges identified and managed?",
+      "helpText": "Consider your specific vendor's hidden cost patterns. These may include data egress fees, premium support charges, migration costs, API rate limits, overage penalties, or costs that only appear at scale.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "Hidden costs are discovered reactively, usually through unexpected invoices or budget overruns. There is no systematic approach to identifying non-obvious cost drivers. Migration, egress, and overage costs are poorly understood.",
+        "suggestedActions": [
+          "Conduct a hidden cost audit to catalog all non-obvious charges from the past 12 months",
+          "Create a checklist of common hidden cost categories specific to this supplier",
+          "Establish alerting on budget thresholds to catch unexpected charges early"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Major hidden cost categories are identified and documented. The organization has some visibility into egress charges, support tier costs, and overage rates. However, new hidden costs still emerge during scaling events or new feature adoption.",
+        "suggestedActions": [
+          "Negotiate caps or alerts for overage charges and egress fees into the contract",
+          "Build hidden cost projections into capacity planning and new initiative budgets",
+          "Implement monitoring for all billable usage dimensions beyond core consumption"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Hidden costs are proactively identified and managed. The organization models total costs for new initiatives including all indirect charges. Contracts include protections against excessive egress, migration, and overage costs.",
+        "suggestedActions": [
+          "Work with the supplier to eliminate or reduce hidden cost categories through architectural guidance",
+          "Automate hidden cost detection and attribution across all supplier touchpoints",
+          "Share hidden cost findings with the supplier to improve their pricing transparency"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier relationship operates with near-complete cost transparency. Hidden costs have been systematically eliminated or contractually capped. The supplier proactively advises on cost-efficient architectures and usage patterns to minimize total spend.",
+        "suggestedActions": [
+          "Collaborate with the supplier to publish cost transparency case studies",
+          "Advocate for industry standards around pricing transparency and hidden cost disclosure",
+          "Mentor other organizations on hidden cost management best practices"
+        ],
+        "resources": []
+      }
+    },
+    "sla_performance": {
+      "name": "SLA Performance",
+      "description": "How well does the supplier meet SLA commitments including uptime, response time, and resolution time?",
+      "helpText": "Evaluate your specific vendor's SLA track record. Consider not just whether SLAs are met on paper, but whether the spirit of the commitments is honored and whether SLA credits are meaningful.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "SLAs are poorly defined or not formally established. The organization has limited visibility into whether commitments are being met. SLA breaches are discovered anecdotally rather than through systematic monitoring.",
+        "suggestedActions": [
+          "Define and document clear SLA requirements for uptime, response time, and resolution time",
+          "Implement basic SLA monitoring and reporting dashboards",
+          "Negotiate formal SLA terms with meaningful remediation clauses into the contract"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Formal SLAs are defined and the supplier provides periodic performance reports. Basic monitoring tracks uptime and major incident counts. SLA breaches are identified but credit claims are not always pursued.",
+        "suggestedActions": [
+          "Implement automated SLA tracking with real-time alerting on threshold breaches",
+          "Establish a regular SLA review cadence with the supplier's account team",
+          "Create a process for systematically claiming SLA credits when breaches occur"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "SLA performance is continuously monitored with automated tracking and alerting. Regular business reviews include detailed SLA analysis. The supplier consistently meets or exceeds commitments and proactively communicates risks to SLA performance.",
+        "suggestedActions": [
+          "Negotiate enhanced SLAs that go beyond standard offerings to match business criticality",
+          "Implement synthetic monitoring to independently verify supplier SLA claims",
+          "Develop SLA performance trends analysis to predict and prevent future breaches"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier exceeds SLA commitments consistently and treats them as a floor rather than a ceiling. Joint observability provides real-time shared visibility into performance. SLA frameworks are outcome-based, tied to business impact rather than just technical metrics.",
+        "suggestedActions": [
+          "Co-develop next-generation SLA frameworks that measure business outcomes",
+          "Share SLA monitoring best practices and tooling innovations with the industry",
+          "Establish SLA benchmarking programs that raise standards across your supplier portfolio"
+        ],
+        "resources": []
+      }
+    },
+    "quality_processes": {
+      "name": "Quality Management Processes",
+      "description": "What quality management processes does the supplier follow such as ISO, SOC2, or CMMI?",
+      "helpText": "Consider your specific vendor's quality certifications and processes. Evaluate whether these are genuine quality drivers or checkbox exercises, and whether the supplier's quality culture aligns with your expectations.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier's quality management processes are unknown or undocumented. There are no certifications or formal quality frameworks in evidence. Quality issues are addressed reactively when they impact the organization.",
+        "suggestedActions": [
+          "Request the supplier's quality certifications and process documentation",
+          "Include quality management requirements in the vendor evaluation criteria",
+          "Establish minimum quality standards that suppliers must demonstrate"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier maintains basic quality certifications such as ISO 9001 or SOC2 Type I. Quality processes exist but their effectiveness is not regularly validated by the organization. Audit reports are collected but not deeply analyzed.",
+        "suggestedActions": [
+          "Review supplier audit reports in detail and track findings year over year",
+          "Require SOC2 Type II or equivalent continuous assurance certifications",
+          "Conduct periodic quality assessments or audits of the supplier's processes"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier maintains comprehensive quality certifications and provides transparent access to audit reports and quality metrics. The organization actively validates quality processes and incorporates findings into supplier performance reviews.",
+        "suggestedActions": [
+          "Collaborate with the supplier on joint quality improvement initiatives",
+          "Integrate supplier quality metrics into your organization's quality dashboard",
+          "Establish quality gates in the supplier's delivery process that align with your standards"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier operates industry-leading quality management systems with continuous improvement embedded in their culture. Quality data is shared transparently and used collaboratively. The supplier's quality processes are a competitive differentiator and a model for the industry.",
+        "suggestedActions": [
+          "Co-author quality management best practices with the supplier for industry publication",
+          "Participate in the supplier's quality advisory board or customer council",
+          "Pioneer new quality measurement frameworks that advance the state of practice"
+        ],
+        "resources": []
+      }
+    },
+    "defect_resolution": {
+      "name": "Defect Resolution",
+      "description": "How effectively are defects, incidents, and regressions handled?",
+      "helpText": "Consider your specific vendor's defect handling process. Evaluate the speed and quality of bug fixes, whether root causes are addressed, and whether regressions are prevented through proper testing.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "Defect resolution is slow and unpredictable. There is no clear escalation path, and fixes often introduce regressions. The organization has limited visibility into defect backlogs or fix timelines.",
+        "suggestedActions": [
+          "Establish a formal defect reporting and escalation process with the supplier",
+          "Request visibility into the supplier's defect backlog and prioritization criteria",
+          "Define severity classifications and expected resolution timelines for each level"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "A formal defect reporting process exists with defined severity levels and target resolution times. The supplier provides regular status updates on open defects. However, resolution quality varies and regressions still occur occasionally.",
+        "suggestedActions": [
+          "Implement defect trend analysis to identify recurring issues and systemic problems",
+          "Negotiate regression testing requirements as part of the defect resolution process",
+          "Establish a joint review process for critical defects to ensure quality of fixes"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Defect resolution is timely and high-quality with thorough root cause analysis. The supplier proactively identifies and fixes issues before they impact customers. Regression rates are low and continuously improving.",
+        "suggestedActions": [
+          "Collaborate on shared defect prevention strategies and automated testing improvements",
+          "Implement predictive analytics to identify potential defect patterns before they manifest",
+          "Develop joint quality metrics that drive continuous improvement in defect handling"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier operates a best-in-class defect resolution process with near-zero regressions and proactive defect prevention. AI-assisted defect detection and automated testing ensure issues are caught before release. Root cause analysis drives systemic improvements.",
+        "suggestedActions": [
+          "Co-develop advanced defect prevention frameworks using AI and predictive analytics",
+          "Publish joint case studies on defect reduction and quality improvement",
+          "Contribute to open-source quality tools and testing frameworks"
+        ],
+        "resources": []
+      }
+    },
+    "continuous_improvement": {
+      "name": "Continuous Improvement",
+      "description": "Does the supplier demonstrate measurable quality improvement over time?",
+      "helpText": "Consider whether your specific vendor shows a genuine commitment to improvement. Look for evidence of year-over-year quality gains, customer feedback incorporation, and proactive enhancement of their products and services.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "There is no visible continuous improvement program. The supplier's product quality and service levels remain static or degrade over time. Customer feedback is collected but not visibly acted upon.",
+        "suggestedActions": [
+          "Request evidence of the supplier's improvement initiatives and their outcomes",
+          "Establish baseline quality metrics to track supplier performance over time",
+          "Include continuous improvement commitments in contract terms"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier acknowledges the importance of continuous improvement and can point to some improvement initiatives. However, improvements are inconsistent and not always measurable. Customer feedback channels exist but response is slow.",
+        "suggestedActions": [
+          "Define specific improvement targets and track progress in quarterly business reviews",
+          "Participate in the supplier's beta or early access programs to influence product direction",
+          "Establish a structured feedback mechanism with defined response time expectations"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier demonstrates measurable year-over-year improvements in quality, performance, and customer satisfaction. A formal continuous improvement program exists with customer advisory input. The organization's feedback is visibly incorporated into the product roadmap.",
+        "suggestedActions": [
+          "Participate in the supplier's customer advisory board to shape improvement priorities",
+          "Develop joint improvement roadmaps with shared accountability and milestones",
+          "Implement automated quality trend analysis across multiple measurement dimensions"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Continuous improvement is deeply embedded in the supplier's culture with data-driven, measurable outcomes. The supplier leads industry improvement initiatives and sets benchmarks for quality advancement. Customer co-innovation is a core part of the improvement cycle.",
+        "suggestedActions": [
+          "Co-lead industry improvement initiatives with the supplier",
+          "Publish joint improvement frameworks and methodologies",
+          "Pioneer new approaches to measuring and driving supplier quality improvement"
+        ],
+        "resources": []
+      }
+    },
+    "uptime_reliability": {
+      "name": "Uptime & Reliability",
+      "description": "What is the supplier's track record for availability and uptime?",
+      "helpText": "Consider your specific vendor's historical uptime performance. Look beyond marketed uptime percentages to actual experienced availability, including planned maintenance windows and partial degradations.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "Uptime is not formally tracked or reported. The organization experiences frequent unplanned outages and has limited visibility into the supplier's availability history. There are no published uptime commitments.",
+        "suggestedActions": [
+          "Implement independent uptime monitoring for the supplier's services",
+          "Request historical availability reports and incident logs from the supplier",
+          "Define minimum uptime requirements and incorporate them into contract terms"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier publishes uptime targets and provides a status page. Basic availability is tracked and reported, though planned maintenance windows are frequent. Unplanned outages occur several times per quarter.",
+        "suggestedActions": [
+          "Implement synthetic monitoring to independently track uptime and performance",
+          "Negotiate reduced maintenance windows and advance notification requirements",
+          "Analyze outage patterns to identify systemic reliability issues"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier maintains high availability with documented uptime exceeding 99.9%. Planned maintenance is minimal and non-disruptive. Unplanned outages are rare and when they occur, resolution is swift with thorough post-incident analysis.",
+        "suggestedActions": [
+          "Pursue enhanced availability tiers for business-critical workloads",
+          "Implement chaos engineering practices to validate resilience of the integration",
+          "Develop joint reliability engineering initiatives with the supplier"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier delivers industry-leading availability with zero-downtime deployments and self-healing infrastructure. Uptime consistently exceeds 99.99% with transparent real-time monitoring. The supplier's reliability engineering practices set industry standards.",
+        "suggestedActions": [
+          "Collaborate on next-generation reliability engineering research and practices",
+          "Share reliability innovations at industry conferences and in publications",
+          "Establish joint reliability benchmarks that raise standards across the technology sector"
+        ],
+        "resources": []
+      }
+    },
+    "disaster_recovery": {
+      "name": "Disaster Recovery & Business Continuity",
+      "description": "How mature are the supplier's DR/BC capabilities?",
+      "helpText": "Consider your specific vendor's disaster recovery and business continuity capabilities. Evaluate not just their published DR plan, but evidence of testing, RTO/RPO commitments, and how they performed during actual incidents.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier's DR/BC capabilities are unknown or undocumented. There is no evidence of DR testing or documented recovery procedures. The organization would have no recourse in the event of a major supplier outage.",
+        "suggestedActions": [
+          "Request the supplier's DR/BC documentation including RTO and RPO commitments",
+          "Evaluate your organization's dependency on this supplier and the impact of extended outage",
+          "Develop a basic contingency plan for supplier unavailability"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier has documented DR/BC plans with stated RTO and RPO targets. DR testing occurs at least annually. However, the organization has not validated these capabilities independently or participated in DR exercises.",
+        "suggestedActions": [
+          "Request participation in the supplier's DR testing exercises",
+          "Validate the supplier's RTO/RPO claims through independent testing or audit reports",
+          "Develop organization-specific runbooks for supplier failure scenarios"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier demonstrates mature DR/BC capabilities with regular testing and proven recovery performance. The organization participates in joint DR exercises and has validated RTO/RPO targets. Multi-region failover is available and tested.",
+        "suggestedActions": [
+          "Implement automated failover testing integrated with your organization's DR processes",
+          "Develop cross-supplier DR scenarios that address cascading failure risks",
+          "Negotiate enhanced DR commitments including real-time replication options"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier offers industry-leading DR/BC capabilities with near-zero RPO and automated failover. DR is continuously validated through chaos engineering and automated testing. Joint DR planning is deeply integrated with the organization's business continuity framework.",
+        "suggestedActions": [
+          "Co-develop next-generation resilience patterns and automated recovery capabilities",
+          "Contribute to industry resilience standards and frameworks",
+          "Lead cross-industry DR tabletop exercises that include key supplier partners"
+        ],
+        "resources": []
+      }
+    },
+    "geographic_distribution": {
+      "name": "Geographic Distribution",
+      "description": "Does the supplier offer multi-region or multi-cloud deployment options?",
+      "helpText": "Consider your specific vendor's geographic capabilities. Evaluate whether they can meet your data residency requirements, provide low-latency access for distributed teams, and offer resilience through geographic redundancy.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier operates from a single region or data center with no multi-region options. Data residency requirements cannot be met, and geographic redundancy is not available. Latency varies significantly for distributed users.",
+        "suggestedActions": [
+          "Identify your organization's geographic and data residency requirements",
+          "Request the supplier's geographic expansion roadmap and data center locations",
+          "Evaluate CDN or edge caching options to mitigate single-region latency issues"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier offers services from multiple regions but options may be limited. Basic data residency requirements can be met. Geographic failover is possible but may require manual intervention or significant configuration.",
+        "suggestedActions": [
+          "Map your data residency and compliance requirements to the supplier's available regions",
+          "Test and validate cross-region failover capabilities",
+          "Negotiate geographic expansion commitments based on your organization's growth plans"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier provides comprehensive multi-region deployment with automated failover and data replication. Data residency requirements are fully met. The organization can deploy workloads across regions with consistent performance and compliance.",
+        "suggestedActions": [
+          "Implement active-active multi-region deployments for business-critical workloads",
+          "Evaluate multi-cloud strategies to reduce geographic dependency on a single supplier",
+          "Develop region-specific performance benchmarks and monitoring"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier offers global presence with edge computing, multi-cloud interoperability, and data sovereignty controls that exceed regulatory requirements. Geographic distribution is seamless, automated, and continuously optimized for performance and compliance.",
+        "suggestedActions": [
+          "Pioneer multi-cloud and edge computing architectures with the supplier",
+          "Contribute to industry standards for data sovereignty and cross-border data handling",
+          "Develop innovative approaches to global workload distribution and optimization"
+        ],
+        "resources": []
+      }
+    },
+    "incident_response": {
+      "name": "Incident Response",
+      "description": "How effective is the supplier's incident communication and response process?",
+      "helpText": "Consider your specific vendor's incident handling track record. Evaluate the speed, transparency, and quality of their communication during incidents, as well as the thoroughness of post-incident reviews.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "Incident communication is poor or nonexistent. The organization often discovers issues through their own monitoring before the supplier acknowledges them. Post-incident analysis is not shared and the same issues recur.",
+        "suggestedActions": [
+          "Establish dedicated incident communication channels with the supplier",
+          "Define incident notification requirements including severity levels and response times",
+          "Request post-incident reviews and root cause analysis reports for all major incidents"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier has a status page and provides incident notifications via email or portal. Communication during incidents is sometimes delayed or lacks detail. Post-incident reports are provided for major incidents but may lack depth.",
+        "suggestedActions": [
+          "Negotiate enhanced incident communication SLAs with specific notification timelines",
+          "Establish a direct escalation path to the supplier's incident management team",
+          "Require detailed post-incident reports with root cause analysis and prevention plans"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier provides timely, transparent incident communication with real-time status updates. Post-incident reviews are thorough and include actionable prevention measures. The organization participates in incident bridge calls and receives proactive risk notifications.",
+        "suggestedActions": [
+          "Implement joint incident response playbooks for critical integration points",
+          "Develop shared observability that enables collaborative incident investigation",
+          "Establish regular incident trend reviews to drive systemic improvements"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Incident response is a seamless, joint operation with shared tooling and real-time collaboration. The supplier's incident process is exemplary with proactive detection, transparent communication, and continuous improvement. Lessons learned are published and contribute to industry best practices.",
+        "suggestedActions": [
+          "Co-develop AI-driven incident prediction and prevention systems",
+          "Publish joint incident management case studies and frameworks",
+          "Lead industry initiatives to improve incident response standards"
+        ],
+        "resources": []
+      }
+    },
+    "technology_roadmap": {
+      "name": "Technology Roadmap Alignment",
+      "description": "How well does the supplier's technology roadmap align with your organization's direction?",
+      "helpText": "Consider how your specific vendor's technology direction supports your organization's strategy. Evaluate whether the supplier's roadmap addresses your future needs and whether you have influence over their priorities.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier's technology roadmap is not shared or is unknown. The organization has no visibility into upcoming features, deprecations, or strategic direction. Technology decisions are made reactively based on what is currently available.",
+        "suggestedActions": [
+          "Request access to the supplier's product roadmap and release calendar",
+          "Schedule a technology alignment meeting to understand the supplier's strategic direction",
+          "Document your organization's technology requirements and share them with the supplier"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier shares a general product roadmap, though details may be limited. Some alignment exists between the supplier's direction and the organization's needs. Roadmap updates are reviewed during periodic account meetings.",
+        "suggestedActions": [
+          "Establish a regular cadence for roadmap review and alignment discussions",
+          "Submit formal feature requests and track their progress through the supplier's process",
+          "Map the supplier's roadmap against your organization's strategic technology plan"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Strong alignment exists between the supplier's roadmap and the organization's technology strategy. The organization has early access to upcoming features and participates in beta programs. The supplier actively seeks and incorporates customer input into roadmap planning.",
+        "suggestedActions": [
+          "Join the supplier's customer advisory board to directly influence product direction",
+          "Co-develop features or capabilities that serve both organizations' strategic interests",
+          "Establish a joint innovation lab or proof-of-concept program"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier and organization co-create the technology roadmap with shared vision and investment. Joint innovation initiatives drive competitive advantage for both parties. The supplier treats the organization as a strategic design partner.",
+        "suggestedActions": [
+          "Formalize a joint innovation agreement with shared IP and go-to-market strategies",
+          "Present joint innovation outcomes at industry conferences",
+          "Develop a multi-year joint technology vision document with committed investments"
+        ],
+        "resources": []
+      }
+    },
+    "api_integration": {
+      "name": "API & Integration Maturity",
+      "description": "How mature are the supplier's APIs and integration capabilities?",
+      "helpText": "Consider your specific vendor's API quality, documentation, and integration ecosystem. Evaluate whether APIs are well-designed, versioned, documented, and supported with SDKs and tooling.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "APIs are limited, poorly documented, or nonexistent. Integration requires custom workarounds, screen scraping, or manual processes. The supplier provides little support for integration scenarios.",
+        "suggestedActions": [
+          "Document current integration pain points and share them with the supplier",
+          "Identify critical integration scenarios and request API support for them",
+          "Evaluate middleware or iPaaS solutions to bridge integration gaps"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "APIs exist for core functionality with basic documentation. REST or SOAP interfaces are available but may lack consistency, versioning, or comprehensive error handling. Integration is possible but requires significant development effort.",
+        "suggestedActions": [
+          "Request improved API documentation, SDKs, and code samples from the supplier",
+          "Implement API monitoring to track reliability and performance of integrations",
+          "Engage with the supplier's developer relations team for integration guidance"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Well-designed, versioned APIs with comprehensive documentation and SDKs. Webhooks, event-driven integration, and pre-built connectors are available. The supplier provides a developer portal with sandbox environments for testing.",
+        "suggestedActions": [
+          "Implement event-driven architectures leveraging the supplier's webhook and streaming APIs",
+          "Contribute to the supplier's integration ecosystem by building and sharing connectors",
+          "Develop automated integration testing pipelines that validate API contract compliance"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier offers an industry-leading API platform with GraphQL or equivalent flexible querying, real-time streaming, comprehensive SDKs, and an active developer ecosystem. APIs are designed for extensibility and enable innovation beyond the supplier's core product.",
+        "suggestedActions": [
+          "Co-develop open API standards and contribute to industry integration frameworks",
+          "Build innovative solutions on the supplier's platform that create new value",
+          "Lead developer community initiatives around the supplier's API ecosystem"
+        ],
+        "resources": []
+      }
+    },
+    "innovation_pace": {
+      "name": "Innovation Pace",
+      "description": "How quickly does the supplier adopt and deliver emerging technologies?",
+      "helpText": "Consider your specific vendor's track record with emerging technologies like AI/ML, edge computing, and new architectural patterns. Evaluate whether they lead, follow, or lag in technology adoption.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier is slow to adopt new technologies and their product feels dated. Innovation is not visible in the product roadmap. The organization is concerned about being locked into a stagnating platform.",
+        "suggestedActions": [
+          "Assess the supplier's R&D investment and innovation track record",
+          "Identify specific emerging technologies critical to your strategy and evaluate the supplier's position",
+          "Develop contingency plans if the supplier fails to keep pace with technology evolution"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier adopts mainstream technologies at a reasonable pace. New capabilities are added but often lag market leaders by 12-18 months. Innovation is present but incremental rather than transformative.",
+        "suggestedActions": [
+          "Engage with the supplier's innovation team to understand their emerging technology strategy",
+          "Participate in early access programs to accelerate access to new capabilities",
+          "Provide structured feedback on innovation priorities that matter to your organization"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier is a fast follower or early adopter of emerging technologies. AI/ML, modern architectures, and new paradigms are integrated into the product within competitive timeframes. Innovation is a visible priority in the product strategy.",
+        "suggestedActions": [
+          "Collaborate on joint proof-of-concept projects for emerging technologies",
+          "Establish a shared innovation fund or lab for exploring new capabilities",
+          "Help prioritize innovation investments by sharing your organization's strategic technology needs"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier is an industry leader in technology innovation, often defining new categories and setting trends. They invest heavily in R&D and contribute to open-source and industry standards. Innovation is a core competitive advantage that benefits their customers.",
+        "suggestedActions": [
+          "Co-invest in breakthrough technology research with the supplier",
+          "Present joint innovation outcomes at premier industry events",
+          "Establish a formal innovation partnership agreement with shared goals and metrics"
+        ],
+        "resources": []
+      }
+    },
+    "technical_debt": {
+      "name": "Technical Debt Management",
+      "description": "How does the supplier manage technical debt and platform modernization?",
+      "helpText": "Consider your specific vendor's approach to legacy code, platform evolution, and breaking changes. Evaluate whether technical debt accumulates in their product and how gracefully they handle platform modernization.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "Technical debt in the supplier's platform is visible through performance issues, UX inconsistencies, and outdated components. Modernization efforts are not apparent. Legacy constraints limit new feature development.",
+        "suggestedActions": [
+          "Assess the impact of the supplier's technical debt on your organization's operations",
+          "Request the supplier's platform modernization roadmap and timeline",
+          "Develop workaround strategies for known technical debt issues"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier acknowledges technical debt and has some modernization efforts underway. Platform updates occasionally introduce breaking changes with limited migration support. Modernization progress is slow but visible.",
+        "suggestedActions": [
+          "Negotiate transition support and migration tooling for platform modernization initiatives",
+          "Request advance notice of breaking changes with detailed migration guides",
+          "Establish a joint testing program for platform upgrades to catch issues early"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier actively manages technical debt with a clear modernization strategy. Platform evolution is handled gracefully with backward compatibility, migration tools, and adequate transition periods. Deprecation policies are clear and consistently followed.",
+        "suggestedActions": [
+          "Collaborate on modernization prioritization based on customer impact analysis",
+          "Implement automated compatibility testing against the supplier's preview releases",
+          "Develop a joint platform evolution playbook with shared responsibilities"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier operates a continuously modernized platform with zero-downtime evolution. Technical debt is systematically prevented through architecture governance and automated quality enforcement. Platform changes are seamless with comprehensive backward compatibility and automated migration.",
+        "suggestedActions": [
+          "Share platform evolution best practices with the broader technology community",
+          "Co-author technical debt management frameworks for the industry",
+          "Pioneer continuous modernization approaches that other suppliers can adopt"
+        ],
+        "resources": []
+      }
+    },
+    "environmental_commitment": {
+      "name": "Environmental Sustainability Commitment",
+      "description": "What environmental sustainability commitments and certifications does the supplier hold?",
+      "helpText": "Consider your specific vendor's environmental commitments. Evaluate whether they hold recognized certifications, publish sustainability reports, and have concrete targets for reducing environmental impact.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier has no visible environmental sustainability commitments or certifications. Sustainability is not addressed in their public communications or contract terms. Environmental impact is unknown.",
+        "suggestedActions": [
+          "Include sustainability criteria in your vendor evaluation and selection framework",
+          "Request the supplier's environmental policy and any sustainability reports",
+          "Assess the environmental impact of your usage of the supplier's services"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier has basic environmental commitments and may hold entry-level certifications. A sustainability report is published but lacks specific targets or measurable outcomes. Environmental initiatives exist but are not core to the business strategy.",
+        "suggestedActions": [
+          "Request specific, measurable sustainability targets from the supplier",
+          "Include sustainability performance metrics in supplier business reviews",
+          "Evaluate the supplier's sustainability certifications against recognized standards like ISO 14001"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier holds recognized environmental certifications and publishes detailed sustainability reports with measurable targets. Renewable energy commitments are in place and progress is tracked transparently. Sustainability is integrated into business strategy.",
+        "suggestedActions": [
+          "Align your organization's sustainability goals with the supplier's initiatives for joint impact",
+          "Request sustainability data specific to your usage for your organization's ESG reporting",
+          "Collaborate on sustainability improvement initiatives across the supply chain"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier is an industry leader in environmental sustainability with science-based targets, carbon-neutral or carbon-negative operations, and comprehensive circular economy practices. Sustainability innovation is a competitive differentiator and the supplier actively helps customers reduce their environmental impact.",
+        "suggestedActions": [
+          "Partner with the supplier on sustainability innovation and research",
+          "Co-develop industry sustainability standards and best practices",
+          "Showcase joint sustainability achievements to drive broader industry change"
+        ],
+        "resources": []
+      }
+    },
+    "carbon_footprint": {
+      "name": "Carbon Footprint Measurement",
+      "description": "How does the supplier measure and reduce the carbon footprint of their products and services?",
+      "helpText": "Consider your specific vendor's carbon footprint practices. Evaluate whether they provide per-customer or per-usage carbon data, and whether they offer tools to help you reduce the carbon impact of your consumption.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier does not measure or report carbon footprint data. There is no visibility into the environmental impact of using their products or services. Carbon reduction is not on the agenda.",
+        "suggestedActions": [
+          "Request carbon footprint data from the supplier for your usage",
+          "Estimate the carbon impact of your supplier usage using industry benchmarks",
+          "Include carbon footprint reporting requirements in future contract negotiations"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier reports aggregate carbon footprint data at the company level. Per-customer or per-usage data is not available. Some carbon reduction initiatives are underway but progress reporting is limited.",
+        "suggestedActions": [
+          "Request per-customer or per-usage carbon footprint data and reporting tools",
+          "Work with the supplier to identify high-impact carbon reduction opportunities",
+          "Incorporate carbon data into your procurement decision-making criteria"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier provides per-customer carbon footprint reporting and offers tools to optimize carbon impact. Active carbon reduction programs are in place with measurable year-over-year improvements. The supplier uses renewable energy for a majority of operations.",
+        "suggestedActions": [
+          "Integrate the supplier's carbon data into your organization's sustainability dashboard",
+          "Collaborate on optimizing your usage patterns to minimize carbon impact",
+          "Set joint carbon reduction targets with the supplier"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier provides real-time, granular carbon footprint data with AI-driven optimization recommendations. They are carbon-neutral or carbon-negative and provide tools for customers to achieve their own carbon goals. The supplier's carbon practices set industry benchmarks.",
+        "suggestedActions": [
+          "Co-develop carbon-optimized architectures and usage patterns",
+          "Contribute to industry carbon accounting standards for technology suppliers",
+          "Pioneer carbon-aware computing practices with the supplier"
+        ],
+        "resources": []
+      }
+    },
+    "ethical_practices": {
+      "name": "Ethical Practices",
+      "description": "Does the supplier demonstrate ethical labor, sourcing, and governance practices?",
+      "helpText": "Consider your specific vendor's ethical posture across labor practices, supply chain governance, data ethics, and corporate governance. Evaluate whether they meet your organization's ethical standards and regulatory requirements.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier's ethical practices are unknown or undocumented. There is no evidence of labor standards enforcement, ethical sourcing, or governance policies. The organization has not evaluated the supplier's ethical posture.",
+        "suggestedActions": [
+          "Include ethical practice requirements in your vendor evaluation criteria",
+          "Request the supplier's code of conduct, labor policies, and governance documentation",
+          "Assess regulatory risks associated with the supplier's ethical posture"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier has a published code of conduct and basic ethical policies. Some governance structures exist but enforcement and transparency are limited. Labor and sourcing practices meet minimum legal requirements.",
+        "suggestedActions": [
+          "Request evidence of ethical policy enforcement and audit results",
+          "Include ethical compliance attestations in contract terms",
+          "Evaluate the supplier against recognized ethical frameworks like UN Global Compact"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier demonstrates strong ethical practices with third-party audits, transparent reporting, and proactive governance. Labor, sourcing, and data ethics policies exceed regulatory minimums. Ethical performance is part of the supplier's brand identity.",
+        "suggestedActions": [
+          "Align ethical standards across your supplier portfolio using this supplier as a benchmark",
+          "Collaborate on ethical AI and data governance frameworks",
+          "Include the supplier's ethical performance in your organization's ESG reporting"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier is an industry leader in ethical business practices with comprehensive transparency, third-party verification, and proactive community investment. They actively advance ethical standards in their industry and support customers in meeting their own ethical commitments.",
+        "suggestedActions": [
+          "Partner with the supplier on industry-leading ethical governance initiatives",
+          "Co-develop ethical AI and technology standards",
+          "Advocate for higher ethical standards across the technology supply chain"
+        ],
+        "resources": []
+      }
+    },
+    "business_value": {
+      "name": "Business Value Delivery",
+      "description": "How well does the supplier deliver measurable business value beyond the core product?",
+      "helpText": "Consider the total value your specific vendor delivers beyond their core product. This includes strategic insights, best practice guidance, customer success support, and contributions to your organization's business outcomes.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The relationship is purely transactional — the supplier delivers a product and nothing more. There is no understanding of the organization's business objectives and no effort to deliver value beyond the contracted deliverables.",
+        "suggestedActions": [
+          "Articulate your business objectives and share them with the supplier's account team",
+          "Request a customer success manager or dedicated account resource",
+          "Define business value metrics that the supplier relationship should contribute to"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier provides some value-added services such as training resources, best practice documentation, and basic customer success support. Business value is acknowledged but not systematically measured or optimized.",
+        "suggestedActions": [
+          "Establish business value KPIs tied to the supplier relationship",
+          "Leverage the supplier's customer success team for strategic planning and optimization",
+          "Request regular business value reviews that connect supplier capabilities to business outcomes"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier actively contributes to business outcomes through strategic guidance, proactive optimization, and dedicated success resources. Business value is measured and reported. The supplier understands the organization's strategy and aligns their support accordingly.",
+        "suggestedActions": [
+          "Develop a joint value creation plan with shared business outcome targets",
+          "Implement automated business value tracking and reporting",
+          "Explore co-innovation opportunities that create new business value"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier is a strategic partner that actively drives business transformation and competitive advantage. Joint value creation is formalized with shared investment and shared rewards. The supplier's contribution to business outcomes is quantified and significant.",
+        "suggestedActions": [
+          "Formalize strategic partnership with shared P&L responsibility for joint initiatives",
+          "Develop case studies showcasing transformative business value creation",
+          "Mentor other organizations on strategic supplier relationship management"
+        ],
+        "resources": []
+      }
+    },
+    "strategic_partnership": {
+      "name": "Strategic Partnership",
+      "description": "Is the relationship transactional or a true strategic partnership?",
+      "helpText": "Consider the depth and nature of your relationship with this specific vendor. Evaluate whether there is genuine mutual investment, executive alignment, and strategic collaboration beyond commercial transactions.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The relationship is entirely transactional — purchase orders, invoices, and support tickets. There is no strategic dialogue, executive engagement, or mutual planning. The supplier is interchangeable with alternatives.",
+        "suggestedActions": [
+          "Identify which supplier relationships should be elevated to strategic partnerships",
+          "Initiate executive-level introductions between your organization and the supplier",
+          "Develop a partnership vision document outlining mutual strategic objectives"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Some elements of partnership exist, such as periodic business reviews and a named account manager. However, engagement is primarily reactive and commercially driven. Strategic alignment is discussed but not formally pursued.",
+        "suggestedActions": [
+          "Establish a regular executive business review cadence with clear strategic agenda",
+          "Define mutual success metrics that go beyond commercial transactions",
+          "Create a joint strategic planning document with shared goals and timelines"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "A genuine strategic partnership exists with executive sponsorship on both sides. Joint planning sessions, shared roadmaps, and mutual investments in success are in place. The supplier is treated as a trusted advisor and contributes to strategic decisions.",
+        "suggestedActions": [
+          "Formalize the strategic partnership with a governance framework and escalation paths",
+          "Develop joint go-to-market or co-innovation initiatives",
+          "Establish a partnership health scorecard reviewed at executive level"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The partnership is deeply integrated at all levels with shared vision, joint investment, and mutual accountability. Both organizations co-create value and drive innovation together. The relationship is a model for strategic vendor partnerships in the industry.",
+        "suggestedActions": [
+          "Document and publish the partnership model as an industry best practice",
+          "Explore equity-level partnerships or joint ventures for strategic initiatives",
+          "Lead industry forums on strategic supplier relationship management"
+        ],
+        "resources": []
+      }
+    },
+    "knowledge_transfer": {
+      "name": "Knowledge Transfer",
+      "description": "Does the supplier invest in your team's capability development?",
+      "helpText": "Consider how your specific vendor contributes to your team's skills and knowledge. Evaluate training programs, documentation quality, enablement resources, and whether the supplier helps reduce your dependency on them through knowledge sharing.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier provides minimal knowledge transfer beyond basic product documentation. Training is not offered or is prohibitively expensive. The organization's teams are dependent on the supplier for troubleshooting and configuration.",
+        "suggestedActions": [
+          "Request training programs and enablement resources from the supplier",
+          "Identify critical knowledge gaps that increase dependency on the supplier",
+          "Negotiate training credits or enablement packages as part of the contract"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier offers standard training courses and documentation. Some knowledge transfer occurs during implementation and support interactions. However, advanced knowledge remains with the supplier's team and internal expertise is limited.",
+        "suggestedActions": [
+          "Develop a structured knowledge transfer plan with specific skill targets",
+          "Request advanced training, workshops, or embedded expertise from the supplier",
+          "Create internal knowledge bases that capture lessons learned from supplier interactions"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier invests in comprehensive knowledge transfer including advanced training, certification programs, and embedded expertise. The organization's team can independently operate, optimize, and troubleshoot the supplier's technology. Knowledge sharing is bidirectional.",
+        "suggestedActions": [
+          "Establish a train-the-trainer program to scale internal expertise",
+          "Collaborate with the supplier on developing industry-recognized certification programs",
+          "Create a knowledge exchange program where both organizations learn from each other"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "Knowledge transfer is deeply embedded in the partnership with continuous learning, innovation workshops, and co-development opportunities. The organization's team contributes back to the supplier's knowledge base and community. Both organizations are mutually enriched by the knowledge exchange.",
+        "suggestedActions": [
+          "Co-develop educational content and training materials for the broader community",
+          "Establish joint research or innovation programs",
+          "Create industry-leading knowledge management frameworks together"
+        ],
+        "resources": []
+      }
+    },
+    "roi_measurement": {
+      "name": "ROI Measurement",
+      "description": "How effectively is ROI tracked and communicated for this supplier relationship?",
+      "helpText": "Consider how your organization measures return on investment for this specific vendor relationship. Evaluate whether ROI is quantified, whether it informs renewal decisions, and whether the supplier helps demonstrate value.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "ROI is not measured for this supplier relationship. Investment decisions are based on historical spending or anecdotal value rather than quantified returns. There is no framework for understanding whether the supplier delivers value proportional to cost.",
+        "suggestedActions": [
+          "Define ROI metrics specific to this supplier relationship",
+          "Establish a baseline measurement of current costs and benefits",
+          "Create a simple ROI tracking framework with quarterly review cadence"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Basic ROI metrics are tracked such as cost savings or productivity improvements. ROI is reviewed during contract renewals but not continuously monitored. The supplier provides some value documentation but the organization's tracking is limited.",
+        "suggestedActions": [
+          "Implement continuous ROI tracking rather than point-in-time assessments",
+          "Expand ROI measurement to include indirect benefits like risk reduction and capability building",
+          "Request the supplier's help in building a comprehensive ROI model"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Comprehensive ROI measurement is in place covering direct cost savings, productivity gains, risk reduction, and strategic value. ROI data informs ongoing investment decisions and is reviewed regularly. The supplier collaborates on demonstrating and improving ROI.",
+        "suggestedActions": [
+          "Automate ROI data collection and reporting through integration with business systems",
+          "Develop forward-looking ROI projections that inform strategic planning",
+          "Use ROI insights to optimize the supplier relationship and investment allocation"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "ROI measurement is automated, real-time, and directly tied to business outcomes. The supplier proactively optimizes for ROI and provides predictive analytics on value delivery. ROI frameworks are shared as best practices and the supplier relationship consistently delivers exceptional returns.",
+        "suggestedActions": [
+          "Co-develop industry-leading ROI measurement frameworks with the supplier",
+          "Publish ROI case studies and benchmarks for peer organizations",
+          "Pioneer new approaches to measuring intangible value and strategic impact"
+        ],
+        "resources": []
+      }
+    },
+    "security_posture": {
+      "name": "Security Posture",
+      "description": "How mature is the supplier's overall security posture?",
+      "helpText": "Consider your specific vendor's security maturity across people, processes, and technology. Evaluate their security culture, investment in security capabilities, and track record of preventing and responding to security incidents.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier's security posture is unknown or immature. Security documentation is unavailable, and there is no evidence of a dedicated security team or formal security program. The organization has not assessed the supplier's security capabilities.",
+        "suggestedActions": [
+          "Conduct a security assessment or request a security questionnaire from the supplier",
+          "Define minimum security requirements for suppliers in your risk management framework",
+          "Request evidence of the supplier's security program, team, and investment"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier has a basic security program with dedicated security staff. Security policies exist and basic controls like encryption and access management are in place. However, security practices may not be independently audited or comprehensively documented.",
+        "suggestedActions": [
+          "Require independent security audits or penetration testing results from the supplier",
+          "Establish security review cadences and include security performance in business reviews",
+          "Request the supplier's security incident history and response track record"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier maintains a mature security program with defense-in-depth architecture, regular penetration testing, and independent audits. Security is embedded in the development lifecycle. The supplier transparently shares security posture information and responds rapidly to emerging threats.",
+        "suggestedActions": [
+          "Implement shared threat intelligence and coordinated vulnerability disclosure with the supplier",
+          "Conduct joint security exercises and tabletop simulations",
+          "Develop integrated security monitoring across your environment and the supplier's platform"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier operates an industry-leading security program with zero-trust architecture, AI-driven threat detection, and proactive security research. Security is a competitive differentiator and the supplier contributes to advancing the state of security practice globally.",
+        "suggestedActions": [
+          "Co-develop advanced security capabilities and threat intelligence sharing frameworks",
+          "Contribute jointly to security standards bodies and open-source security initiatives",
+          "Pioneer new approaches to supply chain security and zero-trust partnerships"
+        ],
+        "resources": []
+      }
+    },
+    "compliance_certifications": {
+      "name": "Compliance Certifications",
+      "description": "What compliance certifications does the supplier maintain such as SOC2, ISO 27001, FedRAMP, or GDPR?",
+      "helpText": "Consider which compliance certifications are relevant to your specific vendor relationship. Evaluate whether certifications match your regulatory requirements and whether the supplier maintains them actively with current audit reports.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "The supplier holds no relevant compliance certifications or their certification status is unknown. Compliance documentation is unavailable. The organization cannot demonstrate due diligence in supplier compliance to auditors.",
+        "suggestedActions": [
+          "Define which compliance certifications are required for your supplier relationships",
+          "Request the supplier's current compliance certifications and audit reports",
+          "Assess the compliance risk of continuing without certified suppliers"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier holds basic compliance certifications such as SOC2 Type I or ISO 27001. Audit reports are available upon request. However, certifications may not cover all relevant scopes or regions, and the organization relies on the supplier's attestations without independent validation.",
+        "suggestedActions": [
+          "Review audit reports in detail and track findings and exceptions year over year",
+          "Require SOC2 Type II and additional certifications aligned with your regulatory needs",
+          "Map the supplier's certification scope to ensure it covers your use cases and data types"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier maintains comprehensive compliance certifications covering all relevant standards for your industry and geography. Audit reports demonstrate strong controls with minimal exceptions. The supplier proactively communicates compliance changes and supports your audit requirements.",
+        "suggestedActions": [
+          "Establish compliance information sharing agreements for streamlined audit support",
+          "Implement continuous compliance monitoring rather than annual review cycles",
+          "Collaborate with the supplier on emerging regulatory requirements and compliance preparation"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier holds industry-leading compliance certifications across all major frameworks and regions. Compliance is automated and continuously verified. The supplier actively contributes to regulatory standards development and helps customers navigate complex compliance landscapes.",
+        "suggestedActions": [
+          "Partner with the supplier on regulatory advocacy and standards development",
+          "Co-develop automated compliance verification and reporting tools",
+          "Lead industry initiatives to harmonize compliance requirements across suppliers"
+        ],
+        "resources": []
+      }
+    },
+    "data_handling": {
+      "name": "Data Protection & Privacy",
+      "description": "How does the supplier handle data protection, encryption, and privacy?",
+      "helpText": "Consider how your specific vendor handles your data throughout its lifecycle. Evaluate encryption practices, data residency controls, privacy policies, data retention, and the supplier's ability to meet your data protection requirements.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "Data handling practices are unclear or undocumented. Encryption standards, data residency, and privacy controls are unknown. The organization has limited visibility into how the supplier stores, processes, and protects data.",
+        "suggestedActions": [
+          "Request the supplier's data handling policies including encryption, residency, and retention",
+          "Conduct a data protection impact assessment for data shared with this supplier",
+          "Define minimum data protection requirements and communicate them to the supplier"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "Basic data protection measures are in place including encryption at rest and in transit. Privacy policies exist and data processing agreements are signed. However, data residency controls may be limited and data lifecycle management is not fully transparent.",
+        "suggestedActions": [
+          "Negotiate enhanced data protection terms including specific encryption standards and key management",
+          "Request data residency controls and verify data processing locations",
+          "Implement data classification to ensure appropriate handling by the supplier"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "Comprehensive data protection is in place with customer-managed encryption keys, granular data residency controls, and transparent data lifecycle management. Privacy by design principles are embedded in the supplier's product. Regular privacy impact assessments are conducted.",
+        "suggestedActions": [
+          "Implement automated data governance monitoring across the supplier boundary",
+          "Develop joint data protection standards that exceed regulatory minimums",
+          "Establish data portability and deletion verification processes"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier sets industry standards for data protection with zero-knowledge architectures, confidential computing, and advanced privacy-enhancing technologies. Data sovereignty is fully customizable. The supplier actively invests in next-generation privacy technologies.",
+        "suggestedActions": [
+          "Co-develop privacy-enhancing technologies and confidential computing solutions",
+          "Contribute to data protection standards and regulatory frameworks",
+          "Pioneer new approaches to data sovereignty and cross-border data protection"
+        ],
+        "resources": []
+      }
+    },
+    "vulnerability_management": {
+      "name": "Vulnerability Management",
+      "description": "How effectively does the supplier manage and communicate security vulnerabilities?",
+      "helpText": "Consider your specific vendor's vulnerability management practices. Evaluate their responsiveness to CVEs, transparency in communication, patch cadence, and whether they proactively address vulnerabilities before exploitation.",
+      "required": true,
+      "level_100": {
+        "value": 100,
+        "description": "Vulnerability management practices are unknown or reactive. The supplier does not proactively communicate vulnerabilities and patches are released infrequently. The organization discovers vulnerabilities through third-party sources rather than the supplier.",
+        "suggestedActions": [
+          "Establish a vulnerability notification agreement with the supplier",
+          "Implement independent vulnerability scanning for the supplier's products",
+          "Define expected patch timelines and communication protocols for vulnerabilities"
+        ],
+        "resources": []
+      },
+      "level_200": {
+        "value": 200,
+        "description": "The supplier has a vulnerability management process with periodic security updates. Security advisories are published for critical vulnerabilities. However, patch timelines may be slow and communication lacks consistency or urgency for lower-severity issues.",
+        "suggestedActions": [
+          "Negotiate patch SLAs based on vulnerability severity levels",
+          "Request participation in the supplier's security advisory or early notification program",
+          "Implement automated patch monitoring and deployment for the supplier's products"
+        ],
+        "resources": []
+      },
+      "level_300": {
+        "value": 300,
+        "description": "The supplier operates a mature vulnerability management program with rapid patch cycles, proactive security advisories, and a bug bounty program. Vulnerability communication is timely and actionable. The supplier provides clear remediation guidance and supports rapid customer patching.",
+        "suggestedActions": [
+          "Implement coordinated vulnerability disclosure processes with the supplier",
+          "Develop automated vulnerability response playbooks specific to this supplier",
+          "Establish joint red team exercises to identify vulnerabilities proactively"
+        ],
+        "resources": []
+      },
+      "level_400": {
+        "value": 400,
+        "description": "The supplier is an industry leader in vulnerability management with AI-driven vulnerability detection, near-zero patch latency, and proactive threat hunting. The supplier contributes to vulnerability research and disclosure standards. Security vulnerabilities are addressed before they can be exploited.",
+        "suggestedActions": [
+          "Co-invest in security research and proactive threat hunting capabilities",
+          "Contribute jointly to CVE databases and vulnerability disclosure standards",
+          "Pioneer automated, zero-touch vulnerability remediation approaches"
+        ],
+        "resources": []
+      }
+    }
+  }
+}

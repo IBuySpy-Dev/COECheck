@@ -6072,5 +6072,2540 @@
     "created": "2026-03-26T06:23:55.807Z",
     "deleted": true,
     "id": "b38c1084-584b-4850-8b59-0759b8a69140"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T04:56:40.810Z",
+    "lastUpdated": "2026-05-02T04:56:40.797Z",
+    "deleted": false,
+    "id": "24914e0c-2975-4324-bc7c-dd163cd24d64"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "created": "2026-05-02T04:56:53.816Z",
+    "deleted": true,
+    "id": "2e7808d8-af90-44e4-86ff-cef65dfd418d"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T04:58:01.277Z",
+    "lastUpdated": "2026-05-02T04:58:01.261Z",
+    "deleted": false,
+    "id": "72a54d2d-58cf-4684-b19a-f7078cf4bdbd"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T04:58:13.931Z",
+    "deleted": true,
+    "id": "8cba02d6-c676-48b6-9c84-f1a90a1d0686"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T04:59:31.328Z",
+    "lastUpdated": "2026-05-02T04:59:31.113Z",
+    "deleted": false,
+    "id": "9c8f6063-802d-42b6-ba2d-b1491395a8c7"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "contributor.user@example.com",
+      "name": "Contributor User",
+      "upn": "contributor.user@example.com"
+    },
+    "created": "2026-05-02T04:59:48.934Z",
+    "deleted": true,
+    "id": "09605100-3630-49f1-b2cd-03621134a7ac"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:16:46.487Z",
+    "lastUpdated": "2026-05-02T05:16:46.473Z",
+    "deleted": false,
+    "id": "1aa7b25e-b85e-4622-8e62-488619d1c2e6"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "created": "2026-05-02T05:16:59.205Z",
+    "deleted": true,
+    "id": "e741081a-7644-4464-bbb6-6b0eb180ff9a"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:18:02.940Z",
+    "lastUpdated": "2026-05-02T05:18:02.927Z",
+    "deleted": false,
+    "id": "1aad3ddb-90a9-4ee7-b09d-827815ae0d3c"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T05:18:14.879Z",
+    "deleted": true,
+    "id": "57c4357f-f672-4fdd-a344-a7fa73932b09"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:19:29.422Z",
+    "lastUpdated": "2026-05-02T05:19:29.203Z",
+    "deleted": false,
+    "id": "1e20e4f1-7cbf-483c-8fc5-1e48a63f09c5"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T05:19:46.415Z",
+    "deleted": true,
+    "id": "71b2d6ff-2433-42f2-a869-31e104bd4c6d"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:25:56.393Z",
+    "lastUpdated": "2026-05-02T05:25:56.385Z",
+    "deleted": false,
+    "id": "a14f6579-650a-4b91-bd1b-7c3310ab7c5f"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "created": "2026-05-02T05:26:08.553Z",
+    "deleted": true,
+    "id": "91587bfd-256a-444d-8733-239533dc8477"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:27:13.506Z",
+    "lastUpdated": "2026-05-02T05:27:13.490Z",
+    "deleted": false,
+    "id": "06e29d6b-d97e-4863-9adc-592b645a9f61"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T05:27:26.024Z",
+    "deleted": true,
+    "id": "f33b085d-e987-4cf0-8f2d-ef68298486f2"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:28:37.758Z",
+    "lastUpdated": "2026-05-02T05:28:37.544Z",
+    "deleted": false,
+    "id": "df876047-9b3a-45c0-8b80-2d6e60849a6e"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {},
+    "created": "2026-05-02T05:28:51.912Z",
+    "lastUpdated": "2026-05-02T05:28:51.901Z",
+    "deleted": false,
+    "id": "f96dcf94-6251-46a3-87b0-5aa5abb07364"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T05:29:03.567Z",
+    "deleted": true,
+    "id": "caef9189-2941-4e82-9db6-c7b1b6e586b9"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:31:15.694Z",
+    "lastUpdated": "2026-05-02T05:31:15.686Z",
+    "deleted": false,
+    "id": "afc989b0-d51c-4829-a715-0afc07f47d31"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "created": "2026-05-02T05:31:28.150Z",
+    "deleted": true,
+    "id": "36f31b6f-bc48-44eb-a637-c6fccaad3be8"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:32:31.723Z",
+    "lastUpdated": "2026-05-02T05:32:31.705Z",
+    "deleted": false,
+    "id": "8bfc26c8-cd10-40d4-8619-bb4b8eb889c1"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T05:32:44.044Z",
+    "deleted": true,
+    "id": "7318537c-4bf4-4d9c-bb34-5d11dc2cfe52"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:33:58.312Z",
+    "lastUpdated": "2026-05-02T05:33:58.078Z",
+    "deleted": false,
+    "id": "a09fb5fe-bded-4e98-a1c3-62b0c10a2193"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {},
+    "created": "2026-05-02T05:34:14.812Z",
+    "lastUpdated": "2026-05-02T05:34:14.798Z",
+    "deleted": false,
+    "id": "9f2d0fd2-fb1d-4964-9516-6bdde6233019"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T05:34:27.536Z",
+    "deleted": true,
+    "id": "ac67a7b8-4839-4014-af81-7e381dd18bc3"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:36:52.649Z",
+    "lastUpdated": "2026-05-02T05:36:52.641Z",
+    "deleted": false,
+    "id": "a48f19b0-dbac-4492-85d2-bacc33fda723"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "created": "2026-05-02T05:37:05.191Z",
+    "deleted": true,
+    "id": "02c74a56-f196-4b2b-8984-40ce23e7b4ac"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:38:08.347Z",
+    "lastUpdated": "2026-05-02T05:38:08.336Z",
+    "deleted": false,
+    "id": "1330c866-b7de-4078-9c06-35ec308a1a7a"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T05:38:19.865Z",
+    "deleted": true,
+    "id": "10d5ede1-fe00-423e-9c95-3d8a2099d5d3"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:39:31.447Z",
+    "lastUpdated": "2026-05-02T05:39:31.224Z",
+    "deleted": false,
+    "id": "759744cb-616e-4fa5-8f71-c88d58ccb1ba"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {},
+    "created": "2026-05-02T05:39:47.203Z",
+    "lastUpdated": "2026-05-02T05:39:47.191Z",
+    "deleted": false,
+    "id": "8c716d14-a387-4186-b903-d1a2e1d3f38f"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T05:40:00.544Z",
+    "deleted": true,
+    "id": "02a53af0-4fd7-42ae-84fc-aaf5c84f9d7d"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:47:06.894Z",
+    "lastUpdated": "2026-05-02T05:47:06.881Z",
+    "deleted": false,
+    "id": "ba3664fb-2796-4c16-b897-beb1e05d71d3"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "reader.user@example.com",
+      "name": "Reader User",
+      "upn": "reader.user@example.com"
+    },
+    "created": "2026-05-02T05:47:19.536Z",
+    "deleted": true,
+    "id": "a1473bf4-002f-4ed6-a738-b9da6765b18d"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:48:23.281Z",
+    "lastUpdated": "2026-05-02T05:48:23.267Z",
+    "deleted": false,
+    "id": "39d3dafd-c5ae-4a31-ab11-ca605e253a4b"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "created": "2026-05-02T05:48:35.549Z",
+    "deleted": true,
+    "id": "a81eea92-4947-4132-af2e-113283f7ed23"
+  },
+  {
+    "title": "COE Readiness Assessment — 5/2/2026",
+    "category": "coecheck",
+    "assessmentType": "coecheck",
+    "status": "completed",
+    "author": {
+      "userName": "admin.user@example.com",
+      "name": "Admin User",
+      "upn": "admin.user@example.com"
+    },
+    "authorEmail": "dev.user@example.com",
+    "sections": {
+      "readiness_organizational_support": {
+        "title": "Readiness Organizational Support",
+        "scores": {
+          "readiness_organizational_support": 200
+        }
+      },
+      "readiness_training": {
+        "title": "Readiness Training",
+        "scores": {
+          "readiness_training": 200
+        }
+      },
+      "readiness_certification": {
+        "title": "Readiness Certification",
+        "scores": {
+          "readiness_certification": 200
+        }
+      },
+      "readiness_feedback": {
+        "title": "Readiness Feedback",
+        "scores": {
+          "readiness_feedback": 200
+        }
+      },
+      "readiness_roadmap": {
+        "title": "Readiness Roadmap",
+        "scores": {
+          "readiness_roadmap": 200
+        }
+      },
+      "delivery_best_practices": {
+        "title": "Delivery Best Practices",
+        "scores": {
+          "delivery_best_practices": 200
+        }
+      },
+      "delivery_reference_architectures": {
+        "title": "Delivery Reference Architectures",
+        "scores": {
+          "delivery_reference_architectures": 200
+        }
+      },
+      "delivery_automation": {
+        "title": "Delivery Automation",
+        "scores": {
+          "delivery_automation": 200
+        }
+      },
+      "delivery_architecture_review": {
+        "title": "Delivery Architecture Review",
+        "scores": {
+          "delivery_architecture_review": 200
+        }
+      },
+      "delivery_support": {
+        "title": "Delivery Support",
+        "scores": {
+          "delivery_support": 200
+        }
+      },
+      "business_development_technical_presales": {
+        "title": "Business Development Technical Presales",
+        "scores": {
+          "business_development_technical_presales": 200
+        }
+      },
+      "business_development_wins": {
+        "title": "Business Development Wins",
+        "scores": {
+          "business_development_wins": 200
+        }
+      },
+      "business_development_solution_areas": {
+        "title": "Business Development Solution Areas",
+        "scores": {
+          "business_development_solution_areas": 200
+        }
+      },
+      "business_development_lighthouse_wins": {
+        "title": "Business Development Lighthouse Wins",
+        "scores": {
+          "business_development_lighthouse_wins": 200
+        }
+      },
+      "business_development_feedback": {
+        "title": "Business Development Feedback",
+        "scores": {
+          "business_development_feedback": 200
+        }
+      }
+    },
+    "created": "2026-05-02T05:49:49.773Z",
+    "lastUpdated": "2026-05-02T05:49:49.555Z",
+    "deleted": false,
+    "id": "38b5bf5e-7bf5-423a-ab6b-942c090f9493"
+  },
+  {
+    "assessment": {
+      "github_version_control": {
+        "value": 300,
+        "title": "L300"
+      },
+      "cicd_pipelines": {
+        "value": 200,
+        "title": "L200"
+      }
+    },
+    "assessmentTypeId": "ghskills",
+    "assessmentTitle": "Test GitHub Skills Assessment",
+    "score": {
+      "overall": 2.5,
+      "sections": {
+        "github_version_control": 3,
+        "cicd_pipelines": 2
+      }
+    },
+    "comment": "E2E test assessment",
+    "author": {
+      "userName": "contributor.user@example.com",
+      "name": "Contributor User",
+      "upn": "contributor.user@example.com"
+    },
+    "created": "2026-05-02T05:50:07.426Z",
+    "deleted": true,
+    "id": "efa745c1-92b2-4a4d-b4b3-16d147b90f90"
   }
 ]

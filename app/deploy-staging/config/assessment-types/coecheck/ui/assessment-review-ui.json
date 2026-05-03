@@ -1,0 +1,38 @@
+{
+  "title": "Assessment Review",
+  "description": "Review the completed assessment results and detailed recommendations",
+  "actions": {
+    "print": {
+      "text": "Print",
+      "icon": "glyphicon-print"
+    },
+    "email": {
+      "text": "Email",
+      "icon": "glyphicon-envelope"
+    },
+    "delete": {
+      "text": "Delete",
+      "icon": "fa-trash"
+    }
+  },
+  "sections": {
+    "scoreTitle": "Assessment Section Scores",
+    "details": {
+      "groupLabel": "Assessment Group",
+      "createdLabel": "Date Created",
+      "authorLabel": "Assessment Author",
+      "scoreLabel": "Overall Maturity Score",
+      "commentLabel": "Additional Comments"
+    },
+    "assessmentTable": {
+      "activityHeader": "Assessment Activity",
+      "responseHeader": "Selected Response",
+      "maturityHeader": "Maturity Level",
+      "stepsHeader": "Recommended Next Steps",
+      "resourcesHeader": "Supporting Resources"
+    }
+  },
+  "loading": {
+    "text": "Loading assessment review data..."
+  }
+}

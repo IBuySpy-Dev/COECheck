@@ -1,0 +1,47 @@
+{
+  "extends": "/common/ui/navigation-common.json",
+  "brand": {
+    "title": "GitHub Skills Assessment",
+    "subtitle": "Microsoft Technology Expertise Evaluation",
+    "logo": {
+      "url": "/images/microsoft-github-logo.png",
+      "alt": "Microsoft GitHub Skills",
+      "width": "200px"
+    }
+  },
+  "quick_actions": {
+    "enabled": true,
+    "items": [
+      {
+        "id": "quick-start",
+        "label": "Quick Start Guide",
+        "icon": "fa-rocket",
+        "route": "/help/quick-start",
+        "color": "info"
+      },
+      {
+        "id": "github-resources",
+        "label": "GitHub Learning",
+        "icon": "fa-graduation-cap",
+        "url": "https://skills.github.com/",
+        "external": true,
+        "color": "primary"
+      },
+      {
+        "id": "azure-docs",
+        "label": "Azure Documentation",
+        "icon": "fa-book",
+        "url": "https://docs.microsoft.com/azure/",
+        "external": true,
+        "color": "secondary"
+      }
+    ]
+  },
+  "theme": {
+    "primary_color": "#0366d6",
+    "secondary_color": "#586069", 
+    "accent_color": "#28a745",
+    "background_color": "#f6f8fa",
+    "text_color": "#24292e"
+  }
+}

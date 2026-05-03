@@ -1,0 +1,241 @@
+{
+  "title": "Supplier Assessment Results",
+  "subtitle": "Supplier scorecard and development plan",
+  "description": "Comprehensive supplier evaluation scorecard and improvement recommendations",
+  "print_styles": {
+    "page_size": "A4",
+    "orientation": "portrait",
+    "margins": "20mm",
+    "font_family": "Arial, sans-serif",
+    "font_size": "12pt",
+    "line_height": "1.4"
+  },
+  "header": {
+    "logo": {
+      "src": "/images/supplier-assessment-logo.png",
+      "alt": "Supplier Assessment",
+      "max_width": "250px",
+      "max_height": "150px"
+    },
+    "title": "Supplier Assessment Results",
+    "subtitle": "Supplier Scorecard Report",
+    "date_format": "MMMM DD, YYYY",
+    "show_completion_date": true
+  },
+  "participant_info": {
+    "title": "Assessment Details",
+    "fields": [
+      {
+        "label": "Evaluator",
+        "field": "userName"
+      },
+      {
+        "label": "Email",
+        "field": "userEmail"
+      },
+      {
+        "label": "Supplier",
+        "field": "supplierName"
+      },
+      {
+        "label": "Technology Area",
+        "field": "technologyArea"
+      },
+      {
+        "label": "Department",
+        "field": "department"
+      },
+      {
+        "label": "Assessment Date",
+        "field": "completedDate",
+        "format": "date"
+      },
+      {
+        "label": "Assessment Type",
+        "field": "assessmentType",
+        "display": "Supplier Assessment"
+      }
+    ]
+  },
+  "executive_summary": {
+    "title": "Executive Summary",
+    "include_overall_score": true,
+    "include_strengths": true,
+    "include_development_areas": true,
+    "max_strengths": 3,
+    "max_development_areas": 3
+  },
+  "skills_overview": {
+    "title": "Supplier Maturity Overview",
+    "chart_type": "bar",
+    "show_scores": true,
+    "show_labels": true,
+    "sections": {
+      "price_tco": {
+        "title": "Price & Total Cost of Ownership",
+        "color": "#0078d4"
+      },
+      "quality_reliability": {
+        "title": "Quality & Reliability",
+        "color": "#00bcf2"
+      },
+      "availability_resilience": {
+        "title": "Availability & Resilience",
+        "color": "#40e0d0"
+      },
+      "technology_innovation": {
+        "title": "Technology & Innovation",
+        "color": "#7c4dff"
+      },
+      "sustainability_esg": {
+        "title": "Sustainability & ESG",
+        "color": "#00875a"
+      },
+      "value_strategic_alignment": {
+        "title": "Value & Strategic Alignment",
+        "color": "#ff6900"
+      },
+      "security_compliance": {
+        "title": "Security & Compliance",
+        "color": "#e53935"
+      }
+    }
+  },
+  "detailed_results": {
+    "title": "Detailed Supplier Analysis",
+    "show_subsection_scores": true,
+    "show_descriptions": true,
+    "show_recommendations": true,
+    "sections": {
+      "price_tco": {
+        "title": "Price & Total Cost of Ownership",
+        "description": "Pricing transparency, cost predictability, and total cost management",
+        "subsections": {
+          "pricing_transparency": "Pricing Transparency",
+          "cost_predictability": "Cost Predictability",
+          "value_for_money": "Value for Money",
+          "cost_optimization": "Cost Optimization Support"
+        }
+      },
+      "quality_reliability": {
+        "title": "Quality & Reliability",
+        "description": "Service quality, SLA performance, and incident management",
+        "subsections": {
+          "sla_performance": "SLA Performance",
+          "incident_management": "Incident Management",
+          "change_management": "Change Management",
+          "support_quality": "Support Quality"
+        }
+      },
+      "availability_resilience": {
+        "title": "Availability & Resilience",
+        "description": "Uptime, disaster recovery, and business continuity",
+        "subsections": {
+          "uptime_availability": "Uptime & Availability",
+          "disaster_recovery": "Disaster Recovery",
+          "scalability": "Scalability & Elasticity",
+          "geographic_redundancy": "Geographic Redundancy"
+        }
+      },
+      "technology_innovation": {
+        "title": "Technology & Innovation",
+        "description": "Technology roadmap, modernization, and innovation partnership",
+        "subsections": {
+          "roadmap_alignment": "Roadmap Alignment",
+          "modernization_support": "Modernization Support",
+          "integration_ecosystem": "Integration & Ecosystem",
+          "innovation_partnership": "Innovation Partnership"
+        }
+      },
+      "sustainability_esg": {
+        "title": "Sustainability & ESG",
+        "description": "Environmental, social, and governance practices",
+        "subsections": {
+          "environmental_practices": "Environmental Practices",
+          "social_responsibility": "Social Responsibility",
+          "governance_ethics": "Governance & Ethics"
+        }
+      },
+      "value_strategic_alignment": {
+        "title": "Value & Strategic Alignment",
+        "description": "Business value delivery and strategic partnership quality",
+        "subsections": {
+          "business_value": "Business Value Delivery",
+          "strategic_fit": "Strategic Fit",
+          "relationship_management": "Relationship Management",
+          "contract_flexibility": "Contract Flexibility"
+        }
+      },
+      "security_compliance": {
+        "title": "Security & Compliance",
+        "description": "Security posture, regulatory compliance, and data protection",
+        "subsections": {
+          "security_posture": "Security Posture",
+          "data_protection": "Data Protection",
+          "regulatory_compliance": "Regulatory Compliance",
+          "audit_transparency": "Audit & Transparency"
+        }
+      }
+    }
+  },
+  "recommendations": {
+    "title": "Improvement Recommendations",
+    "subtitle": "Priority actions to strengthen the supplier relationship",
+    "show_priority": true,
+    "show_timeframes": true,
+    "priority_levels": {
+      "high": {
+        "label": "High Priority",
+        "color": "#ff4444",
+        "description": "Address these areas first — highest risk or impact"
+      },
+      "medium": {
+        "label": "Medium Priority",
+        "color": "#ffaa00",
+        "description": "Important for continued relationship improvement"
+      },
+      "low": {
+        "label": "Low Priority",
+        "color": "#00aa00",
+        "description": "Consider for long-term optimization"
+      }
+    }
+  },
+  "resources": {
+    "title": "Supplier Management Resources",
+    "subtitle": "Frameworks and tools to support supplier improvement",
+    "show_categories": true,
+    "show_urls": true,
+    "max_resources_per_section": 5
+  },
+  "footer": {
+    "assessment_info": {
+      "title": "Assessment Information",
+      "items": [
+        "Supplier Assessment v1.0",
+        "Based on industry best practices for vendor management and supplier evaluation",
+        "Results are valid for 6 months from completion date"
+      ]
+    },
+    "next_steps": {
+      "title": "Next Steps",
+      "items": [
+        "Share scorecard results with the supplier and internal stakeholders",
+        "Develop a joint improvement plan for low-scoring dimensions",
+        "Schedule a quarterly business review to track progress",
+        "Reassess at next contract renewal or in 6 months"
+      ]
+    },
+    "confidentiality": {
+      "title": "Confidentiality Notice",
+      "text": "This supplier assessment report is confidential and intended for the evaluator and authorized personnel only."
+    }
+  },
+  "page_breaks": {
+    "after_summary": true,
+    "after_overview": true,
+    "between_sections": false,
+    "before_recommendations": true,
+    "before_resources": true
+  }
+}

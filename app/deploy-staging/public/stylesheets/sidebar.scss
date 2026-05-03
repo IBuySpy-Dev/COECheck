@@ -1,0 +1,795 @@
+// Sidebar Navigation Styles - Modern Design with Custom Palette
+// Sidebar Base (merged orphan page-wrapper.css overrides)
+// Refactored: default state is visible; apply .collapsed to hide (simpler logic & avoids flash)
+.sidebar {
+  position: fixed;
+  top: 60px; // Start below the fixed top navigation
+  left: 0;
+  height: calc(100vh - 60px); // Subtract top navigation height
+  width: 220px;
+  /* Visual alignment with modern navbar gradient via shared token */
+  background: var(--brand-gradient);
+  color: #ffffff;
+  z-index: 1050;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: width var(--transition-normal), transform var(--transition-normal), background var(--transition-normal);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(0);
+
+  // Desktop collapsed state: show mini sidebar with icons only
+  &.collapsed { 
+    @media (min-width: 992px) {
+      width: 80px; // Mini sidebar width on desktop
+      overflow-x: visible; // Allow hover expansions
+      
+      // Hide text elements in collapsed state
+      .brand-text,
+      .nav-text,
+      .nav-group-header .nav-text,
+      .nav-sublist {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity var(--transition-fast), visibility var(--transition-fast);
+      }
+      
+      // Center icons in collapsed state
+      .nav-link {
+        justify-content: center;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+      
+      // Hover to expand temporarily
+      &:hover {
+        width: 220px;
+        transition: width var(--transition-normal);
+        
+        .brand-text,
+        .nav-text,
+        .nav-group-header .nav-text,
+        .nav-sublist {
+          opacity: 1;
+          visibility: visible;
+        }
+        
+        .nav-link {
+          justify-content: flex-start;
+          padding-left: var(--space-5);
+          padding-right: var(--space-5);
+        }
+      }
+    }
+    
+    @media (max-width: 991px) {
+      // On mobile, hide completely when collapsed
+      transform: translateX(-100%);
+    }
+  }
+
+  @media (min-width: 992px) {
+    // Desktop keeps sidebar positioned
+    position: fixed;
+    left: 0;
+  }
+
+  @media (max-width: 991px) {
+    // Mobile: sidebar starts hidden by default, only shows when explicitly opened
+    transform: translateX(-100%);
+    width: 100vw; // Full width on mobile for better touch interaction
+    max-width: 320px; // But cap it for readability
+    z-index: 1070; // Higher z-index on mobile to be above everything
+    
+    // When NOT collapsed (i.e., opened), show the sidebar
+    &:not(.collapsed) { 
+      transform: translateX(0); 
+      box-shadow: var(--shadow-lg);
+    }
+    
+    // When collapsed (i.e., closed), hide the sidebar
+    &.collapsed { 
+      transform: translateX(-100%); 
+    }
+  }
+}
+
+// Mobile overlay to close sidebar when clicking outside - MINIMAL, NON-BLOCKING
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: transparent; // No background on desktop
+  z-index: 1040; // Below sidebar but above other content
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-normal), visibility var(--transition-normal);
+  pointer-events: none; // Don't block clicks by default
+  
+  @media (min-width: 992px) {
+    display: none; // No overlay needed on desktop at all
+  }
+  
+  @media (max-width: 991px) {
+    background-color: rgba(0, 30, 44, 0.3);
+    
+    &.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto; // Only allow clicks when overlay is active on mobile
+    }
+  }
+}
+
+// Mobile hamburger button (floating)
+.mobile-menu-toggle {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 1070; // Above sidebar
+  background: var(--brand-gradient);
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  color: white;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(0, 30, 44, 0.15);
+  transition: all var(--transition-normal);
+  
+  @media (min-width: 992px) {
+    display: none; // Hide on desktop
+  }
+  
+  &:hover, &:focus {
+    background: linear-gradient(135deg, #005a9e, #1e88e5);
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+/* Desktop "slim" collapsed mode: when parent wrapper has .sidebar-collapsed (set via ng-class)
+   show an icon strip (60px) that expands on hover. */
+@media (min-width: 992px) {
+  body:not(.mobile) .page-wrapper.sidebar-collapsed ~ #sidebarNav,
+  .page-wrapper.sidebar-collapsed #sidebarNav { /* ensure we target existing structure */
+    width: 64px;
+    overflow: visible;
+  }
+
+  .page-wrapper.sidebar-collapsed #sidebarNav .sidebar-header .brand-text,
+  .page-wrapper.sidebar-collapsed #sidebarNav .sidebar-header .sidebar-toggle-btn,
+  .page-wrapper.sidebar-collapsed #sidebarNav .sidebar-user .user-info,
+  .page-wrapper.sidebar-collapsed #sidebarNav .sidebar-user .user-actions,
+  .page-wrapper.sidebar-collapsed #sidebarNav .nav-text,
+  .page-wrapper.sidebar-collapsed #sidebarNav .nav-group-header .nav-text,
+  .page-wrapper.sidebar-collapsed #sidebarNav .nav-sublist { /* hide labels */
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-4px);
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .page-wrapper.sidebar-collapsed #sidebarNav .nav-list .nav-link { padding: 0.65rem 0.9rem; justify-content: center; }
+  .page-wrapper.sidebar-collapsed #sidebarNav .nav-list .nav-icon { margin-right: 0; }
+  .page-wrapper.sidebar-collapsed #sidebarNav .sidebar-header { padding: 0.9rem 0.5rem 0.6rem; }
+  .page-wrapper.sidebar-collapsed #sidebarNav .sidebar-header .brand-icon { margin-right: 0; }
+  .page-wrapper.sidebar-collapsed #sidebarNav .sidebar-user { padding: 0.75rem 0.5rem; }
+
+  /* Hover to expand */
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover {
+    width: 260px;
+    transition: width var(--transition-normal);
+  }
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover .brand-text,
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover .sidebar-toggle-btn,
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover .sidebar-user .user-info,
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover .sidebar-user .user-actions,
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover .nav-text,
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover .nav-group-header .nav-text,
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover .nav-sublist {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover .nav-list .nav-link { justify-content: flex-start; }
+  .page-wrapper.sidebar-collapsed #sidebarNav:hover .nav-list .nav-icon { margin-right: 0.6rem; }
+}
+
+// DEBUG: Test rule to verify compilation
+.sidebar-debug-test {
+  background-color: red !important;
+}
+
+// Sidebar Toggle Button - Enhanced visibility
+.sidebar-toggle-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 2px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-size: 1.3rem;
+  padding: 0.6rem 0.8rem;
+  margin-right: 1rem;
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+  
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    transform: scale(1.05);
+  }
+  
+  &:focus {
+    box-shadow: 0 0 0 0.3rem rgba(255, 255, 255, 0.3) !important;
+    outline: 0 !important;
+    border-color: white !important;
+  }
+}
+
+// Content area adjustment when sidebar is visible - Fixed approach
+// Removed duplicate .page-wrapper padding logic (centralized in globals.scss)
+
+// Orphan file utilities migrated
+.navbar-spacer { flex: 1; }
+.sidebar-open-btn {
+  color: #ffffff;
+  font-size: 1.15rem;
+  padding: 0.4rem 0.55rem; // tighter click target to reduce visual drift
+  margin-left: 0.15rem; // pull button slightly left
+  border: 1px solid rgba(255,255,255,0.25) !important;
+  background: rgba(255,255,255,0.08) !important;
+  border-radius: var(--border-radius-sm);
+  &:hover {
+    color: #ffffff;
+    background: rgba(255,255,255,0.18) !important;
+    border-color: rgba(255,255,255,0.4) !important;
+  }
+}
+
+.ng-view-container { 
+  transition: margin-left var(--transition-normal);
+  
+  @media (min-width: 992px) { 
+    margin-left: 0; // Let main-content handle the spacing
+  }
+}
+
+// Legacy main-content definition (kept for compatibility)
+.main-content { 
+  width: 100%;
+  min-height: calc(100vh - 60px);
+  position: relative;
+}
+
+// Disable backdrop per orphan file intent (override earlier definition if any)
+.sidebar-backdrop { display: none !important; }
+
+// Sidebar Header - Updated with custom palette
+.sidebar-header {
+  padding: 1rem 0.85rem 0.85rem; // tighter to sync with navbar height
+  border-bottom: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.05);
+  
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: #ffffff;
+    flex: 1;
+    min-width: 0;
+    
+    &:hover {
+      color: var(--color-neutral-gray);
+      text-decoration: none;
+    }
+    
+    .brand-icon {
+      font-size: 2rem;
+      margin-right: 0.75rem;
+      color: var(--color-light-blue);
+      flex-shrink: 0;
+    }
+    
+    .brand-text {
+      flex: 1;
+      min-width: 0;
+      font-weight: var(--font-weight-semibold);
+      
+      .brand-title {
+        font-size: 1.25rem;
+        font-weight: var(--font-weight-bold);
+        margin: 0;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      
+      .brand-subtitle {
+        font-size: 0.875rem;
+        opacity: 0.8;
+        margin: 0;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+  
+  // Sidebar Toggle Button (in sidebar header)
+  /* Internal sidebar close button: hidden on desktop (top-nav button used), visible on mobile */
+  .sidebar-toggle-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+    font-size: 1.05rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--border-radius-sm);
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+  margin-left: 0.5rem;
+    display: none;
+
+    @media (max-width: 991px) { display: inline-flex; }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.45) !important;
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.25) !important;
+      outline: 0 !important;
+      border-color: #fff !important;
+    }
+  }
+}
+
+// Sidebar Menu - Updated with custom palette
+.sidebar-menu {
+  /* Increased top padding to push first nav item further below brand header */
+  padding: var(--space-6) 0 var(--space-4);
+  flex: 1;
+}
+
+// Optional finer control: slight extra gap just below header without affecting footer spacing
+.sidebar-header + .sidebar-menu .nav-list { margin-top: 0.25rem; }
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  
+  .nav-item {
+    margin: 0;
+    
+    .nav-link {
+      display: flex;
+      align-items: center;
+  padding: var(--space-3) var(--space-5); // reduced for denser vertical rhythm
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: all var(--transition-fast);
+      position: relative;
+      border-radius: var(--radius-md);
+      margin: 0 var(--space-2);
+      
+      &:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.08);
+        text-decoration: none;
+      }
+      
+      &.active {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.12);
+        font-weight: var(--font-weight-medium);
+        position: relative;
+      }
+      
+      .nav-icon {
+  font-size: 1.05rem;
+  margin-right: var(--space-3);
+        width: 1.5rem;
+        text-align: center;
+        flex-shrink: 0;
+        color: #ffffff; // Changed to white for better visibility
+      }
+      
+      .nav-text {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.95rem;
+      }
+    }
+    
+    // Nav groups (sections with submenus)
+    &.nav-group {
+      .nav-group-header {
+        display: flex;
+        align-items: center;
+        padding: var(--space-3) var(--space-5);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.95rem;
+        background-color: rgba(255, 255, 255, 0.05);
+        
+        .nav-icon {
+          font-size: 1.1rem;
+          margin-right: var(--space-3);
+          width: 1.5rem;
+          text-align: center;
+          flex-shrink: 0;
+          color: #ffffff; // Changed to white for assessment group icons
+        }
+      }
+      
+      .nav-sublist {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        background-color: rgba(0, 0, 0, 0.1);
+        
+        .nav-subitem {
+          .nav-sublink {
+            padding-left: 3rem;
+            font-size: 0.9rem;
+            
+            .nav-icon {
+              font-size: 0.95rem;
+              margin-right: 0.5rem;
+              width: 1rem;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Sidebar Footer - Updated with custom palette
+.sidebar-footer {
+  padding: 1rem;
+  border-top: var(--ghost-border);
+  margin-top: auto;
+  background: transparent;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--border-radius);
+  border: var(--ghost-border);
+  
+  .user-avatar {
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+    
+    .fa {
+      font-size: 2rem;
+      color: var(--color-light-blue);
+    }
+  }
+  
+  .user-info {
+    flex: 1;
+    min-width: 0;
+    
+    .user-name {
+      font-size: 0.9rem;
+      font-weight: var(--font-weight-semibold);
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+    
+    .user-role {
+      font-size: 0.8rem;
+      color: var(--color-neutral-gray);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+  }
+  
+  .user-actions {
+    margin-left: 0.5rem;
+    
+    .user-menu-toggle {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.7);
+      padding: 0.25rem;
+      font-size: 1rem;
+      transition: color var(--transition-fast);
+      
+      &:hover {
+        color: #ffffff;
+      }
+    }
+  }
+}
+
+.sidebar-login {
+  .btn-primary {
+  background: var(--primary-color);
+    border: none;
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+    transition: all var(--transition-fast);
+    
+    &:hover {
+  background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+    }
+    
+    .fa {
+      margin-right: 0.5rem;
+    }
+  }
+}
+
+// Mobile Sidebar Backdrop
+.sidebar-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-normal), visibility var(--transition-normal);
+  
+  &.show {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  @media (min-width: 992px) {
+    display: none;
+  }
+}
+
+// Main Content Adjustment — single source of truth for content offset
+.main-content {
+  margin-left: var(--sidebar-width);
+  min-height: calc(100vh - var(--navbar-height));
+  padding-top: var(--space-6);
+  background-color: var(--m3-background);
+  transition: margin-left var(--transition-normal);
+  padding-left: var(--space-2);
+  padding-right: var(--space-3);
+  padding-bottom: var(--space-6);
+
+  .page-wrapper.sidebar-collapsed & {
+    margin-left: var(--sidebar-collapsed-width);
+  }
+
+  @media (max-width: 991px) {
+    margin-left: 0;
+    padding: var(--space-4) var(--space-2) calc(var(--bottom-nav-height) + var(--space-4));
+  }
+}
+
+// Mobile Toggle Button
+.mobile-sidebar-toggle {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1070;
+  background: #212529;
+  border: none;
+  color: #ffffff;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  
+  @media (max-width: 991px) {
+    display: block;
+  }
+  
+  &:hover {
+    background: #343a40;
+    color: #ffffff;
+  }
+}
+
+// Dropdown menu styling for user menu
+.sidebar .dropdown-menu {
+  background-color: #343a40;
+  border: 1px solid #495057;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  
+  .dropdown-item {
+    color: #adb5bd;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    
+    &:hover {
+      background-color: #495057;
+      color: #ffffff;
+    }
+    
+    &.active {
+      background-color: #0d6efd;
+      color: #ffffff;
+    }
+    
+    .fa {
+      margin-right: 0.5rem;
+      width: 1rem;
+      text-align: center;
+    }
+  }
+  
+  .dropdown-header {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 0.5rem 1rem;
+  }
+  
+  .dropdown-divider {
+    border-color: #495057;
+  }
+}
+
+// Scrollbar styling for sidebar
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: #343a40;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #495057;
+  border-radius: 3px;
+  
+  &:hover {
+    background: #6c757d;
+  }
+}
+
+// Legacy .show/.hide animation classes removed; transition handled via transform + .collapsed
+// Keyframes retained below (if future reintroduction needed) but currently unused
+@keyframes sidebarSlideIn { from { transform: translateX(-100%);} to { transform: translateX(0);} }
+@keyframes sidebarSlideOut { from { transform: translateX(0);} to { transform: translateX(-100%);} }
+
+// Mobile Sidebar Backdrop
+.sidebar-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-normal);
+  
+  &.show {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  @media (min-width: 992px) {
+    display: none;
+  }
+}
+
+// Enhanced mobile responsiveness
+@media (max-width: 991px) {
+  .sidebar {
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.3);
+  }
+  
+  .content-wrapper.sidebar-open {
+    margin-left: 0; // Don't push content on mobile
+  }
+}
+
+// Filter utility for capitalize
+.capitalize {
+  text-transform: capitalize;
+}
+
+// Floating Sidebar Toggle (Step 1 Implementation)
+.floating-sidebar-toggle {
+  position: fixed;
+  top: calc(var(--navbar-height) + 8px);
+  left: calc(var(--sidebar-width) - 14px);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--m3-surface-container-lowest);
+  border: var(--ghost-border);
+  color: var(--m3-on-surface-variant);
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 1200;
+  box-shadow: var(--shadow-md);
+  transition: left var(--transition-normal), background var(--transition-normal), transform var(--transition-normal);
+
+  i { 
+    font-size: 0.8rem; // Reduced from 1rem
+    transition: transform var(--transition-normal); 
+  }
+
+  &:hover {
+    background: var(--m3-surface-container-high);
+    color: var(--m3-primary);
+    transform: scale(1.05);
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 0.25rem rgba(0, 99, 135, 0.2);
+  }
+
+  // When sidebar is collapsed
+  .page-wrapper.sidebar-collapsed & {
+    left: calc(var(--sidebar-collapsed-width) - 14px);
+  }
+
+  // Responsive mobile adjustments: reposition and keep always visible for unified interaction
+  @media (max-width: 991px) {
+    top: 0.75rem;
+    left: 0.75rem;
+    width: 40px;
+    height: 40px;
+    background: rgba(0,0,0,0.45);
+    border-color: rgba(255,255,255,0.4);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+}
+
+// Provide a subtle nudge animation when page loads (one-time) for discoverability
+@keyframes floatingToggleNudge {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+}
+
+body.loaded-once .floating-sidebar-toggle { animation: floatingToggleNudge 1.4s ease 1 1.2s; }
+
+// Legacy .sidebar-open-btn removed (floating toggle in use)
+
+/* Mobile specific overrides for new unified floating toggle approach */
+@media (max-width: 991px) {
+  /* Hide old internal close button to avoid duplicate controls */
+  .sidebar-toggle-btn { display: none !important; }
+
+  /* Reduce excessive top padding for nav list on small screens */
+  .sidebar-menu { padding: 1.25rem 0 1rem; }
+
+  /* Keep toggle at edge even when sidebar expanded/collapsed */
+  .page-wrapper.sidebar-collapsed .floating-sidebar-toggle { left: 0.75rem; }
+  .page-wrapper:not(.sidebar-collapsed) .floating-sidebar-toggle { left: 0.75rem; }
+}

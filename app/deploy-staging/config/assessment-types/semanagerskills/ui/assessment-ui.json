@@ -1,0 +1,190 @@
+{
+  "title": "SE Manager Skills Assessment",
+  "description": "Evaluate your proficiency across key Solutions Engineering Management skill areas",
+  "instructions": {
+    "overview": "This assessment covers 6 core skill areas essential for Solutions Engineering Managers. For each skill area, select the level that best describes your current capabilities.",
+    "guidance": [
+      "Be honest in your self-assessment - this helps identify development opportunities",
+      "Consider your practical management experience, not just theoretical knowledge",
+      "If you're between levels, choose the lower one to focus on growth",
+      "You can always retake the assessment as your skills develop"
+    ],
+    "timeEstimate": "15-20 minutes"
+  },
+  "skillAreas": [
+    {
+      "key": "team_leadership_talent_development",
+      "title": "Team Leadership & Talent Development",
+      "description": "Coach team members, identify and address skills gaps, organize training, and foster career development within the SE team",
+      "importance": "critical",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Basic understanding of team leadership principles and recognition of the importance of developing team members"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can conduct regular coaching sessions and identify skills gaps, setting basic development goals for team members"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can design comprehensive talent development strategies, organize effective training programs, and measurably improve team capabilities"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Drive organization-wide talent development initiatives and are recognized as a leader in building high-performing technical teams"
+        }
+      ]
+    },
+    {
+      "key": "azure_consumption_pipeline_management",
+      "title": "Azure Consumption & Pipeline Management",
+      "description": "Monitor Azure Consumed Revenue (ACR), manage deal pipelines, use data insights for consumption optimization, and drive revenue growth",
+      "importance": "critical",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand basic concepts of ACR tracking and pipeline management for technical teams"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can monitor ACR progress and identify consumption trends, providing basic interventions when targets are at risk"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can drive strategic pipeline reviews, implement data-driven consumption optimization strategies, and effectively unblock stalled deals"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Establish consumption growth frameworks and drive strategic initiatives that significantly impact organizational revenue goals"
+        }
+      ]
+    },
+    {
+      "key": "partner_cross_org_collaboration",
+      "title": "Partner & Cross-Org Collaboration",
+      "description": "Manage partner relationships, facilitate co-selling activities, coordinate with Account Teams and Customer Success, and orchestrate cross-functional initiatives",
+      "importance": "high",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand the importance of partner collaboration and cross-organizational alignment for customer success"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can facilitate basic partner collaborations and coordinate with Account Teams on customer engagements"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can drive strategic partner relationships, lead cross-functional alignment initiatives, and ensure seamless customer experience across Microsoft teams"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Establish strategic partner alliances and lead organization-wide collaboration initiatives that become best practices"
+        }
+      ]
+    },
+    {
+      "key": "strategic_account_planning_execution",
+      "title": "Strategic Account Planning & Execution",
+      "description": "Lead technical account planning, create customer roadmaps aligned with business objectives, and ensure successful execution of strategic initiatives",
+      "importance": "high",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand the importance of strategic account planning and can contribute to basic planning activities"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can participate in account planning processes and help create technical roadmaps for key customers"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can lead comprehensive account planning processes and proactively manage the execution of strategic customer initiatives"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Drive strategic account transformation initiatives and establish account planning frameworks adopted across the organization"
+        }
+      ]
+    },
+    {
+      "key": "sales_strategy_negotiation",
+      "title": "Sales Strategy & Negotiation",
+      "description": "Apply technical sales strategy, deal negotiation, commercial understanding, and mentor teams on sales skills and commercial acumen",
+      "importance": "high",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand basic sales strategy concepts and the role of technical leadership in deal success"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can contribute to deal strategy discussions and help team understand commercial implications of technical decisions"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can lead deal strategy development, participate effectively in customer negotiations, and develop team's commercial savvy"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Drive strategic sales initiatives and establish commercial excellence frameworks for technical teams across the organization"
+        }
+      ]
+    },
+    {
+      "key": "business_acumen_industry_insight",
+      "title": "Business Acumen & Industry Insight",
+      "description": "Understand industry trends, translate business outcomes from technical projects, and provide strategic business guidance to customers and teams",
+      "importance": "medium",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand the importance of business context and industry knowledge for technical leadership"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can apply industry knowledge to customer engagements and help frame technical solutions in business terms"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can provide strategic business guidance to customers and lead business outcome-focused engagements with measurable impact"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Drive strategic business transformation initiatives and establish industry thought leadership that influences organizational strategy"
+        }
+      ]
+    }
+  ],
+  "submitAction": {
+    "method": "POST",
+    "endpoint": "/api/assessments/semanagerskills/submit",
+    "successMessage": "Assessment completed successfully",
+    "errorMessage": "Failed to submit assessment. Please try again."
+  }
+}

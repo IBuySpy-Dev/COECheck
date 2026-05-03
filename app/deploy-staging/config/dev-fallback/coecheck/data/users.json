@@ -1,0 +1,42 @@
+[
+  {
+    "id": "dev-admin-id",
+    "displayName": "Admin User",
+    "email": "admin.user@example.com",
+    "role": "Assessment.Admin",
+    "status": "active",
+    "firstLogin": "2024-01-15T10:00:00Z",
+    "lastLogin": "2024-06-01T14:30:00Z",
+    "created": "2024-01-15T10:00:00Z"
+  },
+  {
+    "id": "dev-contributor-id",
+    "displayName": "Contributor User",
+    "email": "contributor.user@example.com",
+    "role": "Assessment.Contributor",
+    "status": "active",
+    "firstLogin": "2024-02-01T09:00:00Z",
+    "lastLogin": "2024-05-28T11:15:00Z",
+    "created": "2024-02-01T09:00:00Z"
+  },
+  {
+    "id": "dev-reader-id",
+    "displayName": "Reader User",
+    "email": "reader.user@example.com",
+    "role": "Assessment.Reader",
+    "status": "active",
+    "firstLogin": "2024-03-10T08:00:00Z",
+    "lastLogin": "2024-05-20T16:45:00Z",
+    "created": "2024-03-10T08:00:00Z"
+  },
+  {
+    "id": "local-dev-oid",
+    "displayName": "Local Developer",
+    "email": "dev.user@example.com",
+    "role": "Assessment.Admin",
+    "status": "active",
+    "firstLogin": "2026-03-21T13:48:39.061Z",
+    "lastLogin": "2026-03-26T06:21:50.931Z",
+    "created": "2026-03-21T13:48:39.061Z"
+  }
+]

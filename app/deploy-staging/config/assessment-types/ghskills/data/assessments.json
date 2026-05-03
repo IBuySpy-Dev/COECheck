@@ -1,0 +1,67 @@
+[
+  {
+    "id": "ghskills-001",
+    "userId": "demo-user-1",
+    "userName": "Demo User",
+    "userEmail": "demo.user@company.com",
+    "assessmentType": "ghskills",
+    "status": "completed",
+    "createdDate": "2024-01-15T10:30:00Z",
+    "completedDate": "2024-01-15T10:45:00Z",
+    "responses": {
+      "developer_platform": {
+        "cicd_pipelines": 2,
+        "github_collaboration": 3
+      },
+      "azure_revenue": {
+        "acr_metrics": 1,
+        "consumption_optimization": 2
+      },
+      "marketplace_partners": {
+        "marketplace_offerings": 1,
+        "partner_cosell": 1
+      },
+      "ai_solutions": {
+        "copilot_development": 3,
+        "azure_ai_services": 2
+      },
+      "sales_skills": {
+        "solution_selling": 2,
+        "demo_presentation": 3
+      },
+      "business_acumen": {
+        "industry_knowledge": 2,
+        "strategic_planning": 1
+      }
+    },
+    "scores": {
+      "developer_platform": 2.5,
+      "azure_revenue": 1.5,
+      "marketplace_partners": 1.0,
+      "ai_solutions": 2.5,
+      "sales_skills": 2.5,
+      "business_acumen": 1.5,
+      "overall": 1.9
+    },
+    "recommendations": [
+      {
+        "category": "azure_revenue",
+        "priority": "high",
+        "action": "Complete training on Azure cost management and billing concepts",
+        "timeframe": "2 weeks"
+      },
+      {
+        "category": "marketplace_partners",
+        "priority": "high", 
+        "action": "Explore Azure Marketplace and deploy a simple offering in test environment",
+        "timeframe": "1 month"
+      },
+      {
+        "category": "business_acumen",
+        "priority": "medium",
+        "action": "Research major industry trends and challenges for key customers",
+        "timeframe": "3 weeks"
+      }
+    ]
+  }
+]

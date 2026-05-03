@@ -81,5 +81,167 @@
     "createdBy": "local-dev-oid",
     "createdAt": "2026-03-26T06:23:06.626Z",
     "updatedAt": "2026-03-26T06:23:06.626Z"
+  },
+  {
+    "id": "303a08a1-e540-44f2-8183-09cd1ffa6771",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T04:57:28.716Z",
+    "updatedAt": "2026-05-02T04:57:28.716Z"
+  },
+  {
+    "id": "0760ab4c-8ff6-4c0e-9718-ce1920e00876",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T04:58:38.751Z",
+    "updatedAt": "2026-05-02T04:58:38.751Z"
+  },
+  {
+    "id": "8eb981b0-94b3-41bf-8455-c6502bdd048a",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:00:29.863Z",
+    "updatedAt": "2026-05-02T05:00:29.863Z"
+  },
+  {
+    "id": "daa24d0a-a0e1-496e-9afb-599cc84874aa",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:17:32.445Z",
+    "updatedAt": "2026-05-02T05:17:32.445Z"
+  },
+  {
+    "id": "571b440e-4d13-4441-9f89-1ef45c391932",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:18:38.991Z",
+    "updatedAt": "2026-05-02T05:18:38.991Z"
+  },
+  {
+    "id": "77a7b54d-1304-4930-8dce-f489ce496b53",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:20:21.465Z",
+    "updatedAt": "2026-05-02T05:20:21.465Z"
+  },
+  {
+    "id": "5a25ae5e-974a-442f-86b9-5074472cf2ce",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:26:42.024Z",
+    "updatedAt": "2026-05-02T05:26:42.024Z"
+  },
+  {
+    "id": "1706c378-c48f-4575-9698-306869f0dc81",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:27:55.745Z",
+    "updatedAt": "2026-05-02T05:27:55.745Z"
+  },
+  {
+    "id": "e2a69a1f-320c-4b57-bab4-571486075233",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:29:38.290Z",
+    "updatedAt": "2026-05-02T05:29:38.290Z"
+  },
+  {
+    "id": "e079f8de-1024-4988-bb27-2c9ca30f51d4",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:32:00.846Z",
+    "updatedAt": "2026-05-02T05:32:00.846Z"
+  },
+  {
+    "id": "17b5c354-a227-4582-9532-d2cd2a1c8874",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:33:07.122Z",
+    "updatedAt": "2026-05-02T05:33:07.122Z"
+  },
+  {
+    "id": "8ed1471f-e4ba-49d3-bc73-9bb77dbae2b9",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:35:03.451Z",
+    "updatedAt": "2026-05-02T05:35:03.451Z"
+  },
+  {
+    "id": "52dff723-ca77-4fbd-8f25-1bcb0d3f4743",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:37:38.092Z",
+    "updatedAt": "2026-05-02T05:37:38.092Z"
+  },
+  {
+    "id": "00e20971-9f10-4fe9-9b57-1b60a0d25bda",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:38:43.366Z",
+    "updatedAt": "2026-05-02T05:38:43.366Z"
+  },
+  {
+    "id": "99a02ec8-657f-4db3-be46-96bbd442ca76",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:40:38.347Z",
+    "updatedAt": "2026-05-02T05:40:38.347Z"
+  },
+  {
+    "id": "a73cfe14-93c9-40d4-a956-08530f00bb42",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:47:52.810Z",
+    "updatedAt": "2026-05-02T05:47:52.810Z"
+  },
+  {
+    "id": "3e3362a7-3a5b-4dcb-99ac-1ada006519ee",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:49:00.562Z",
+    "updatedAt": "2026-05-02T05:49:00.562Z"
+  },
+  {
+    "id": "031f4f34-6d94-4683-ad0a-28fe23bf002f",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-02T05:50:50.123Z",
+    "updatedAt": "2026-05-02T05:50:50.123Z"
   }
 ]

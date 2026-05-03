@@ -1,0 +1,23 @@
+{
+  "display": {
+    "appName": "NextRung",
+    "tagline": "Persist Test 1774506221108",
+    "logoUrl": "",
+    "primaryColor": "#1976d2",
+    "defaultViewMode": "list"
+  },
+  "features": {
+    "enableAIAssistant": true,
+    "enableGroupAssessments": true,
+    "enableExport": true,
+    "enablePrintPreview": true,
+    "maxAssessmentsPerUser": 0
+  },
+  "assessment": {
+    "defaultLevelDisplay": "numeric",
+    "showScoreNumbers": true,
+    "allowSelfAssessment": true,
+    "requireApproval": true,
+    "allowEditCompleted": false
+  }
+}

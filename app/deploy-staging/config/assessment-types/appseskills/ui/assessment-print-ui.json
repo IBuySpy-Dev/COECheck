@@ -1,0 +1,59 @@
+{
+  "title": "Apps SE Skills Assessment Results",
+  "subtitle": "Application Solutions Engineering Skills Evaluation Report",
+  "print": {
+    "pageTitle": "Apps SE Skills Assessment Report",
+    "showDate": true,
+    "showLogo": true,
+    "showFooter": true,
+    "footerText": "Microsoft Apps SE Skills Assessment - Confidential"
+  },
+  "participant": {
+    "title": "Participant Information",
+    "fields": ["name", "email", "role", "experience", "assessmentDate"]
+  },
+  "summary": {
+    "title": "Executive Summary",
+    "showOverallScore": true,
+    "showLevelDistribution": true,
+    "showTopStrengths": true,
+    "showGrowthAreas": true
+  },
+  "sections": {
+    "azure_application_platform_ai_apps": {
+      "title": "Azure Application Platform & AI Apps",
+      "shortTitle": "App Platform & AI"
+    },
+    "azure_consumed_revenue": {
+      "title": "Azure Consumed Revenue (ACR)",
+      "shortTitle": "ACR"
+    },
+    "azure_marketplace_partner_solutions": {
+      "title": "Azure Marketplace & Partner Solutions",
+      "shortTitle": "Marketplace & Partners"
+    },
+    "devops_platform_engineering": {
+      "title": "DevOps & Platform Engineering",
+      "shortTitle": "DevOps & Platform"
+    },
+    "sales_skills": {
+      "title": "Sales Skills",
+      "shortTitle": "Sales"
+    },
+    "business_acumen": {
+      "title": "Business Acumen",
+      "shortTitle": "Business"
+    }
+  },
+  "recommendations": {
+    "title": "Development Recommendations",
+    "showPriority": true,
+    "showTimeline": true,
+    "maxRecommendations": 10
+  },
+  "resources": {
+    "title": "Learning Resources",
+    "showByCategory": true,
+    "maxResources": 15
+  }
+}

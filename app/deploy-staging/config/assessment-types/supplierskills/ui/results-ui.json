@@ -1,0 +1,251 @@
+{
+  "title": "Supplier Assessment Results",
+  "subtitle": "Comprehensive supplier scorecard and recommendations",
+  "description": "Based on your evaluation, here is the supplier's maturity scorecard across all assessed dimensions with actionable improvement recommendations.",
+  "sections": {
+    "overview": {
+      "title": "Supplier Overview",
+      "description": "Overall supplier maturity across all assessed dimensions",
+      "chart_type": "radar",
+      "show_scores": true,
+      "max_score": 4
+    },
+    "strengths": {
+      "title": "Supplier Strengths",
+      "description": "Dimensions where the supplier demonstrates strong or transformative capability",
+      "icon": "fa-star",
+      "color": "#00875a",
+      "criteria": "Areas with scores of 3 or 4"
+    },
+    "improvement_areas": {
+      "title": "Improvement Areas",
+      "description": "Dimensions with the highest potential for supplier improvement",
+      "icon": "fa-arrow-up",
+      "color": "#0078d4",
+      "criteria": "Areas with scores of 1 or 2"
+    },
+    "recommended_actions": {
+      "title": "Recommended Actions",
+      "description": "Specific actions to improve the supplier relationship and address gaps",
+      "icon": "fa-tasks",
+      "color": "#7c4dff",
+      "format": "prioritized_list",
+      "show_timeframes": true
+    },
+    "section_breakdown": {
+      "title": "Dimension Breakdown",
+      "description": "Detailed scores for each assessment dimension and sub-area",
+      "icon": "fa-th-list",
+      "color": "#ff6900",
+      "format": "expandable_sections",
+      "show_subsection_scores": true
+    }
+  },
+  "detailed_breakdown": {
+    "price_tco": {
+      "title": "Price & Total Cost of Ownership",
+      "icon": "fa-dollar-sign",
+      "color": "#0078d4",
+      "subsections": {
+        "pricing_transparency": {
+          "title": "Pricing Transparency",
+          "description": "Clarity and openness of pricing and licensing models"
+        },
+        "cost_predictability": {
+          "title": "Cost Predictability",
+          "description": "Ability to forecast and budget without unexpected costs"
+        },
+        "value_for_money": {
+          "title": "Value for Money",
+          "description": "Overall value delivered relative to total expenditure"
+        },
+        "cost_optimization": {
+          "title": "Cost Optimization Support",
+          "description": "Proactive help identifying savings and optimizing spend"
+        }
+      }
+    },
+    "quality_reliability": {
+      "title": "Quality & Reliability",
+      "icon": "fa-award",
+      "color": "#00bcf2",
+      "subsections": {
+        "sla_performance": {
+          "title": "SLA Performance",
+          "description": "Track record of meeting service level commitments"
+        },
+        "incident_management": {
+          "title": "Incident Management",
+          "description": "Effectiveness of incident detection and resolution"
+        },
+        "change_management": {
+          "title": "Change Management",
+          "description": "Quality of update and release management processes"
+        },
+        "support_quality": {
+          "title": "Support Quality",
+          "description": "Responsiveness and expertise of technical support"
+        }
+      }
+    },
+    "availability_resilience": {
+      "title": "Availability & Resilience",
+      "icon": "fa-server",
+      "color": "#40e0d0",
+      "subsections": {
+        "uptime_availability": {
+          "title": "Uptime & Availability",
+          "description": "Service availability and unplanned downtime track record"
+        },
+        "disaster_recovery": {
+          "title": "Disaster Recovery",
+          "description": "Disaster recovery and failover maturity"
+        },
+        "scalability": {
+          "title": "Scalability & Elasticity",
+          "description": "Ability to scale services to meet demand"
+        },
+        "geographic_redundancy": {
+          "title": "Geographic Redundancy",
+          "description": "Multi-region infrastructure investment"
+        }
+      }
+    },
+    "technology_innovation": {
+      "title": "Technology & Innovation",
+      "icon": "fa-microchip",
+      "color": "#7c4dff",
+      "subsections": {
+        "roadmap_alignment": {
+          "title": "Roadmap Alignment",
+          "description": "Alignment of supplier roadmap with organizational strategy"
+        },
+        "modernization_support": {
+          "title": "Modernization Support",
+          "description": "Capability to support technology modernization"
+        },
+        "integration_ecosystem": {
+          "title": "Integration & Ecosystem",
+          "description": "Quality and breadth of APIs and integrations"
+        },
+        "innovation_partnership": {
+          "title": "Innovation Partnership",
+          "description": "Co-innovation and early access engagement"
+        }
+      }
+    },
+    "sustainability_esg": {
+      "title": "Sustainability & ESG",
+      "icon": "fa-leaf",
+      "color": "#00875a",
+      "subsections": {
+        "environmental_practices": {
+          "title": "Environmental Practices",
+          "description": "Carbon reduction and sustainability commitments"
+        },
+        "social_responsibility": {
+          "title": "Social Responsibility",
+          "description": "Diversity, equity, inclusion, and labor practices"
+        },
+        "governance_ethics": {
+          "title": "Governance & Ethics",
+          "description": "Corporate governance and ethical business practices"
+        }
+      }
+    },
+    "value_strategic_alignment": {
+      "title": "Value & Strategic Alignment",
+      "icon": "fa-bullseye",
+      "color": "#ff6900",
+      "subsections": {
+        "business_value": {
+          "title": "Business Value Delivery",
+          "description": "Measurable business outcomes and ROI"
+        },
+        "strategic_fit": {
+          "title": "Strategic Fit",
+          "description": "Alignment with long-term organizational strategy"
+        },
+        "relationship_management": {
+          "title": "Relationship Management",
+          "description": "Executive engagement and account management quality"
+        },
+        "contract_flexibility": {
+          "title": "Contract Flexibility",
+          "description": "Flexibility to accommodate evolving needs"
+        }
+      }
+    },
+    "security_compliance": {
+      "title": "Security & Compliance",
+      "icon": "fa-shield-alt",
+      "color": "#e53935",
+      "subsections": {
+        "security_posture": {
+          "title": "Security Posture",
+          "description": "Security controls and vulnerability management maturity"
+        },
+        "data_protection": {
+          "title": "Data Protection",
+          "description": "Data encryption, access controls, and governance"
+        },
+        "regulatory_compliance": {
+          "title": "Regulatory Compliance",
+          "description": "Ability to meet regulatory and compliance requirements"
+        },
+        "audit_transparency": {
+          "title": "Audit & Transparency",
+          "description": "Audit access and operational transparency"
+        }
+      }
+    }
+  },
+  "scoring": {
+    "scale": {
+      "1": {
+        "label": "Reactive",
+        "description": "Basic or ad-hoc capability — significant improvement needed",
+        "color": "#ff4444"
+      },
+      "2": {
+        "label": "Managed",
+        "description": "Structured processes in place — room for optimization",
+        "color": "#ffaa00"
+      },
+      "3": {
+        "label": "Strategic",
+        "description": "Proactive optimization — strong capability demonstrated",
+        "color": "#00aa00"
+      },
+      "4": {
+        "label": "Transformative",
+        "description": "Industry-leading partnership — drives competitive advantage",
+        "color": "#0066cc"
+      }
+    }
+  },
+  "actions": {
+    "print": {
+      "button_text": "Print Scorecard",
+      "include_charts": true,
+      "include_resources": true
+    },
+    "export": {
+      "button_text": "Export Results",
+      "format": "PDF"
+    },
+    "share": {
+      "button_text": "Share Results",
+      "options": ["Email", "Team Dashboard"]
+    },
+    "retake": {
+      "button_text": "Retake Assessment",
+      "confirmation": "Are you sure you want to start a new assessment? Your current results will be lost."
+    }
+  },
+  "footer": {
+    "completion_date": "Assessment completed on {date}",
+    "validity_note": "Consider reassessing this supplier every 6 months or at contract renewal to track improvement",
+    "support_contact": "For questions about your results or supplier management strategy, contact your procurement or vendor management team"
+  }
+}

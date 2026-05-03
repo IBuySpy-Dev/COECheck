@@ -1,0 +1,190 @@
+{
+  "title": "Infrastructure SE Skills Assessment",
+  "description": "Evaluate your proficiency across key Infrastructure Solutions Engineering skill areas",
+  "instructions": {
+    "overview": "This assessment covers 6 core skill areas essential for Infrastructure Solutions Engineers. For each skill area, select the level that best describes your current capabilities.",
+    "guidance": [
+      "Be honest in your self-assessment - this helps identify development opportunities",
+      "Consider your practical experience, not just theoretical knowledge",
+      "If you're between levels, choose the lower one to focus on growth",
+      "You can always retake the assessment as your skills develop"
+    ],
+    "timeEstimate": "15-20 minutes"
+  },
+  "skillAreas": [
+    {
+      "key": "azure_infrastructure_hybrid_cloud",
+      "title": "Azure Infrastructure & Hybrid Cloud",
+      "description": "Design and implement Azure landing zones, hybrid cloud solutions using Azure Arc, and enterprise migration strategies including VMware solutions",
+      "importance": "critical",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Basic understanding of Azure infrastructure concepts and hybrid cloud architecture principles"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can design basic Azure infrastructure solutions and implement simple hybrid connectivity scenarios"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can lead customer infrastructure assessments and design comprehensive hybrid cloud solutions with enterprise migration strategies"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Recognized expert in enterprise infrastructure transformation who can lead large-scale hybrid cloud initiatives"
+        }
+      ]
+    },
+    {
+      "key": "azure_consumed_revenue",
+      "title": "Azure Consumed Revenue (ACR)",
+      "description": "Monitor infrastructure consumption, implement cost optimization strategies, and identify new infrastructure opportunities for Azure adoption",
+      "importance": "high",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand basic Azure infrastructure pricing models and cost management concepts"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can monitor infrastructure consumption and implement cost optimization strategies using Azure tools"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can conduct comprehensive cost reviews with customers and identify strategic infrastructure opportunities that increase Azure consumption"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Drive strategic infrastructure consumption initiatives and establish enterprise-wide cost governance frameworks"
+        }
+      ]
+    },
+    {
+      "key": "azure_marketplace_partner_solutions",
+      "title": "Azure Marketplace & Partner Solutions",
+      "description": "Deploy marketplace infrastructure solutions, work with ISV partners, and deliver integrated security and networking solutions",
+      "importance": "high",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand Azure Marketplace infrastructure offerings and basic partner solution concepts"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can deploy marketplace infrastructure solutions and integrate them with Azure services"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can collaborate effectively with infrastructure partners to deliver comprehensive customer solutions and joint demonstrations"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Establish strategic infrastructure partnerships and lead complex marketplace-based solution development initiatives"
+        }
+      ]
+    },
+    {
+      "key": "infrastructure_automation_ai_ops",
+      "title": "Infrastructure Automation & AI Ops",
+      "description": "Implement Infrastructure as Code, Azure automation, AI-driven operations, and intelligent infrastructure management using modern DevOps practices",
+      "importance": "critical",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand basic automation concepts and the value of Infrastructure as Code for infrastructure management"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can implement Infrastructure as Code and basic automation scenarios for Azure resources"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can design and implement comprehensive automation solutions for customers and demonstrate AI-driven infrastructure operations"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Lead enterprise automation initiatives and establish AI Ops practices that transform infrastructure operations at scale"
+        }
+      ]
+    },
+    {
+      "key": "sales_skills",
+      "title": "Sales Skills",
+      "description": "Apply technical sales for infrastructure solutions, value selling, negotiation, and structuring Azure consumption commitments",
+      "importance": "high",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand basic principles of selling infrastructure solutions and can communicate technical benefits in business terms"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can present infrastructure ROI analysis and handle basic objections about cloud migration costs and complexity"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can lead complex infrastructure sales cycles and effectively negotiate Azure consumption commitments with enterprise customers"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Drive strategic infrastructure transformation sales initiatives and establish thought leadership in enterprise cloud adoption"
+        }
+      ]
+    },
+    {
+      "key": "business_acumen",
+      "title": "Business Acumen",
+      "description": "Understand industry infrastructure trends, regulatory requirements, and align infrastructure roadmaps with business objectives",
+      "importance": "medium",
+      "levels": [
+        {
+          "value": 100,
+          "label": "Foundational",
+          "description": "Understand basic business drivers for infrastructure modernization and industry-specific challenges"
+        },
+        {
+          "value": 200,
+          "label": "Functional",
+          "description": "Can map business objectives to infrastructure solutions and understand industry-specific technology requirements"
+        },
+        {
+          "value": 300,
+          "label": "Proficient",
+          "description": "Can facilitate business-IT alignment sessions and create infrastructure roadmaps that support strategic business objectives"
+        },
+        {
+          "value": 400,
+          "label": "Expert",
+          "description": "Drive enterprise business transformation through infrastructure strategy and establish industry thought leadership"
+        }
+      ]
+    }
+  ],
+  "submitAction": {
+    "method": "POST",
+    "endpoint": "/api/assessments/infraeskills/submit",
+    "successMessage": "Assessment completed successfully",
+    "errorMessage": "Failed to submit assessment. Please try again."
+  }
+}

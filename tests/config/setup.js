@@ -167,3 +167,15 @@ global.console = {
   warn: jest.fn(),
   error: jest.fn()
 };
+
+// Mock uuid module (ES module compatibility)
+jest.mock('uuid', () => ({
+  v4: jest.fn(() => {
+    // Generate a valid v4 UUID format
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      const r = Math.random() * 16 | 0;
+      const v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  })
+}), { virtual: true });

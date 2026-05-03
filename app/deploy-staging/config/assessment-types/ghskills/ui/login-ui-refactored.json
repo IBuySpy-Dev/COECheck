@@ -1,0 +1,66 @@
+{
+  "extends": "/common/ui/login-common.json",
+  "title": "Sign In to GitHub Skills Assessment",
+  "subtitle": "Access your Microsoft technology expertise evaluation",
+  "branding": {
+    "logo": {
+      "url": "/images/microsoft-github-logo.png",
+      "alt": "Microsoft GitHub Skills Assessment",
+      "width": "250px"
+    },
+    "tagline": "Evaluate and enhance your GitHub and Azure expertise"
+  },
+  "welcome_message": {
+    "title": "Welcome to GitHub Skills Assessment",
+    "content": [
+      "Evaluate your expertise across six key areas of GitHub and Azure technology.",
+      "Receive personalized recommendations to enhance your technical skills.",
+      "Track your progress and development over time."
+    ]
+  },
+  "features": {
+    "title": "What You'll Get",
+    "items": [
+      {
+        "icon": "fa-chart-line",
+        "title": "Comprehensive Assessment",
+        "description": "Evaluate skills across GitHub, Azure, AI, and business domains"
+      },
+      {
+        "icon": "fa-lightbulb",
+        "title": "Personalized Recommendations",
+        "description": "Receive tailored learning paths based on your results"
+      },
+      {
+        "icon": "fa-trophy",
+        "title": "Progress Tracking",
+        "description": "Monitor your skill development and growth over time"
+      },
+      {
+        "icon": "fa-graduation-cap",
+        "title": "Learning Resources",
+        "description": "Access curated resources to advance your expertise"
+      }
+    ]
+  },
+  "help_section": {
+    "title": "Need Help?",
+    "items": [
+      {
+        "title": "Getting Started Guide",
+        "description": "Learn how to navigate and complete your assessment",
+        "link": "/help/getting-started"
+      },
+      {
+        "title": "Technical Support",
+        "description": "Contact our support team for technical issues",
+        "link": "/help/support"
+      },
+      {
+        "title": "Assessment FAQ",
+        "description": "Find answers to common questions",
+        "link": "/help/faq"
+      }
+    ]
+  }
+}

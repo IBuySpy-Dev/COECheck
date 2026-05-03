@@ -1,0 +1,15 @@
+{
+  "pageKey": "admin",
+  "title": "Administration Panel",
+  "subtitle": "System Management",
+  "description": "Manage assessments and system settings for the NextRung assessment tool",
+  "assessments": {
+    "title": "Assessments Management",
+    "table": {
+      "headers": ["Assessment Date", "Performed By"]
+    }
+  },
+  "loading": {
+    "assessments": "Loading assessments..."
+  }
+}

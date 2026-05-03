@@ -95,5 +95,221 @@
     "timestamp": "2026-03-26T06:23:06.629Z",
     "correlationId": "4242f059-078a-4834-ab35-364c5b3d059c",
     "ip": "127.0.0.1"
+  },
+  {
+    "id": "37f0770c-4921-4a8d-9e4d-c78c8aeec71c",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "303a08a1-e540-44f2-8183-09cd1ffa6771",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T04:57:28.719Z",
+    "correlationId": "ce4cbdc8-6b02-4c20-88a5-040fb0e01c9e",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "9f55e1ce-56cf-4f48-b963-caee1d239624",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "0760ab4c-8ff6-4c0e-9718-ce1920e00876",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T04:58:38.753Z",
+    "correlationId": "c29a9077-8af7-49bc-b5b2-b8186d320252",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "398e1049-9637-428c-8aae-e8abf8ec5543",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "8eb981b0-94b3-41bf-8455-c6502bdd048a",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:00:29.866Z",
+    "correlationId": "699d1cd7-0855-44ac-aa80-534b0586a44b",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "f06dc95f-32ed-4e5e-9644-05dbdcff063b",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "daa24d0a-a0e1-496e-9afb-599cc84874aa",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:17:32.447Z",
+    "correlationId": "7ee9698c-55ce-4f65-90e3-d56d7b63fe22",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "364fa8f2-be36-4047-8ccd-4482c3b69daa",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "571b440e-4d13-4441-9f89-1ef45c391932",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:18:38.993Z",
+    "correlationId": "0c3dc3aa-99d9-4ccc-8a39-95a6a3a1c5b6",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "ee7511a7-aa8f-41e0-a220-64247d8af6af",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "77a7b54d-1304-4930-8dce-f489ce496b53",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:20:21.467Z",
+    "correlationId": "132cd340-fafd-414e-88c6-7c261627a4eb",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "9489a131-da68-444f-8fee-8813928af9fd",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "5a25ae5e-974a-442f-86b9-5074472cf2ce",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:26:42.027Z",
+    "correlationId": "a0c9a6af-c500-444e-9bcd-e586c1828699",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "ea877bf8-dee3-4424-bc6e-8c3fe85d724d",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "1706c378-c48f-4575-9698-306869f0dc81",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:27:55.747Z",
+    "correlationId": "991ecb25-fded-40e9-8cca-64367902645a",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "993b3c33-b199-4f06-95a2-7b10bbbc1522",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "e2a69a1f-320c-4b57-bab4-571486075233",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:29:38.292Z",
+    "correlationId": "43f2cd7b-3a12-44ff-8b80-79b0d6467a30",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "613a1bec-a817-4298-bf35-936f613a7679",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "e079f8de-1024-4988-bb27-2c9ca30f51d4",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:32:00.848Z",
+    "correlationId": "be0e97f4-a3e8-4358-832f-3db03c485ecc",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "a1e4a853-139a-45b2-acbc-d7616457a102",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "17b5c354-a227-4582-9532-d2cd2a1c8874",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:33:07.125Z",
+    "correlationId": "36c9aa92-0911-490c-8f14-906535368413",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "743d4a70-f69b-4544-88ac-10fbe6c87705",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "8ed1471f-e4ba-49d3-bc73-9bb77dbae2b9",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:35:03.454Z",
+    "correlationId": "bcd773a1-f87d-411a-aa43-66e86901aa07",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "e65d4514-915b-4a9c-9550-93faa614654c",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "52dff723-ca77-4fbd-8f25-1bcb0d3f4743",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:37:38.094Z",
+    "correlationId": "730cc838-600a-4659-a908-dc37b658d82e",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "2998ddd3-69a8-4d8f-9c32-b6c78e208328",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "00e20971-9f10-4fe9-9b57-1b60a0d25bda",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:38:43.369Z",
+    "correlationId": "1f6525c3-610a-411d-a96d-bd108073ac29",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "b17a4032-2014-4732-bc1e-0602d4b21371",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "99a02ec8-657f-4db3-be46-96bbd442ca76",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:40:38.349Z",
+    "correlationId": "62c4a0da-168d-4386-b863-033908c0ce7c",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "dfd62ccb-45b3-4ec0-a34f-efbfe9835c7d",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "a73cfe14-93c9-40d4-a956-08530f00bb42",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:47:52.812Z",
+    "correlationId": "10bf5bf0-6bd7-4d3a-8ef8-4d508211562c",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "51d69697-1785-4a17-906a-597943bf2c12",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "3e3362a7-3a5b-4dcb-99ac-1ada006519ee",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:49:00.564Z",
+    "correlationId": "eb843828-0bbf-4b7c-80d2-48e7b2d8941d",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": "d91d338c-5631-4cc5-ac1f-93fbcb0c1054",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "031f4f34-6d94-4683-ad0a-28fe23bf002f",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-02T05:50:50.126Z",
+    "correlationId": "fc906217-056e-49b1-b8e5-f5779a9074fb",
+    "ip": "127.0.0.1"
   }
 ]

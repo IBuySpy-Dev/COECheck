@@ -1,0 +1,665 @@
+{
+  "version": 1,
+  "values": {
+    "github_version_control": {
+      "name": "GitHub Version Control",
+      "description": "Skills related to Git and GitHub fundamentals including repositories, branching, commits, and collaboration workflows",
+      "level_100": {
+        "value": 100,
+        "description": "I have never used Git or GitHub",
+        "suggestedActions": [
+          "Complete GitHub Skills Git Handbook",
+          "Take Introduction to GitHub course",
+          "Practice basic Git commands locally"
+        ],
+        "resources": [
+          "https://skills.github.com/",
+          "https://docs.github.com/en/get-started",
+          "https://git-scm.com/book"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on Git basics and can create repositories, make commits, and understand basic branching",
+        "suggestedActions": [
+          "Practice collaborative workflows with pull requests",
+          "Learn advanced Git commands and conflict resolution",
+          "Set up automated workflows with GitHub Actions"
+        ],
+        "resources": [
+          "https://docs.github.com/en/pull-requests",
+          "https://docs.github.com/en/actions",
+          "https://learngitbranching.js.org/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have built and deployed projects using Git workflows, including pull requests, code reviews, and basic CI/CD with GitHub Actions",
+        "suggestedActions": [
+          "Implement advanced Git strategies (GitFlow, GitHub Flow)",
+          "Set up comprehensive CI/CD pipelines",
+          "Mentor team members on Git best practices"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms",
+          "https://nvie.com/posts/a-successful-git-branching-model/",
+          "https://githubflow.github.io/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed enterprise-scale Git strategies and workflows, including advanced branching strategies, security policies, and organizational governance",
+        "suggestedActions": [
+          "Lead organizational GitHub adoption strategies",
+          "Implement enterprise security and compliance policies",
+          "Design scalable repository architectures"
+        ],
+        "resources": [
+          "https://docs.github.com/en/enterprise-server@3.20",
+          "https://docs.github.com/en/organizations",
+          "https://github.com/enterprise"
+        ]
+      }
+    },
+    "cicd_pipelines": {
+      "name": "CI/CD Pipelines",
+      "description": "Continuous Integration and Continuous Deployment automation using GitHub Actions and other DevOps tools",
+      "level_100": {
+        "value": 100,
+        "description": "I have never implemented automated build or deployment processes",
+        "suggestedActions": [
+          "Learn fundamentals of CI/CD concepts",
+          "Complete GitHub Actions quickstart tutorials",
+          "Understand build automation basics"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/get-started/quickstart",
+          "https://docs.github.com/en/actions/how-tos/write-workflows",
+          "https://www.redhat.com/en/topics/devops/what-is-ci-cd"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on CI/CD concepts and can create basic GitHub Actions workflows for building and testing",
+        "suggestedActions": [
+          "Implement automated testing in pipelines",
+          "Set up deployment to staging environments",
+          "Learn about workflow triggers and conditions"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/tutorials/build-and-test-code",
+          "https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms",
+          "https://docs.github.com/en/actions/how-tos/write-workflows"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have built and deployed applications with comprehensive CI/CD pipelines including automated testing, security scanning, and multi-environment deployments",
+        "suggestedActions": [
+          "Implement advanced deployment strategies (blue-green, canary)",
+          "Add comprehensive security and compliance scanning",
+          "Optimize pipeline performance and reliability"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments",
+          "https://docs.github.com/en/code-security",
+          "https://docs.github.com/en/actions/how-tos"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed enterprise-scale CI/CD architectures with advanced deployment strategies, comprehensive security integration, and organizational governance",
+        "suggestedActions": [
+          "Lead organizational DevOps transformation initiatives",
+          "Design scalable CI/CD platform architectures",
+          "Establish DevOps best practices and standards"
+        ],
+        "resources": [
+          "https://docs.github.com/en/enterprise-cloud@latest/actions",
+          "https://learn.microsoft.com/en-us/azure/devops/",
+          "https://docs.cloud.google.com/architecture/devops"
+        ]
+      }
+    },
+    "azure_developer_platform": {
+      "name": "Azure Developer Platform",
+      "description": "Microsoft Azure services and tools for modern application development, deployment, and management",
+      "level_100": {
+        "value": 100,
+        "description": "I have never used Azure developer services or deployed applications to Azure",
+        "suggestedActions": [
+          "Complete Azure Fundamentals certification (AZ-900)",
+          "Explore Azure App Service and basic deployment",
+          "Learn about Azure DevOps integration with GitHub"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/azure-fundamentals/",
+          "https://azure.microsoft.com/en-us/products/app-service/",
+          "https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on Azure basics and can deploy simple applications using Azure App Service or Container Apps",
+        "suggestedActions": [
+          "Learn Azure Container Apps and microservices patterns",
+          "Implement Azure DevOps pipelines with GitHub integration",
+          "Explore Azure monitoring and diagnostics tools"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/container-apps/",
+          "https://learn.microsoft.com/en-us/azure/devops/",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have built and deployed cloud-native applications on Azure with containerization, monitoring, and integration with GitHub workflows",
+        "suggestedActions": [
+          "Implement Azure Kubernetes Service (AKS) deployments",
+          "Design resilient cloud architectures with Azure services",
+          "Implement comprehensive observability and monitoring"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/aks/",
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed enterprise-scale Azure architectures with advanced security, governance, and multi-region deployments integrated with GitHub Enterprise",
+        "suggestedActions": [
+          "Lead cloud-native transformation initiatives",
+          "Design Azure landing zones and governance frameworks",
+          "Implement advanced security and compliance strategies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/azure/governance/",
+          "https://learn.microsoft.com/en-us/azure/security/"
+        ]
+      }
+    },
+    "devops_practices": {
+      "name": "DevOps Practices",
+      "description": "Modern software development practices including infrastructure as code, monitoring, and collaborative development workflows",
+      "level_100": {
+        "value": 100,
+        "description": "I have never implemented DevOps practices or infrastructure automation",
+        "suggestedActions": [
+          "Learn DevOps fundamentals and culture principles",
+          "Understand infrastructure as code concepts",
+          "Explore monitoring and observability basics"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/devops/what-is-devops",
+          "https://developer.hashicorp.com/terraform/intro",
+          "https://docs.github.com/en/actions"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on DevOps concepts and can implement basic infrastructure as code and monitoring solutions",
+        "suggestedActions": [
+          "Implement Terraform or ARM templates for infrastructure",
+          "Set up application monitoring and alerting",
+          "Practice incident response and post-mortem processes"
+        ],
+        "resources": [
+          "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs",
+          "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have built and deployed systems with comprehensive DevOps practices including IaC, monitoring, automated testing, and incident management",
+        "suggestedActions": [
+          "Implement advanced infrastructure patterns and governance",
+          "Design comprehensive observability strategies",
+          "Lead DevOps adoption in development teams"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/governance/policy/",
+          "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/",
+          "https://site.reliability.engineering/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed enterprise-scale DevOps platforms and practices, including advanced automation, security integration, and organizational transformation",
+        "suggestedActions": [
+          "Lead organizational DevOps transformation strategies",
+          "Design platform engineering solutions",
+          "Establish DevOps centers of excellence"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/manage/",
+          "https://platformengineering.org/",
+          "https://dora.dev/research.html"
+        ]
+      }
+    },
+    "ai_integration": {
+      "name": "AI Integration",
+      "description": "Integration of artificial intelligence and machine learning capabilities into applications and workflows using GitHub Copilot and Azure AI services",
+      "level_100": {
+        "value": 100,
+        "description": "I have never used AI-powered development tools or integrated AI services into applications",
+        "suggestedActions": [
+          "Start using GitHub Copilot for code assistance",
+          "Learn about Azure OpenAI Service basics",
+          "Explore AI-powered development workflows"
+        ],
+        "resources": [
+          "https://github.com/features/copilot",
+          "https://learn.microsoft.com/en-us/azure/cognitive-services/openai/",
+          "https://docs.github.com/en/copilot"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on AI development tools and can use GitHub Copilot effectively for code generation and basic AI service integration",
+        "suggestedActions": [
+          "Build applications with Azure OpenAI integration",
+          "Implement AI-powered features in existing projects",
+          "Learn about responsible AI practices and governance"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cognitive-services/openai/how-to/",
+          "https://learn.microsoft.com/en-us/azure/machine-learning/",
+          "https://www.microsoft.com/en-us/ai/responsible-ai"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have built and deployed AI-powered applications using GitHub Copilot, Azure AI services, and have implemented ML workflows in production",
+        "suggestedActions": [
+          "Design comprehensive AI application architectures",
+          "Implement MLOps practices and model governance",
+          "Lead AI adoption initiatives in development teams"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/machine-learning/concept-ml-pipelines",
+          "https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/ml-at-scale",
+          "https://mlops.community/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed enterprise-scale AI platforms and strategies, including advanced ML operations, AI governance frameworks, and organizational AI transformation",
+        "suggestedActions": [
+          "Lead organizational AI transformation strategies",
+          "Design AI governance and ethics frameworks",
+          "Establish AI centers of excellence and best practices"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/innovate/ai/",
+          "https://www.microsoft.com/en-us/research/group/ai-for-good-research-lab/",
+          "https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/"
+        ]
+      }
+    },
+    "security_compliance": {
+      "name": "Security & Compliance",
+      "description": "Security practices, compliance frameworks, and governance for software development and cloud operations",
+      "level_100": {
+        "value": 100,
+        "description": "I have never implemented security controls or compliance measures in development workflows",
+        "suggestedActions": [
+          "Learn security fundamentals for developers",
+          "Understand GitHub security features and settings",
+          "Explore Azure security and compliance basics"
+        ],
+        "resources": [
+          "https://docs.github.com/en/code-security",
+          "https://learn.microsoft.com/en-us/azure/security/",
+          "https://owasp.org/www-project-top-ten/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on security best practices and can implement basic security scanning and compliance controls",
+        "suggestedActions": [
+          "Implement comprehensive security scanning in CI/CD",
+          "Set up dependency vulnerability management",
+          "Learn about compliance frameworks (SOC2, ISO27001)"
+        ],
+        "resources": [
+          "https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain",
+          "https://learn.microsoft.com/en-us/azure/security/develop/",
+          "https://learn.microsoft.com/en-us/compliance/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have built and deployed secure applications with comprehensive security controls, vulnerability management, and compliance monitoring",
+        "suggestedActions": [
+          "Implement advanced threat detection and response",
+          "Design security architecture and governance frameworks",
+          "Lead security best practices adoption in teams"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/security-center/",
+          "https://learn.microsoft.com/en-us/azure/sentinel/",
+          "https://learn.microsoft.com/en-us/security/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed enterprise-scale security architectures and compliance frameworks, including advanced threat protection and governance strategies",
+        "suggestedActions": [
+          "Lead organizational security transformation initiatives",
+          "Design zero-trust security architectures",
+          "Establish security governance and risk management frameworks"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/security/zero-trust/",
+          "https://learn.microsoft.com/en-us/azure/governance/",
+          "https://www.nist.gov/cyberframework"
+        ]
+      }
+    },
+    "marketplace_ecosystem": {
+      "name": "Marketplace & Ecosystem",
+      "description": "GitHub Marketplace, Azure Marketplace, and ecosystem tools for extending development capabilities and building integrations",
+      "level_100": {
+        "value": 100,
+        "description": "I have never used marketplace tools or built integrations with GitHub/Azure ecosystems",
+        "suggestedActions": [
+          "Explore GitHub Marketplace for useful tools and integrations",
+          "Learn about GitHub Apps and Actions development",
+          "Understand Azure Marketplace offerings"
+        ],
+        "resources": [
+          "https://github.com/marketplace",
+          "https://docs.github.com/en/apps",
+          "https://marketplace.microsoft.com/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on marketplace ecosystems and can configure and use existing marketplace solutions effectively",
+        "suggestedActions": [
+          "Build custom GitHub Actions for team workflows",
+          "Develop GitHub Apps for organizational needs",
+          "Explore Azure Marketplace integration patterns"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/how-tos/reuse-automations",
+          "https://docs.github.com/en/apps/creating-github-apps",
+          "https://learn.microsoft.com/en-us/azure/marketplace/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have built and deployed custom marketplace solutions, including GitHub Actions, Apps, or Azure Marketplace offerings",
+        "suggestedActions": [
+          "Publish solutions to GitHub or Azure Marketplace",
+          "Build comprehensive integration platforms",
+          "Design ecosystem strategies for organizations"
+        ],
+        "resources": [
+          "https://docs.github.com/en/actions/sharing-automations/creating-actions/publishing-actions-in-github-marketplace",
+          "https://learn.microsoft.com/en-us/azure/marketplace/publisher-guide-by-offer-type",
+          "https://learn.microsoft.com/en-us/partner-center/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed enterprise-scale marketplace strategies and built comprehensive ecosystem platforms with advanced integrations and governance",
+        "suggestedActions": [
+          "Lead ecosystem and marketplace strategies for organizations",
+          "Build platform integration architectures",
+          "Establish marketplace governance and standards"
+        ],
+        "resources": [
+          "https://docs.github.com/en/enterprise-server@3.20",
+          "https://learn.microsoft.com/en-us/azure/architecture/",
+          "https://learn.microsoft.com/en-us/azure/governance/"
+        ]
+      }
+    },
+    "customer_engagement": {
+      "name": "Customer Engagement",
+      "description": "Skills for engaging with customers to understand needs, demonstrate solutions, and drive adoption of GitHub and Azure technologies",
+      "level_100": {
+        "value": 100,
+        "description": "I have never engaged with customers to discuss technical solutions or demonstrated GitHub/Azure capabilities",
+        "suggestedActions": [
+          "Learn customer discovery and needs assessment techniques",
+          "Practice technical storytelling and solution presentation",
+          "Understand customer personas and use cases"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/customer-engagement/",
+          "https://github.com/customer-stories",
+          "https://azure.microsoft.com/en-us/case-studies/"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on customer engagement and can conduct basic technical demonstrations and discovery conversations",
+        "suggestedActions": [
+          "Lead customer workshops and technical sessions",
+          "Develop customer-specific solution proposals",
+          "Build technical demonstration environments"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/solution-architecture/",
+          "https://github.com/solutions",
+          "https://learn.microsoft.com/en-us/azure/architecture/browse/"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have successfully engaged customers in technical evaluations, delivered proof-of-concepts, and driven adoption decisions",
+        "suggestedActions": [
+          "Lead complex customer technical evaluations",
+          "Design comprehensive solution architectures for customers",
+          "Mentor team members on customer engagement best practices"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/",
+          "https://learn.microsoft.com/en-us/learn/paths/enterprise-architecture/",
+          "https://github.com/enterprise"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed and led enterprise-scale customer engagement strategies, driving strategic technology adoption and transformation initiatives",
+        "suggestedActions": [
+          "Lead strategic customer advisory programs",
+          "Design customer success and adoption frameworks",
+          "Establish thought leadership in the community"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/strategic-leadership/",
+          "https://learn.microsoft.com/en-us/azure/architecture/framework/",
+          "https://github.com/open-source"
+        ]
+      }
+    },
+    "solution_selling": {
+      "name": "Solution Selling",
+      "description": "Skills for identifying customer needs, positioning technical solutions, and driving sales outcomes through consultative selling approaches",
+      "level_100": {
+        "value": 100,
+        "description": "I have never participated in solution selling activities or technical sales processes",
+        "suggestedActions": [
+          "Learn consultative selling methodology",
+          "Understand value proposition development",
+          "Practice technical qualification techniques"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/consultative-selling/",
+          "https://www.microsoft.com/en-us/partner/",
+          "https://github.com/enterprise/contact"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on solution selling and can identify customer needs and position basic GitHub/Azure solutions",
+        "suggestedActions": [
+          "Develop ROI and business case methodologies",
+          "Lead technical sales presentations and demos",
+          "Build competitive differentiation strategies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/business-value/",
+          "https://azure.microsoft.com/en-us/pricing/calculator/",
+          "https://github.com/enterprise"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have successfully led solution selling activities, developed business cases, and closed technical sales with GitHub/Azure solutions",
+        "suggestedActions": [
+          "Design complex multi-solution sales strategies",
+          "Lead enterprise sales cycles and stakeholder management",
+          "Develop territory and market strategies"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/enterprise-sales/",
+          "https://partner.microsoft.com/en-us/solutions",
+          "https://github.com/customer-stories"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed and executed enterprise-scale solution selling strategies, driving significant revenue and strategic partnerships",
+        "suggestedActions": [
+          "Lead strategic account management and growth initiatives",
+          "Design go-to-market strategies and partner ecosystems",
+          "Establish thought leadership and market influence"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/strategic-partnerships/",
+          "https://partner.microsoft.com/en-us/partnership",
+          "https://github.com/partners"
+        ]
+      }
+    },
+    "business_development": {
+      "name": "Business Development",
+      "description": "Skills for identifying opportunities, building partnerships, and developing new business relationships in the GitHub and Azure ecosystem",
+      "level_100": {
+        "value": 100,
+        "description": "I have never participated in business development activities or partnership initiatives",
+        "suggestedActions": [
+          "Learn business development fundamentals",
+          "Understand partnership models and ecosystem dynamics",
+          "Practice opportunity identification and qualification"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/business-development/",
+          "https://partner.microsoft.com/en-us/",
+          "https://github.com/partners"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on business development and can identify partnership opportunities and support relationship building",
+        "suggestedActions": [
+          "Lead partnership development initiatives",
+          "Develop go-to-market strategies with partners",
+          "Build market analysis and competitive intelligence"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/partnership-management/",
+          "https://partner.microsoft.com/en-us/solutions/",
+          "https://github.com/marketplace?category=project-management"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have successfully developed business partnerships, launched joint solutions, and driven ecosystem growth initiatives",
+        "suggestedActions": [
+          "Design comprehensive ecosystem strategies",
+          "Lead strategic partnership negotiations",
+          "Develop market expansion and growth plans"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/strategic-alliances/",
+          "https://partner.microsoft.com/en-us/partnership/strategic-alliances",
+          "https://partner.github.com/"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed and executed enterprise-scale business development strategies, establishing strategic market positions and ecosystem leadership",
+        "suggestedActions": [
+          "Lead organizational business development strategy",
+          "Establish market leadership and thought leadership",
+          "Design innovation and venture partnership programs"
+        ],
+        "resources": [
+          "https://learn.microsoft.com/en-us/learn/paths/innovation-leadership/",
+          "https://www.microsoft.com/en-us/startups",
+          "https://github.com/accelerators"
+        ]
+      }
+    },
+    "partner_collaboration": {
+      "name": "Partner Collaboration",
+      "description": "Skills for working effectively with technology partners, system integrators, and other stakeholders in the Microsoft and GitHub ecosystem",
+      "level_100": {
+        "value": 100,
+        "description": "I have never worked with technology partners or participated in partner collaboration activities",
+        "suggestedActions": [
+          "Learn partner ecosystem fundamentals",
+          "Understand partner roles and collaboration models",
+          "Practice partner communication and coordination"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-us/",
+          "https://learn.microsoft.com/en-us/learn/paths/partner-collaboration/",
+          "https://github.com/partners"
+        ]
+      },
+      "level_200": {
+        "value": 200,
+        "description": "I have completed training on partner collaboration and can work effectively with partners on joint customer engagements",
+        "suggestedActions": [
+          "Lead joint solution development with partners",
+          "Develop partner enablement and training programs",
+          "Build co-selling and go-to-market strategies"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-us/solutions/",
+          "https://learn.microsoft.com/en-us/learn/paths/co-selling/",
+          "https://github.com/marketplace"
+        ]
+      },
+      "level_300": {
+        "value": 300,
+        "description": "I have successfully managed complex partner relationships, delivered joint solutions, and driven ecosystem collaboration initiatives",
+        "suggestedActions": [
+          "Design comprehensive partner programs and strategies",
+          "Lead ecosystem development and governance",
+          "Establish partner success and growth frameworks"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-us/partnership/",
+          "https://learn.microsoft.com/en-us/learn/paths/ecosystem-leadership/",
+          "https://github.com/marketplace"
+        ]
+      },
+      "level_400": {
+        "value": 400,
+        "description": "I have designed and led enterprise-scale partner collaboration strategies, establishing strategic ecosystem partnerships and market leadership",
+        "suggestedActions": [
+          "Lead organizational partner strategy and governance",
+          "Establish thought leadership in partner community",
+          "Design innovation and transformation partnerships"
+        ],
+        "resources": [
+          "https://partner.microsoft.com/en-us/partnership/strategic-partnerships",
+          "https://learn.microsoft.com/en-us/learn/paths/strategic-leadership/",
+          "https://partner.github.com/"
+        ]
+      }
+    }
+  }
+}

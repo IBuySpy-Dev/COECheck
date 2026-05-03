@@ -1,0 +1,158 @@
+{
+  "admin_structure": {
+    "dashboard_widgets": [
+      {
+        "type": "metric",
+        "title": "Total Assessments",
+        "value": "{{totalAssessments}}",
+        "trend": "{{assessmentTrend}}",
+        "icon": "fa-clipboard-list"
+      },
+      {
+        "type": "metric", 
+        "title": "Active Users",
+        "value": "{{activeUsers}}",
+        "trend": "{{userTrend}}",
+        "icon": "fa-users"
+      },
+      {
+        "type": "metric",
+        "title": "Completion Rate",
+        "value": "{{completionRate}}%",
+        "trend": "{{completionTrend}}",
+        "icon": "fa-chart-line"
+      },
+      {
+        "type": "chart",
+        "title": "Assessment Activity",
+        "chart_type": "line",
+        "data_source": "/api/admin/assessment-activity",
+        "timeframe": "30d"
+      }
+    ],
+    "management_sections": [
+      {
+        "id": "user-management",
+        "title": "User Management",
+        "icon": "fa-users-cog",
+        "actions": [
+          {
+            "id": "view-users",
+            "title": "View All Users",
+            "description": "Browse and manage user accounts",
+            "button": {
+              "text": "Manage Users",
+              "icon": "fa-users",
+              "color": "primary"
+            }
+          },
+          {
+            "id": "user-roles",
+            "title": "Role Management", 
+            "description": "Assign and modify user permissions",
+            "button": {
+              "text": "Manage Roles",
+              "icon": "fa-user-shield",
+              "color": "info"
+            }
+          },
+          {
+            "id": "bulk-invite",
+            "title": "Bulk User Invitation",
+            "description": "Invite multiple users via CSV upload",
+            "button": {
+              "text": "Bulk Invite",
+              "icon": "fa-file-upload",
+              "color": "success"
+            }
+          }
+        ]
+      },
+      {
+        "id": "assessment-management",
+        "title": "Assessment Management",
+        "icon": "fa-clipboard-check",
+        "actions": [
+          {
+            "id": "view-assessments",
+            "title": "All Assessments",
+            "description": "View and manage all assessment instances",
+            "button": {
+              "text": "View Assessments",
+              "icon": "fa-list",
+              "color": "primary"
+            }
+          },
+          {
+            "id": "assessment-config",
+            "title": "Assessment Configuration",
+            "description": "Modify assessment questions and rubrics",
+            "button": {
+              "text": "Configure",
+              "icon": "fa-cog",
+              "color": "warning"
+            }
+          },
+          {
+            "id": "export-results",
+            "title": "Export Results",
+            "description": "Download assessment data and analytics",
+            "button": {
+              "text": "Export Data",
+              "icon": "fa-download",
+              "color": "success"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "required_roles": ["admin", "system_admin"],
+    "read_only_sections": ["analytics"],
+    "restricted_actions": {
+      "delete_assessments": ["system_admin"],
+      "modify_system_config": ["system_admin"],
+      "export_user_data": ["admin", "system_admin"]
+    }
+  },
+  "navigation": {
+    "sidebar": true,
+    "quick_actions": [
+      {
+        "title": "Create Admin User",
+        "icon": "fa-user-plus",
+        "action": "create-admin"
+      },
+      {
+        "title": "System Backup",
+        "icon": "fa-database",
+        "action": "backup-system"
+      },
+      {
+        "title": "View Logs",
+        "icon": "fa-file-alt",
+        "action": "view-logs"
+      }
+    ]
+  },
+  "modals": {
+    "create_user": {
+      "title": "Create New User",
+      "fields": ["name", "email", "role", "department"]
+    },
+    "edit_assessment": {
+      "title": "Edit Assessment Configuration",
+      "fields": ["title", "description", "time_limit", "questions"]
+    },
+    "confirm_delete": {
+      "title": "Confirm Deletion",
+      "message": "This action cannot be undone. Are you sure?"
+    }
+  },
+  "export_options": {
+    "formats": ["csv", "excel", "json"],
+    "data_types": ["user_data", "assessment_results", "analytics_summary"],
+    "date_ranges": ["last_week", "last_month", "last_quarter", "custom"]
+  }
+}

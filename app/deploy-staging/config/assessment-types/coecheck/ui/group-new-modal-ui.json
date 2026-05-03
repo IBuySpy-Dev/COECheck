@@ -1,0 +1,50 @@
+{
+    "title": "Create New Group",
+    "description": "Add a new group to organize your assessments and users",
+    "form": {
+        "fields": {
+            "name": {
+                "label": "Group Name",
+                "placeholder": "Enter group name...",
+                "helpText": "Choose a descriptive name for your group"
+            }
+        },
+        "buttons": {
+            "create": "Create Group",
+            "cancel": "Cancel"
+        }
+    },
+    "validation": {
+        "nameRequired": "Please enter a group name.",
+        "nameMinLength": "Group name must be at least 2 characters long.",
+        "nameMaxLength": "Group name cannot exceed 50 characters.",
+        "nameInvalid": "Group name contains invalid characters."
+    },
+    "messages": {
+        "success": "Group created successfully!",
+        "error": "Failed to create group. (Is the backend running?)",
+        "networkError": "Error creating group: ",
+        "processing": "Creating group...",
+        "duplicate": "A group with this name already exists."
+    },
+    "accessibility": {
+        "closeButton": "Close dialog",
+        "formLabel": "Create new group form",
+        "nameFieldLabel": "Group name input field",
+        "createButtonLabel": "Create new group",
+        "cancelButtonLabel": "Cancel group creation"
+    },
+    "modal": {
+        "size": "md",
+        "backdrop": true,
+        "keyboard": true,
+        "focus": true,
+        "animation": true
+    },
+    "metadata": {
+        "version": "1.0.0",
+        "lastUpdated": "2024-01-15",
+        "pageType": "modal",
+        "category": "group-management"
+    }
+}
