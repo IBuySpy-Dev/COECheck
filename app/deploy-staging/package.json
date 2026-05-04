@@ -31,7 +31,7 @@
     "@azure/msal-node": "^3.8.10",
     "@azure/openai": "^2.0.0",
     "applicationinsights": "^3.14.0",
-    "axios": "^1.13.5",
+    "axios": "^1.15.0",
     "body-parser": "^2.2.2",
     "dotenv": "^17.3.1",
     "express": "^4.22.1",
