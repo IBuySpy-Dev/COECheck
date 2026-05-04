@@ -133,8 +133,7 @@ router.put('/admin/:flagId', async (req, res) => {
     const cosmosManager = new CosmosConnectionManager();
     await cosmosManager.getClient();
 
-    await cosmosManager.upsertDocument('SystemConfig', {
-      id: 'feature-flags',
+    await cosmosManager.upsertDocument('SystemConfig', 'feature-flags', {
       flags,
       updatedAt: new Date().toISOString(),
     });
