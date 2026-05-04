@@ -149,16 +149,21 @@ module "security" {
   location                 = var.location
   app_name                 = var.app_service_name
   deployment_id            = local.deployment_id
-  app_service_callback_url = "https://${var.app_service_name}.azurewebsites.net/.auth/login/aad/callback"
+  # MSAL.js redirect URI: app root, NOT App Service Easy Auth callback
+  app_service_callback_url = "https://${var.app_service_name}.azurewebsites.net"
   storage_account_id       = azurerm_storage_account.managed_storage.id
   search_service_id        = module.azure_search.id
   tags                     = local.common_tags
   additional_redirect_uris = var.additional_redirect_uris
   # Include both localhost ports and App Service URL in SPA redirect URIs
+  # MSAL.js uses these for cross-origin token redemption
   # Container App URL will be added dynamically after deployment
   spa_redirect_uris = concat(
     var.spa_redirect_uris,
-    ["https://${var.app_service_name}.azurewebsites.net/"]
+    [
+      "http://localhost:3001",
+      "https://${var.app_service_name}.azurewebsites.net"
+    ]
   )
 }
 
