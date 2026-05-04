@@ -7,11 +7,9 @@ class CosmosConnectionManager {
         this.client = null;
         this.isSetup = false;
         this.host = process.env.COSMOS_DB_ENDPOINT || process.env.DOCUMENTDB_ENDPOINT;
-        this.masterKey = process.env.COSMOS_DB_KEY || process.env.DOCUMENTDB_PRIMARY_KEY;
         this.database = process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'nextrung';
-        this.useManagedIdentity = process.env.USE_MANAGED_IDENTITY === 'true';
-        this.allowKeyFallbackInDev = process.env.ALLOW_COSMOS_KEY_FALLBACK === 'true';
         this.azureClientId = process.env.AZURE_CLIENT_ID;
+        this.azureTenantId = process.env.AZURE_TENANT_ID;
     }
 
     async getClient() {
@@ -35,25 +33,16 @@ class CosmosConnectionManager {
             throw new Error('Cosmos DB endpoint not configured');
         }
 
-        logger.info('Cosmos DB connection config', { endpoint: this.host, useManagedIdentity: this.useManagedIdentity, hasClientId: !!this.azureClientId });
+        logger.info('Cosmos DB connection config', { endpoint: this.host, hasClientId: !!this.azureClientId });
 
-        // In production, try AAD first with automatic key fallback enabled
-        // In production-local (dev), force AAD to test the auth flow
-        // In development, use key-based auth
-        if (process.env.NODE_ENV === 'production-local' || this.useManagedIdentity) {
-            logger.info('Using AAD authentication for Cosmos DB');
-            return await this.createManagedIdentityClient();
-        } else if (process.env.NODE_ENV !== 'development' && this.azureClientId) {
-            // Production mode: try AAD with key fallback enabled
-            logger.info('Production mode: attempting AAD authentication with automatic key fallback');
-            return await this.createManagedIdentityClient();
-        } else {
-            return this.createKeyBasedClient();
-        }
+        // RBAC-only authentication: Use managed identity for all environments
+        // No key-based fallback - managed identity with RBAC is required
+        logger.info('Using managed identity (RBAC) for Cosmos DB authentication');
+        return await this.createManagedIdentityClient();
     }
 
     async createManagedIdentityClient() {
-        logger.info('Creating Cosmos client with Managed Identity');
+        logger.info('Creating Cosmos client with Managed Identity (RBAC)');
         
         try {
             let credential;
@@ -62,11 +51,13 @@ class CosmosConnectionManager {
                 // In local development, use Azure CLI credentials
                 logger.info('Using Azure CLI credentials for local development');
                 credential = new AzureCliCredential();
-            } else if (this.azureClientId) {
-                // Use specific managed identity if client ID is provided
+            } else if (this.azureClientId && this.azureTenantId) {
+                // Use specific user-assigned or system-assigned managed identity
+                logger.info('Using ManagedIdentityCredential with client ID');
                 credential = new ManagedIdentityCredential(this.azureClientId);
             } else {
-                // Use default credential chain (will include managed identity in Azure)
+                // Use default credential chain (will include system-assigned managed identity in Azure)
+                logger.info('Using DefaultAzureCredential');
                 credential = new DefaultAzureCredential();
             }
 
@@ -77,34 +68,36 @@ class CosmosConnectionManager {
 
             // Test the connection by attempting to read databases
             await client.databases.readAll().fetchAll();
-            logger.info('Successfully connected to Cosmos DB using AAD authentication');
+            logger.info('Successfully connected to Cosmos DB using managed identity with RBAC');
             
             return client;
         } catch (error) {
-            logger.error('AAD authentication failed', { error: error.message });
-            
-            // In production, allow fallback to key-based auth for reliability
-            // In dev, key fallback is always allowed
-            if ((this.allowKeyFallbackInDev || process.env.NODE_ENV === 'production') && this.masterKey) {
-                logger.warn('AAD auth failed, falling back to key-based authentication', { isProd: process.env.NODE_ENV === 'production' });
-                return this.createKeyBasedClient();
-            } else {
-                throw new Error(`AAD authentication failed and key fallback is disabled: ${error.message}`);
-            }
+            logger.error('Managed identity (RBAC) authentication failed', { error: error.message, stack: error.stack });
+            throw new Error(`Cosmos DB RBAC authentication failed: ${error.message}. Ensure the app's managed identity has proper Cosmos DB roles assigned.`);
         }
     }
 
-    createKeyBasedClient() {
-        if (!this.masterKey) {
-            throw new Error('Cosmos DB key not configured');
-        }
 
-        logger.info('Creating Cosmos client with key-based authentication');
+module.exports = CosmosConnectionManager;
+        logger.info('Setting up Cosmos DB database', { database: this.database });
         
-        return new CosmosClient({ 
-            endpoint: this.host, 
-            key: this.masterKey 
-        });
+        try {
+            const querySpec = {
+                query: 'SELECT * FROM root r WHERE r.id = @id',
+                parameters: [{ name: '@id', value: this.database }]
+            };
+
+            const { resources: databases } = await this.client.databases.query(querySpec).fetchAll();
+
+            if (databases.length === 0) {
+                logger.info('Database does not exist, it will be created when needed');
+            } else {
+                logger.info('Cosmos DB database already exists');
+            }
+        } catch (error) {
+            logger.error('Error checking database existence', { error: error.message });
+            // Don't throw here - let the application continue and handle database creation as needed
+        }
     }
 
     async setupDatabase() {

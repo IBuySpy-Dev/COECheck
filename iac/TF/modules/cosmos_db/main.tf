@@ -5,9 +5,9 @@ resource "azurerm_cosmosdb_account" "cosmos_db" {
   offer_type          = "Standard"
   kind                = "GlobalDocumentDB"
 
-  # Enable AAD authentication but allow local auth for fallback/emergency access
-  # In production, AAD is preferred; key auth serves as a fallback when AAD is unavailable
-  local_authentication_disabled = false
+  # Enable AAD authentication only - RBAC is the ONLY allowed auth method
+  # Keys are disabled per security policy: Managed Identity with RBAC only
+  local_authentication_disabled = true
 
   # IP firewall configuration - allow specific IPs and Azure Portal access
   ip_range_filter = var.allowed_ip_ranges
