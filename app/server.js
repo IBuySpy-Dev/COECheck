@@ -211,10 +211,12 @@ if (httpsOptions) {
 // ── Startup diagnostics ────────────────────────────────────────────────────
 function logStartupDiagnostics(protocol, port, host) {
     const { logger } = require('./utility/logger');
+    const startupMsg = `Server started on ${protocol}://${host || 'localhost'}:${port} (NODE_ENV: ${process.env.NODE_ENV || 'not set'})`;
+    console.log('✓ ' + startupMsg); // Log to stdout immediately for container visibility
     logger.info('Server started', {
         protocol,
         port,
-        host: host || 'n/a',
+        host: host || 'localhost',
         nodeVersion: process.version,
         nodeEnv: process.env.NODE_ENV || 'not set',
         pid: process.pid,
