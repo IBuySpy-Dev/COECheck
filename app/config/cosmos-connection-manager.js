@@ -37,9 +37,15 @@ class CosmosConnectionManager {
 
         logger.info('Cosmos DB connection config', { endpoint: this.host, useManagedIdentity: this.useManagedIdentity, hasClientId: !!this.azureClientId });
 
-        // Force AAD authentication for production-local mode since local auth is disabled
+        // In production, try AAD first with automatic key fallback enabled
+        // In production-local (dev), force AAD to test the auth flow
+        // In development, use key-based auth
         if (process.env.NODE_ENV === 'production-local' || this.useManagedIdentity) {
             logger.info('Using AAD authentication for Cosmos DB');
+            return await this.createManagedIdentityClient();
+        } else if (process.env.NODE_ENV !== 'development' && this.azureClientId) {
+            // Production mode: try AAD with key fallback enabled
+            logger.info('Production mode: attempting AAD authentication with automatic key fallback');
             return await this.createManagedIdentityClient();
         } else {
             return this.createKeyBasedClient();
@@ -77,8 +83,10 @@ class CosmosConnectionManager {
         } catch (error) {
             logger.error('AAD authentication failed', { error: error.message });
             
-            if (this.allowKeyFallbackInDev && this.masterKey) {
-                logger.warn('Falling back to key-based authentication (dev only)');
+            // In production, allow fallback to key-based auth for reliability
+            // In dev, key fallback is always allowed
+            if ((this.allowKeyFallbackInDev || process.env.NODE_ENV === 'production') && this.masterKey) {
+                logger.warn('AAD auth failed, falling back to key-based authentication', { isProd: process.env.NODE_ENV === 'production' });
                 return this.createKeyBasedClient();
             } else {
                 throw new Error(`AAD authentication failed and key fallback is disabled: ${error.message}`);
