@@ -2,6 +2,10 @@ name: 20 - Build App
 # 'Builds the Node.js application, installs dependencies, and packages it into a zip file for deployment.'
 
 on:
+  workflow_run:
+    workflows: ["01 - CI (Dependency & Build Check)"]
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       artifact_name:

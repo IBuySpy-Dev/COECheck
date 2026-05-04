@@ -1,6 +1,10 @@
 name: 21a - Deploy App Service (Zip)
 
 on:
+  workflow_run:
+    workflows: ["20 - Build App"]
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       environment:
@@ -11,7 +15,7 @@ on:
         required: true
       build_run_id:
         description: 'Workflow run ID of 20-build-zip that produced the artifact'
-        required: true
+        required: false
       artifact_name:
         description: 'Name of the artifact to deploy'
         required: false
@@ -28,14 +32,15 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name }}
+  AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name || 'app-nextrung-dev' }}
   ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'app-zip' }}
-  BUILD_RUN_ID: ${{ github.event.inputs.build_run_id }}
+  BUILD_RUN_ID: ${{ github.event.inputs.build_run_id || github.event.workflow_run.id }}
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.environment }}
+    environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
       - uses: actions/checkout@v6
       - name: Download artifact
