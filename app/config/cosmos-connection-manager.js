@@ -77,29 +77,6 @@ class CosmosConnectionManager {
         }
     }
 
-
-module.exports = CosmosConnectionManager;
-        logger.info('Setting up Cosmos DB database', { database: this.database });
-        
-        try {
-            const querySpec = {
-                query: 'SELECT * FROM root r WHERE r.id = @id',
-                parameters: [{ name: '@id', value: this.database }]
-            };
-
-            const { resources: databases } = await this.client.databases.query(querySpec).fetchAll();
-
-            if (databases.length === 0) {
-                logger.info('Database does not exist, it will be created when needed');
-            } else {
-                logger.info('Cosmos DB database already exists');
-            }
-        } catch (error) {
-            logger.error('Error checking database existence', { error: error.message });
-            // Don't throw here - let the application continue and handle database creation as needed
-        }
-    }
-
     async setupDatabase() {
         logger.info('Setting up Cosmos DB database', { database: this.database });
         
