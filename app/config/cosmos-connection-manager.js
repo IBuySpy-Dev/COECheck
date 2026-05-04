@@ -135,6 +135,17 @@ class CosmosConnectionManager {
         }
     }
 
+    async createDocument(collection, document) {
+        try {
+            const client = await this.getClient();
+            const container = client.database(this.database).container(collection);
+            const { resource: createdDocument } = await container.items.create(document);
+            return createdDocument;
+        } catch (error) {
+            throw error;
+        }
+    }
+
     async upsertDocument(collection, id, document) {
         try {
             const client = await this.getClient();
