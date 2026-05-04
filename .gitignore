@@ -672,3 +672,7 @@ COECheck-UI-Design-Prompt.md
 app/config/assessment-development-toolkit/temp-audit-output.txt
 app/config/assessment-development-toolkit/audit-results-*.json
 app/config/assessment-development-toolkit/AUDIT-REPORT.md
+
+# Build artifacts
+app/deploy-staging/
+
