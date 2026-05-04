@@ -3,12 +3,15 @@ import type { EnvironmentConfig } from '@/types/user';
 import { trackError } from '@/telemetry/telemetry';
 
 export function createMsalConfig(envConfig: EnvironmentConfig): Configuration {
+  // Ensure trailing slash for redirect URIs to match Entra SPA configuration
+  const redirectUri = window.location.origin.endsWith('/') ? window.location.origin : `${window.location.origin}/`;
+  
   return {
     auth: {
       clientId: envConfig.aad_client_id,
       authority: `https://login.microsoftonline.com/${envConfig.aad_tenant_id}`,
-      redirectUri: window.location.origin,
-      postLogoutRedirectUri: window.location.origin,
+      redirectUri,
+      postLogoutRedirectUri: redirectUri,
     },
     cache: {
       cacheLocation: 'localStorage',
