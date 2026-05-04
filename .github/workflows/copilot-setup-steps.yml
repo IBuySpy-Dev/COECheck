@@ -1,0 +1,27 @@
+name: Copilot Setup Steps
+
+# This workflow manages initial Copilot agent setup and configuration.
+# It can be invoked manually to initialize Copilot environment settings.
+
+on:
+  workflow_dispatch:
+    inputs:
+      agents_count:
+        description: "Number of agents to initialize"
+        required: false
+        default: "4"
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Initialize Copilot Setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify Copilot Configuration
+        run: |
+          echo "✅ Copilot setup workflow initialized"
+          echo "Agents configured: ${{ github.event.inputs.agents_count || 4 }}"

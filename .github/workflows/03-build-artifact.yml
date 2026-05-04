@@ -5,7 +5,6 @@ name: 03 - Build Artifact
 
 env:
   NODE_VERSION: "24"
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 on:
   push:
