@@ -196,13 +196,13 @@ try {
 }
 
 var server;
+const host = process.env.HOST || '0.0.0.0';
 if (httpsOptions) {
     var https = require('https');
-    server = https.createServer(httpsOptions, app).listen(port, function() {
-        logStartupDiagnostics('HTTPS', port);
+    server = https.createServer(httpsOptions, app).listen(port, host, function() {
+        logStartupDiagnostics('HTTPS', port, host);
     });
 } else {
-    const host = process.env.HOST || '0.0.0.0';
     server = app.listen(port, host, function () {
         logStartupDiagnostics('HTTP', port, host);
     });
