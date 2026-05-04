@@ -5,7 +5,8 @@ on:
     inputs:
       environment:
         description: 'GitHub environment (e.g., dev, prod)'
-        required: true
+        required: false
+        default: 'dev'
       tf_working_dir:
         description: 'Terraform working directory'
         required: false
@@ -31,7 +32,7 @@ env:
 jobs:
   apply:
     runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.environment }}
+    environment: ${{ github.event.inputs.environment || 'dev' }}
     env:
       # Enable Terraform AzureRM provider & backend OIDC auth
       ARM_USE_OIDC: 'true'
