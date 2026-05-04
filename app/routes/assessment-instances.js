@@ -452,7 +452,7 @@ async function updateAssessmentTelemetry(typeKey, version, data) {
         analytics.metrics.completionRate = (analytics.metrics.completedAttempts / analytics.metrics.totalAttempts) * 100;
         analytics.lastUpdated = new Date().toISOString();
         
-        await cosmosManager.upsertDocument(ASSESSMENT_ANALYTICS_COLLECTION, analytics);
+        await cosmosManager.upsertDocument(ASSESSMENT_ANALYTICS_COLLECTION, analyticsId, analytics);
     } catch (error) {
         logger.error('Error updating telemetry', { typeKey, version, error: error.message, stack: error.stack });
         throw error;

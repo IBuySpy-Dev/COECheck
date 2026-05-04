@@ -134,7 +134,7 @@ router.put('/config', async (req, res) => {
       }
     }
 
-    await cosmosManager.upsertDocument('SystemConfig', {
+    await cosmosManager.upsertDocument('SystemConfig', 'system-config', {
       id: 'system-config',
       config: merged,
       updatedAt: new Date().toISOString(),
