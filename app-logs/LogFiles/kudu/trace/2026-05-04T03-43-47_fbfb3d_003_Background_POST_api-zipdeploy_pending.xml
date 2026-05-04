@@ -1,0 +1,28 @@
+<step title="BackgroundTrace" date="2026-05-04T03:43:47.374" instance="fbfb3d" url="/api/zipdeploy" method="POST" >
+  <step title="Creating temporary deployment - FetchDeploymentManager" date="2026-05-04T03:43:47.500" /><!-- duration: 2ms -->
+  <step title="Creating temporary deployment" date="2026-05-04T03:43:47.504" /><!-- duration: 100ms -->
+  <step title="Performing fetch based deployment" date="2026-05-04T03:43:47.661" >
+    <step title="Deployment timer started" date="2026-05-04T03:43:50.821" >
+      <step title="DeploymentManager.Deploy(id:069caf0a-539c-45f6-a11b-6ef6f65cfd40)" date="2026-05-04T03:43:50.826" >
+        <step title="Collecting changeset information" date="2026-05-04T03:43:50.877" /><!-- duration: 95ms -->
+        <step title="Updating submodules" date="2026-05-04T03:43:50.976" /><!-- duration: 1129ms -->
+        <step title="Determining deployment builder" date="2026-05-04T03:43:52.330" >
+          <step title="Specific project was specified: app" date="2026-05-04T03:43:52.333" /><!-- duration: 3ms -->
+          <step title="Builder is RunFromZipSiteBuilder" date="2026-05-04T03:43:52.343" /><!-- duration: 2ms -->
+        </step><!-- duration: 18ms -->
+        <step title="PreDeployment: context.CleanOutputPath False" date="2026-05-04T03:43:52.393" >
+          <step title="PreDeployment: context.OutputPath /home/site/wwwroot" date="2026-05-04T03:43:52.521" >
+            <step title="Building" date="2026-05-04T03:43:52.672" >
+              <step title="Triggering recycle (preview mode disabled)." date="2026-05-04T03:43:53.106" /><!-- duration: 6ms -->
+              <step title="Modified file to trigger a restart of the app container." date="2026-05-04T03:43:53.144" /><!-- duration: 5ms -->
+              <step title="Skip function trigger and logicapp sync because function is not enabled." date="2026-05-04T03:43:53.152" /><!-- duration: 11ms -->
+            </step><!-- duration: 1311ms -->
+          </step><!-- duration: 1465ms -->
+          <step title="Cleaning up temp files" date="2026-05-04T03:43:53.988" /><!-- duration: 3ms -->
+          <step title="Cleaning up temp files" date="2026-05-04T03:43:53.995" /><!-- duration: 504ms -->
+          <step title="Reloading status file with latest updates" date="2026-05-04T03:43:54.563" >
+            <step title="WebHooksManager.PublishEventAsync: PostDeployment" date="2026-05-04T03:43:54.567" /><!-- duration: 117ms -->
+          </step><!-- duration: 122ms -->
+          <step title="Cleaning up temporary deployment - fetch deployment was successful" date="2026-05-04T03:43:54.703" /><!-- duration: 2ms -->
+        </step><!-- duration: 2393ms -->
+      </step><!-- duration: 3974ms -->

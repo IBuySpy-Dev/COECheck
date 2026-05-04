@@ -39,10 +39,14 @@ console.log('NODE_ENV:', process.env.NODE_ENV);
 require('./config/appInsights')();
 
 // Load Packages
+console.log('[STARTUP] Loading express...');
 var express = require('express');
+console.log('[STARTUP] Express loaded');
 
 // Setup data connections
+console.log('[STARTUP] Setting up data connections...');
 var data = require('./config/data');
+console.log('[STARTUP] Data connections ready');
 
 // Setup Express
 var app = express();

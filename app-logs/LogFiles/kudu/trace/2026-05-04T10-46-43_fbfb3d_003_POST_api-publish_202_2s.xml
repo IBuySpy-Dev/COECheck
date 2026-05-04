@@ -1,0 +1,17 @@
+<step title="Incoming Request" date="2026-05-04T10:46:43.473" instance="fbfb3d" url="/api/publish?async=true&amp;deployer=GITHUB_ONE_DEPLOY&amp;type=zip&amp;message=%7B%22type%22%3A%22deployment%22%2C%22sha%22%3A%22bc0f12627654d2995e50276320772e8195cd4cb8%22%2C%22repoName%22%3A%22IBuySpy-Dev%2FCOECheck%22%2C%22actor%22%3A%22ibuyspy%22%2C%22slotName%22%3A%22production%22%2C%22commitMessage%22%3A%22%22%7D" method="POST" type="request" pid="832,1,5" Host="app-nextrung-dev.scm.azurewebsites.net" User-Agent="GITHUBACTIONS_DeployWebAppToAzure_709a8542b88a3ca26725f0b0a5ad3d6604c3f1dddae5a6567504f6fa30a47bcf_v3.0.8" Authorization="Bea..." Content-Type="application/octet-stream" Cookie="ARRAffinity=fbfb3d40666b51d6bcc6b672f6e9ccc9bb5116dcaa2286b7104c9e799668fb61; ARRAffinitySameSite=fbfb3d40666b51d6bcc6b672f6e9ccc9bb5116dcaa2286b7104c9e799668fb61" Transfer-Encoding="chunked" X-ARR-LOG-ID="3b39a92f-40b4-47e0-a522-ab926993aac2" CLIENT-IP="52.161.59.148:28712" X-SITE-DEPLOYMENT-ID="app-nextrung-dev" WAS-DEFAULT-HOSTNAME="app-nextrung-dev.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?async=true&amp;deployer=GITHUB_ONE_DEPLOY&amp;type=zip&amp;message=%7B%22type%22%3A%22deployment%22%2C%22sha%22%3A%22bc0f12627654d2995e50276320772e8195cd4cb8%22%2C%22repoName%22%3A%22IBuySpy-Dev%2FCOECheck%22%2C%22actor%22%3A%22ibuyspy%22%2C%22slotName%22%3A%22production%22%2C%22commitMessage%22%3A%22%22%7D" X-Client-IP="52.161.59.148" X-Client-Port="28712" >
+  <step title="OneDeploy" date="2026-05-04T10:46:43.674" >
+    <step title="None repository commit" date="2026-05-04T10:46:43.691" >
+      <step title="Commit id: 7cee047e-b520-4b40-8b85-61d57f7358a4" date="2026-05-04T10:46:43.721" Message="N/A" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 4ms -->
+    </step><!-- duration: 38ms -->
+    <step title="Starting PushDeployAsync" date="2026-05-04T10:46:43.734" /><!-- duration: 4ms -->
+    <step title="WEBSITE_RUN_FROM_PACKAGE is set to 1. Writing zip to SitePackagesPath" date="2026-05-04T10:46:43.762" /><!-- duration: 2ms -->
+    <step title="Copying zip to SitePackages /home/data/SitePackages/20260504104643.zip from request body" date="2026-05-04T10:46:43.775" /><!-- duration: 2ms -->
+    <step title="Writing multipart request body to /home/data/SitePackages/20260504104643.zip" date="2026-05-04T10:46:43.780" /><!-- duration: 7ms -->
+    <step title="Deleting outdated zip file /home/data/SitePackages/20260504034347.zip" date="2026-05-04T10:46:44.750" /><!-- duration: 83ms -->
+    <step title="Start deployment in the background" date="2026-05-04T10:46:44.888" >
+      <step title="Acquiring Deployment Lock" date="2026-05-04T10:46:44.902" /><!-- duration: 8ms -->
+      <step title="Acquired Deployment Lock" date="2026-05-04T10:46:44.956" /><!-- duration: 3ms -->
+    </step><!-- duration: 147ms -->
+  </step><!-- duration: 1369ms -->
+  <step title="Outgoing response" date="2026-05-04T10:46:45.061" type="response" statusCode="202" statusText="Accepted" /><!-- duration: 31ms -->
+</step><!-- duration: 1621ms -->

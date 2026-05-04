@@ -311,5 +311,17 @@
     "timestamp": "2026-05-02T05:50:50.126Z",
     "correlationId": "fc906217-056e-49b1-b8e5-f5779a9074fb",
     "ip": "127.0.0.1"
+  },
+  {
+    "id": "19c7a381-fb7e-471e-b323-5f97e2048ea1",
+    "userId": "local-dev-oid",
+    "action": "TEAM_CREATE",
+    "details": {
+      "teamId": "f9fdaca9-5803-4339-874c-126337c3477e",
+      "teamName": "E2E Test Team"
+    },
+    "timestamp": "2026-05-04T11:04:07.981Z",
+    "correlationId": "6b4b86bd-8226-4681-8838-02aea5e71733",
+    "ip": "127.0.0.1"
   }
 ]

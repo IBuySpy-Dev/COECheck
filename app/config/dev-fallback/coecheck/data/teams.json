@@ -243,5 +243,14 @@
     "createdBy": "local-dev-oid",
     "createdAt": "2026-05-02T05:50:50.123Z",
     "updatedAt": "2026-05-02T05:50:50.123Z"
+  },
+  {
+    "id": "f9fdaca9-5803-4339-874c-126337c3477e",
+    "name": "E2E Test Team",
+    "description": "Created by Playwright E2E test",
+    "members": [],
+    "createdBy": "local-dev-oid",
+    "createdAt": "2026-05-04T11:04:07.978Z",
+    "updatedAt": "2026-05-04T11:04:07.978Z"
   }
 ]
