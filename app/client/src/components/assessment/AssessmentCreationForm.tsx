@@ -27,9 +27,7 @@ import {
   Stack,
   Paper,
 } from '@mui/material';
-import { useState as useFormState } from 'react';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ErrorIcon from '@mui/icons-material/Error';
 import SendIcon from '@mui/icons-material/Send';
 
 interface AssessmentGenerationResult {
