@@ -52,7 +52,7 @@ class CosmosConnectionManager {
         try {
             let credential;
             
-            if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'production-local') {
+            if (process.env.NODE_ENV === 'development') {
                 // In local development, use Azure CLI credentials
                 logger.info('Using Azure CLI credentials for local development');
                 credential = new AzureCliCredential();
