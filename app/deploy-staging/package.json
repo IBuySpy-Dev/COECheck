@@ -52,7 +52,7 @@
     "node-fetch": "^3.3.2",
     "sass": "^1.98.0",
     "serve-favicon": "^2.5.1",
-    "uuid": "^9.0.0",
+    "uuid": "^14.0.0",
     "winston": "^3.17.0"
   },
   "devDependencies": {
