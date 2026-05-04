@@ -20,6 +20,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: 'build-app-${{ github.ref }}'
+  cancel-in-progress: true
+
 env:
   ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'app-zip' }}
 

@@ -43,6 +43,8 @@ jobs:
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
       - uses: actions/checkout@v6
+      - name: Clean artifact directory
+        run: rm -rf app/app-zip app/app-zip.zip || true
       - name: Download artifact
         id: download
         uses: actions/download-artifact@v8
