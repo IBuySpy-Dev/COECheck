@@ -5,7 +5,8 @@ on:
     inputs:
       environment:
         description: 'GitHub environment (e.g., dev, prod)'
-        required: true
+        required: false
+        default: 'dev'
       ai_foundry_name:
         description: 'AI Foundry name (overrides AI_FOUNDRY_NAME secret if set)'
         required: false
@@ -30,7 +31,7 @@ env:
 jobs:
   apply:
     runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.environment }}
+    environment: ${{ github.event.inputs.environment || 'dev' }}
     env:
       ARM_USE_OIDC: 'true'
       ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
