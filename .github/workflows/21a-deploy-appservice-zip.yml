@@ -24,7 +24,7 @@ permissions:
   deployments: write
 
 concurrency:
-  group: 'deploy-appservice-${{ github.event.inputs.environment || "dev" }}'
+  group: 'deploy-appservice-${{ github.event.inputs.environment }}'
   cancel-in-progress: false
 
 env:
