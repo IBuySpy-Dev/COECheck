@@ -263,7 +263,7 @@ test.describe("AI Assessment Creation", () => {
     const startTime = Date.now();
     let successCount = 0;
     let errorCount = 0;
-    const responseTimes: number[] = [];
+    const responseTimes = [];
 
     for (let i = 0; i < iterations; i++) {
       const reqStart = Date.now();
