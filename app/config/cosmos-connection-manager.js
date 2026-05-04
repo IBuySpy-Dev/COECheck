@@ -47,16 +47,16 @@ class CosmosConnectionManager {
         try {
             let credential;
             
-            if (process.env.NODE_ENV === 'development') {
-                // In local development, use Azure CLI credentials
-                logger.info('Using Azure CLI credentials for local development');
+            if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'production-local') {
+                // In local development or production-local testing, use Azure CLI credentials
+                logger.info(`Using Azure CLI credentials for ${process.env.NODE_ENV} mode`);
                 credential = new AzureCliCredential();
             } else if (this.azureClientId && this.azureTenantId) {
-                // Use specific user-assigned or system-assigned managed identity
-                logger.info('Using ManagedIdentityCredential with client ID');
+                // In production (on Azure), use system-assigned managed identity or specified user-assigned identity
+                logger.info('Using ManagedIdentityCredential with client ID for production');
                 credential = new ManagedIdentityCredential(this.azureClientId);
             } else {
-                // Use default credential chain (will include system-assigned managed identity in Azure)
+                // Fallback: use default credential chain
                 logger.info('Using DefaultAzureCredential');
                 credential = new DefaultAzureCredential();
             }
