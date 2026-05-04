@@ -48,7 +48,7 @@ jobs:
         run: rm -rf app/app-zip app/app-zip.zip || true
       - name: Download artifact
         id: download
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v2
         with:
           run-id: ${{ env.BUILD_RUN_ID }}
           name: ${{ env.ARTIFACT_NAME }}
