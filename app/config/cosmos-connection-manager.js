@@ -52,13 +52,15 @@ class CosmosConnectionManager {
         try {
             let credential;
             
-            if (this.azureClientId) {
+            if (process.env.NODE_ENV === 'development') {
+                // In local development, use Azure CLI credentials
+                logger.info('Using Azure CLI credentials for local development');
+                credential = new AzureCliCredential();
+            } else if (this.azureClientId) {
                 // Use specific managed identity if client ID is provided
-                logger.info('Using ManagedIdentityCredential with configured client ID');
                 credential = new ManagedIdentityCredential(this.azureClientId);
             } else {
-                // Use default credential chain (Azure CLI for local dev, managed identity in App Service)
-                logger.info('Using DefaultAzureCredential (handles local Azure CLI or App Service managed identity)');
+                // Use default credential chain (will include managed identity in Azure)
                 credential = new DefaultAzureCredential();
             }
 
@@ -73,14 +75,13 @@ class CosmosConnectionManager {
             
             return client;
         } catch (error) {
-            logger.error('AAD authentication failed', { error: error.message, strategy: 'managed identity' });
+            logger.error('AAD authentication failed', { error: error.message });
             
-            // Always allow key-based fallback (both dev and production) when key is available
-            if (this.masterKey) {
-                logger.warn('Falling back to key-based authentication (Cosmos DB primary key)');
+            if (this.allowKeyFallbackInDev && this.masterKey) {
+                logger.warn('Falling back to key-based authentication (dev only)');
                 return this.createKeyBasedClient();
             } else {
-                throw new Error(`AAD authentication failed and no key-based fallback available: ${error.message}`);
+                throw new Error(`AAD authentication failed and key fallback is disabled: ${error.message}`);
             }
         }
     }
