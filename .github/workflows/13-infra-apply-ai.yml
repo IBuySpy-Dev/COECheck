@@ -136,6 +136,7 @@ jobs:
       - name: Terraform Apply
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform apply -input=false tfplan-ai
+
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
         uses: azure/cli@v2
