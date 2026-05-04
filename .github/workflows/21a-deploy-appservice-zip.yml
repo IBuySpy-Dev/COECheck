@@ -47,15 +47,22 @@ jobs:
       - name: Clean artifact directory
         run: rm -rf app/app-zip app/app-zip.zip || true
       - name: Download artifact (using gh CLI)
+        id: download
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "Downloading artifact $ARTIFACT_NAME from run $BUILD_RUN_ID..."
-          gh run download $BUILD_RUN_ID -n "$ARTIFACT_NAME" -D app || true
+          if gh run download $BUILD_RUN_ID -n "$ARTIFACT_NAME" -D app; then
+            echo "Download succeeded"
+            exit 0
+          else
+            echo "Download failed"
+            exit 1
+          fi
 
       - name: Fallback download (list by run)
-        if: always() && steps.download.outcome != 'success' && env.BUILD_RUN_ID
+        if: failure() && steps.download.outcome == 'failure' && env.BUILD_RUN_ID
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
