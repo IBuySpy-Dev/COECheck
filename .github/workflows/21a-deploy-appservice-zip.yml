@@ -32,6 +32,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
   AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name || 'app-nextrung-dev' }}
   ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'app-zip' }}
   BUILD_RUN_ID: ${{ github.event.inputs.build_run_id || github.event.workflow_run.id }}
@@ -47,7 +48,7 @@ jobs:
         run: rm -rf app/app-zip app/app-zip.zip || true
       - name: Download artifact
         id: download
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v3
         with:
           run-id: ${{ env.BUILD_RUN_ID }}
           name: ${{ env.ARTIFACT_NAME }}
