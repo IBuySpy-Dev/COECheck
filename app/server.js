@@ -96,46 +96,21 @@ app.get('/health', async function(req, res) {
     }
 
     // Check Cosmos DB connectivity with timeout protection
-    // Fix for #261: Add timeout to prevent AAD credential acquisition hang
+    // Fix for #261: Skip Cosmos check on /health to prevent AAD credential acquisition hang
+    // The Cosmos client is lazy-initialized on first API request; /health should not block on it
     try {
-        const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('Health check timeout')), 5000)
-        );
-        
-        const clientPromise = Promise.resolve(require('./config/data').docDbClient());
-        const cosmosClient = await Promise.race([clientPromise, timeoutPromise]);
-        
-        if (cosmosClient) {
-            // Test basic connectivity without requiring authentication
-            health.checks.database = { 
-                status: 'OK', 
-                type: 'Cosmos DB',
-                message: 'Client initialized'
-            };
-        } else {
-            health.checks.database = { 
-                status: 'WARNING', 
-                message: 'Database client not available' 
-            };
-        }
+        health.checks.database = { 
+            status: 'PENDING', 
+            type: 'Cosmos DB',
+            message: 'Lazy-initialized on first request'
+        };
     } catch (error) {
-        // If Cosmos check times out, return partial health (service up, DB unknown)
-        if (error.message === 'Health check timeout') {
-            health.checks.database = { 
-                status: 'PARTIAL', 
-                message: 'Database timeout - check in progress or unavailable',
-                timeout: true
-            };
-            // Partial health is not fatal - liveness probe succeeds, readiness probe may fail
-            // This prevents cascading failures due to AAD credential acquisition delays
-        } else {
-            health.checks.database = { 
-                status: 'ERROR', 
-                message: 'Database connection error',
-                error: error.message 
-            };
-            overallStatus = 503;
-        }
+        health.checks.database = { 
+            status: 'ERROR', 
+            message: 'Database configuration error',
+            error: error.message 
+        };
+        overallStatus = 503;
     }
 
     // Check critical dependencies
