@@ -147,6 +147,18 @@ class CosmosConnectionManager {
         }
     }
 
+    async updateDocument(collection, id, document) {
+        try {
+            const client = await this.getClient();
+            const container = client.database(this.database).container(collection);
+            document.id = id;
+            const { resource: updatedDocument } = await container.item(id, id).replace(document);
+            return updatedDocument;
+        } catch (error) {
+            throw error;
+        }
+    }
+
     async deleteDocument(collection, id) {
         try {
             const client = await this.getClient();
