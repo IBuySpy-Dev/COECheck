@@ -75,7 +75,7 @@ jobs:
 
       - name: Allow runner IP on state storage firewall
         id: firewall
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             set -e
@@ -99,7 +99,7 @@ jobs:
             sleep 30
 
       - name: Ensure Storage RBAC for remote state (best-effort)
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         continue-on-error: true
         with:
           inlineScript: |
@@ -140,7 +140,7 @@ jobs:
 
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             az storage account network-rule remove \

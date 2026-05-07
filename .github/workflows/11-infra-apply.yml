@@ -54,7 +54,7 @@ jobs:
           allow-no-subscriptions: true
       - name: Allow runner IP on state storage firewall
         id: firewall
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             set -e
@@ -107,7 +107,7 @@ jobs:
         run: terraform apply -input=false tfplan
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             az storage account network-rule remove \
