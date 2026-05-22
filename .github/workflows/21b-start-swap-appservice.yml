@@ -32,7 +32,7 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Start slot or production
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             if [ -z "${{ github.event.inputs.slot }}" ]; then
@@ -42,7 +42,7 @@ jobs:
             fi
       - name: Swap slots (optional)
         if: ${{ github.event.inputs.slot != '' }}
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             az webapp deployment slot swap \
