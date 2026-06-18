@@ -40,7 +40,7 @@ jobs:
       LOADTEST_ARTIFACT_DIR: ./.loadtest
       PROFILE: ${{ github.event_name == 'pull_request' && 'smoke' || inputs.profile }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Azure Login (OIDC)
         uses: azure/login@v2

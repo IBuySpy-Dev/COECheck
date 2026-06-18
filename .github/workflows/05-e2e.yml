@@ -54,7 +54,7 @@ jobs:
       # Use local mock auth instead of real Azure AD
       USE_MOCK_AUTH: "true"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
