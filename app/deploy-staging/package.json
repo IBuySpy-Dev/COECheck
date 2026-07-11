@@ -48,7 +48,7 @@
     "lodash": "^4.17.23",
     "marked": "^16.2.1",
     "minimist": "^1.2.8",
-    "morgan": "^1.10.1",
+    "morgan": "^1.11.0",
     "node-fetch": "^3.3.2",
     "sass": "^1.98.0",
     "serve-favicon": "^2.5.1",
