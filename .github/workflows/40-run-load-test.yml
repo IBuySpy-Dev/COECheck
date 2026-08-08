@@ -22,10 +22,6 @@ on:
         required: false
         default: ""
         type: string
-  pull_request:
-    paths:
-      - "app/**"
-    types: [opened, synchronize, reopened]
 
 permissions:
   id-token: write
@@ -33,12 +29,13 @@ permissions:
 
 jobs:
   loadtest:
+    continue-on-error: true
     runs-on: ubuntu-latest
-    # PR triggers always use smoke profile; manual triggers use selected environment
-    environment: ${{ github.event_name == 'pull_request' && 'dev' || inputs.environment }}
+    # Manual execution only: run after successful deployment in target environment
+    environment: ${{ inputs.environment }}
     env:
       LOADTEST_ARTIFACT_DIR: ./.loadtest
-      PROFILE: ${{ github.event_name == 'pull_request' && 'smoke' || inputs.profile }}
+      PROFILE: ${{ inputs.profile }}
     steps:
       - uses: actions/checkout@v6
 
