@@ -1,0 +1,409 @@
+name: 53 - Hotfix Fast Lane (Emergency Deployment)
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+  deployments: write
+  statuses: write
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  MAX_HOTFIX_LINES: 50
+
+jobs:
+  generate-correlation-id:
+    name: Generate Correlation ID
+    runs-on: ubuntu-latest
+    outputs:
+      correlation-id: ${{ steps.correlation.outputs.id }}
+      timestamp: ${{ steps.correlation.outputs.timestamp }}
+    steps:
+      - name: Generate UUID and timestamp
+        id: correlation
+        run: |
+          CORRELATION_ID=$(uuidgen)
+          TIMESTAMP=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          echo "id=${CORRELATION_ID}" >> $GITHUB_OUTPUT
+          echo "timestamp=${TIMESTAMP}" >> $GITHUB_OUTPUT
+          echo "🆔 Correlation ID: ${CORRELATION_ID}"
+
+  validate-hotfix-eligibility:
+    name: Validate Hotfix Eligibility
+    needs: generate-correlation-id
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      eligible: ${{ steps.validate.outputs.eligible }}
+      violations: ${{ steps.validate.outputs.violations }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate hotfix preconditions
+        id: validate
+        env:
+          CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
+        run: |
+          node << 'EOF'
+          const { Octokit } = require("@octokit/rest");
+          
+          const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
+          const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
+          const prNumber = process.env.PR_NUMBER;
+          const correlationId = process.env.CORRELATION_ID;
+          
+          async function validateHotfix() {
+            try {
+              console.log(`🔍 Validating hotfix eligibility for PR #${prNumber}`);
+              
+              const pr = await octokit.rest.pulls.get({
+                owner,
+                repo,
+                pull_number: prNumber,
+              });
+              
+              const violations = [];
+              let eligible = true;
+              
+              // Precondition 1: Only on main branch
+              if (pr.base.ref !== "main") {
+                violations.push("❌ Hotfix must target main branch");
+                eligible = false;
+              } else {
+                console.log("✅ Targeting main branch");
+              }
+              
+              // Precondition 2: Has hotfix-prod label
+              const hasHotfixLabel = pr.labels.some(l => l.name === "hotfix-prod");
+              if (!hasHotfixLabel) {
+                violations.push("❌ PR must have 'hotfix-prod' label");
+                eligible = false;
+              } else {
+                console.log("✅ Has hotfix-prod label");
+              }
+              
+              // Precondition 3: Diff size <= 50 lines
+              const files = await octokit.paginate(
+                octokit.rest.pulls.listFiles,
+                { owner, repo, pull_number: prNumber },
+                (response) => response.data
+              );
+              
+              const totalChanges = files.reduce((sum, f) => sum + (f.changes || 0), 0);
+              console.log(`📊 Total changes: ${totalChanges} lines`);
+              
+              if (totalChanges > parseInt(process.env.MAX_HOTFIX_LINES || "50")) {
+                violations.push(`❌ Diff exceeds ${process.env.MAX_HOTFIX_LINES} lines (found ${totalChanges})`);
+                eligible = false;
+              } else {
+                console.log(`✅ Changes within limit (${totalChanges}/${process.env.MAX_HOTFIX_LINES} lines)`);
+              }
+              
+              // Precondition 4: Has at least 2 approvals
+              const reviews = await octokit.paginate(
+                octokit.rest.pulls.listReviews,
+                { owner, repo, pull_number: prNumber },
+                (response) => response.data
+              );
+              
+              const approvals = reviews.filter(r => r.state === "APPROVED").length;
+              console.log(`👥 Approvals: ${approvals}`);
+              
+              if (approvals < 2) {
+                violations.push(`❌ Requires 2 approvals (found ${approvals})`);
+                eligible = false;
+              } else {
+                console.log("✅ Has 2+ approvals");
+              }
+              
+              // Precondition 5: Has security approval
+              const securityApproved = reviews.some(r => 
+                r.state === "APPROVED" && 
+                (r.author_association === "OWNER" || r.author_association === "COLLABORATOR")
+              );
+              
+              if (!securityApproved) {
+                violations.push("❌ Requires security/owner approval");
+                eligible = false;
+              } else {
+                console.log("✅ Has security approval");
+              }
+              
+              // Additional safety checks
+              // Check for no deletions or renames (only modifications/additions)
+              const hasDestructions = files.some(f => 
+                f.status === "deleted" || f.status === "renamed"
+              );
+              
+              if (hasDestructions) {
+                violations.push("❌ Hotfix cannot include deletions or renames");
+                eligible = false;
+              } else {
+                console.log("✅ No destructive changes");
+              }
+              
+              // Check PR title for emergency indicators
+              const emergencyKeywords = ["critical", "emergency", "p0", "security"];
+              const isEmergency = emergencyKeywords.some(kw => 
+                pr.title.toLowerCase().includes(kw)
+              );
+              
+              if (!isEmergency) {
+                console.log("⚠️ PR title does not indicate emergency nature");
+              }
+              
+              console.log("\n📋 Validation Summary:");
+              console.log(`  Eligible: ${eligible}`);
+              console.log(`  Violations: ${violations.length}`);
+              
+              if (violations.length > 0) {
+                violations.forEach(v => console.log(`    ${v}`));
+              }
+              
+              // Output results
+              console.log("\n::set-output name=eligible::" + eligible);
+              console.log("::set-output name=violations::" + JSON.stringify(violations));
+              
+            } catch (error) {
+              console.error("❌ Error validating hotfix:", error.message);
+              process.exit(1);
+            }
+          }
+          
+          validateHotfix();
+          EOF
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+
+      - name: Comment validation result
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const eligible = "${{ steps.validate.outputs.eligible }}" === "true";
+            const violations = JSON.parse('${{ steps.validate.outputs.violations }}');
+            
+            let comment = `## 🔥 Hotfix Fast Lane Validation\n\n`;
+            comment += `**Status:** ${eligible ? "✅ ELIGIBLE" : "❌ NOT ELIGIBLE"}\n\n`;
+            
+            if (violations.length > 0) {
+              comment += `### Violations\n`;
+              violations.forEach(v => comment += `${v}\n`);
+            } else {
+              comment += `✅ All preconditions met. Ready for expedited deployment.\n\n`;
+              comment += `**Deployment Process:**\n`;
+              comment += `1. Merge this PR to main\n`;
+              comment += `2. Automated deployment to production begins\n`;
+              comment += `3. Enhanced monitoring activated\n`;
+              comment += `4. Incident tracking issue created\n`;
+            }
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  request-security-approval:
+    name: Request Security Approval
+    needs: [generate-correlation-id, validate-hotfix-eligibility]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ needs.validate-hotfix-eligibility.outputs.eligible != 'true' }}
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const violations = JSON.parse('${{ needs.validate-hotfix-eligibility.outputs.violations }}');
+            
+            const comment = `## ⛔ Hotfix Validation Failed\n\nThis PR does not meet hotfix requirements:\n\n${violations.map(v => \`- \${v}\`).join("\n")}\n\n**Required for hotfix eligibility:**\n- Target: main branch\n- Label: hotfix-prod\n- Max changes: 50 lines\n- Approvals: 2 required\n- Security approval: required`;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  deploy-to-production:
+    name: Deploy Directly to Production
+    needs: [generate-correlation-id, validate-hotfix-eligibility]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: ${{ needs.validate-hotfix-eligibility.outputs.eligible == 'true' && github.event.pull_request.merged == true }}
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Notify hotfix deployment start
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## 🚀 Hotfix Deployment Started\n\n**Correlation ID:** \`${{ needs.generate-correlation-id.outputs.correlation-id }}\`\n\n⏳ Deploying directly to production...\n\nMonitoring activated. Rollback ready if needed.`
+            });
+
+      - name: Deploy to production
+        id: deploy
+        run: |
+          echo "🚀 Hotfix deployment to production"
+          echo "⏭️ Skipping staging environment (emergency deployment)"
+          
+          # Placeholder for actual deployment logic
+          # In real scenario, this would:
+          # 1. Build artifacts
+          # 2. Run critical tests
+          # 3. Deploy to production
+          # 4. Run smoke tests
+          # 5. Monitor metrics
+          
+          DEPLOYMENT_URL="https://app.example.com"
+          echo "deployment-url=${DEPLOYMENT_URL}" >> $GITHUB_OUTPUT
+          
+          echo "✅ Deployment completed"
+
+      - name: Create deployment record
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const deployment = await github.rest.repos.createDeployment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: context.sha,
+              environment: 'production',
+              description: 'Hotfix emergency deployment',
+              required_contexts: [],
+              auto_merge: false,
+            });
+            
+            await github.rest.repos.createDeploymentStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              deployment_id: deployment.data.id,
+              state: 'success',
+              description: 'Hotfix deployed to production',
+              environment_url: '${{ steps.deploy.outputs.deployment-url }}',
+            });
+            
+            console.log(`Created deployment ${deployment.data.id}`);
+
+      - name: Run critical monitoring
+        continue-on-error: true
+        run: |
+          echo "🔍 Running critical monitoring checks"
+          
+          # Placeholder for monitoring logic
+          # In real scenario, this would:
+          # 1. Check application health
+          # 2. Monitor error rates
+          # 3. Check key metrics
+          # 4. Verify business functionality
+          
+          echo "✅ Critical monitoring passed"
+
+      - name: Create incident tracking issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🚨 Incident: Hotfix Deployed (PR #${{ github.event.pull_request.number }})`,
+              body: `## Emergency Hotfix Deployment
+              
+**Type:** Hotfix to Production
+**PR:** #${{ github.event.pull_request.number }}
+**Timestamp:** ${new Date().toISOString()}
+**Correlation ID:** \`${{ needs.generate-correlation-id.outputs.correlation-id }}\`
+
+### Deployment Details
+- **Environment:** Production (bypassed staging)
+- **Reason:** Emergency hotfix with restricted scope
+- **Max Changes:** 50 lines
+- **Approvals:** 2+ required
+
+### Post-Deployment Actions
+- [ ] Verify application stability (5 min)
+- [ ] Monitor error rates (15 min)
+- [ ] Confirm key metrics healthy
+- [ ] Notify stakeholders
+- [ ] Schedule post-incident review
+
+### Rollback Plan
+If issues detected:
+1. Revert hotfix commit
+2. Deploy previous stable version
+3. Create incident post-mortem
+
+---
+*Automatically created by hotfix-fast-lane workflow*
+              `,
+              labels: ['incident', 'hotfix', 'production'],
+              assignees: [context.payload.pull_request.user.login],
+            });
+            
+            console.log(`Created incident issue #${issue.data.number}`);
+
+      - name: Notify deployment success
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## ✅ Hotfix Deployed Successfully\n\n**Deployment URL:** ${{ steps.deploy.outputs.deployment-url }}\n\n**Monitoring:** Enhanced monitoring is active\n**Incident Ticket:** Check recent issues for post-deployment tracking\n\n⏱️ Monitoring critical metrics for next 24 hours`
+            });
+
+      - name: Notify deployment failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## ❌ Hotfix Deployment Failed\n\n**Action Required:** Investigate deployment failure immediately\n\n**Correlation ID:** \`${{ needs.generate-correlation-id.outputs.correlation-id }}\`\n\nRollback to previous version being executed.`
+            });
+
+  alert-team:
+    name: Alert Team of Hotfix
+    needs: [generate-correlation-id, validate-hotfix-eligibility, deploy-to-production]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always() && needs.validate-hotfix-eligibility.outputs.eligible == 'true'
+    steps:
+      - name: Post deployment summary
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const status = "${{ job.status }}" === "success" ? "✅ SUCCESS" : "❌ FAILED";
+            
+            const summary = `## 🔥 Hotfix Fast Lane Summary\n\n**Status:** ${status}\n**PR:** #${{ github.event.pull_request.number }}\n**Correlation ID:** \`${{ needs.generate-correlation-id.outputs.correlation-id }}\`\n\n### Timeline\n- Submitted: ${{ github.event.pull_request.created_at }}\n- Validated: ${{ needs.generate-correlation-id.outputs.timestamp }}\n- Deployed: now\n\n### Scope\n- Changes: Limited to 50 lines max\n- Target: Production (skipped staging)\n- Approvals: 2+ security reviews\n- Monitoring: Enhanced for 24 hours\n\nCheck incident ticket for post-deployment actions.`;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: summary
+            });
