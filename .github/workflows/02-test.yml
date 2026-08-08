@@ -1,7 +1,7 @@
 name: 02 - Unit Tests
 
 env:
-  NODE_VERSION: "24"
+  NODE_VERSION: "20"
 
 on:
   workflow_dispatch:
@@ -36,7 +36,9 @@ jobs:
       NODE_ENV: test
       CI: true
     steps:
-      - uses: actions/checkout@v7`r`n      - uses: actions/setup-node@v7`r`n        with:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/package-lock.json
@@ -63,7 +65,9 @@ jobs:
     env:
       CI: true
     steps:
-      - uses: actions/checkout@v7`r`n      - uses: actions/setup-node@v7`r`n        with:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/client/package-lock.json
@@ -78,4 +82,3 @@ jobs:
           name: client-coverage
           path: app/client/coverage/
           retention-days: 7
-

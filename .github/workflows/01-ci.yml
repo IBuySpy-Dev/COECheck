@@ -1,8 +1,7 @@
 name: 01 - CI (Dependency & Build Check)
 
 env:
-  NODE_VERSION: "24"
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  NODE_VERSION: "20"
 
 on:
   push:
@@ -35,7 +34,9 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v7`r`n      - uses: actions/setup-node@v7`r`n        with:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/package-lock.json
@@ -61,7 +62,9 @@ jobs:
     env:
       CI: true
     steps:
-      - uses: actions/checkout@v7`r`n      - uses: actions/setup-node@v7`r`n        with:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/client/package-lock.json
@@ -89,4 +92,3 @@ jobs:
   # Unit tests: see .github/workflows/02-test.yml (manual or scheduled)
   # E2E tests:  see .github/workflows/05-e2e.yml (manual or scheduled)
   # Build:      see .github/workflows/03-build-artifact.yml (automatic on push to master)
-
