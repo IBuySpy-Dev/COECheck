@@ -1,0 +1,86 @@
+name: 50 - Sprint Metrics (Velocity & Burndown)
+
+on:
+  schedule:
+    - cron: '0 9 * * *'  # Daily at 9 AM UTC
+  workflow_dispatch:
+    inputs:
+      sprint_number:
+        description: 'Sprint number (leave empty for current sprint)'
+        required: false
+      days_back:
+        description: 'Number of days to look back (default: 14)'
+        required: false
+        default: '14'
+
+permissions:
+  contents: read
+  issues: read
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  generate-correlation-id:
+    name: Generate Correlation ID
+    runs-on: ubuntu-latest
+    outputs:
+      correlation-id: ${{ steps.correlation.outputs.id }}
+      timestamp: ${{ steps.correlation.outputs.timestamp }}
+    steps:
+      - name: Generate UUID and timestamp
+        id: correlation
+        run: |
+          CORRELATION_ID=$(uuidgen)
+          TIMESTAMP=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          echo "id=${CORRELATION_ID}" >> $GITHUB_OUTPUT
+          echo "timestamp=${TIMESTAMP}" >> $GITHUB_OUTPUT
+          echo "🆔 Correlation ID: ${CORRELATION_ID}"
+          echo "⏰ Timestamp: ${TIMESTAMP}"
+
+  collect-sprint-metrics:
+    name: Collect Sprint Metrics
+    needs: generate-correlation-id
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Query sprint issues
+        id: sprint-query
+        env:
+          CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
+        run: |
+          echo "📊 Collecting sprint metrics..."
+          echo "Sprint Correlation ID: $CORRELATION_ID"
+          echo ""
+          echo "Metrics to collect:"
+          echo "  - Completed issues (closed in sprint)"
+          echo "  - In-progress issues (currently open)"
+          echo "  - Blocked issues (dependency issues not done)"
+          echo "  - Burndown projection"
+          echo "  - Velocity trend"
+          echo ""
+          echo "Note: Full implementation would query GitHub API for sprint milestone"
+          echo "      and calculate these metrics programmatically"
+
+  post-sprint-report:
+    name: Post Sprint Report
+    needs: [generate-correlation-id, collect-sprint-metrics]
+    runs-on: ubuntu-latest
+    if: success()
+    steps:
+      - name: Log report generation
+        run: |
+          echo "📈 Sprint Metrics Report"
+          echo "======================="
+          echo "Generated: ${{ needs.generate-correlation-id.outputs.timestamp }}"
+          echo "Correlation ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}"
+          echo ""
+          echo "Report Content:"
+          echo "  - Velocity (completed story points)"
+          echo "  - Burndown chart data"
+          echo "  - Risk assessment"
+          echo "  - Projection to completion"
+          echo ""
+          echo "✅ Report ready for display in dashboard"

@@ -1,0 +1,68 @@
+name: 53 - Hotfix Fast-Lane
+
+on:
+  workflow_dispatch:
+    inputs:
+      hotfix_title:
+        description: 'Hotfix title (e.g., "Fix critical auth bug")'
+        required: true
+      affected_environments:
+        description: 'Comma-separated environments (e.g., prod,staging)'
+        required: true
+      severity:
+        description: 'Severity level'
+        type: choice
+        options:
+          - critical
+          - high
+          - medium
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  create-hotfix-issue:
+    name: Create Hotfix Issue
+    runs-on: ubuntu-latest
+    outputs:
+      issue-number: ${{ steps.issue.outputs.number }}
+    steps:
+      - name: Create high-priority issue
+        id: issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '🚨 HOTFIX: ${{ github.event.inputs.hotfix_title }}';
+            const body = 'Hotfix Alert\n' +
+              'Severity: ${{ github.event.inputs.severity }}\n' +
+              'Affected Environments: ${{ github.event.inputs.affected_environments }}\n\n' +
+              'Action Required:\n' +
+              '1. Acknowledge this issue\n' +
+              '2. Create fix branch: fix/hotfix-XXXX\n' +
+              '3. Fast-track through code review (max 1 reviewer)\n' +
+              '4. Deploy immediately after approval\n\n' +
+              'This hotfix bypasses normal sprint planning. Treat as P0.';
+            
+            const { data: issue } = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: title,
+              body: body,
+              labels: ['hotfix', 'type:bug', 'severity:${{ github.event.inputs.severity }}']
+            });
+            
+            core.setOutput('number', issue.number);
+            console.log('✅ Created hotfix issue: #' + issue.number);
+
+      - name: Notify team
+        run: |
+          echo "🚨 HOTFIX ALERT"
+          echo "==============="
+          echo "Title: ${{ github.event.inputs.hotfix_title }}"
+          echo "Severity: ${{ github.event.inputs.severity }}"
+          echo "Affected: ${{ github.event.inputs.affected_environments }}"
+          echo "Issue: #${{ steps.issue.outputs.issue-number }}"
+          echo ""
+          echo "This issue is on the fast-track. Review and deploy immediately."

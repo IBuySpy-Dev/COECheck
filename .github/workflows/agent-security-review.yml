@@ -1,0 +1,104 @@
+name: Agent - Security Review Dispatch
+
+on:
+  pull_request:
+    types: [labeled, opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+
+concurrency:
+  group: 'security-review-${{ github.event.pull_request.number }}'
+  cancel-in-progress: false
+
+jobs:
+  check-security-label:
+    name: Check Security Review Label
+    runs-on: ubuntu-latest
+    steps:
+      - name: Detect security-review label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const labels = pr.labels.map(l => l.name);
+            const hasSecurityLabel = labels.includes('security-review');
+            
+            core.setOutput('needs-security-review', hasSecurityLabel);
+            
+            if (hasSecurityLabel) {
+              console.log('🔐 Security review requested for PR #' + pr.number);
+            } else {
+              console.log('ℹ️  No security-review label found');
+            }
+            
+            return hasSecurityLabel;
+
+  dispatch-security-review:
+    name: Dispatch Security Analyst Agent
+    runs-on: ubuntu-latest
+    needs: check-security-label
+    if: needs.check-security-label.outputs.needs-security-review == 'true'
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get PR context
+        id: context
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const { data: files } = await github.rest.pulls.listFiles({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number
+            });
+            
+            const sensitiveFiles = files.filter(f =>
+              f.filename.includes('auth') ||
+              f.filename.includes('secret') ||
+              f.filename.includes('key') ||
+              f.filename.includes('password') ||
+              f.filename.includes('env') ||
+              f.filename.includes('config') ||
+              f.filename.includes('.tf') ||
+              f.filename.includes('workflow')
+            );
+            
+            core.setOutput('pr-number', pr.number);
+            core.setOutput('sensitive-files', sensitiveFiles.length);
+            console.log('📂 Changed files: ' + files.length);
+            console.log('🔍 Sensitive files detected: ' + sensitiveFiles.length);
+
+      - name: Log security review dispatch
+        run: |
+          echo "🔐 Security Review Agent Dispatch"
+          echo "==================================="
+          echo "PR #${{ steps.context.outputs.pr-number }}"
+          echo "Sensitive files: ${{ steps.context.outputs.sensitive-files }}"
+          echo ""
+          echo "Integration point: Invoke security-analyst agent from BaseCoat"
+          echo "Focus areas: Auth, secrets, crypto, input validation, trust boundaries"
+          echo "Status: ✅ Ready for agent dispatch"
+
+      - name: Add security-review-pending label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: ['security-review-pending']
+              });
+              console.log('✅ Added security-review-pending label');
+            } catch (error) {
+              console.log('⚠️  Could not add label: ' + error.message);
+            }

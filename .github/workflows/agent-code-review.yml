@@ -1,0 +1,73 @@
+name: Agent - Code Review Dispatch
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+
+concurrency:
+  group: 'code-review-${{ github.event.pull_request.number }}'
+  cancel-in-progress: false
+
+jobs:
+  dispatch-code-review:
+    name: Dispatch Code Review Agent
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get PR diff
+        id: diff
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const { data: diff } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              mediaType: { format: 'diff' }
+            });
+            
+            core.setOutput('pr-number', pr.number);
+            core.setOutput('pr-title', pr.title);
+            core.setOutput('pr-author', pr.user.login);
+            core.setOutput('pr-url', pr.html_url);
+            console.log('📋 PR #' + pr.number + ': ' + pr.title);
+
+      - name: Log review dispatch
+        run: |
+          echo "🔍 Code Review Agent Dispatch"
+          echo "================================"
+          echo "PR #${{ steps.diff.outputs.pr-number }}: ${{ steps.diff.outputs.pr-title }}"
+          echo "Author: ${{ steps.diff.outputs.pr-author }}"
+          echo ""
+          echo "Integration point: Invoke code-review agent from BaseCoat"
+          echo "Status: ✅ Ready for agent dispatch"
+          echo ""
+          echo "Note: Agent dispatch to external BaseCoat system would happen here"
+          echo "      with PR diff, files changed, and context"
+
+      - name: Add pending label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: ['code-review-pending']
+              });
+              console.log('✅ Added code-review-pending label');
+            } catch (error) {
+              console.log('⚠️  Could not add label: ' + error.message);
+            }

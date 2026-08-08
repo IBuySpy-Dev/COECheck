@@ -1,0 +1,94 @@
+name: Action Pinning Audit
+
+on:
+  schedule:
+    - cron: '0 10 * * 1'  # Weekly on Monday 10 AM UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  audit-action-pins:
+    name: Audit GitHub Actions for Pinning
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan workflows for unpinned actions
+        id: scan
+        run: |
+          echo "🔐 Scanning workflows for unpinned actions..."
+          echo ""
+          
+          UNPINNED_COUNT=0
+          while IFS= read -r line; do
+            echo "⚠️  $line"
+            ((UNPINNED_COUNT++))
+          done < <(grep -r 'uses:' .github/workflows/*.yml | grep -v '@[0-9a-f]\{40\}' | grep -E '@(main|master|v[0-9]+)$' || true)
+          
+          if [ "$UNPINNED_COUNT" -gt 0 ]; then
+            echo ""
+            echo "❌ Found $UNPINNED_COUNT unpinned actions"
+            core.setOutput('unpinned-count', "$UNPINNED_COUNT")
+          else
+            echo "✅ All actions are properly pinned to commit SHAs"
+            core.setOutput('unpinned-count', '0')
+          fi
+
+      - name: Report findings
+        run: |
+          echo "📊 Action Pinning Audit Report"
+          echo "=============================="
+          echo "Unpinned Actions: ${{ steps.scan.outputs.unpinned-count }}"
+          echo ""
+          echo "Recommended Actions:"
+          echo "1. Run: gh api repos/IBuySpy-Dev/COECheck/actions/workflows -jq '.workflows[] | .path'"
+          echo "2. For each unpinned action, resolve to commit SHA:"
+          echo "   - Find action latest release: gh release view owner/action --repo owner/action"
+          echo "   - Get commit SHA: gh repo view owner/action --json nameWithOwner,url"
+          echo "3. Update workflow file with pinned version"
+          echo ""
+          echo "Example:"
+          echo "  BEFORE: uses: actions/checkout@v4"
+          echo "  AFTER:  uses: actions/checkout@1d96c772d19495a3b5ded07ae1f7fe5dd5b39d01  # v4.1.0"
+
+      - name: Create audit issue (if unpinned found)
+        if: steps.scan.outputs.unpinned-count > 0
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const unpinnedCount = ${{ steps.scan.outputs.unpinned-count }};
+            
+            const title = 'Action Pinning Audit: ' + unpinnedCount + ' unpinned actions found';
+            const body = 'Action Pinning Security Audit\n' +
+              'This audit found ' + unpinnedCount + ' unpinned GitHub Actions.\n' +
+              'Recommendation: Pin all third-party actions to commit SHAs.\n' +
+              'For more info, see action-pinning best practices.';
+            
+            const { data: existing } = await github.rest.issues.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'action-pinning-audit',
+              state: 'open'
+            });
+            
+            if (existing.length > 0) {
+              console.log('✅ Audit issue already open: #' + existing[0].number);
+              return;
+            }
+            
+            const { data: issue } = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: title,
+              body: body,
+              labels: ['action-pinning-audit', 'security', 'tech-debt']
+            });
+            
+            console.log('✅ Created audit issue: #' + issue.number);
