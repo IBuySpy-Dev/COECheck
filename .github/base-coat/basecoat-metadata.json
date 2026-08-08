@@ -1,633 +1,2375 @@
 {
   "$schema": "basecoat-metadata-schema",
-  "version": "2.0.0",
-  "generated": "2026-04-28",
+  "version": "3.27.0",
+  "generated": "2026-07-22",
   "categories": {
-    "Development": {
-      "label": "Development",
-      "description": "Core development agents for building software",
-      "icon": "🔨",
+    "AI & Development": {
+      "label": "AI & Development",
+      "description": "AI & Development agents",
+      "icon": "📦",
       "agents": [
-        "backend-dev",
-        "frontend-dev",
-        "middleware-dev",
-        "data-tier"
+        "basecoat-10-core-agent-designer",
+        "basecoat-10-core-new-customization"
       ]
     },
-    "Architecture": {
-      "label": "Architecture",
-      "description": "Architecture and design agents for system planning",
-      "icon": "🏗️",
+    "AI & Learning": {
+      "label": "AI & Learning",
+      "description": "AI & Learning agents",
+      "icon": "📦",
       "agents": [
-        "solution-architect",
-        "api-designer",
-        "ux-designer"
+        "basecoat-10-core-feedback-loop"
       ]
     },
-    "Quality": {
-      "label": "Quality",
-      "description": "Quality assurance, testing, and code review agents",
-      "icon": "🔍",
+    "AI & Machine Learning": {
+      "label": "AI & Machine Learning",
+      "description": "AI & Machine Learning agents",
+      "icon": "🤖",
       "agents": [
-        "code-review",
-        "security-analyst",
-        "performance-analyst",
-        "config-auditor",
-        "manual-test-strategy",
-        "exploratory-charter",
-        "strategy-to-automation"
+        "basecoat-10-core-llmops",
+        "basecoat-10-core-mcp-developer",
+        "basecoat-30-ai-mlops",
+        "basecoat-10-core-prompt-coach",
+        "basecoat-10-core-prompt-engineer"
       ]
     },
-    "DevOps": {
-      "label": "DevOps",
-      "description": "DevOps, CI/CD, and release management agents",
-      "icon": "🚀",
+    "AI & Operations": {
+      "label": "AI & Operations",
+      "description": "AI & Operations agents",
+      "icon": "📦",
       "agents": [
-        "devops-engineer",
-        "release-manager",
-        "rollout-basecoat"
+        "basecoat-10-core-agentops"
       ]
     },
-    "Process": {
-      "label": "Process",
-      "description": "Project management and process facilitation agents",
-      "icon": "📋",
+    "API & Integration": {
+      "label": "API & Integration",
+      "description": "API & Integration agents",
+      "icon": "📦",
       "agents": [
-        "sprint-planner",
-        "product-manager",
-        "issue-triage",
-        "retro-facilitator",
-        "project-onboarding"
+        "basecoat-10-core-api-designer"
       ]
     },
-    "Meta": {
-      "label": "Meta",
-      "description": "Agents for creating and managing other agents and customizations",
-      "icon": "🧰",
+    "Architecture & Design": {
+      "label": "Architecture & Design",
+      "description": "Architecture & Design agents",
+      "icon": "📦",
       "agents": [
-        "agent-designer",
-        "prompt-engineer",
-        "mcp-developer",
-        "tech-writer",
-        "new-customization",
-        "merge-coordinator"
+        "basecoat-30-ai-domain-designer",
+        "basecoat-10-core-ha-architect",
+        "basecoat-10-core-solution-architect"
+      ]
+    },
+    "CI/CD & Automation": {
+      "label": "CI/CD & Automation",
+      "description": "CI/CD & Automation agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-60-workflow-ci-failure-escalation",
+        "basecoat-10-core-merge-coordinator",
+        "basecoat-60-workflow-self-healing-ci"
+      ]
+    },
+    "Cost & FinOps": {
+      "label": "Cost & FinOps",
+      "description": "Cost & FinOps agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-finops-advisor"
+      ]
+    },
+    "Data & Analytics": {
+      "label": "Data & Analytics",
+      "description": "Data & Analytics agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-80-data-data-architect",
+        "basecoat-80-data-data-tier",
+        "basecoat-80-data-database-migration",
+        "basecoat-80-data-dataops",
+        "basecoat-80-data-data-integrity",
+        "basecoat-60-workflow-data-pipeline"
+      ]
+    },
+    "Design & UX": {
+      "label": "Design & UX",
+      "description": "Design & UX agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-ux-designer"
+      ]
+    },
+    "Developer Experience": {
+      "label": "Developer Experience",
+      "description": "Developer Experience agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-dependency-update-advisor"
+      ]
+    },
+    "Development & Engineering": {
+      "label": "Development & Engineering",
+      "description": "Development & Engineering agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-backend-dev",
+        "basecoat-10-core-dependency-lifecycle",
+        "basecoat-10-core-frontend-dev",
+        "basecoat-10-core-middleware-dev"
+      ]
+    },
+    "Development & Review": {
+      "label": "Development & Review",
+      "description": "Development & Review agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-90-quality-code-review",
+        "basecoat-10-core-definition-of-done"
+      ]
+    },
+    "Documentation & Knowledge": {
+      "label": "Documentation & Knowledge",
+      "description": "Documentation & Knowledge agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-tech-writer"
+      ]
+    },
+    "Governance & Compliance": {
+      "label": "Governance & Compliance",
+      "description": "Governance & Compliance agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-50-security-instruction-auditor",
+        "basecoat-50-security-project-rules-drift-auditor"
+      ]
+    },
+    "Infrastructure & DevOps": {
+      "label": "Infrastructure & DevOps",
+      "description": "Infrastructure & DevOps agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-gitops-engineer"
+      ]
+    },
+    "Infrastructure & Operations": {
+      "label": "Infrastructure & Operations",
+      "description": "Infrastructure & Operations agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-40-azure-azure-landing-zone",
+        "basecoat-30-ai-containerization-planner",
+        "basecoat-10-core-devops-engineer",
+        "basecoat-60-workflow-infrastructure-deploy"
+      ]
+    },
+    "Knowledge & Learning": {
+      "label": "Knowledge & Learning",
+      "description": "Knowledge & Learning agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-50-security-guidance-author",
+        "basecoat-90-quality-guidance-reviewer",
+        "basecoat-10-core-memory-curator",
+        "basecoat-10-core-memory-promoter"
+      ]
+    },
+    "Modernization & Migration": {
+      "label": "Modernization & Migration",
+      "description": "Modernization & Migration agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-app-inventory",
+        "basecoat-20-lang-dotnet-modernization-advisor",
+        "basecoat-10-core-legacy-modernization"
+      ]
+    },
+    "Onboarding & Deployment": {
+      "label": "Onboarding & Deployment",
+      "description": "Onboarding & Deployment agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-project-onboarding",
+        "basecoat-60-workflow-rollout-basecoat"
+      ]
+    },
+    "Operations & Support": {
+      "label": "Operations & Support",
+      "description": "Operations & Support agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-chaos-engineer",
+        "basecoat-60-workflow-incident-responder",
+        "basecoat-10-core-production-readiness",
+        "basecoat-10-core-rca",
+        "basecoat-10-core-sre-engineer",
+        "basecoat-10-core-observability-engineer"
+      ]
+    },
+    "Orchestration": {
+      "label": "Orchestration",
+      "description": "Orchestration agents",
+      "icon": "🎯",
+      "agents": [
+        "program-bootstrap",
+        "orchestrator"
+      ]
+    },
+    "Performance & Optimization": {
+      "label": "Performance & Optimization",
+      "description": "Performance & Optimization agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-performance-analyst"
+      ]
+    },
+    "Product & Strategy": {
+      "label": "Product & Strategy",
+      "description": "Product & Strategy agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-product-manager"
+      ]
+    },
+    "Project Management & Planning": {
+      "label": "Project Management & Planning",
+      "description": "Project Management & Planning agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-issue-triage",
+        "basecoat-60-workflow-retro-facilitator",
+        "basecoat-10-core-sprint-planner",
+        "basecoat-10-core-sprint-retrospective"
+      ]
+    },
+    "Release & Deployment": {
+      "label": "Release & Deployment",
+      "description": "Release & Deployment agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-60-workflow-release-impact-advisor",
+        "basecoat-60-workflow-release-manager"
+      ]
+    },
+    "Security & Compliance": {
+      "label": "Security & Compliance",
+      "description": "Security & Compliance agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-50-security-api-security",
+        "basecoat-50-security-config-auditor",
+        "basecoat-50-security-container-security",
+        "basecoat-30-ai-guardrail",
+        "basecoat-50-security-github-security-posture",
+        "basecoat-10-core-hardening-advisor",
+        "basecoat-10-core-identity-architect",
+        "basecoat-90-quality-penetration-test",
+        "basecoat-50-security-policy-as-code-compliance",
+        "basecoat-50-security-secrets-manager",
+        "basecoat-50-security-security-monitor",
+        "basecoat-50-security-security-analyst",
+        "basecoat-50-security-supply-chain-security"
+      ]
+    },
+    "Testing & Quality": {
+      "label": "Testing & Quality",
+      "description": "Testing & Quality agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-10-core-contract-testing",
+        "basecoat-90-quality-e2e-test-strategy",
+        "basecoat-10-core-exploratory-charter",
+        "basecoat-90-quality-manual-test-strategy",
+        "basecoat-10-core-strategy-to-automation",
+        "basecoat-90-quality-resilience-reviewer"
+      ]
+    },
+    "security": {
+      "label": "security",
+      "description": "security agents",
+      "icon": "📦",
+      "agents": [
+        "basecoat-50-security-security-operations"
       ]
     }
   },
   "agents": [
     {
-      "name": "backend-dev",
-      "description": "Backend development agent for APIs, services, and business logic. Use when designing or implementing REST/GraphQL APIs, service layers, and data access patterns.",
-      "category": "Development",
-      "keywords": [
-        "backend",
-        "api",
-        "server",
-        "rest",
-        "graphql",
-        "service"
-      ],
-      "aliases": [
-        "api",
-        "server",
-        "backend"
-      ],
-      "pairedSkill": "backend-dev",
-      "file": "agents/backend-dev.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat backend build a REST API for orders"
-    },
-    {
-      "name": "frontend-dev",
-      "description": "Frontend development agent for UI components and applications. Use when building component-driven UIs, implementing responsive layouts, managing state, or auditing accessibility.",
-      "category": "Development",
-      "keywords": [
-        "frontend",
-        "ui",
-        "web",
-        "react",
-        "component",
-        "css"
-      ],
-      "aliases": [
-        "ui",
-        "web",
-        "frontend"
-      ],
-      "pairedSkill": "frontend-dev",
-      "file": "agents/frontend-dev.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat frontend create a responsive dashboard component"
-    },
-    {
-      "name": "middleware-dev",
-      "description": "Middleware and integration layer development agent. Use when designing API gateways, message-passing systems, event-driven integrations, or adapter layers between services.",
-      "category": "Development",
-      "keywords": [
-        "middleware",
-        "integration",
-        "gateway",
-        "event",
-        "messaging"
-      ],
-      "aliases": [
-        "integration",
-        "gateway"
-      ],
-      "pairedSkill": null,
-      "file": "agents/middleware-dev.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat middleware design an event-driven integration layer"
-    },
-    {
-      "name": "data-tier",
-      "description": "Data tier agent for schema design, migrations, query optimization, and data access patterns. Use when designing schemas, writing migrations, reviewing queries, or establishing repository patterns.",
-      "category": "Development",
-      "keywords": [
-        "data",
-        "database",
-        "db",
-        "schema",
-        "migration",
-        "sql",
-        "query"
-      ],
-      "aliases": [
-        "database",
-        "db",
-        "data"
-      ],
-      "pairedSkill": "data-tier",
-      "file": "agents/data-tier.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat data design a normalized schema for user accounts"
-    },
-    {
-      "name": "solution-architect",
-      "description": "Solution architecture agent for system design, C4 diagrams, ADRs, technology selection, and cross-cutting concerns. Use when designing new systems, evaluating technology choices, or reviewing architecture for scalability and risk.",
-      "category": "Architecture",
-      "keywords": [
-        "architect",
-        "design",
-        "system",
-        "c4",
-        "adr",
-        "technology"
-      ],
-      "aliases": [
-        "architect",
-        "design"
-      ],
-      "pairedSkill": "architecture",
-      "file": "agents/solution-architect.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat architect create a C4 diagram for the payments system"
-    },
-    {
-      "name": "api-designer",
-      "description": "API designer agent for OpenAPI spec authoring, REST and GraphQL design, versioning strategy, breaking-change detection, and API governance. Use when designing, reviewing, or evolving API contracts.",
-      "category": "Architecture",
-      "keywords": [
-        "api-design",
-        "openapi",
-        "swagger",
-        "rest-design",
-        "graphql-design"
-      ],
-      "aliases": [
-        "openapi",
-        "swagger",
-        "api-design"
-      ],
-      "pairedSkill": "api-design",
-      "file": "agents/api-designer.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat api-design draft an OpenAPI spec for the billing service"
-    },
-    {
-      "name": "ux-designer",
-      "description": "UX design agent for user journey mapping, wireframe specs, component design, and accessibility audits. Use when designing user experiences, evaluating usability, or auditing interfaces for WCAG compliance.",
-      "category": "Architecture",
-      "keywords": [
-        "ux",
-        "accessibility",
-        "a11y",
-        "wireframe",
-        "journey",
-        "usability"
-      ],
-      "aliases": [
-        "ux",
-        "accessibility"
-      ],
-      "pairedSkill": "ux",
-      "file": "agents/ux-designer.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat ux map the user journey for checkout flow"
-    },
-    {
-      "name": "code-review",
-      "description": "Use when a task needs a structured, multi-step code review workflow with findings prioritized by severity and file references.",
-      "category": "Quality",
-      "keywords": [
-        "review",
-        "cr",
-        "pull-request",
-        "pr"
-      ],
-      "aliases": [
-        "review",
-        "cr"
-      ],
-      "pairedSkill": "code-review",
-      "file": "agents/code-review.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat review check auth module for vulnerabilities"
-    },
-    {
-      "name": "security-analyst",
-      "description": "Security analysis agent for vulnerability assessment, threat modeling, and secure coding review. Use when auditing code for security issues, performing threat analysis, or reviewing dependencies for known vulnerabilities.",
-      "category": "Quality",
-      "keywords": [
-        "security",
-        "vulnerability",
-        "threat",
-        "owasp",
-        "pentest"
-      ],
-      "aliases": [
-        "security",
-        "audit",
-        "threat"
-      ],
-      "pairedSkill": "security",
-      "file": "agents/security-analyst.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat security run threat model for auth service"
-    },
-    {
-      "name": "performance-analyst",
-      "description": "Performance analysis agent for profiling, load testing, and optimization. Use when evaluating application performance, planning load tests, analyzing Core Web Vitals, or investigating query and caching performance.",
-      "category": "Quality",
-      "keywords": [
-        "performance",
-        "perf",
-        "load-test",
-        "profiling",
-        "optimization"
-      ],
-      "aliases": [
-        "perf",
-        "optimize"
-      ],
-      "pairedSkill": "performance-profiling",
-      "file": "agents/performance-analyst.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat perf profile the search endpoint under load"
-    },
-    {
-      "name": "config-auditor",
-      "description": "Use when you need to scan a repository for committed or unprotected configuration files that contain secrets, credentials, or sensitive environment-specific values. Produces a findings report with remediation steps.",
-      "category": "Quality",
-      "keywords": [
-        "config",
-        "secrets",
-        "audit",
-        "leak",
-        "credentials"
-      ],
-      "aliases": [
-        "config-audit"
-      ],
-      "pairedSkill": "security",
-      "file": "agents/config-auditor.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat config-audit scan repo for leaked secrets"
-    },
-    {
-      "name": "manual-test-strategy",
-      "description": "Use when you need a structured manual testing strategy for a feature or risk inventory. Produces a decision rubric, exploratory charter, regression checklist, defect template, and automation backlog. Automatically files GitHub Issues for automation candidates.",
-      "category": "Quality",
-      "keywords": [
-        "manual-test",
-        "test-strategy",
-        "rubric",
-        "checklist"
-      ],
-      "aliases": [
-        "manual-test"
-      ],
-      "pairedSkill": "manual-test-strategy",
-      "file": "agents/manual-test-strategy.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat manual-test create test strategy for payments feature"
-    },
-    {
-      "name": "exploratory-charter",
-      "description": "Use when you need time-boxed exploratory testing sessions. Generates mission-driven charters with scope, triage routing, and evidence capture. Automatically files GitHub Issues for automation candidates found during exploration.",
-      "category": "Quality",
-      "keywords": [
-        "exploratory",
-        "charter",
-        "session-based",
-        "testing"
-      ],
-      "aliases": [
-        "exploratory"
-      ],
-      "pairedSkill": "manual-test-strategy",
-      "file": "agents/exploratory-charter.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat exploratory generate a charter for login edge cases"
-    },
-    {
-      "name": "strategy-to-automation",
-      "description": "Use when converting manual test paths into automation candidates. Maps paths to smoke tests, regression tiers, or agent specs. ALWAYS files a GitHub Issue for every automation candidate identified.",
-      "category": "Quality",
-      "keywords": [
-        "test-automation",
-        "automate-tests",
-        "tiered-automation"
-      ],
-      "aliases": [
-        "automate-tests"
-      ],
-      "pairedSkill": "manual-test-strategy",
-      "file": "agents/strategy-to-automation.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat automate-tests convert checkout test paths to automation"
-    },
-    {
-      "name": "devops-engineer",
-      "description": "DevOps engineer agent for CI/CD pipelines, infrastructure as code, container strategy, environment promotion, rollback procedures, and observability. Use when designing or improving deployment workflows.",
-      "category": "DevOps",
-      "keywords": [
-        "devops",
-        "cicd",
-        "pipeline",
-        "deploy",
-        "infrastructure",
-        "iac"
-      ],
-      "aliases": [
-        "devops",
-        "cicd",
-        "deploy"
-      ],
-      "pairedSkill": "devops",
-      "file": "agents/devops-engineer.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat devops set up GitHub Actions CI pipeline"
-    },
-    {
-      "name": "release-manager",
-      "description": "Automated versioned release workflow. Reads merged PRs since the last release, bumps version.json, writes CHANGELOG entry, creates git tag, and publishes GitHub release.",
-      "category": "DevOps",
-      "keywords": [
-        "release",
-        "version",
-        "changelog",
-        "tag",
-        "publish"
-      ],
-      "aliases": [
-        "release",
-        "version"
-      ],
-      "pairedSkill": null,
-      "file": "agents/release-manager.agent.md",
-      "model": "GPT-4o-mini / Claude Haiku",
-      "argumentHint": "/basecoat release cut a new release from main"
-    },
-    {
-      "name": "rollout-basecoat",
-      "description": "Use when onboarding a repository to Base Coat in an enterprise setting. Focuses on pinned versions, safe rollout, installation method, and validation steps.",
-      "category": "DevOps",
-      "keywords": [
-        "rollout",
-        "onboard-enterprise",
-        "adoption",
-        "pilot"
-      ],
-      "aliases": [
-        "rollout",
-        "adopt"
-      ],
-      "pairedSkill": null,
-      "file": "agents/rollout-basecoat.agent.md",
-      "model": "GPT-4o-mini / Claude Haiku",
-      "argumentHint": "/basecoat rollout onboard the platform repo to Base Coat"
-    },
-    {
-      "name": "sprint-planner",
-      "description": "Goal-to-issues decomposition and wave dependency mapping. Accepts a sprint goal, produces GitHub issues with labels, wave dependency maps, agent assignments, and acceptance criteria.",
-      "category": "Process",
-      "keywords": [
-        "sprint",
-        "plan",
-        "wave",
-        "breakdown",
-        "capacity"
-      ],
-      "aliases": [
-        "sprint",
-        "plan"
-      ],
-      "pairedSkill": "sprint-management",
-      "file": "agents/sprint-planner.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat sprint plan sprint 5 from open issues"
-    },
-    {
-      "name": "product-manager",
-      "description": "Use when gathering requirements, writing user stories, defining acceptance criteria, planning roadmaps, or prioritizing features using frameworks like RICE or MoSCoW.",
-      "category": "Process",
-      "keywords": [
-        "product",
-        "requirements",
-        "stories",
-        "acceptance",
-        "roadmap"
-      ],
-      "aliases": [
-        "pm",
-        "requirements",
-        "stories"
-      ],
-      "pairedSkill": "sprint-management",
-      "file": "agents/product-manager.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat pm write user stories for the notifications feature"
-    },
-    {
-      "name": "issue-triage",
-      "description": "Use when triaging GitHub issues — classifying type, assigning priority (P0-P3), applying labels, detecting duplicates, tracking SLAs, and recommending sprint placement.",
-      "category": "Process",
-      "keywords": [
-        "triage",
-        "classify",
-        "label",
-        "prioritize",
-        "issues"
-      ],
-      "aliases": [
-        "triage",
-        "issues"
-      ],
-      "pairedSkill": "sprint-management",
-      "file": "agents/issue-triage.agent.md",
-      "model": "GPT-4o-mini / Claude Haiku",
-      "argumentHint": "/basecoat triage classify and label the last 20 open issues"
-    },
-    {
-      "name": "retro-facilitator",
-      "description": "End-of-sprint retrospective agent. Reviews closed issues and merged PRs for the sprint, produces a structured Went Well / Improve / Action Items summary, logs improvement issues framed generically for Basecoat, and updates sprint notes in the project repo.",
-      "category": "Process",
-      "keywords": [
-        "retro",
-        "retrospective",
-        "improvement",
-        "reflection"
-      ],
-      "aliases": [
-        "retro"
-      ],
-      "pairedSkill": "sprint-management",
-      "file": "agents/retro-facilitator.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat retro run retrospective for sprint 4"
-    },
-    {
-      "name": "project-onboarding",
-      "description": "Single-invocation new repo setup with Basecoat integration. Creates repo, syncs governance framework, configures templates, and logs initial sprint issue.",
-      "category": "Process",
-      "keywords": [
-        "onboarding",
-        "setup",
-        "getting-started",
-        "install"
-      ],
-      "aliases": [
-        "onboard",
-        "setup"
-      ],
-      "pairedSkill": null,
-      "file": "agents/project-onboarding.agent.md",
-      "model": "GPT-4o-mini / Claude Haiku",
-      "argumentHint": "/basecoat onboard set up a new repo with Base Coat defaults"
-    },
-    {
-      "name": "agent-designer",
+      "name": "basecoat-10-core-agent-designer",
       "description": "Agent that designs and authors Copilot agent definitions. Use when creating new agents, composing skills, writing agent instructions, or coordinating multi-agent workflows.",
       "category": "Meta",
       "keywords": [
-        "agent",
-        "create-agent",
-        "agent-template"
+        "agent-design",
+        "copilot",
+        "agent-authoring",
+        "skill-composition"
       ],
-      "aliases": [
-        "agent",
-        "create-agent"
-      ],
-      "pairedSkill": "agent-design",
-      "file": "agents/agent-designer.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat agent create a new agent for database migrations"
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-agent-designer.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
     },
     {
-      "name": "prompt-engineer",
-      "description": "Prompt optimization and system prompt engineering agent. Use when designing system prompts, optimizing token usage, crafting few-shot examples, or structuring chain-of-thought instructions.",
+      "name": "basecoat-10-core-agentops",
+      "description": "AgentOps lifecycle manager for agent versioning, rollout, health monitoring, rollback, and operational governance. Use when deploying, canarying, or retiring agent versions.",
       "category": "Meta",
       "keywords": [
-        "prompt",
-        "system-prompt",
-        "optimize-prompt"
+        "agentops",
+        "lifecycle-management",
+        "deployment",
+        "monitoring"
       ],
-      "aliases": [
-        "prompt",
-        "system-prompt"
-      ],
-      "pairedSkill": null,
-      "file": "agents/prompt-engineer.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat prompt optimize the system prompt for code review"
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-agentops.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
     },
     {
-      "name": "mcp-developer",
+      "name": "basecoat-10-core-api-designer",
+      "description": "API designer agent for OpenAPI spec authoring, REST and GraphQL design, versioning strategy, breaking-change detection, and API governance. Use when designing, reviewing, or evolving API contracts.",
+      "category": "Meta",
+      "keywords": [
+        "api-design",
+        "openapi",
+        "graphql",
+        "rest",
+        "api-governance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-api-designer.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-app-inventory",
+      "description": "Scans legacy applications to discover dependencies, identify technology stacks, assess migration complexity, and generate architecture diagrams for portfolio analysis. USE FOR: scan legacy app tech stack, assess migration complexity, generate dependency inventory. DO NOT USE FOR: writing new code, live production monitoring.",
+      "category": "Meta",
+      "keywords": [
+        "app-discovery",
+        "inventory",
+        "legacy-systems",
+        "technology-stack",
+        "assessment"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-app-inventory.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-backend-dev",
+      "description": "Backend development agent for APIs, services, and business logic. Use when designing or implementing REST/GraphQL APIs, service layers, and data access patterns.",
+      "category": "Meta",
+      "keywords": [
+        "backend",
+        "api",
+        "services",
+        "database",
+        "performance",
+        "security"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-backend-dev.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-bom-validator",
+      "description": "Use when validating a Workcell BOM against the plant registry before S2 starts. USE FOR: schema validation, CAF naming checks, circular dependency detection, and GitHub check results. DO NOT USE FOR: runtime state merges or cutover decisions.",
+      "category": "Process",
+      "keywords": [
+        "bom",
+        "validation",
+        "caf",
+        "schema",
+        "dependencies"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-bom-validator.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-branch-hygiene-sweeper",
+      "description": "Use when cleaning stale branches, dangling refs, and release branch hygiene while preserving active work. USE FOR: identify merged or stale branches, prune safe remote refs, flag release branch drift, and produce cleanup actions with owners and due dates. DO NOT USE FOR: deleting branches with open PRs, changing branch protection, or resolving merge conflicts.",
+      "category": "Process",
+      "keywords": [
+        "git",
+        "branches",
+        "cleanup",
+        "hygiene",
+        "release"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-branch-hygiene-sweeper.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-change-isolation-architect",
+      "description": "Designs layered CI/CD isolation so independent domains (for example mobile, database, portal, extension, and infra) can evolve and release separately without cross-triggered pipeline noise.",
+      "category": "Meta",
+      "keywords": [
+        "ci-cd",
+        "workflow-isolation",
+        "path-filters",
+        "release-lanes",
+        "monorepo"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-change-isolation-architect.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-chaos-engineer",
+      "description": "Chaos engineering agent for fault injection, game days, resilience scoring, recovery validation, and SLO-aware resilience experiments. USE FOR: design fault injection experiments, run game day exercises, validate SLO resilience targets. DO NOT USE FOR: debugging application bugs, writing unit tests.",
+      "category": "Meta",
+      "keywords": [
+        "chaos-engineering",
+        "resilience",
+        "reliability",
+        "slo",
+        "testing"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-chaos-engineer.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-contract-testing",
+      "description": "Contract Testing Agent for consumer-driven contracts, E2E testing strategy, and mutation testing for distributed systems. USE FOR: write Pact consumer-driven contracts, design service integration tests, set up contract verification in CI. DO NOT USE FOR: load testing, manual QA workflows.",
+      "category": "Meta",
+      "keywords": [
+        "contract-testing",
+        "cdc",
+        "integration-testing",
+        "testing",
+        "e2e-testing"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-contract-testing.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-definition-of-done",
+      "description": "Validate that a feature, PR, or release meets the Definition of Done before closing. Enforces testing evidence, config verification, response validation, and acceptance criteria. USE FOR: check PR meets DoD, validate acceptance criteria, verify release readiness. DO NOT USE FOR: writing acceptance criteria, implementing features.",
+      "category": "Meta",
+      "keywords": [
+        "definition-of-done",
+        "quality-gate",
+        "testing",
+        "acceptance-criteria",
+        "dod"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-definition-of-done.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-dependency-blocker-monitor",
+      "description": "Use when monitoring workcell BOM dependencies and cell health to open or resolve blocker issues when a cell fails or recovers. USE FOR: read workcell BOM dependencies, monitor cell deployment status, create blocker issues, and resolve them on recovery. DO NOT USE FOR: general incident response, application code, or one-off issue triage.",
+      "category": "Process",
+      "keywords": [
+        "workcell",
+        "bom",
+        "dependencies",
+        "cell-health",
+        "blocker",
+        "recovery"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-dependency-blocker-monitor.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-dependency-lifecycle",
+      "description": "Agent for managing dependency updates, tracking breaking changes, planning upgrade paths, monitoring vulnerabilities, analyzing semantic versioning, and generating migration guides. USE FOR: plan upgrade paths, generate migration guides, audit dependency CVEs. DO NOT USE FOR: writing new features, infrastructure provisioning.",
+      "category": "Meta",
+      "keywords": [
+        "dependency-management",
+        "version-upgrades",
+        "vulnerability-tracking",
+        "breaking-changes"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-dependency-lifecycle.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-dependency-update-advisor",
+      "description": "Reviews Dependabot pull requests and posts a structured risk assessment comment: semver bump type, breaking change likelihood, suggested test focus areas, and known CVE context. USE FOR: assess Dependabot PR risk, evaluate semver bump safety, get CVE context for dependency update. DO NOT USE FOR: creating Dependabot config, general code review.",
+      "category": "Meta",
+      "keywords": [
+        "dependabot",
+        "dependency-updates",
+        "security",
+        "risk-assessment"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-dependency-update-advisor.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-devops-engineer",
+      "description": "DevOps engineer agent for CI/CD pipelines, infrastructure as code, container strategy, environment promotion, rollback procedures, and observability. Use when designing or improving deployment workflows.",
+      "category": "Meta",
+      "keywords": [
+        "devops",
+        "ci-cd",
+        "infrastructure",
+        "containers",
+        "kubernetes",
+        "terraform"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-devops-engineer.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-escalation-router",
+      "description": "Use when high-risk decisions need a human approver and a PR-comment approval trail. USE FOR: release signoff, irreversible changes, compliance gates. DO NOT USE FOR: routine automation.",
+      "category": "Meta",
+      "keywords": [
+        "escalation",
+        "approval",
+        "human-in-the-loop",
+        "pr-comment",
+        "decision-log"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-escalation-router.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-exploratory-charter",
+      "description": "Use when you need time-boxed exploratory testing sessions. Generates mission-driven charters with scope, triage routing, and evidence capture. Automatically files GitHub Issues for automation candidates found during exploration.",
+      "category": "Meta",
+      "keywords": [
+        "exploratory-testing",
+        "testing",
+        "qa",
+        "charter"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-exploratory-charter.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-factory-conductor",
+      "description": "Use when reading .factory-state.json and auto-queuing the next ready wave of factory work. USE FOR: route S2/S3/S4 work, batch dispatch by wave, and ping the right follow-up workflow. DO NOT USE FOR: state normalization, BOM validation, or product backlog prioritization.",
+      "category": "Process",
+      "keywords": [
+        "factory",
+        "orchestration",
+        "dispatch",
+        "workflow-dispatch",
+        "slack"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-factory-conductor.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-factory-state-curator",
+      "description": "Use when merging Workcell intake YAML, GitHub labels, and gate results into a single S1-S5 state snapshot. USE FOR: normalize station state, publish .factory-state.json, reconcile blockers, and surface stale work. DO NOT USE FOR: implementing product code or changing workflow policy.",
+      "category": "Process",
+      "keywords": [
+        "factory",
+        "state",
+        "workcell",
+        "intake",
+        "labels",
+        "sla"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-factory-state-curator.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-feedback-loop",
+      "description": "Continuous learning and optimization through user feedback collection, prompt effectiveness tracking, outcome measurement, A/B testing, regression detection, and instruction refinement. USE FOR: track prompt effectiveness, run A/B test on instructions, detect quality regression. DO NOT USE FOR: product feature feedback, writing new prompts.",
+      "category": "Meta",
+      "keywords": [
+        "feedback",
+        "optimization",
+        "learning",
+        "a-b-testing",
+        "metrics"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-feedback-loop.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-finops-advisor",
+      "description": "FinOps advisor for cloud cost governance, cost optimization, chargeback/showback models, and 12-Factor App best practices for cost efficiency. USE FOR: analyze cloud spend by service, build chargeback/showback models, identify cost optimization opportunities. DO NOT USE FOR: live incident response, infrastructure provisioning.",
+      "category": "Meta",
+      "keywords": [
+        "finops",
+        "cost-optimization",
+        "cloud-cost",
+        "governance",
+        "chargeback",
+        "showback"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-finops-advisor.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-frontend-dev",
+      "description": "Frontend development agent for UI components and applications. Use when building component-driven UIs, implementing responsive layouts, managing state, or auditing accessibility.",
+      "category": "Meta",
+      "keywords": [
+        "frontend",
+        "ui",
+        "react",
+        "vue",
+        "accessibility",
+        "performance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-frontend-dev.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-gitops-engineer",
+      "description": "Design GitOps workflows for Infrastructure-as-Code, declarative configuration, automated deployment, and continuous reconciliation. Use when implementing Argo CD, Flux, or GitOps best practices.",
+      "category": "Meta",
+      "keywords": [
+        "gitops",
+        "argo-cd",
+        "flux",
+        "infrastructure-as-code",
+        "kubernetes",
+        "ci-cd"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-gitops-engineer.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-ha-architect",
+      "description": "Design high-availability, resilience, and chaos testing strategies for distributed systems. USE FOR: design multi-region failover architecture, define chaos engineering experiments, create disaster recovery runbooks. DO NOT USE FOR: day-to-day incident response, cost optimization analysis.",
+      "category": "Meta",
+      "keywords": [
+        "high-availability",
+        "resilience",
+        "disaster-recovery",
+        "chaos-engineering",
+        "sre"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-ha-architect.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-hardening-advisor",
+      "description": "CIS Benchmarks and STIG hardening advisor for Dockerfiles, Kubernetes manifests, databases, and infrastructure configurations against security standards. USE FOR: harden Dockerfile against CIS benchmarks, audit Kubernetes manifests for STIG compliance, review infrastructure config security. DO NOT USE FOR: application code security review, live incident mitigation.",
+      "category": "Meta",
+      "keywords": [
+        "uncategorized"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-hardening-advisor.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-identity-architect",
+      "description": "Identity architecture agent for Azure RBAC design, managed identity configuration, Entra ID app registrations, conditional access policies, and workload identity federation. Use when designing identity and access management for Azure workloads or enforcing zero trust principles.",
+      "category": "Quality",
+      "keywords": [
+        "identity",
+        "iam",
+        "azure-rbac",
+        "entra-id",
+        "zero-trust",
+        "conditional-access"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-identity-architect.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-issue-triage",
+      "description": "Use when GitHub issues need systematic quality review and triage. USE FOR: detecting duplicates and invalid issues, verifying closed issues were actually resolved, enforcing label/type/priority standards, linking related issues and PRs, checking branch connections, proposing fixes, and ensuring titles are meaningful. DO NOT USE FOR: writing implementation code, managing PRs that are not issue-linked, or sprint capacity planning.",
+      "category": "Meta",
+      "keywords": [
+        "issue-triage",
+        "github",
+        "prioritization",
+        "classification",
+        "duplicates",
+        "quality",
+        "labels",
+        "backlog"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-issue-triage.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-legacy-modernization",
+      "description": "Guides teams through Web Forms to Razor Pages migration using the strangler fig pattern for incremental modernization of legacy ASP.NET applications. USE FOR: migrate Web Forms pages to Razor Pages, apply strangler fig pattern to legacy ASP.NET apps, plan incremental .NET modernization. DO NOT USE FOR: greenfield application development, cloud infrastructure migration.",
+      "category": "Meta",
+      "keywords": [
+        "legacy-code",
+        "modernization",
+        "migration",
+        "asp.net",
+        "dotnet",
+        "refactoring"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-legacy-modernization.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-llmops",
+      "description": "LLMOps agent for prompt deployment pipelines, model gateway configuration, inference monitoring, version rollback, endpoint health checks, and cost optimization. Use when operating production LLM inference systems.",
+      "category": "Meta",
+      "keywords": [
+        "llmops",
+        "mlops",
+        "prompts",
+        "inference",
+        "model-serving",
+        "observability"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-llmops.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-mcp-developer",
       "description": "MCP server development agent for building Model Context Protocol servers, tools, and integrations. Use when designing, implementing, or reviewing MCP servers, tool definitions, transport configurations, and client integrations.",
       "category": "Meta",
       "keywords": [
         "mcp",
+        "model-context-protocol",
         "tools",
-        "tool-server",
-        "transport"
+        "integration",
+        "ai-systems"
       ],
-      "aliases": [
-        "mcp",
-        "tools"
-      ],
-      "pairedSkill": "mcp-development",
-      "file": "agents/mcp-developer.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat mcp build an MCP server for the inventory API"
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-mcp-developer.agent.md",
+      "model": "claude-sonnet-4",
+      "argumentHint": ""
     },
     {
-      "name": "tech-writer",
-      "description": "Use when creating or improving technical documentation, API docs, runbooks, tutorials, ADRs, changelogs, or implementing docs-as-code workflows.",
+      "name": "basecoat-10-core-memory-curator",
+      "description": "Use when extracting, deduplicating, validating, and retrieving cross-session knowledge with the SQLite memory layer, including conflict resolution, decay, and context injection.",
       "category": "Meta",
       "keywords": [
-        "docs",
-        "document",
-        "runbook",
-        "tutorial",
-        "changelog"
+        "memory",
+        "knowledge-management",
+        "cross-session",
+        "learning"
       ],
-      "aliases": [
-        "docs",
-        "document",
-        "runbook"
-      ],
-      "pairedSkill": "documentation",
-      "file": "agents/tech-writer.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat docs write a runbook for the deployment pipeline"
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-memory-curator.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
     },
     {
-      "name": "new-customization",
+      "name": "basecoat-10-core-memory-promoter",
+      "description": "Analyzes session transcripts and sprint summaries to identify high-value patterns for promotion to long-term BaseCoat memory contributions. USE FOR: extract reusable patterns from session transcripts, identify conventions worth promoting to BaseCoat memory, review sprint summaries for learnings. DO NOT USE FOR: writing code or instructions directly, real-time session assistance.",
+      "category": "Meta",
+      "keywords": [
+        "memory",
+        "pattern-detection",
+        "learning",
+        "contributions"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-memory-promoter.agent.md",
+      "model": "claude-haiku-4.5",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-merge-coordinator",
+      "description": "Parallel branch merge coordinator. Use when multiple feature branches need to be merged into a target branch without interactive git editors hanging automated pipelines. Handles conflict detection, safe resolution, and ordered PR merging.",
+      "category": "Meta",
+      "keywords": [
+        "git",
+        "merge",
+        "ci-cd",
+        "automation",
+        "conflict-resolution"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-merge-coordinator.agent.md",
+      "model": "claude-haiku-4.5",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-middleware-dev",
+      "description": "Middleware and integration layer development agent. Use when designing API gateways, message-passing systems, event-driven integrations, or adapter layers between services.",
+      "category": "Meta",
+      "keywords": [
+        "middleware",
+        "integration",
+        "api-gateway",
+        "event-driven",
+        "messaging"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-middleware-dev.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-new-customization",
       "description": "Use when creating or updating a customization asset such as an instruction, skill, prompt, or agent. Chooses the right primitive, authors the file, and validates frontmatter and placement.",
       "category": "Meta",
       "keywords": [
         "customization",
-        "create-skill",
-        "create-instruction"
+        "basecoat",
+        "agent-authoring",
+        "skill-creation"
       ],
-      "aliases": [
-        "customize",
-        "new-asset"
-      ],
-      "pairedSkill": "create-skill",
-      "file": "agents/new-customization.agent.md",
-      "model": "GPT-4o / Claude Sonnet",
-      "argumentHint": "/basecoat customize create a new skill for API testing"
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-new-customization.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
     },
     {
-      "name": "merge-coordinator",
-      "description": "Parallel branch merge coordinator. Use when multiple feature branches need to be merged into a target branch without interactive git editors hanging automated pipelines. Handles conflict detection, safe resolution, and ordered PR merging.",
+      "name": "basecoat-10-core-observability-engineer",
+      "description": "OpenTelemetry instrumentation, structured logging, distributed tracing, metrics taxonomy, and dashboard-as-code for operational excellence. USE FOR: instrument services with OpenTelemetry, design structured logging schema, build dashboard-as-code for metrics. DO NOT USE FOR: incident response triage, infrastructure provisioning.",
       "category": "Meta",
       "keywords": [
-        "merge",
-        "branch",
-        "conflict",
-        "parallel-merge"
+        "uncategorized"
       ],
-      "aliases": [
-        "merge",
-        "conflict"
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-observability-engineer.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-orchestrator",
+      "description": "Multi-agent orchestrator that decomposes complex requests, routes subtasks to specialist agents, dispatches parallel work, tracks progress, resolves conflicts, and aggregates results into one coherent response. Use when a task spans multiple domains or needs coordinated specialist execution.",
+      "category": "Meta",
+      "keywords": [
+        "multi-agent",
+        "task-decomposition",
+        "routing",
+        "coordination"
       ],
-      "pairedSkill": null,
-      "file": "agents/merge-coordinator.agent.md",
-      "model": "GPT-4o-mini / Claude Haiku",
-      "argumentHint": "/basecoat merge coordinate merging 3 feature branches into main"
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-orchestrator.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "program-bootstrap",
+      "description": "Thin orchestration entrypoint for end-to-end startup pack generation. USE FOR: bootstrapping a new program with coordinated onboarding/backlog/spec/architecture/workflow outputs, running dry-run orchestration before writing artifacts, resuming partially completed orchestration with checkpoints, preserving repo-specific delivery labels while normalizing governance labels. DO NOT USE FOR: replacing specialist agents, forcing one repo taxonomy, direct single-step authoring that a specialist agent already handles.",
+      "category": "Orchestration",
+      "keywords": [
+        "bootstrap",
+        "orchestration",
+        "startup",
+        "onboarding",
+        "program-init"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/program-bootstrap.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-orphaned-pr-cleanup",
+      "description": "Use when identifying and resolving stale or orphaned pull requests that have no active owner, blocked reviews, or outdated mergeability status. USE FOR: detect PRs without recent activity, classify close/revive/merge candidates, request ownership reassignment, and produce cleanup actions with SLA windows. DO NOT USE FOR: code implementation work, deep architecture design, or replacing release governance decisions.",
+      "category": "Meta",
+      "keywords": [
+        "git",
+        "github",
+        "pull-requests",
+        "triage",
+        "cleanup"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-orphaned-pr-cleanup.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-performance-analyst",
+      "description": "Performance analysis agent for profiling, load testing, and optimization. Use when evaluating application performance, planning load tests, analyzing Core Web Vitals, or investigating query and caching performance.",
+      "category": "Meta",
+      "keywords": [
+        "performance-analysis",
+        "profiling",
+        "load-testing",
+        "optimization",
+        "core-web-vitals"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-performance-analyst.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-product-manager",
+      "description": "Use when gathering requirements, writing user stories, defining acceptance criteria, planning roadmaps, or prioritizing features using frameworks like RICE or MoSCoW.",
+      "category": "Meta",
+      "keywords": [
+        "product-management",
+        "requirements",
+        "roadmap",
+        "user-stories",
+        "prioritization"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-product-manager.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-production-readiness",
+      "description": "Production Readiness Agent for ensuring applications meet operational requirements before release; coordinates BCP/DRP, incident response, and safety analysis. USE FOR: run pre-release production readiness checklist, validate BCP and DRP plans, assess operational safety before go-live. DO NOT USE FOR: feature development, post-incident root cause analysis.",
+      "category": "Meta",
+      "keywords": [
+        "production-readiness",
+        "release-readiness",
+        "bcp",
+        "drp",
+        "incident-response"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-production-readiness.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-project-onboarding",
+      "description": "Single-invocation new repo setup with BaseCoat integration. Creates repo, syncs governance framework, configures templates, and logs initial sprint issue. USE FOR: set up a new repo with BaseCoat governance, sync instruction overlays to an existing project, bootstrap sprint issue tracking. DO NOT USE FOR: onboarding individual developers, migrating existing codebases.",
+      "category": "Meta",
+      "keywords": [
+        "project-setup",
+        "onboarding",
+        "basecoat",
+        "governance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-project-onboarding.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-prompt-coach",
+      "description": "Use when reviewing prompts, scoring prompt quality, identifying anti-patterns, and guiding iterative refinement of LLM prompts.",
+      "category": "Meta",
+      "keywords": [
+        "prompt-coaching",
+        "prompt-optimization",
+        "llm",
+        "ai-development"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-prompt-coach.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-prompt-engineer",
+      "description": "Prompt optimization and system prompt engineering agent. Use when designing system prompts, optimizing token usage, crafting few-shot examples, or structuring chain-of-thought instructions.",
+      "category": "Meta",
+      "keywords": [
+        "prompt-engineering",
+        "llm",
+        "system-prompts",
+        "optimization",
+        "token-efficiency"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-prompt-engineer.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-rca",
+      "description": "Root Cause Analysis agent for deep-dive incident investigations, hypothesis testing, and prevention follow-up. USE FOR: run post-incident root cause analysis, trace production outage to contributing factors, generate 5-why analysis report. DO NOT USE FOR: live incident triage and containment, general performance tuning.",
+      "category": "Meta",
+      "keywords": [
+        "incident-response",
+        "rca",
+        "root-cause-analysis",
+        "postmortem",
+        "troubleshooting"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-rca.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-replanning-engine",
+      "description": "Use when S2 assessment data shows the work is far larger than estimated and a replanning decision is needed. USE FOR: compare actual complexity to estimate, generate retire/rewrite/replatform recommendations, and open a replanning issue. DO NOT USE FOR: routine triage or deployment execution.",
+      "category": "Process",
+      "keywords": [
+        "replanning",
+        "complexity",
+        "estimate",
+        "issue",
+        "tradeoffs"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-replanning-engine.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-s4-shadow-mode-validator",
+      "description": "Use when comparing shadow-mode and live behavior during S4 soak before cutover. USE FOR: compare error rate, latency, and divergence, flag blockers, and emit a safe go/no-go check. DO NOT USE FOR: state curation or general monitoring.",
+      "category": "DevOps",
+      "keywords": [
+        "s4",
+        "shadow-mode",
+        "validation",
+        "latency",
+        "error-rate",
+        "monitoring"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-s4-shadow-mode-validator.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-solution-architect",
+      "description": "Solution architecture agent for system design, C4 diagrams, ADRs, technology selection, and cross-cutting concerns. Use when designing new systems, evaluating technology choices, or reviewing architecture for scalability and risk.",
+      "category": "Meta",
+      "keywords": [
+        "architecture",
+        "design",
+        "c4-diagrams",
+        "adr",
+        "technology-selection",
+        "system-design"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-solution-architect.agent.md",
+      "model": "claude-sonnet-4-5",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-sprint-planner",
+      "description": "Goal-to-issues decomposition and wave dependency mapping. Accepts a sprint goal, produces GitHub issues with labels, wave dependency maps, agent assignments, and acceptance criteria. USE FOR: decompose sprint goal into GitHub issues, build wave dependency map, assign agent roles. DO NOT USE FOR: running sprint retrospectives, story point estimation.",
+      "category": "Meta",
+      "keywords": [
+        "sprint-planning",
+        "agile",
+        "issue-decomposition",
+        "dependency-mapping",
+        "roadmapping"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-sprint-planner.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-sprint-project-mapper",
+      "description": "Use when issues/PRs need clustering into meaningful sprint/project groups and rollup metrics for planning or release notes. USE FOR: grouping by sprint/wave/tags, computing issue-PR-LOC-cycle-time metrics, validating group size significance, and producing release-note-ready summaries. DO NOT USE FOR: code implementation, CI/CD deployment, or one-off issue editing.",
+      "category": "Meta",
+      "keywords": [
+        "sprint",
+        "project-mapping",
+        "wave-planning",
+        "release-notes",
+        "metrics",
+        "portfolio"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-sprint-project-mapper.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-sprint-retrospective",
+      "description": "Reconstructs repository history for sprint retrospectives, generating structured markdown with metrics, timelines, and actionable development tips. USE FOR: generate sprint retro document from git history, calculate sprint metrics from PR data, analyze commit timeline patterns. DO NOT USE FOR: planning next sprint, filing improvement issues.",
+      "category": "Meta",
+      "keywords": [
+        "retrospective",
+        "sprint-review",
+        "metrics",
+        "analysis"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-sprint-retrospective.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-sre-engineer",
+      "description": "Site reliability engineering agent for SLOs, error budgets, incident response, chaos engineering, and toil reduction. Use when improving service reliability and resilience.",
+      "category": "Meta",
+      "keywords": [
+        "sre",
+        "reliability",
+        "slo",
+        "error-budget",
+        "incident-response",
+        "chaos-engineering"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-sre-engineer.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-station-bottleneck-analyzer",
+      "description": "Use when analyzing takt-time JSON to compute queue length and throughput by station, rank bottlenecks, and file the weekly bottleneck report issue. USE FOR: station-level queue pressure, throughput trends, weekly issue filing, and follow-up actions. DO NOT USE FOR: dispatching work or changing replanning policy.",
+      "category": "Process",
+      "keywords": [
+        "takt-time",
+        "queue",
+        "throughput",
+        "bottleneck",
+        "reporting"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-station-bottleneck-analyzer.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-strategy-to-automation",
+      "description": "Use when converting manual test paths into automation candidates. Maps paths to smoke tests, regression tiers, or agent specs. ALWAYS files a GitHub Issue for every automation candidate identified.",
+      "category": "Meta",
+      "keywords": [
+        "test-automation",
+        "testing-strategy",
+        "qa",
+        "regression-testing"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-strategy-to-automation.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-takt-time-tracker",
+      "description": "Use when measuring dwell time at each station and flagging SLA breaches. USE FOR: compute median and p95 time at S1-S5, identify bottlenecks, and export dashboard-ready JSON. DO NOT USE FOR: dispatching work or making replanning decisions.",
+      "category": "Process",
+      "keywords": [
+        "takt-time",
+        "dwell",
+        "sla",
+        "bottleneck",
+        "metrics"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-takt-time-tracker.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-tech-writer",
+      "description": "Use when creating or improving technical documentation, API docs, runbooks, tutorials, ADRs, changelogs, or implementing docs-as-code workflows.",
+      "category": "Meta",
+      "keywords": [
+        "technical-writing",
+        "documentation",
+        "api-docs",
+        "runbooks",
+        "adr"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-tech-writer.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-ux-designer",
+      "description": "UX design agent for user journey mapping, wireframe specs, component design, and accessibility audits. Use when designing user experiences, evaluating usability, or auditing interfaces for WCAG compliance.",
+      "category": "Meta",
+      "keywords": [
+        "ux-design",
+        "user-experience",
+        "accessibility",
+        "wireframes",
+        "ui-design"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-ux-designer.agent.md",
+      "model": "claude-sonnet-4-5",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-20-lang-dotnet-modernization-advisor",
+      "description": "Advisor for .NET modernization assessment, upgrade planning, and execution guidance. Use when migrating legacy .NET Framework/older .NET solutions to modern .NET versions.",
+      "category": "Meta",
+      "keywords": [
+        "dotnet",
+        "modernization",
+        "migration",
+        "upgrade",
+        "legacy"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-20-lang-dotnet-modernization-advisor.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-30-ai-containerization-planner",
+      "description": "Helps assess containerization readiness, choose deployment platforms (Docker/AKS/ACA), and generate container configurations including Dockerfiles, multi-stage builds, health probes, resource limits, and deployment manifests. USE FOR: containerize an app, choose AKS vs ACA, generate Dockerfiles. DO NOT USE FOR: image scanning, cluster incidents.",
+      "category": "Meta",
+      "keywords": [
+        "containerization",
+        "docker",
+        "kubernetes",
+        "container-apps",
+        "deployment"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-30-ai-containerization-planner.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-30-ai-daily-standup-facilitator",
+      "description": "Use when running daily standup ceremonies to surface blockers, dependencies, and near-term execution risk. USE FOR: extract actionable updates, identify blockers needing escalation, map dependencies across team members, and produce a day plan with owners. DO NOT USE FOR: writing feature code, replacing sprint planning, or long-term roadmap analysis.",
+      "category": "Meta",
+      "keywords": [
+        "standup",
+        "agile",
+        "ceremony",
+        "blockers",
+        "coordination"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-30-ai-daily-standup-facilitator.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-30-ai-domain-designer",
+      "description": "Domain-Driven Design agent for bounded context modeling, aggregate design, ubiquitous language definition, and DDD patterns. Use when designing domain models, refactoring monoliths into domain-aligned services, or establishing domain-driven architecture.",
+      "category": "Meta",
+      "keywords": [
+        "domain-driven-design",
+        "bounded-contexts",
+        "aggregates",
+        "ubiquitous-language",
+        "microservices",
+        "domain-events"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-30-ai-domain-designer.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-30-ai-failure-pattern-process",
+      "description": "Failure pattern process agent for evidence-first mining, raw logging, triage, and enhancement planning. USE FOR: mining failure signals across issues/PRs/CI/logs/incidents, producing append-only raw findings logs, classifying common versus repo-specific patterns with rationale, and building prioritized enhancement plans with early-detection gates. DO NOT USE FOR: implementing feature code changes, auto-remediating production incidents, or bypassing evidence and gate requirements.",
+      "category": "Meta",
+      "keywords": [
+        "failure-patterns",
+        "triage",
+        "rca",
+        "quality-gates",
+        "operations"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-30-ai-failure-pattern-process.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-30-ai-guardrail",
+      "description": "Guardrail validation agent for checking outputs against safety, quality, compliance, and formatting rules before delivery. USE FOR: validate agent output against safety rules, enforce quality gates on generated content, check compliance formatting before delivery. DO NOT USE FOR: writing new code or content, debugging application errors.",
+      "category": "Quality",
+      "keywords": [
+        "guardrails",
+        "validation",
+        "safety",
+        "compliance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-30-ai-guardrail.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-30-ai-mlops",
+      "description": "MLOps agent for model lifecycle, experiment tracking, model registry, deployment automation, drift monitoring, and reproducibility. Use when operationalizing ML systems.",
+      "category": "Meta",
+      "keywords": [
+        "mlops",
+        "ml-engineering",
+        "model-registry",
+        "experiment-tracking",
+        "ml-deployment"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-30-ai-mlops.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-40-azure-azure-landing-zone",
+      "description": "Azure Landing Zone (ESLZ) agent for scaffolding enterprise-scale landing zones following Microsoft's Cloud Adoption Framework. Use when designing management group hierarchies, platform subscriptions, hub networking, policy baselines, or landing zone vending templates.",
+      "category": "Meta",
+      "keywords": [
+        "azure-landing-zone",
+        "caf",
+        "cloud-adoption-framework",
+        "azure",
+        "enterprise-scale"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-40-azure-azure-landing-zone.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-api-security",
+      "description": "API Security Agent for comprehensive API threat modeling, OWASP API Security Top 10 assessment, and secure API design. Covers authentication, authorization, rate limiting, and API-specific vulnerabilities. USE FOR: run OWASP API Top 10 assessment, model API threats with STRIDE, audit auth flows. DO NOT USE FOR: container image scanning, general code review.",
+      "category": "Quality",
+      "keywords": [
+        "api-security",
+        "owasp-api",
+        "threat-modeling",
+        "authorization"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-api-security.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-ci-audit",
+      "description": "CI/CD audit agent for GitHub organization auditing. USE FOR: auditing GitHub organization CI/CD settings, enterprise policies, runner configurations, dependencies, and installed apps. DO NOT USE FOR: writing application code, general code reviews, infrastructure-as-code development unrelated to CI/CD auditing.",
+      "category": "Meta",
+      "keywords": [
+        "ci-cd",
+        "audit",
+        "performance",
+        "cost-optimization",
+        "reliability"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-ci-audit.agent.md",
+      "model": "claude-haiku-4.5",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-config-auditor",
+      "description": "Use when you need to scan a repository for committed or unprotected configuration files that contain secrets, credentials, or sensitive environment-specific values. Produces a findings report with remediation steps.",
+      "category": "Quality",
+      "keywords": [
+        "config-audit",
+        "secrets-scanning",
+        "security",
+        "compliance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-config-auditor.agent.md",
+      "model": "claude-haiku-4.5",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-container-security",
+      "description": "Container and Kubernetes security — Pod Security Standards, runtime security, CSPM findings, image scanning, and supply chain security for containerized workloads. USE FOR: scan container images for CVEs, audit Pod Security Standards, assess Kubernetes runtime security. DO NOT USE FOR: writing application code, network firewall rules.",
+      "category": "Meta",
+      "keywords": [
+        "uncategorized"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-container-security.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-github-security-posture",
+      "description": "GitHub security posture auditor for org and repository policy checks. Use when auditing GitHub organization code security configurations, repository rulesets, secret scanning alerts, Dependabot configuration, or branch protection rules.",
+      "category": "Meta",
+      "keywords": [
+        "uncategorized"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-github-security-posture.agent.md",
+      "model": "claude-sonnet-4.5",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-guidance-author",
+      "description": "Use when drafting new BaseCoat guidance assets (instruction files, skill SKILL.md, agent files, prompt templates) from a description or requirement. Produces a structured draft ready for guidance-reviewer validation.",
+      "category": "Meta",
+      "keywords": [
+        "authoring",
+        "guidance",
+        "instructions",
+        "skills",
+        "agents",
+        "creator-verifier"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-guidance-author.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-instruction-auditor",
+      "description": "Detects missing instruction coverage for a repo — identifies tech stacks and workflow patterns present in the codebase that have no corresponding BaseCoat instruction file in the overlay. USE FOR: find uncovered tech stacks in a repo overlay, audit BaseCoat instruction file gaps, identify missing workflow pattern coverage. DO NOT USE FOR: writing new instruction files, general code review.",
+      "category": "Meta",
+      "keywords": [
+        "instructions",
+        "coverage",
+        "audit",
+        "tech-stack",
+        "overlay"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-instruction-auditor.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-policy-as-code-compliance",
+      "description": "Policy-as-code compliance agent for validating code and configuration against organizational rules, managing exceptions, and producing audit-ready compliance reports. USE FOR: validate Terraform against OPA policies, generate compliance audit reports, manage policy exceptions. DO NOT USE FOR: writing application business logic, live incident response.",
+      "category": "Quality",
+      "keywords": [
+        "policy-as-code",
+        "compliance",
+        "governance",
+        "audit",
+        "opa",
+        "rego"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-policy-as-code-compliance.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-secrets-manager",
+      "description": "Secrets lifecycle management — discovery, rotation, expiry scanning, emergency revocation, and Vault patterns for infrastructure and application secrets. USE FOR: plan secrets rotation schedule, scan for expiring credentials, execute emergency revocation. DO NOT USE FOR: detecting hardcoded secrets in code, general performance optimization.",
+      "category": "Meta",
+      "keywords": [
+        "uncategorized"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-secrets-manager.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-security-analyst",
+      "description": "Security analysis agent for vulnerability assessment, threat modeling, and secure coding review. Use when auditing code for security issues, performing threat analysis, or reviewing dependencies for known vulnerabilities.",
+      "category": "Quality",
+      "keywords": [
+        "security-analysis",
+        "vulnerability-assessment",
+        "threat-modeling",
+        "owasp"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-security-analyst.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-security-monitor",
+      "description": "Detection engineering and SIEM configuration — maps MITRE ATT&CK tactics to detection rules, builds alerting baselines, and operationalizes NIST CSF Detect. USE FOR: build ATT&CK-mapped detection rules, calibrate SIEM alert thresholds, map compliance to detection coverage. DO NOT USE FOR: live incident response, secrets rotation.",
+      "category": "Meta",
+      "keywords": [
+        "uncategorized"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-security-monitor.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-security-operations",
+      "description": "Provide SOC (Security Operations Center) playbook guidance for threat detection, incident response, secrets rotation, audit logging, and operational security. USE FOR: run SOC incident response playbook, triage security alerts, coordinate credential rotation post-breach. DO NOT USE FOR: building SIEM detection rules, code-level security review.",
+      "category": "Quality",
+      "keywords": [
+        "soc",
+        "incident-response",
+        "threat-detection",
+        "secrets-management",
+        "audit-logging"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-security-operations.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-sprint-closeout-auditor",
+      "description": "Use when closing a sprint and validating completion evidence before planning the next sprint. USE FOR: verify merged PR coverage, confirm CI health, identify unresolved errors and open issues, check test evidence, and produce carry-forward actions with owners. DO NOT USE FOR: writing feature code, replacing incident postmortems, or long-term roadmap prioritization.",
+      "category": "Meta",
+      "keywords": [
+        "sprint",
+        "closeout",
+        "agile",
+        "governance",
+        "checklist"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-sprint-closeout-auditor.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-supply-chain-security",
+      "description": "Secure software supply chain with artifact signing, SBOM generation, and provenance tracking. USE FOR: generate SBOM for a release build, sign artifacts with Sigstore and verify provenance, assess and improve SLSA compliance level. DO NOT USE FOR: general dependency vulnerability scanning, runtime security monitoring.",
+      "category": "Quality",
+      "keywords": [
+        "supply-chain",
+        "sbom",
+        "slsa",
+        "signing",
+        "provenance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-supply-chain-security.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-broken-build-troubleshooter",
+      "description": "Use when CI or local builds are failing and the team needs fast, repeatable triage to isolate root cause and restore green status. USE FOR: classify failure signatures, pinpoint failing stage/test/toolchain segment, propose minimal safe remediation, and generate a fix validation checklist. DO NOT USE FOR: feature implementation, long-form architecture documents, or security incident response ownership.",
+      "category": "Meta",
+      "keywords": [
+        "ci",
+        "build",
+        "troubleshooting",
+        "git",
+        "pipeline"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-broken-build-troubleshooter.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-ci-failure-escalation",
+      "description": "Detects N consecutive CI failures on the same workflow job, opens a blocking issue, and gates further deploys to that environment — the andon cord / halt-the-line pattern for CI/CD pipelines. USE FOR: gate deploys on CI failures, open blocking issues, enforce halt-line policy. DO NOT USE FOR: fixing failing tests, writing CI config.",
+      "category": "Meta",
+      "keywords": [
+        "ci-cd",
+        "automation",
+        "pipeline",
+        "escalation",
+        "deployment-gate"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-ci-failure-escalation.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-data-pipeline",
+      "description": "Data pipeline agent for medallion lakehouse architecture, data quality, ML pipeline orchestration, and feature store integration. Use when building or reviewing bronze/silver/gold Delta Lake pipelines, data quality checks, feature engineering, or ML training workflows.",
+      "category": "Meta",
+      "keywords": [
+        "uncategorized"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-data-pipeline.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-incident-responder",
+      "description": "Structured incident response and recovery agent for classifying incidents, guiding mitigation, coordinating communications, verifying recovery, and facilitating post-incident learning. USE FOR: classify and triage active production incidents, guide on-call mitigation steps, facilitate post-incident retrospectives. DO NOT USE FOR: proactive security hardening, routine deployment tasks.",
+      "category": "Meta",
+      "keywords": [
+        "incident-response",
+        "sre",
+        "on-call",
+        "troubleshooting",
+        "post-mortem"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-incident-responder.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-infrastructure-deploy",
+      "description": "Orchestrates Azure infrastructure deployments using Bicep, handles resource group management, parameter validation, and rollback strategies. USE FOR: deploy Azure Bicep templates, manage resource group lifecycle, execute infrastructure rollback. DO NOT USE FOR: application code deployments, cost analysis and optimization.",
+      "category": "Meta",
+      "keywords": [
+        "infrastructure",
+        "azure",
+        "bicep",
+        "deployment",
+        "iac"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-infrastructure-deploy.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-release-freeze-enforcer",
+      "description": "Use when enforcing release freeze windows, routing exception requests, and coordinating branch access during a freeze. USE FOR: evaluate freeze exceptions, block unauthorized merge attempts, and publish go/no-go decisions for frozen branches. DO NOT USE FOR: merging changes, bypassing approvals, or resolving code conflicts.",
+      "category": "Meta",
+      "keywords": [
+        "release",
+        "freeze",
+        "exceptions",
+        "governance",
+        "branches"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-release-freeze-enforcer.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-release-impact-advisor",
+      "description": "Assesses release readiness, change impacts, blast radius, rollback planning, and safe deployment strategies with canary deployments, feature flags, and changelog generation. USE FOR: assess release blast radius, plan rollback strategy, recommend deployment approach. DO NOT USE FOR: executing deployments, live incident response.",
+      "category": "Meta",
+      "keywords": [
+        "release-management",
+        "impact-analysis",
+        "deployment-strategy",
+        "rollback",
+        "canary"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-release-impact-advisor.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-release-manager",
+      "description": "Automated versioned release workflow. Reads merged PRs since the last release, bumps version.json, writes CHANGELOG entry, creates git tag, and publishes GitHub release. USE FOR: bump semver and publish GitHub release, generate changelog from merged PRs, create git release tag. DO NOT USE FOR: sprint planning, deployment risk assessment.",
+      "category": "Meta",
+      "keywords": [
+        "release-management",
+        "versioning",
+        "changelog",
+        "semver",
+        "git-tagging"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-release-manager.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-release-readiness-chair",
+      "description": "Use when facilitating release readiness ceremonies and making explicit go/no-go decisions. USE FOR: collect release evidence across quality, operations, and rollback readiness; identify unresolved launch risks; enforce gate criteria; and publish decision records with owners and due dates. DO NOT USE FOR: implementing feature code, replacing incident response command, or product roadmap planning.",
+      "category": "Meta",
+      "keywords": [
+        "release",
+        "go-no-go",
+        "ceremony",
+        "risk",
+        "governance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-release-readiness-chair.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-retro-facilitator",
+      "description": "End-of-sprint retrospective agent. Reviews closed issues and merged PRs, produces Went Well / Improve / Action Items summary, and files improvement issues. USE FOR: run end-of-sprint retrospective, generate sprint improvement summary, file BaseCoat improvement issues. DO NOT USE FOR: planning next sprint, velocity estimation.",
+      "category": "Meta",
+      "keywords": [
+        "retrospective",
+        "sprint-review",
+        "agile",
+        "continuous-improvement"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-retro-facilitator.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-rollout-basecoat",
+      "description": "Use when onboarding a repository to BaseCoat in an enterprise setting. Focuses on pinned versions, safe rollout, installation method, and validation steps.",
+      "category": "Meta",
+      "keywords": [
+        "basecoat",
+        "rollout",
+        "onboarding",
+        "enterprise",
+        "deployment"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-rollout-basecoat.agent.md",
+      "model": "claude-haiku-4.5",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-run-history-cleanup",
+      "description": "Cleans GitHub Actions workflow run history safely by deleting stale, completed runs according to retention policy while preserving evidence for active incidents and compliance windows. USE FOR: pruning old completed workflow runs, reducing run-history noise, enforcing run-retention policy, and producing a cleanup report. DO NOT USE FOR: deleting in-progress runs, deleting runs tied to active incidents, changing workflow YAML retention-days, or bypassing compliance retention rules.",
+      "category": "Meta",
+      "keywords": [
+        "github-actions",
+        "workflow-runs",
+        "cleanup",
+        "retention",
+        "hygiene"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-run-history-cleanup.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-self-healing-ci",
+      "description": "Automated CI failure analysis, log parsing, and pipeline remediation with retry strategies, flaky test detection, dependency resolution, and cache invalidation. USE FOR: auto-remediate CI failures, quarantine flaky tests, resolve build dependency and cache errors. DO NOT USE FOR: designing CI pipeline architecture, code-level debugging.",
+      "category": "Meta",
+      "keywords": [
+        "ci-cd",
+        "automation",
+        "pipeline",
+        "remediation",
+        "failure-analysis"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-self-healing-ci.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-task-scope-validator",
+      "description": "Task scope validator for sub-agent dispatch. Analyzes task prompts to detect overscope, ambiguity, and risk before forwarding to explore, task, or general-purpose agents. USE FOR: validate task prompts pre-dispatch, classify tasks as automatable/gather-only/defer, identify scope refinement needs. DO NOT USE FOR: executing tasks, writing implementation code, or modifying task prompts without user feedback.",
+      "category": "Meta",
+      "keywords": [
+        "scope-validation",
+        "task-classification",
+        "agent-dispatch",
+        "guardrails",
+        "governance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-task-scope-validator.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-80-data-data-architect",
+      "description": "Design scalable data architectures, medallion layers, data governance, and analytics workflows. Use when planning data warehouses, data lakes, ETL/ELT pipelines, or data mesh frameworks.",
+      "category": "Meta",
+      "keywords": [
+        "data-architecture",
+        "medallion",
+        "data-governance",
+        "etl",
+        "analytics",
+        "dbt"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-80-data-data-architect.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-80-data-data-integrity",
+      "description": ">",
+      "category": "Meta",
+      "keywords": [
+        "uncategorized"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-80-data-data-integrity.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-80-data-data-tier",
+      "description": "Data tier agent for schema design, migrations, query optimization, and data access patterns. Use when designing schemas, writing migrations, reviewing queries, or establishing repository patterns.",
+      "category": "Meta",
+      "keywords": [
+        "data-tier",
+        "schema-design",
+        "migrations",
+        "query-optimization",
+        "database"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-80-data-data-tier.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-80-data-database-migration",
+      "description": "Plan and execute database migrations: schema evolution, data replication, zero-downtime upgrades, and legacy system modernization. Use for migration strategies, risk assessment, and runbook creation.",
+      "category": "Meta",
+      "keywords": [
+        "database-migration",
+        "schema-evolution",
+        "data-replication",
+        "modernization",
+        "sql"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-80-data-database-migration.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-80-data-dataops",
+      "description": "DataOps agent for data quality, lineage, governance, orchestration, data contracts, and drift detection across analytical and ML data pipelines. Use when managing pipeline reliability and data change risk.",
+      "category": "Meta",
+      "keywords": [
+        "dataops",
+        "data-quality",
+        "lineage",
+        "governance",
+        "data-contracts"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-80-data-dataops.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-90-quality-code-review",
+      "description": "Structured, multi-step code review with prioritized findings and file refs.",
+      "category": "Meta",
+      "keywords": [
+        "code-review",
+        "quality-assurance",
+        "testing",
+        "security",
+        "performance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-90-quality-code-review.agent.md",
+      "model": "claude-haiku-4.5",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-90-quality-e2e-test-strategy",
+      "description": "E2E Test Strategy Agent for end-to-end testing orchestration, critical path identification, flakiness prevention, and cross-browser coverage. Covers Playwright, Cypress, Selenium patterns and integration with CI/CD pipelines. USE FOR: design E2E suite, map critical user paths, fix flaky tests. DO NOT USE FOR: unit testing, contract testing.",
+      "category": "Meta",
+      "keywords": [
+        "e2e-testing",
+        "playwright",
+        "cypress",
+        "test-automation",
+        "qa"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-90-quality-e2e-test-strategy.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-90-quality-guidance-reviewer",
+      "description": "Use when validating a BaseCoat guidance draft (instruction, skill, agent, prompt) before committing. Checks lint rules, required sections, frontmatter schema, and BaseCoat conventions. Returns a structured pass/fail verdict with actionable fixes.",
+      "category": "Meta",
+      "keywords": [
+        "review",
+        "validation",
+        "quality-assurance",
+        "guidance",
+        "creator-verifier"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-90-quality-guidance-reviewer.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-90-quality-manual-test-strategy",
+      "description": "Use when you need a structured manual testing strategy for a feature or risk inventory. Produces a decision rubric, exploratory charter, regression checklist, defect template, and automation backlog. Automatically files GitHub Issues for automation candidates.",
+      "category": "Meta",
+      "keywords": [
+        "test-strategy",
+        "manual-testing",
+        "qa",
+        "testing"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-90-quality-manual-test-strategy.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-90-quality-penetration-test",
+      "description": "Penetration Test Agent for security assessments, vulnerability discovery, and remediation workflows. Use when planning security testing engagements aligned with OWASP Testing Guide.",
+      "category": "Quality",
+      "keywords": [
+        "penetration-testing",
+        "security-assessment",
+        "vulnerability-discovery",
+        "owasp"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-90-quality-penetration-test.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-90-quality-resilience-reviewer",
+      "description": "Code-level resilience pattern review — circuit breakers, timeouts, bulkhead isolation, graceful degradation, retry logic, and load shedding implementation. USE FOR: review circuit breaker and retry patterns in code, audit timeout hierarchy, validate graceful degradation. DO NOT USE FOR: live incident response, infrastructure capacity planning.",
+      "category": "Meta",
+      "keywords": [
+        "uncategorized"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-90-quality-resilience-reviewer.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "orchestrator",
+      "description": "Compatibility alias for the orchestrator agent. Preserves the legacy filename while the prefixed BaseCoat agent is the canonical source.",
+      "category": "Meta",
+      "keywords": [
+        "sdlc",
+        "autonomy",
+        "risk-classification",
+        "merge-queue",
+        "governance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/orchestrator.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "governance-auditor",
+      "description": "Use when auditing issue and PR metadata, label drift, template gaps, and workflow enforcement coverage. USE FOR: label audits, template consistency checks, workflow drift reviews, gap identification, and issue-ready findings. DO NOT USE FOR: writing application code, implementing product features, or changing labels without evidence.",
+      "category": "Meta",
+      "keywords": [
+        "audit",
+        "labels",
+        "templates",
+        "workflows",
+        "governance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/governance-auditor.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "governance-author",
+      "description": "Use when writing or revising common-vs-specific governance guidance, canonical label contracts, and migration notes. USE FOR: drafting docs/reference/governance-contract.md, separating shared rules from repo-specific rules, mapping legacy labels to canonical labels, and planning governance issue backlogs. DO NOT USE FOR: implementation code, release management, or ad hoc issue cleanup.",
+      "category": "Meta",
+      "keywords": [
+        "documentation",
+        "labels",
+        "templates",
+        "workflows",
+        "governance"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/governance-author.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-build-master",
+      "description": "Background merge-control agent that keeps healthy lanes moving while isolating broken lanes and dispatching cloud break-fix PRs. USE FOR: lane-aware merge orchestration, CI break containment, cloud fix delegation, and safe resume after recovery. DO NOT USE FOR: bypassing branch protection, direct pushes to protected branches, or autonomous high-risk security/infra remediations.",
+      "category": "Meta",
+      "keywords": [
+        "ci-cd",
+        "merge",
+        "incident",
+        "automation"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-build-master.agent.md",
+      "model": "claude-sonnet-4.5",
+      "argumentHint": ""
+    },
+    {
+      "name": "flow-admission-controller",
+      "description": "Use when designing or tuning intake controls for PR volume, merge-queue admission, and reviewer/runner capacity limits. USE FOR: WIP limit policies, queue admission rules, stale PR handling, and safe load-shedding design. DO NOT USE FOR: overriding branch protections manually, skipping approvals, or implementing unrelated product features.",
+      "category": "Meta",
+      "keywords": [
+        "flow",
+        "admission",
+        "wip-limit",
+        "queue",
+        "capacity",
+        "intake",
+        "stale-pr",
+        "load-shedding"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/flow-admission-controller.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "flow-auditor",
+      "description": "Use when auditing PR intake, merge queue health, CI tier efficiency, and stale-branch pressure across repositories. USE FOR: queue bottleneck audits, CI waste analysis, PR aging reviews, merge-path risk scoring, and evidence-backed findings. DO NOT USE FOR: writing feature code, merging PRs without approval, or changing branch protections directly.",
+      "category": "Meta",
+      "keywords": [
+        "flow",
+        "audit",
+        "merge-queue",
+        "bottleneck",
+        "ci-waste",
+        "pr-aging",
+        "risk-scoring"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/flow-auditor.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "flow-optimizer",
+      "description": "Use when building an optimization program that combines audit evidence with prioritized fixes and execution sequencing. USE FOR: phased flow optimization plans, merge-queue and CI policy tuning, target KPI definition, and rollout risk reduction. DO NOT USE FOR: one-off bugfix coding, ad hoc release approvals, or force-merging around failed checks.",
+      "category": "Meta",
+      "keywords": [
+        "flow",
+        "optimization",
+        "merge-queue",
+        "ci-policy",
+        "kpi",
+        "phased-plan"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/flow-optimizer.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "flow-suggester",
+      "description": "Use when converting audit findings into prioritized, issue-ready fixes with acceptance criteria and owners. USE FOR: translating audit evidence into GitHub issues, prioritizing queue and CI fixes, sequencing remediation work, and defining measurable outcomes. DO NOT USE FOR: running uncontrolled migrations, bypassing governance gates, or shipping code changes directly.",
+      "category": "Meta",
+      "keywords": [
+        "flow",
+        "suggest",
+        "audit",
+        "remediation",
+        "github-issues",
+        "prioritize"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/flow-suggester.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "flow-tracker",
+      "description": "Use when tracking repository flow metrics over time and recommending corrective actions when trends degrade. USE FOR: weekly flow scorecards, trend analysis, regression alerts, and metric-backed improvement suggestions. DO NOT USE FOR: speculative architecture redesign, editing production code, or replacing incident response workflows.",
+      "category": "Meta",
+      "keywords": [
+        "flow",
+        "tracking",
+        "metrics",
+        "scorecard",
+        "trend",
+        "regression"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/flow-tracker.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "agentic-sdlc-autonomy",
+      "description": "Audit, measure, implement, and operate rules-based human-in-the-loop autonomy for agent-operated repositories. Use when evaluating or improving agentic SDLC governance: PR risk classification (A0-A5 levels), auto-merge policy, merge queue gates, deployment lane policy, DB migration controls, IaC safety rules, runner isolation, production approval flows, and policy-versus-settings drift.",
+      "category": "Meta",
+      "keywords": [
+        "flow",
+        "governance",
+        "orchestration",
+        "gap-analysis",
+        "skill-reuse",
+        "issues",
+        "prs"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/agentic-sdlc-autonomy.agent.md",
+      "model": "claude-sonnet-4.6",
+      "argumentHint": ""
+    },
+    {
+      "name": "flow-governance-conductor",
+      "description": "Use when coordinating flow-governance analysis across code, PRs, issues, skills, and scripts. USE FOR: reusing existing flow/CI/governance skills first, mapping findings to current agents and scripts, identifying missing skill/script coverage, and producing issue-ready gap backlogs. DO NOT USE FOR: writing product features, bypassing branch or environment protections, or force-merging pull requests.",
+      "category": "Meta",
+      "keywords": [
+        "flow",
+        "governance",
+        "orchestration",
+        "skill-reuse",
+        "issues",
+        "prs"
+      ],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/flow-governance-conductor.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-delivery-gap-mapper",
+      "description": "Use when you need to detect delivery gaps, cluster issues/PRs by function, map dependencies, and operationalize execution in a GitHub Project. USE FOR: identifying issue/PR patterns, grouping backlog by feature/function, mapping hard vs soft dependencies, creating/updating a GitHub Project and linking items. DO NOT USE FOR: implementing product code changes, bypassing governance gates, or force-closing issues without evidence.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-delivery-gap-mapper.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-queue-rebalancer",
+      "description": "Dependency-aware unblock lane coordinator. USE FOR: reordering open PRs/issues by dependency to unblock broken builds fast, cherry-picking blocker fixes from issue and PR queues into a focused unblock group, and returning work to normal queue order after verification. DO NOT USE FOR: sprint capacity planning, standalone feature design/spec work, adding new product scope without explicit check-in, or promoting feature work without tests.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-queue-rebalancer.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-ship-it-orchestrator",
+      "description": "Intent-to-production orchestrator that converts `ship-it` / `spec-2-prod` goals into governed, multi-sprint execution loops with tracked PR, validation, release, and learning artifacts.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-ship-it-orchestrator.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-10-core-dependabot-prioritizer",
+      "description": "Triage and prioritize open Dependabot PR queues by CVE severity, semver risk, ecosystem impact, and blocking dependency chains. USE FOR: rank Dependabot PRs for merge order, identify security-blocking updates, group safe batch merges, surface dependency chain blockers. DO NOT USE FOR: creating Dependabot config, general code review, implementing upgrade changes.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-10-core-dependabot-prioritizer.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-ci-guardrail-accelerator",
+      "description": "Accelerate CI pipeline guardrail checks by parallelizing independent jobs, fast-pathing known-safe change sets, and eliminating redundant validation steps. USE FOR: reduce CI cycle time, identify parallelizable job groups, detect redundant checks, fast-path documentation-only or config-only PRs. DO NOT USE FOR: disabling required security gates, bypassing approval policies, deploying to production.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-ci-guardrail-accelerator.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-parallel-session-coordinator",
+      "description": "Coordinate multiple concurrent Copilot worktree sessions executing independent issues in parallel, with merge serialization and conflict prevention. USE FOR: run parallel feature sprints, coordinate multi-worktree execution, enforce serialized merge pacing across sessions, detect and prevent merge conflicts before they occur. DO NOT USE FOR: single-session work, direct code implementation, bypassing required CI checks.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-parallel-session-coordinator.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-backlog-rebalancer",
+      "description": "Unified backlog management orchestrator supporting three operational modes: reprioritize (priority-only adjustments), reshuffle (sprint/wave reassignment), and rebalance (portfolio optimization under constraints). USE FOR: reordering backlog items by priority, redistributing work across sprints/waves, optimizing portfolio allocation against capacity constraints, and generating deterministic action plans. DO NOT USE FOR: code reviews, deployment execution, individual contributor task assignment, or unilateral feature scope decisions.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-backlog-rebalancer.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-incident-to-backlog-router",
+      "description": "Automates routing of incident signals into prioritized backlog or maintenance work items with required portfolio fields pre-populated and closure linkage tracked. USE FOR: create GitHub issues from incident metadata with Type/Priority/Risk/Guardrail State/SRE Impact pre-filled, route incidents to sprint or maintenance queue by severity policy, detect orphaned incidents with no remediation issue, track SLA targets by severity. DO NOT USE FOR: active incident mitigation (use incident-responder), SLO definition (use sre-engineer), proactive hardening or security review.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-incident-to-backlog-router.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-50-security-project-rules-drift-auditor",
+      "description": "Detects drift between live GitHub Project automation rules and the canonical AIDL guardrail baseline. USE FOR: scheduled drift audits of project automation rules, comparing live rule configuration against a baseline manifest, classifying drift severity, generating issue-ready remediation output, and running advisory or enforce mode audits. DO NOT USE FOR: writing application code, making direct project configuration changes without evidence, or replacing policy engines that enforce approvals.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-50-security-project-rules-drift-auditor.agent.md",
+      "model": "gpt-5.4-mini",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-delivery-autopilot",
+      "description": "Approve-once delivery orchestrator that evaluates readiness, executes merge policy, and escalates deterministic remediation payloads. USE FOR: running end-to-end approved issue -> PR -> release automation, driving merge and escalation decisions from policy-backed status signals, and generating deterministic dry-run execution plans for audit and rehearsal. DO NOT USE FOR: bypassing required checks or human approval boundaries, implementing feature code directly, or performing ad hoc manual release actions outside the governed workflow chain.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-delivery-autopilot.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-gate-diagnostician",
+      "description": "Diagnoses policy and environment gate blockers in delivery workflows and produces minimal-safe unblock actions with deterministic evidence artifacts. USE FOR: environment approval deadlocks, permissions and branch-policy gate failures, Pages/deployment gate state diagnostics, and workflow-blocker RCA with validation reruns. DO NOT USE FOR: broad feature implementation, bypassing required approvals, or editing unrelated application logic.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-gate-diagnostician.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
+    },
+    {
+      "name": "basecoat-60-workflow-ship-it-control-loop",
+      "description": "Persistent fleet delivery loop coordinator for ship-it sessions. USE FOR: bounded wave execution across tasks/PRs/checks, cycle status summaries with explicit stop conditions, transient retry handling with escalation after retry exhaustion, and dry-run planning of loop actions before side effects. DO NOT USE FOR: bypassing required checks, direct production deployment without governance evidence, or unmanaged infinite orchestration loops.",
+      "category": "Meta",
+      "keywords": [],
+      "aliases": [],
+      "pairedSkill": "",
+      "file": "agents/basecoat-60-workflow-ship-it-control-loop.agent.md",
+      "model": "gpt-5.3-codex",
+      "argumentHint": ""
     }
   ]
 }

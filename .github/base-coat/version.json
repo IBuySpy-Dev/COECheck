@@ -1,6 +1,6 @@
 {
-    "name": "base-coat",
-    "version": "2.1.0",
-    "releaseDate": "2026-05-01",
-    "notes": "v2.1.0: VS Code skill discovery, agent model frontmatter, sprint-retrospective agent, doc cleanup."
+  "name": "base-coat",
+  "version": "4.0.0",
+  "releaseDate": "2026-07-26",
+  "notes": "Release: MAJOR bump for the operation-context-resolver Node 20/ESM migration (breaking); adds delivery-autopilot, release-train, issue-to-spec, and ship-it control-loop hardening plus token-budget and docs improvements"
 }

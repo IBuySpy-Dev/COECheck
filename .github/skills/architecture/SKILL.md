@@ -1,26 +1,18 @@
 ---
 name: architecture
-description: "Use when designing systems, recording architecture decisions, evaluating technologies, or assessing architectural risks. Provides C4 diagram templates, ADR format, technology selection matrices, and risk registers."
+compatibility: [github-copilot-cli]
+description: "Use when shaping system architecture, documenting decisions, and evaluating cross-cutting tradeoffs. USE FOR: design a system architecture, create a C4 diagram, write an ADR for a platform choice, compare technology options with a matrix, assess architectural risks and mitigations. DO NOT USE FOR: implementing endpoints, fixing CI failures, pixel-perfect UI design."
+category: architecture
+metadata:
+  category: architecture
+  maturity: stable
+  audience:
+    - developer
+allowed-tools: []
 ---
-
 # Architecture Skill
 
-Use this skill when the task involves system design, architecture documentation, technology evaluation, or risk assessment at the architecture level.
-
-## When to Use
-
-- Designing a new system or decomposing an existing one into services and components
-- Creating C4 context, container, or component diagrams
-- Recording an architecture decision (ADR)
-- Evaluating competing technologies for a project
-- Identifying and tracking architectural risks
-- Reviewing cross-cutting concerns (auth, observability, data residency, resilience)
-
-## How to Invoke
-
-Reference this skill by attaching `skills/architecture/SKILL.md` to your agent context, or instruct the agent:
-
-> Use the architecture skill. Apply the C4 diagram template for the system context, record the database decision as an ADR, and evaluate the messaging options using the tech selection matrix.
+System design, architecture documentation, technology evaluation, and risk assessment at the architecture level.
 
 ## Templates in This Skill
 
@@ -33,6 +25,4 @@ Reference this skill by attaching `skills/architecture/SKILL.md` to your agent c
 
 ## Agent Pairing
 
-This skill is designed to be used alongside the `solution-architect` agent. The agent drives the architecture workflow; this skill provides the reference templates and standards.
-
-For implementation details, hand off to domain-specific agents: `backend-dev` for API and service design, `frontend-dev` for UI architecture, and `data-tier` for database and storage design.
+Use with `solution-architect` agent. Hand off to `backend-dev` for API/service design, `frontend-dev` for UI architecture, `data-tier` for database and storage design.
