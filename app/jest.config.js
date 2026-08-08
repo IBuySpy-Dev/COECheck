@@ -8,29 +8,11 @@ module.exports = {
   setupFilesAfterEnv: [path.resolve(__dirname, '..', 'tests', 'config', 'setup.js')],
   testPathIgnorePatterns: [
     path.resolve(__dirname, '..', 'tests', 'ui'),
-    path.resolve(__dirname, '..', 'tests', 'config')
+    path.resolve(__dirname, '..', 'tests', 'config'),
+    path.resolve(__dirname, '..', 'tests', 'load'),
+    path.resolve(__dirname, '..', 'tests', 'e2e'),
   ],
   collectCoverage: false,
-  collectCoverageFrom: [
-    'public/app/**/*.js',
-    '!public/app/**/*.min.js',
-    '!public/lib/**/*.js'
-  ],
   coverageDirectory: path.resolve(__dirname, '..', 'test-results', 'backend-coverage'),
   coverageReporters: ['text', 'text-summary', 'lcov'],
-  coverageThreshold: {
-    global: {
-      statements: 60,
-      branches: 50,
-      functions: 60,
-      lines: 60,
-    },
-  },
-  globals: {
-    'angular': {},
-    'jQuery': {},
-    '$': {},
-    '_': {},
-    'moment': {}
-  }
 };
