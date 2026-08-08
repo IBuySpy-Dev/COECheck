@@ -1,0 +1,167 @@
+name: Issue Lifecycle Management
+
+on:
+  issues:
+    types: [opened, edited, closed, labeled]
+  pull_request:
+    types: [opened, closed]
+  pull_request_target:
+    types: [opened, closed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  handle-issue-opened:
+    if: github.event_name == 'issues' && github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    name: Label New Issues
+    steps:
+      - name: Add triage label to new issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: ['triage']
+            });
+            console.log('✓ Added "triage" label to issue #' + context.issue.number);
+
+  handle-pr-opened:
+    if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
+    if: github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    name: Label PR as In Progress
+    steps:
+      - name: Add in-progress label to PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: ['in-progress']
+            });
+            console.log('✓ Added "in-progress" label to PR #' + context.issue.number);
+
+      - name: Link PR to referenced issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prBody = context.payload.pull_request.body || '';
+            
+            // Extract issue number from PR body (e.g., "closes #123", "fixes #456")
+            const issueRegex = /#(\d+)/g;
+            const issueNumbers = [];
+            let match;
+            
+            while ((match = issueRegex.exec(prBody)) !== null) {
+              issueNumbers.push(parseInt(match[1]));
+            }
+            
+            if (issueNumbers.length > 0) {
+              console.log('Found referenced issues: ' + issueNumbers.join(', '));
+            } else {
+              console.log('ℹ No issue references found in PR body. Use "closes #123" format.');
+            }
+
+  handle-pr-merged:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    name: Mark Linked Issues as Done
+    steps:
+      - name: Extract linked issues from PR
+        id: extract-issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prBody = context.payload.pull_request.body || '';
+            const prTitle = context.payload.pull_request.title || '';
+            const fullText = prBody + ' ' + prTitle;
+            
+            // Extract issue numbers from closing keywords
+            const closingRegex = /(?:closes|fixes|resolves)\s+#(\d+)/gi;
+            const issueNumbers = [];
+            let match;
+            
+            while ((match = closingRegex.exec(fullText)) !== null) {
+              issueNumbers.push(parseInt(match[1]));
+            }
+            
+            if (issueNumbers.length > 0) {
+              core.setOutput('issues', JSON.stringify(issueNumbers));
+              console.log('✓ Found linked issues: ' + issueNumbers.join(', '));
+            } else {
+              console.log('ℹ No linked issues found');
+              core.setOutput('issues', JSON.stringify([]));
+            }
+
+      - name: Close linked issues and add done label
+        if: steps.extract-issues.outputs.issues != '[]'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issues = JSON.parse('${{ steps.extract-issues.outputs.issues }}');
+            
+            for (const issueNumber of issues) {
+              try {
+                // Add 'done' label
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  labels: ['done']
+                });
+                console.log('✓ Added "done" label to issue #' + issueNumber);
+                
+                // Close the issue
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  state: 'closed'
+                });
+                console.log('✓ Closed issue #' + issueNumber);
+              } catch (error) {
+                console.log('⚠ Could not process issue #' + issueNumber + ': ' + error.message);
+              }
+            }
+
+      - name: Remove in-progress label from PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              await github.rest.issues.removeLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                name: 'in-progress'
+              });
+              console.log('✓ Removed "in-progress" label from PR #' + context.issue.number);
+            } catch (error) {
+              console.log('ℹ Label not found or already removed');
+            }
+
+  handle-issue-labeled-backlog:
+    if: github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'backlog'
+    runs-on: ubuntu-latest
+    name: Add Backlog Label
+    steps:
+      - name: Confirm backlog label added
+        run: |
+          echo "✓ Issue #${{ github.event.issue.number }} moved to backlog"
+
+  handle-issue-labeled-sprint:
+    if: github.event_name == 'issues' && github.event.action == 'labeled' && startsWith(github.event.label.name, 'sprint-')
+    runs-on: ubuntu-latest
+    name: Handle Sprint Label
+    steps:
+      - name: Confirm sprint label added
+        run: |
+          echo "✓ Issue #${{ github.event.issue.number }} added to ${{ github.event.label.name }}"

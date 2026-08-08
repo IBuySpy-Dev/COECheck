@@ -1,0 +1,73 @@
+name: Enforce Conventions
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  validate-conventions:
+    runs-on: ubuntu-latest
+    name: Validate Commit & Branch Conventions
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate branch naming
+        id: branch-check
+        run: |
+          BRANCH_NAME="${{ github.head_ref }}"
+          
+          # Branch naming pattern: <type>/<issue-number>-<description>
+          # Valid types: feat, fix, chore, docs, refactor, test, perf, ci, security, hotfix
+          if [[ $BRANCH_NAME =~ ^(feat|fix|chore|docs|refactor|test|perf|ci|security|hotfix)/[0-9]+-[a-z0-9_-]+$ ]]; then
+            echo "✓ Branch name '$BRANCH_NAME' matches conventions"
+            echo "valid=true" >> $GITHUB_OUTPUT
+          else
+            echo "✗ Branch name '$BRANCH_NAME' does not match pattern: <type>/<issue>-<description>"
+            echo "valid=false" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install commitlint
+        run: npm install --save-dev @commitlint/cli @commitlint/config-conventional
+
+      - name: Validate commit messages
+        id: commitlint-check
+        run: |
+          # Get all commits in this PR
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          
+          # Validate each commit message
+          git log --format=%B $BASE_SHA..$HEAD_SHA | \
+            npx commitlint --from $BASE_SHA --to $HEAD_SHA || {
+            echo "✗ One or more commits do not follow Conventional Commits format"
+            echo "valid=false" >> $GITHUB_OUTPUT
+            exit 1
+          }
+          echo "✓ All commits follow Conventional Commits format"
+          echo "valid=true" >> $GITHUB_OUTPUT
+
+      - name: Report status
+        if: always()
+        run: |
+          BRANCH_VALID="${{ steps.branch-check.outputs.valid }}"
+          COMMIT_VALID="${{ steps.commitlint-check.outputs.valid }}"
+          
+          if [[ "$BRANCH_VALID" == "true" && "$COMMIT_VALID" == "true" ]]; then
+            echo "✓ All conventions validated successfully"
+          else
+            echo "✗ Convention validation failed"
+            exit 1
+          fi
