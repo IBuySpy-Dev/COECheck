@@ -76,3 +76,117 @@ See `skills/manual-test-strategy/rubric-template.md` for the full scoring matrix
 - Automation candidates are never left implicit. Every identified candidate is filed as a GitHub Issue with labels `testing` and `automation-candidate`.
 - Defect evidence records include an automation handoff section so future scripted coverage is easier to prioritize.
 - Keep all strategy artifacts stack-agnostic: no framework-specific references belong in rubrics, charters, or checklists.
+
+## NextRung-Specific: Playwright E2E Testing
+
+### Assessment Workflow Test Pattern
+
+End-to-end tests cover the complete assessment lifecycle: authentication, creation, completion, and result viewing.
+
+```typescript
+// ✅ CORRECT — E2E assessment workflow
+import { test, expect } from "@playwright/test";
+
+test("Assessment creation and completion workflow", async ({ page }) => {
+	// 1. Authenticate using mock auth
+	await page.goto("http://localhost:3001/");
+	await page.click("text=Sign In");
+	await page.fill("[name=email]", "test@example.com");
+	await page.click("text=Continue");
+
+	// 2. Create a new assessment
+	await page.click("text=New Assessment");
+	await page.selectOption("[name=type]", "coecheck");
+	await page.click("text=Create");
+
+	// 3. Complete assessment questions
+	const questions = page.locator("[data-testid=question-item]");
+	const count = await questions.count();
+	for (let i = 0; i < count; i++) {
+		await questions.nth(i).click();
+		await page.click("text=Strongly Agree");
+	}
+
+	// 4. Verify scoring results
+	await page.click("text=Submit");
+	await expect(page.locator("[data-testid=score-summary]")).toBeVisible();
+	const score = await page.locator("[data-testid=maturity-score]").textContent();
+	expect(Number(score)).toBeGreaterThan(0);
+});
+```
+
+### Mock Authentication for E2E Tests
+
+Testing requires predictable auth without real Azure AD:
+
+```typescript
+// ✅ CORRECT — Mock auth in test setup
+import { test as base } from "@playwright/test";
+
+const test = base.extend({
+	authenticatedPage: async ({ page }, use) => {
+		// Seed mock auth before navigation
+		await page.goto("http://localhost:3001/");
+		await page.evaluate(() => {
+			localStorage.setItem(
+				"mockAuth",
+				JSON.stringify({
+					userId: "test-user-123",
+					email: "test@example.com",
+					role: "contributor",
+				})
+			);
+		});
+		await use(page);
+	},
+});
+
+test("Contributor can create assessment", async ({ authenticatedPage }) => {
+	// User is already authenticated
+	await authenticatedPage.goto("http://localhost:3001/assessments");
+	await expect(authenticatedPage.locator("text=New Assessment")).toBeVisible();
+});
+```
+
+### Load Testing with Azure Load Testing
+
+Simulate concurrent assessment submissions to validate p95 latency and throughput:
+
+```yaml
+# load-test.yaml — Azure Load Testing config
+scenarios:
+	- name: AssessmentSubmit
+		requests:
+			- url: http://localhost:3001/api/assessments
+				method: POST
+				body: |
+					{
+						"assessmentType": "coecheck",
+						"responses": {"q1": "Agree", "q2": "Strongly Agree"}
+					}
+				headers:
+					Authorization: Bearer $(mockToken)
+				think-time: 2s
+
+load:
+	- concurrency: 50
+		ramp-up: 30s
+		duration: 300s
+		ramp-down: 30s
+
+acceptance-criteria:
+	- avg(response_time_ms) <= 500
+	- pct(response_time_ms, 95) <= 1000
+	- pct(response_time_ms, 99) <= 2000
+	- error_rate <= 0.01
+```
+
+Run with:
+
+```bash
+az load test create --resource-group <rg> --load-test-resource <name> \
+	--test-id assessment-load-test \
+	--display-name "Assessment API Load Test" \
+	--test-plan load-test.yaml \
+	--env BASE_URL=http://localhost:3001
+```
