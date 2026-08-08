@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Clean artifact directory
         run: rm -rf app/app-zip app/app-zip.zip || true
       - name: Download artifact (using gh CLI)
@@ -125,7 +125,7 @@ jobs:
           echo "Resolved deployment package: $TARGET (${FILE_SIZE} bytes)"
           echo "PACKAGE=$TARGET" >> $GITHUB_ENV
       - name: Azure login (OIDC)
-        uses: azure/login@v3
+        uses: azure/login@6c251865b888b2d0f8874deb8b1b16e913d8f35c
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -135,3 +135,4 @@ jobs:
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           package: ${{ env.PACKAGE }}
+

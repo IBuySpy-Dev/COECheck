@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Detect security-review label
-        uses: actions/github-script@v7
+        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -50,7 +50,7 @@ jobs:
 
       - name: Get PR context
         id: context
-        uses: actions/github-script@v7
+        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -88,7 +88,7 @@ jobs:
           echo "Status: ✅ Ready for agent dispatch"
 
       - name: Add security-review-pending label
-        uses: actions/github-script@v7
+        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
         with:
           script: |
             try {
@@ -102,3 +102,4 @@ jobs:
             } catch (error) {
               console.log('⚠️  Could not add label: ' + error.message);
             }
+

@@ -27,7 +27,7 @@ jobs:
 
       - name: Fetch backlog issues
         id: backlog
-        uses: actions/github-script@v7
+        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
         with:
           script: |
             const { data: issues } = await github.rest.issues.listForRepo({
@@ -73,7 +73,7 @@ jobs:
 
       - name: Create sprint milestone (if needed)
         id: milestone
-        uses: actions/github-script@v7
+        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
         with:
           script: |
             const sprintNum = '${{ github.event.inputs.sprint_number }}' || 'TBD';
@@ -102,3 +102,4 @@ jobs:
             
             console.log('✅ Created sprint milestone: ' + title);
             core.setOutput('milestone-number', newMilestone.number);
+

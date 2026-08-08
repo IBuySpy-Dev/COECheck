@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@82c7e631bb3cdc910f68e0110be940c2609b912f
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -105,3 +105,4 @@ jobs:
           echo "Workflows checked for explicit permissions:"
           grep -c 'permissions:' .github/workflows/*.yml | grep -v ':0$' | wc -l
           echo "✅ Permissions audit complete - review manually for least privilege"
+

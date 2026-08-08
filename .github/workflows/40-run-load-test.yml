@@ -37,10 +37,10 @@ jobs:
       LOADTEST_ARTIFACT_DIR: ./.loadtest
       PROFILE: ${{ inputs.profile }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Azure Login (OIDC)
-        uses: azure/login@v3
+        uses: azure/login@6c251865b888b2d0f8874deb8b1b16e913d8f35c
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -106,7 +106,8 @@ jobs:
 
       - name: Publish results
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@834a144ee995460fba8ed112a2fc961b36a5ec5a
         with:
           name: loadtest-results-${{ env.PROFILE }}
           path: ${{ github.workspace }}/results/**
+

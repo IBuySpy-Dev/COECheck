@@ -34,8 +34,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af
         with:
           node-version: "22"
           cache: "npm"
@@ -62,8 +62,8 @@ jobs:
     env:
       CI: true
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af
         with:
           node-version: "22"
           cache: "npm"
@@ -92,3 +92,4 @@ jobs:
   # Unit tests: see .github/workflows/02-test.yml (manual or scheduled)
   # E2E tests:  see .github/workflows/05-e2e.yml (manual or scheduled)
   # Build:      see .github/workflows/03-build-artifact.yml (automatic on push to master)
+

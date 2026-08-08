@@ -21,7 +21,7 @@ jobs:
   validate-database-artifacts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Validate SQL schema manifests (if script exists)
         shell: pwsh
         run: |
@@ -39,9 +39,10 @@ jobs:
       group: db-deploy-${{ github.ref }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Deploy database changes (placeholder)
         run: |
           echo "Apply database deployment steps here (dacpac/sql migration tooling)."
           echo "This workflow is intentionally separate from app code pipelines."
+
 

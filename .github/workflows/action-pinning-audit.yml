@@ -60,7 +60,7 @@ jobs:
 
       - name: Create audit issue (if unpinned found)
         if: steps.scan.outputs.unpinned-count > 0
-        uses: actions/github-script@v7
+        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
         with:
           script: |
             const unpinnedCount = ${{ steps.scan.outputs.unpinned-count }};
@@ -92,3 +92,4 @@ jobs:
             });
             
             console.log('✅ Created audit issue: #' + issue.number);
+

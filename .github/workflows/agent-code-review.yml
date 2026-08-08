@@ -26,7 +26,7 @@ jobs:
 
       - name: Get PR diff
         id: diff
-        uses: actions/github-script@v7
+        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -57,7 +57,7 @@ jobs:
           echo "      with PR diff, files changed, and context"
 
       - name: Add pending label
-        uses: actions/github-script@v7
+        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
         with:
           script: |
             try {
@@ -71,3 +71,4 @@ jobs:
             } catch (error) {
               console.log('⚠️  Could not add label: ' + error.message);
             }
+
