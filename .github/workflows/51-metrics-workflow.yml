@@ -1,0 +1,460 @@
+name: 51 - Workflow Metrics (CI/CD Health)
+
+on:
+  schedule:
+    - cron: '0 * * * *'  # Hourly
+  workflow_run:
+    workflows: ['*']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      hours_back:
+        description: 'Number of hours to analyze (default: 24)'
+        required: false
+        default: '24'
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  APP_INSIGHTS_CONNECTION_STRING: ${{ secrets.APP_INSIGHTS_CONNECTION_STRING }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  generate-correlation-id:
+    name: Generate Correlation ID
+    runs-on: ubuntu-latest
+    outputs:
+      correlation-id: ${{ steps.correlation.outputs.id }}
+      timestamp: ${{ steps.correlation.outputs.timestamp }}
+    steps:
+      - name: Generate UUID and timestamp
+        id: correlation
+        run: |
+          CORRELATION_ID=$(uuidgen)
+          TIMESTAMP=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          echo "id=${CORRELATION_ID}" >> $GITHUB_OUTPUT
+          echo "timestamp=${TIMESTAMP}" >> $GITHUB_OUTPUT
+          echo "🆔 Correlation ID: ${CORRELATION_ID}"
+
+  analyze-workflow-health:
+    name: Analyze Workflow Health
+    needs: generate-correlation-id
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      metrics-json: ${{ steps.metrics.outputs.json }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install @octokit/rest axios
+
+      - name: Query workflow runs
+        id: workflow-query
+        env:
+          CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
+        run: |
+          node << 'EOF'
+          const { Octokit } = require("@octokit/rest");
+          const fs = require("fs");
+          
+          const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
+          
+          async function analyzeWorkflows() {
+            try {
+              const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
+              const hoursBack = parseInt(process.env.HOURS_BACK || "24");
+              const correlationId = process.env.CORRELATION_ID;
+              
+              const cutoffTime = new Date(Date.now() - hoursBack * 60 * 60 * 1000);
+              
+              console.log(`🔍 Analyzing workflows from last ${hoursBack} hours`);
+              console.log(`📅 Cutoff time: ${cutoffTime.toISOString()}`);
+              
+              // Get all workflows
+              const workflows = await octokit.paginate(
+                octokit.rest.actions.listRepoWorkflows,
+                { owner, repo, per_page: 100 },
+                (response) => response.data
+              );
+              
+              console.log(`📋 Found ${workflows.length} workflows`);
+              
+              const workflowMetrics = {};
+              const allRuns = [];
+              
+              for (const workflow of workflows) {
+                console.log(`\n  📊 Processing: ${workflow.name} (${workflow.id})`);
+                
+                const runs = await octokit.paginate(
+                  octokit.rest.actions.listWorkflowRuns,
+                  { 
+                    owner, 
+                    repo, 
+                    workflow_id: workflow.id,
+                    per_page: 100
+                  },
+                  (response) => response.data
+                );
+                
+                // Filter runs within time window
+                const recentRuns = runs.filter(
+                  run => new Date(run.created_at) > cutoffTime
+                );
+                
+                if (recentRuns.length === 0) continue;
+                
+                // Calculate per-workflow metrics
+                const successful = recentRuns.filter(r => r.conclusion === "success");
+                const failed = recentRuns.filter(r => r.conclusion === "failure");
+                const cancelled = recentRuns.filter(r => r.conclusion === "cancelled");
+                
+                const successRate = recentRuns.length > 0 
+                  ? (successful.length / recentRuns.length * 100).toFixed(2)
+                  : 0;
+                
+                const failureRate = recentRuns.length > 0
+                  ? (failed.length / recentRuns.length * 100).toFixed(2)
+                  : 0;
+                
+                // Calculate durations
+                const durations = recentRuns
+                  .filter(r => r.run_number)
+                  .map(r => (new Date(r.updated_at) - new Date(r.created_at)) / 1000); // seconds
+                
+                const durations_sorted = durations.sort((a, b) => a - b);
+                const avg = durations.length > 0
+                  ? durations.reduce((a, b) => a + b, 0) / durations.length
+                  : 0;
+                
+                const p50 = durations_sorted.length > 0
+                  ? durations_sorted[Math.floor(durations_sorted.length * 0.5)]
+                  : 0;
+                
+                const p95 = durations_sorted.length > 0
+                  ? durations_sorted[Math.floor(durations_sorted.length * 0.95)]
+                  : 0;
+                
+                const p99 = durations_sorted.length > 0
+                  ? durations_sorted[Math.floor(durations_sorted.length * 0.99)]
+                  : 0;
+                
+                workflowMetrics[workflow.name] = {
+                  workflowId: workflow.id,
+                  totalRuns: recentRuns.length,
+                  successful: successful.length,
+                  failed: failed.length,
+                  cancelled: cancelled.length,
+                  successRate: parseFloat(successRate),
+                  failureRate: parseFloat(failureRate),
+                  duration: {
+                    average: Math.round(avg),
+                    p50: Math.round(p50),
+                    p95: Math.round(p95),
+                    p99: Math.round(p99),
+                  },
+                  slaStatus: {
+                    avgWithinSLA: avg <= 3600, // 1 hour SLA
+                    p95WithinSLA: p95 <= 5400,  // 1.5 hour SLA
+                    failureRateLow: parseFloat(failureRate) < 5,
+                  },
+                };
+                
+                allRuns.push(...recentRuns.map(r => ({
+                  workflowName: workflow.name,
+                  ...r,
+                })));
+              }
+              
+              // Calculate aggregate metrics
+              const totalRuns = allRuns.length;
+              const totalSuccessful = allRuns.filter(r => r.conclusion === "success").length;
+              const totalFailed = allRuns.filter(r => r.conclusion === "failure").length;
+              
+              const aggregateMetrics = {
+                timeWindow: {
+                  hoursBack,
+                  cutoffTime: cutoffTime.toISOString(),
+                  analyzedAt: new Date().toISOString(),
+                },
+                aggregate: {
+                  totalRuns,
+                  totalSuccessful,
+                  totalFailed,
+                  overallSuccessRate: totalRuns > 0 
+                    ? (totalSuccessful / totalRuns * 100).toFixed(2)
+                    : 0,
+                  overallFailureRate: totalRuns > 0
+                    ? (totalFailed / totalRuns * 100).toFixed(2)
+                    : 0,
+                },
+                workflowMetrics,
+                slaViolations: [],
+                timestamp: new Date().toISOString(),
+                correlationId,
+              };
+              
+              // Identify SLA violations
+              for (const [workflowName, metrics] of Object.entries(workflowMetrics)) {
+                if (!metrics.slaStatus.avgWithinSLA) {
+                  aggregateMetrics.slaViolations.push({
+                    workflow: workflowName,
+                    issue: "Average duration exceeds SLA",
+                    average: metrics.duration.average,
+                    sla: 3600,
+                  });
+                }
+                if (!metrics.slaStatus.p95WithinSLA) {
+                  aggregateMetrics.slaViolations.push({
+                    workflow: workflowName,
+                    issue: "P95 duration exceeds SLA",
+                    p95: metrics.duration.p95,
+                    sla: 5400,
+                  });
+                }
+                if (!metrics.slaStatus.failureRateLow) {
+                  aggregateMetrics.slaViolations.push({
+                    workflow: workflowName,
+                    issue: "Failure rate exceeds threshold",
+                    failureRate: metrics.failureRate,
+                    threshold: 5,
+                  });
+                }
+              }
+              
+              console.log("\n✅ Metrics collected:");
+              console.log(JSON.stringify(aggregateMetrics, null, 2));
+              
+              fs.writeFileSync("workflow-metrics.json", JSON.stringify(aggregateMetrics, null, 2));
+              
+            } catch (error) {
+              console.error("❌ Error analyzing workflows:", error.message);
+              process.exit(1);
+            }
+          }
+          
+          analyzeWorkflows();
+          EOF
+        env:
+          HOURS_BACK: ${{ github.event.inputs.hours_back || '24' }}
+
+      - name: Store metrics
+        id: metrics
+        run: |
+          METRICS=$(cat workflow-metrics.json)
+          echo "json=$(echo "$METRICS" | jq -c .)" >> $GITHUB_OUTPUT
+
+      - name: Upload metrics artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: workflow-metrics-${{ needs.generate-correlation-id.outputs.timestamp }}
+          path: workflow-metrics.json
+          retention-days: 90
+
+  send-to-app-insights:
+    name: Send Metrics to Application Insights
+    needs: [generate-correlation-id, analyze-workflow-health]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ env.APP_INSIGHTS_CONNECTION_STRING != '' }}
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install applicationinsights
+
+      - name: Send workflow health metrics
+        env:
+          CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
+          METRICS: ${{ needs.analyze-workflow-health.outputs.metrics-json }}
+        run: |
+          node << 'EOF'
+          const appInsights = require("applicationinsights");
+          
+          async function sendMetrics() {
+            try {
+              const connectionString = process.env.APP_INSIGHTS_CONNECTION_STRING;
+              const metrics = JSON.parse(process.env.METRICS);
+              const correlationId = process.env.CORRELATION_ID;
+              
+              appInsights.setup(connectionString).start();
+              const client = appInsights.defaultClient;
+              
+              console.log("📤 Sending workflow health metrics...");
+              
+              // Aggregate metrics
+              client.trackEvent({
+                name: "workflow_health_summary",
+                properties: {
+                  correlationId,
+                  timeWindowHours: metrics.timeWindow.hoursBack.toString(),
+                },
+                measurements: {
+                  "workflow_total_runs": metrics.aggregate.totalRuns,
+                  "workflow_successful": metrics.aggregate.totalSuccessful,
+                  "workflow_failed": metrics.aggregate.totalFailed,
+                  "workflow_success_rate_percent": parseFloat(metrics.aggregate.overallSuccessRate),
+                  "workflow_failure_rate_percent": parseFloat(metrics.aggregate.overallFailureRate),
+                },
+              });
+              
+              // Per-workflow metrics
+              for (const [workflowName, wMetrics] of Object.entries(metrics.workflowMetrics)) {
+                client.trackEvent({
+                  name: "workflow_run_metrics",
+                  properties: {
+                    correlationId,
+                    workflowName,
+                  },
+                  measurements: {
+                    "workflow_total_runs": wMetrics.totalRuns,
+                    "workflow_success_count": wMetrics.successful,
+                    "workflow_failure_count": wMetrics.failed,
+                    "workflow_success_rate_percent": wMetrics.successRate,
+                    "workflow_duration_avg_seconds": wMetrics.duration.average,
+                    "workflow_duration_p50_seconds": wMetrics.duration.p50,
+                    "workflow_duration_p95_seconds": wMetrics.duration.p95,
+                    "workflow_duration_p99_seconds": wMetrics.duration.p99,
+                  },
+                });
+              }
+              
+              // SLA violations
+              if (metrics.slaViolations.length > 0) {
+                client.trackEvent({
+                  name: "workflow_sla_violation",
+                  properties: {
+                    correlationId,
+                    violationCount: metrics.slaViolations.length.toString(),
+                    violations: JSON.stringify(metrics.slaViolations),
+                  },
+                  measurements: {
+                    "workflow_sla_violation_count": metrics.slaViolations.length,
+                  },
+                });
+                console.log(`⚠️ ${metrics.slaViolations.length} SLA violations detected`);
+              }
+              
+              await new Promise(resolve => setTimeout(resolve, 2000));
+              await client.flush();
+              
+              console.log("✅ Workflow metrics sent");
+              
+            } catch (error) {
+              console.warn("⚠️ Failed to send metrics:", error.message);
+              process.exit(0);
+            }
+          }
+          
+          sendMetrics();
+          EOF
+
+  alert-on-failures:
+    name: Alert on Workflow Failures
+    needs: [analyze-workflow-health]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    steps:
+      - name: Download metrics
+        uses: actions/download-artifact@v4
+        with:
+          name: workflow-metrics-${{ github.run_id }}
+        continue-on-error: true
+
+      - name: Check for violations and alert
+        run: |
+          if [ -f workflow-metrics.json ]; then
+            node << 'EOF'
+            const fs = require("fs");
+            const metrics = JSON.parse(fs.readFileSync("workflow-metrics.json", "utf-8"));
+            
+            const failureRate = parseFloat(metrics.aggregate.overallFailureRate);
+            const slaCount = metrics.slaViolations.length;
+            
+            if (failureRate > 5 || slaCount > 0) {
+              console.log("⚠️ Workflow health issues detected:");
+              if (failureRate > 5) {
+                console.log(`  - Failure rate: ${failureRate}%`);
+              }
+              if (slaCount > 0) {
+                console.log(`  - SLA violations: ${slaCount}`);
+                metrics.slaViolations.forEach(v => {
+                  console.log(`    - ${v.workflow}: ${v.issue}`);
+                });
+              }
+            } else {
+              console.log("✅ All workflows healthy");
+            }
+            EOF
+          fi
+
+  post-summary:
+    name: Post Workflow Health Summary
+    needs: [generate-correlation-id, analyze-workflow-health]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    steps:
+      - name: Download metrics
+        uses: actions/download-artifact@v4
+        with:
+          name: workflow-metrics-${{ needs.generate-correlation-id.outputs.timestamp }}
+
+      - name: Create job summary
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          
+          const metrics = JSON.parse(fs.readFileSync("workflow-metrics.json", "utf-8"));
+          
+          let summary = `## 🚀 Workflow Health Report
+          
+          **Analysis Window:** ${metrics.timeWindow.hoursBack} hours
+          **Analyzed At:** ${metrics.timestamp}
+          **Correlation ID:** \`${metrics.correlationId}\`
+          
+          ### Aggregate Health
+          | Metric | Value | Status |
+          |--------|-------|--------|
+          | Total Runs | ${metrics.aggregate.totalRuns} | - |
+          | ✅ Successful | ${metrics.aggregate.totalSuccessful} | ${metrics.aggregate.totalSuccessful} |
+          | ❌ Failed | ${metrics.aggregate.totalFailed} | ${parseFloat(metrics.aggregate.failureRate) > 5 ? "🔴" : "🟢"} |
+          | Success Rate | ${metrics.aggregate.overallSuccessRate}% | ${parseFloat(metrics.aggregate.overallSuccessRate) > 95 ? "🟢" : "🔴"} |
+          
+          ### Top Workflows
+          `;
+          
+          // Sort workflows by failure rate
+          const sorted = Object.entries(metrics.workflowMetrics)
+            .sort((a, b) => b[1].failureRate - a[1].failureRate)
+            .slice(0, 5);
+          
+          for (const [name, wm] of sorted) {
+            const status = wm.failureRate > 5 ? "🔴" : "🟢";
+            summary += `\n- **${name}** ${status}\n  - Runs: ${wm.totalRuns} | Success: ${wm.successRate}% | Avg: ${Math.round(wm.duration.average / 60)}m\n`;
+          }
+          
+          if (metrics.slaViolations.length > 0) {
+            summary += `\n### ⚠️ SLA Violations (${metrics.slaViolations.length})\n`;
+            metrics.slaViolations.forEach(v => {
+              summary += `- **${v.workflow}**: ${v.issue}\n`;
+            });
+          } else {
+            summary += `\n### ✅ SLA Status\nAll workflows within SLA parameters.\n`;
+          }
+          
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          console.log("✅ Summary posted");
+          EOF
