@@ -35,9 +35,7 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v5
-        with:
+      - uses: actions/checkout@v7`r`n      - uses: actions/setup-node@v7`r`n        with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/package-lock.json
@@ -63,9 +61,7 @@ jobs:
     env:
       CI: true
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v5
-        with:
+      - uses: actions/checkout@v7`r`n      - uses: actions/setup-node@v7`r`n        with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/client/package-lock.json
@@ -93,3 +89,4 @@ jobs:
   # Unit tests: see .github/workflows/02-test.yml (manual or scheduled)
   # E2E tests:  see .github/workflows/05-e2e.yml (manual or scheduled)
   # Build:      see .github/workflows/03-build-artifact.yml (automatic on push to master)
+
