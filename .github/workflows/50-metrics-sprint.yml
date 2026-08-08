@@ -1,0 +1,465 @@
+name: 50 - Sprint Metrics (Velocity & Burndown)
+
+on:
+  schedule:
+    - cron: '0 9 * * *'  # Daily at 9 AM UTC
+  workflow_dispatch:
+    inputs:
+      sprint_number:
+        description: 'Sprint number (leave empty for current sprint)'
+        required: false
+      days_back:
+        description: 'Number of days to look back (default: 14)'
+        required: false
+        default: '14'
+
+permissions:
+  contents: read
+  issues: read
+
+env:
+  APP_INSIGHTS_CONNECTION_STRING: ${{ secrets.APP_INSIGHTS_CONNECTION_STRING }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  generate-correlation-id:
+    name: Generate Correlation ID
+    runs-on: ubuntu-latest
+    outputs:
+      correlation-id: ${{ steps.correlation.outputs.id }}
+      timestamp: ${{ steps.correlation.outputs.timestamp }}
+    steps:
+      - name: Generate UUID and timestamp
+        id: correlation
+        run: |
+          CORRELATION_ID=$(uuidgen)
+          TIMESTAMP=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          echo "id=${CORRELATION_ID}" >> $GITHUB_OUTPUT
+          echo "timestamp=${TIMESTAMP}" >> $GITHUB_OUTPUT
+          echo "🆔 Correlation ID: ${CORRELATION_ID}"
+          echo "⏰ Timestamp: ${TIMESTAMP}"
+
+  collect-sprint-metrics:
+    name: Collect Sprint Metrics
+    needs: generate-correlation-id
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      metrics-json: ${{ steps.metrics.outputs.json }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install @octokit/rest axios
+
+      - name: Query sprint issues
+        id: sprint-query
+        env:
+          CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
+        run: |
+          node << 'EOF'
+          const { Octokit } = require("@octokit/rest");
+          const fs = require("fs");
+          
+          const octokit = new Octokit({
+            auth: process.env.GITHUB_TOKEN,
+          });
+          
+          async function getSprintMetrics() {
+            try {
+              const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
+              const correlationId = process.env.CORRELATION_ID;
+              
+              console.log(`🔍 Querying sprint metrics for ${owner}/${repo}`);
+              
+              // Get current sprint (by looking for recent milestones)
+              const milestones = await octokit.paginate(
+                octokit.rest.issues.listMilestones,
+                { owner, repo, state: "open", sort: "due_on", direction: "desc" },
+                (response) => response.data
+              );
+              
+              const currentSprint = milestones[0];
+              if (!currentSprint) {
+                console.log("⚠️ No open sprint found");
+                process.exit(1);
+              }
+              
+              console.log(`📊 Current sprint: ${currentSprint.title}`);
+              
+              // Get all issues in this sprint
+              const issues = await octokit.paginate(
+                octokit.rest.issues.listForRepo,
+                { 
+                  owner, 
+                  repo, 
+                  milestone: currentSprint.number,
+                  state: "all",
+                  per_page: 100
+                },
+                (response) => response.data
+              );
+              
+              // Calculate metrics
+              const completed = issues.filter(i => i.state === "closed");
+              const inProgress = issues.filter(i => i.state === "open" && i.assignee);
+              const unstarted = issues.filter(i => i.state === "open" && !i.assignee);
+              
+              // Calculate story points
+              let completedPoints = 0;
+              let totalPoints = 0;
+              
+              for (const issue of issues) {
+                const labelMatch = issue.labels.find(l => l.name.match(/^sp-(\d+)$/));
+                const points = labelMatch ? parseInt(labelMatch.name.substring(3)) : 0;
+                totalPoints += points;
+                if (issue.state === "closed") {
+                  completedPoints += points;
+                }
+              }
+              
+              // Calculate cycle times
+              const cycleTimes = [];
+              for (const issue of completed) {
+                if (issue.closed_at) {
+                  const created = new Date(issue.created_at);
+                  const closed = new Date(issue.closed_at);
+                  const cycleTime = (closed - created) / (1000 * 60 * 60); // hours
+                  cycleTimes.push(cycleTime);
+                }
+              }
+              
+              const avgCycleTime = cycleTimes.length > 0 
+                ? (cycleTimes.reduce((a, b) => a + b, 0) / cycleTimes.length).toFixed(2)
+                : 0;
+              
+              // Get previous sprint for velocity comparison
+              const closedMilestones = await octokit.paginate(
+                octokit.rest.issues.listMilestones,
+                { owner, repo, state: "closed", sort: "due_on", direction: "desc", per_page: 2 },
+                (response) => response.data
+              );
+              
+              let previousVelocity = 0;
+              if (closedMilestones.length > 0) {
+                const prevSprint = closedMilestones[0];
+                const prevIssues = await octokit.paginate(
+                  octokit.rest.issues.listForRepo,
+                  { owner, repo, milestone: prevSprint.number, state: "closed", per_page: 100 },
+                  (response) => response.data
+                );
+                
+                for (const issue of prevIssues) {
+                  const labelMatch = issue.labels.find(l => l.name.match(/^sp-(\d+)$/));
+                  const points = labelMatch ? parseInt(labelMatch.name.substring(3)) : 0;
+                  previousVelocity += points;
+                }
+              }
+              
+              const velocityTrend = previousVelocity > 0 
+                ? (((completedPoints - previousVelocity) / previousVelocity) * 100).toFixed(2)
+                : 0;
+              
+              // Burndown projection
+              const daysInSprint = 14; // Standard 2-week sprint
+              const dueDate = new Date(currentSprint.due_on);
+              const today = new Date();
+              const daysElapsed = Math.ceil((today - new Date(currentSprint.created_at)) / (1000 * 60 * 60 * 24));
+              const daysRemaining = Math.max(0, Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24)));
+              const totalRemaining = totalPoints - completedPoints;
+              const projectedCompletion = (totalRemaining / (daysRemaining || 1)).toFixed(2);
+              
+              const metrics = {
+                sprint: {
+                  name: currentSprint.title,
+                  number: currentSprint.number,
+                  dueDate: currentSprint.due_on,
+                  daysElapsed,
+                  daysRemaining,
+                },
+                issues: {
+                  total: issues.length,
+                  completed: completed.length,
+                  inProgress: inProgress.length,
+                  unstarted: unstarted.length,
+                },
+                storyPoints: {
+                  total: totalPoints,
+                  completed: completedPoints,
+                  remaining: totalRemaining,
+                  completionPercentage: totalPoints > 0 ? ((completedPoints / totalPoints) * 100).toFixed(2) : 0,
+                },
+                velocity: {
+                  current: completedPoints,
+                  previous: previousVelocity,
+                  trend: velocityTrend,
+                },
+                cycleTime: {
+                  average: parseFloat(avgCycleTime),
+                  count: cycleTimes.length,
+                },
+                burndown: {
+                  projectedCompletion: parseFloat(projectedCompletion),
+                  riskOfMiss: projectedCompletion > 1,
+                },
+                timestamp: new Date().toISOString(),
+                correlationId,
+              };
+              
+              console.log("📈 Metrics collected:");
+              console.log(JSON.stringify(metrics, null, 2));
+              
+              fs.writeFileSync("sprint-metrics.json", JSON.stringify(metrics, null, 2));
+              
+              // Output for next step
+              console.log(`metrics=${JSON.stringify(metrics).replace(/"/g, '\\"')}`);
+              
+            } catch (error) {
+              console.error("❌ Error collecting metrics:", error.message);
+              process.exit(1);
+            }
+          }
+          
+          getSprintMetrics();
+          EOF
+
+      - name: Store metrics
+        id: metrics
+        run: |
+          METRICS=$(cat sprint-metrics.json)
+          echo "json=$(echo "$METRICS" | jq -c .)" >> $GITHUB_OUTPUT
+          echo "✅ Metrics stored"
+
+      - name: Upload metrics artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint-metrics-${{ needs.generate-correlation-id.outputs.timestamp }}
+          path: sprint-metrics.json
+          retention-days: 90
+
+  send-to-app-insights:
+    name: Send Metrics to Application Insights
+    needs: [generate-correlation-id, collect-sprint-metrics]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ env.APP_INSIGHTS_CONNECTION_STRING != '' }}
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install applicationinsights axios
+
+      - name: Send custom metrics
+        env:
+          CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
+          METRICS: ${{ needs.collect-sprint-metrics.outputs.metrics-json }}
+        run: |
+          node << 'EOF'
+          const appInsights = require("applicationinsights");
+          const axios = require("axios");
+          
+          async function sendMetrics() {
+            try {
+              const connectionString = process.env.APP_INSIGHTS_CONNECTION_STRING;
+              const metrics = JSON.parse(process.env.METRICS);
+              const correlationId = process.env.CORRELATION_ID;
+              
+              appInsights.setup(connectionString)
+                .setAutoCollectConsole(true)
+                .start();
+              
+              const client = appInsights.defaultClient;
+              
+              console.log("📤 Sending metrics to Application Insights...");
+              
+              // Send custom metrics
+              client.trackEvent({
+                name: "sprint_metrics_collected",
+                properties: {
+                  correlationId,
+                  sprint: metrics.sprint.name,
+                  sprintNumber: metrics.sprint.number.toString(),
+                },
+                measurements: {
+                  "sprint_total_issues": metrics.issues.total,
+                  "sprint_completed_issues": metrics.issues.completed,
+                  "sprint_in_progress_issues": metrics.issues.inProgress,
+                  "sprint_unstarted_issues": metrics.issues.unstarted,
+                  "sprint_total_points": metrics.storyPoints.total,
+                  "sprint_completed_points": metrics.storyPoints.completed,
+                  "sprint_remaining_points": metrics.storyPoints.remaining,
+                  "sprint_completion_percentage": parseFloat(metrics.storyPoints.completionPercentage),
+                  "velocity_current": metrics.velocity.current,
+                  "velocity_previous": metrics.velocity.previous,
+                  "velocity_trend_percentage": parseFloat(metrics.velocity.trend),
+                  "cycle_time_average_hours": metrics.cycleTime.average,
+                  "burndown_projected_completion": metrics.burndown.projectedCompletion,
+                },
+              });
+              
+              // Send burndown risk alert if applicable
+              if (metrics.burndown.riskOfMiss) {
+                client.trackEvent({
+                  name: "sprint_burndown_risk",
+                  properties: {
+                    correlationId,
+                    sprint: metrics.sprint.name,
+                    severity: "warning",
+                  },
+                  measurements: {
+                    "sprint_burndown_projection": metrics.burndown.projectedCompletion,
+                  },
+                });
+                console.log("⚠️ Burndown risk detected");
+              }
+              
+              await new Promise(resolve => setTimeout(resolve, 2000));
+              await client.flush();
+              
+              console.log("✅ Metrics sent to Application Insights");
+              
+            } catch (error) {
+              console.warn("⚠️ Failed to send metrics:", error.message);
+              // Don't fail the job if App Insights is unavailable
+              process.exit(0);
+            }
+          }
+          
+          sendMetrics();
+          EOF
+
+  generate-burndown-chart:
+    name: Generate Burndown Chart
+    needs: [generate-correlation-id, collect-sprint-metrics]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download metrics artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sprint-metrics-${{ needs.generate-correlation-id.outputs.timestamp }}
+
+      - name: Generate CSV report
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          
+          const metrics = JSON.parse(fs.readFileSync("sprint-metrics.json", "utf-8"));
+          
+          const csv = `Sprint Metrics Report
+          Timestamp: ${metrics.timestamp}
+          Correlation ID: ${metrics.correlationId}
+          
+          Sprint Information
+          Sprint Name,Sprint Number,Due Date,Days Elapsed,Days Remaining
+          "${metrics.sprint.name}",${metrics.sprint.number},"${metrics.sprint.dueDate}",${metrics.sprint.daysElapsed},${metrics.sprint.daysRemaining}
+          
+          Issues Summary
+          Total Issues,Completed,In Progress,Unstarted
+          ${metrics.issues.total},${metrics.issues.completed},${metrics.issues.inProgress},${metrics.issues.unstarted}
+          
+          Story Points
+          Total Points,Completed Points,Remaining Points,Completion %
+          ${metrics.storyPoints.total},${metrics.storyPoints.completed},${metrics.storyPoints.remaining},${metrics.storyPoints.completionPercentage}%
+          
+          Velocity Analysis
+          Current Velocity,Previous Velocity,Trend %
+          ${metrics.velocity.current},${metrics.velocity.previous},${metrics.velocity.trend}%
+          
+          Cycle Time
+          Average Cycle Time (hours),Sample Size
+          ${metrics.cycleTime.average},${metrics.cycleTime.count}
+          
+          Burndown Projection
+          Projected Points Per Day,Risk Of Miss
+          ${metrics.burndown.projectedCompletion},${metrics.burndown.riskOfMiss ? "YES" : "NO"}
+          `;
+          
+          fs.writeFileSync("sprint-metrics-report.csv", csv);
+          console.log("📄 CSV report generated");
+          
+          EOF
+
+      - name: Upload burndown chart
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint-burndown-report-${{ needs.generate-correlation-id.outputs.timestamp }}
+          path: sprint-metrics-report.csv
+          retention-days: 180
+
+  post-summary:
+    name: Post Metrics Summary
+    needs: [generate-correlation-id, collect-sprint-metrics]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    steps:
+      - name: Download metrics
+        uses: actions/download-artifact@v4
+        with:
+          name: sprint-metrics-${{ needs.generate-correlation-id.outputs.timestamp }}
+
+      - name: Create job summary
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          
+          const metrics = JSON.parse(fs.readFileSync("sprint-metrics.json", "utf-8"));
+          
+          let summary = `## 📊 Sprint Metrics Report
+          
+          **Sprint:** ${metrics.sprint.name} (#${metrics.sprint.number})
+          **Status:** ${metrics.burndown.riskOfMiss ? "🔴 At Risk" : "🟢 On Track"}
+          **Timestamp:** ${metrics.timestamp}
+          **Correlation ID:** \`${metrics.correlationId}\`
+          
+          ### Issue Summary
+          | Metric | Count |
+          |--------|-------|
+          | Total Issues | ${metrics.issues.total} |
+          | ✅ Completed | ${metrics.issues.completed} |
+          | 🔄 In Progress | ${metrics.issues.inProgress} |
+          | ⏳ Unstarted | ${metrics.issues.unstarted} |
+          
+          ### Story Points
+          | Metric | Points | % |
+          |--------|--------|-----|
+          | Total | ${metrics.storyPoints.total} | 100% |
+          | ✅ Completed | ${metrics.storyPoints.completed} | ${metrics.storyPoints.completionPercentage}% |
+          | ⏳ Remaining | ${metrics.storyPoints.remaining} | ${(100 - parseFloat(metrics.storyPoints.completionPercentage)).toFixed(2)}% |
+          
+          ### Velocity
+          | Metric | Value |
+          |--------|-------|
+          | Current Sprint | ${metrics.velocity.current} pts |
+          | Previous Sprint | ${metrics.velocity.previous} pts |
+          | Trend | ${metrics.velocity.trend > 0 ? "📈" : "📉"} ${Math.abs(metrics.velocity.trend)}% |
+          
+          ### Burndown Analysis
+          | Metric | Value |
+          |--------|-------|
+          | Days Elapsed | ${metrics.sprint.daysElapsed} |
+          | Days Remaining | ${metrics.sprint.daysRemaining} |
+          | Avg Cycle Time | ${metrics.cycleTime.average.toFixed(2)} hours |
+          | Projected Completion | ${metrics.burndown.projectedCompletion} pts/day |
+          
+          ${metrics.burndown.riskOfMiss ? "\n⚠️ **Warning:** Sprint burndown projection indicates risk of missing sprint goal." : "\n✅ Sprint is on track for completion."}
+          `;
+          
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          console.log("✅ Summary posted");
+          
+          EOF
