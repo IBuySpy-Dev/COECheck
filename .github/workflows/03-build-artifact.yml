@@ -5,6 +5,7 @@ name: 03 - Build Artifact
 
 env:
   NODE_VERSION: "24"
+  MAX_ARTIFACT_SIZE_MB: 500
 
 on:
   push:
@@ -110,6 +111,36 @@ jobs:
           
           echo "✅ Package created: ${{ env.ARTIFACT_NAME }}.zip"
           ls -lh "${{ env.ARTIFACT_NAME }}.zip"
+
+      - name: Validate artifact size
+        id: artifact-validation
+        run: |
+          ARTIFACT_FILE="${{ env.ARTIFACT_NAME }}.zip"
+          ARTIFACT_SIZE_BYTES=$(stat -c%s "$ARTIFACT_FILE")
+          ARTIFACT_SIZE_MB=$((ARTIFACT_SIZE_BYTES / 1024 / 1024))
+          MAX_SIZE_MB="${{ env.MAX_ARTIFACT_SIZE_MB }}"
+          
+          echo "Artifact size: ${ARTIFACT_SIZE_MB} MB (max: ${MAX_SIZE_MB} MB)"
+          
+          if [ "$ARTIFACT_SIZE_MB" -gt "$MAX_SIZE_MB" ]; then
+            echo "❌ ERROR: Artifact size exceeds maximum!"
+            echo "  Current: ${ARTIFACT_SIZE_MB}MB"
+            echo "  Maximum: ${MAX_SIZE_MB}MB"
+            exit 1
+          fi
+          
+          # Verify required files are present
+          echo "Verifying required files in artifact..."
+          REQUIRED_FILES=("server.js" "package.json" "client/dist/")
+          for file in "${REQUIRED_FILES[@]}"; do
+            if ! unzip -l "$ARTIFACT_FILE" | grep -q "$file"; then
+              echo "❌ ERROR: Required file missing: $file"
+              exit 1
+            fi
+          done
+          
+          echo "✅ Artifact validation passed"
+          echo "artifact-size-mb=${ARTIFACT_SIZE_MB}" >> $GITHUB_OUTPUT
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7

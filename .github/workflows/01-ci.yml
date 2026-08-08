@@ -27,15 +27,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  generate-correlation-id:
+    name: Generate Correlation ID
+    runs-on: ubuntu-latest
+    outputs:
+      correlation-id: ${{ steps.correlation.outputs.id }}
+    steps:
+      - name: Generate UUID
+        id: correlation
+        run: |
+          CORRELATION_ID=$(uuidgen)
+          echo "id=${CORRELATION_ID}" >> $GITHUB_OUTPUT
+          echo "Correlation ID: ${CORRELATION_ID}"
+
+  secret-detection:
+    name: Secret Detection (TruffleHog)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: TruffleHog scan
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch || 'main' }}
+          head: HEAD
+          extra_args: --only-verified --json
+
   dependency-check:
     name: Dependency & Security Check
+    needs: generate-correlation-id
     runs-on: ubuntu-latest
     timeout-minutes: 5
     defaults:
       run:
         working-directory: app
+    env:
+      CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
     steps:
-      - uses: actions/checkout@v7`r`n      - uses: actions/setup-node@v7`r`n        with:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/package-lock.json
@@ -50,9 +84,13 @@ jobs:
       - name: Check for common issues
         run: npm run guard:public-ui || echo "⚠️ Public UI check had warnings"
         continue-on-error: true
+      
+      - name: Log correlation ID
+        run: echo "Correlation ID: $CORRELATION_ID"
 
   react-build-check:
     name: React Build Verification
+    needs: generate-correlation-id
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -60,8 +98,11 @@ jobs:
         working-directory: app/client
     env:
       CI: true
+      CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
     steps:
-      - uses: actions/checkout@v7`r`n      - uses: actions/setup-node@v7`r`n        with:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/client/package-lock.json
@@ -79,7 +120,7 @@ jobs:
       - name: Verify build output
         run: |
           if [ -d "dist" ]; then
-            echo "✅ React build successful"
+            echo "✅ React build successful (Correlation ID: $CORRELATION_ID)"
             ls -la dist/ | head -20
           else
             echo "❌ Build failed — no dist directory"
