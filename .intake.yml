@@ -1,0 +1,11 @@
+schemaVersion: "1"
+workcell:
+  name: COECheck
+  description: "Workcell for COECheck migration"
+
+cells:
+  - name: cell-stockroom
+    stations:
+      - validate-bom
+      - sync-patterns
+

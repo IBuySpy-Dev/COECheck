@@ -35,7 +35,7 @@ jobs:
       TF_VAR_ai_foundry_name: ${{ secrets.AI_FOUNDRY_NAME }}
       TF_VAR_app_managed_identity_principal_id: ${{ secrets.USER_ASSIGNED_IDENTITY_PRINCIPAL_ID }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
@@ -52,7 +52,7 @@ jobs:
 
       - name: Allow runner IP on state storage firewall
         id: firewall
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             set -e
@@ -109,7 +109,7 @@ jobs:
 
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             az storage account network-rule remove \
