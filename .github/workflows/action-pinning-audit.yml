@@ -1,0 +1,292 @@
+name: Action Pinning Audit
+
+# Trigger: when workflow files change in a pull request
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  audit-action-pinning:
+    name: Audit GitHub Actions Pinning
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python for parsing
+        uses: actions/setup-python@f677139bbe7f9c59b41e7e1b04efb7120e2ad17a # v5
+        with:
+          python-version: '3.11'
+
+      - name: Audit action versions in workflows
+        id: audit
+        run: |
+          echo "::group::Action Pinning Audit"
+          
+          import yaml
+          import re
+          import os
+          import json
+          
+          unpinned_actions = []
+          action_summary = {}
+          
+          # Regex patterns for action references
+          action_pattern = re.compile(r"uses:\s*([a-zA-Z0-9\-_/]+)@([a-zA-Z0-9\-._*]+)")
+          
+          # Walk through all workflow files
+          for root, dirs, files in os.walk('.github/workflows'):
+              for file in files:
+                  if file.endswith(('.yml', '.yaml')):
+                      filepath = os.path.join(root, file)
+                      with open(filepath, 'r', encoding='utf-8') as f:
+                          lines = f.readlines()
+                      
+                      for line_num, line in enumerate(lines, 1):
+                          # Find all action references
+                          for match in action_pattern.finditer(line):
+                              action_ref = match.group(1)
+                              version = match.group(2)
+                              full_line = line.strip()
+                              
+                              # Track action references
+                              if action_ref not in action_summary:
+                                  action_summary[action_ref] = {'pinned': [], 'unpinned': []}
+                              
+                              # Check if pinned (SHA format: 40-char hex)
+                              is_pinned = bool(re.match(r'^[a-f0-9]{40}$', version))
+                              
+                              # Check for insecure patterns
+                              insecure_patterns = {
+                                  'main': 'Uses main branch (not pinned)',
+                                  'master': 'Uses master branch (not pinned)',
+                                  'develop': 'Uses develop branch (not pinned)',
+                                  'latest': 'Uses latest tag (not pinned)',
+                                  '*': 'Uses wildcard version (not pinned)',
+                              }
+                              
+                              status = 'pinned' if is_pinned else 'unpinned'
+                              reason = insecure_patterns.get(version, f'Uses {version} (not pinned)') if not is_pinned else f'Pinned to {version[:8]}...'
+                              
+                              record = {
+                                  'action': action_ref,
+                                  'version': version,
+                                  'file': filepath,
+                                  'line': line_num,
+                                  'full_line': full_line,
+                                  'reason': reason
+                              }
+                              
+                              if is_pinned:
+                                  action_summary[action_ref]['pinned'].append(version)
+                              else:
+                                  action_summary[action_ref]['unpinned'].append(version)
+                                  unpinned_actions.append(record)
+          
+          # Write audit results to file
+          audit_results = {
+              'total_unpinned': len(unpinned_actions),
+              'unpinned_actions': unpinned_actions,
+              'action_summary': action_summary
+          }
+          
+          with open('/tmp/action-audit.json', 'w') as f:
+              json.dump(audit_results, f, indent=2)
+          
+          if unpinned_actions:
+              print(f"\n⚠️  Found {len(unpinned_actions)} unpinned action reference(s):\n")
+              for item in unpinned_actions:
+                  print(f"  📄 {item['file']}:{item['line']}")
+                  print(f"     Action: {item['action']}@{item['version']}")
+                  print(f"     Issue: {item['reason']}")
+                  print(f"     Line: {item['full_line']}\n")
+          else:
+              print("\n✅ All actions are properly pinned to specific SHAs!\n")
+          
+          echo "UNPINNED_COUNT=${{ len(unpinned_actions) }}" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+        shell: python
+
+      - name: Parse audit results
+        id: parse-results
+        run: |
+          echo "::group::Parsed Audit Results"
+          
+          if [ ! -f /tmp/action-audit.json ]; then
+            echo "UNPINNED_COUNT=0" >> $GITHUB_OUTPUT
+            echo "::endgroup::"
+            exit 0
+          fi
+          
+          UNPINNED_COUNT=$(python3 -c "import json; data=json.load(open('/tmp/action-audit.json')); print(data.get('total_unpinned', 0))")
+          echo "UNPINNED_COUNT=$UNPINNED_COUNT" >> $GITHUB_OUTPUT
+          
+          if [ "$UNPINNED_COUNT" -gt 0 ]; then
+            echo "Found $UNPINNED_COUNT unpinned action(s)"
+          else
+            echo "All actions properly pinned"
+          fi
+          
+          echo "::endgroup::"
+
+      - name: Generate auto-pin suggestions
+        id: suggestions
+        if: env.UNPINNED_COUNT > 0
+        run: |
+          echo "::group::Auto-Pin Suggestions"
+          
+          python3 << 'EOF'
+          import json
+          import subprocess
+          import re
+          
+          with open('/tmp/action-audit.json', 'r') as f:
+              audit = json.load(f)
+          
+          suggestions = []
+          
+          for action_info in audit.get('unpinned_actions', []):
+              action = action_info['action']
+              current_version = action_info['version']
+              
+              # For common actions, suggest the latest stable SHA
+              common_actions = {
+                  'actions/checkout': {
+                      'latest_sha': '692973e3d937129bcbf40652eb9f2f61becf3332',  # v4
+                      'latest_tag': 'v4'
+                  },
+                  'actions/setup-python': {
+                      'latest_sha': 'f677139bbe7f9c59b41e7e1b04efb7120e2ad17a',  # v5
+                      'latest_tag': 'v5'
+                  },
+                  'actions/github-script': {
+                      'latest_sha': '60a0d83039c74a4aee543508d2ffcb1c3799cdea',  # v7
+                      'latest_tag': 'v7'
+                  },
+                  'actions/upload-artifact': {
+                      'latest_sha': '5d5d22bb5592b3a5b0b27e0d4cc0dd580a0aaea8',  # v4
+                      'latest_tag': 'v4'
+                  },
+              }
+              
+              if action in common_actions:
+                  suggestion = {
+                      'action': action,
+                      'current': f"{action}@{current_version}",
+                      'suggested': f"{action}@{common_actions[action]['latest_sha']}  # {common_actions[action]['latest_tag']}",
+                      'file': action_info['file'],
+                      'line': action_info['line']
+                  }
+                  suggestions.append(suggestion)
+          
+          with open('/tmp/pin-suggestions.json', 'w') as f:
+              json.dump(suggestions, f, indent=2)
+          
+          print(f"\n💡 Auto-Pin Suggestions ({len(suggestions)} available):\n")
+          for sugg in suggestions:
+              print(f"  File: {sugg['file']}:{sugg['line']}")
+              print(f"  Change from: {sugg['current']}")
+              print(f"  Change to:   {sugg['suggested']}\n")
+          EOF
+          
+          echo "::endgroup::"
+
+      - name: Create PR comment with audit results
+        if: always()
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        with:
+          script: |
+            const fs = require('fs');
+            
+            let auditData = { total_unpinned: 0, unpinned_actions: [] };
+            let suggestions = [];
+            
+            try {
+              if (fs.existsSync('/tmp/action-audit.json')) {
+                auditData = JSON.parse(fs.readFileSync('/tmp/action-audit.json', 'utf8'));
+              }
+              if (fs.existsSync('/tmp/pin-suggestions.json')) {
+                suggestions = JSON.parse(fs.readFileSync('/tmp/pin-suggestions.json', 'utf8'));
+              }
+            } catch (e) {
+              console.log('Warning: Could not parse audit results');
+            }
+            
+            let unpinnedCount = auditData.total_unpinned || 0;
+            let comment = '## 📌 GitHub Actions Pinning Audit\n\n';
+            
+            if (unpinnedCount === 0) {
+              comment += '✅ All GitHub Actions are pinned to specific SHAs.\n\n';
+              comment += 'This ensures reproducible builds and protects against malicious updates.\n';
+            } else {
+              comment += `⚠️  Found **${unpinnedCount}** unpinned action reference(s):\n\n`;
+              
+              // Group by action
+              const byAction = {};
+              for (const action of auditData.unpinned_actions || []) {
+                const key = action.action;
+                if (!byAction[key]) byAction[key] = [];
+                byAction[key].push(action);
+              }
+              
+              for (const [action, refs] of Object.entries(byAction)) {
+                comment += `### ${action}\n`;
+                for (const ref of refs) {
+                  comment += `- Line ${ref.line} in \`${ref.file}\`\n`;
+                  comment += `  - Current: \`uses: ${ref.action}@${ref.version}\`\n`;
+                  comment += `  - Issue: ${ref.reason}\n`;
+                }
+              }
+              
+              comment += '\n## 🔧 Remediation\n\n';
+              comment += 'Pin actions to specific SHAs using this format:\n';
+              comment += '```yaml\n';
+              comment += 'uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332  # v4\n';
+              comment += '```\n\n';
+              
+              if (suggestions && suggestions.length > 0) {
+                comment += '### Suggested Changes\n';
+                for (const sugg of suggestions) {
+                  comment += `- **${sugg.action}** (line ${sugg.line})\n`;
+                  comment += '  ```yaml\n';
+                  comment += `  ${sugg.suggested}\n`;
+                  comment += '  ```\n';
+                }
+              }
+              
+              comment += '\n### Why Pin Actions?\n';
+              comment += '- **Security**: Prevents malicious updates from compromised action repositories\n';
+              comment += '- **Reproducibility**: Ensures consistent behavior across builds\n';
+              comment += '- **Auditability**: Makes it easy to track which exact action versions are in use\n';
+            }
+            
+            comment += '\n*Audit performed by action-pinning-audit workflow*';
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Require approval for unpinned actions
+        if: env.UNPINNED_COUNT > 0
+        run: |
+          echo "⚠️  Action pinning audit found issues."
+          echo "Please review the PR comment and pin all actions to specific SHAs."
+          echo ""
+          echo "This is a security best practice and required for production workflows."
+          exit 1
+
+      - name: Success - All actions pinned
+        if: env.UNPINNED_COUNT == 0
+        run: |
+          echo "✅ Action pinning audit passed!"
+          echo "All GitHub Actions are properly pinned to specific SHAs."

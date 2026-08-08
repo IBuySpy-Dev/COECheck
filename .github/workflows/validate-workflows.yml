@@ -1,0 +1,200 @@
+name: Validate Workflows
+
+# Trigger: when workflow files change in a pull request
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  validate-workflows:
+    name: Validate Workflow Security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up actionlint
+        run: |
+          # Download latest actionlint release
+          curl -sL https://github.com/rhysd/actionlint/releases/download/v1.7.1/actionlint-linux-amd64 \
+            -o /tmp/actionlint
+          chmod +x /tmp/actionlint
+          echo "/tmp" >> $GITHUB_PATH
+
+      - name: Run actionlint on workflow files
+        id: actionlint
+        run: |
+          echo "::group::Actionlint Results"
+          # Run actionlint on all workflow files
+          # -format github-annotations: output format for GitHub Actions
+          actionlint -format github-annotations .github/workflows/ || true
+          echo "::endgroup::"
+        continue-on-error: true
+
+      - name: Check for hardcoded secrets in workflows
+        id: secrets-check
+        run: |
+          echo "::group::Secret Pattern Check"
+          
+          SECRET_PATTERNS=(
+            "password"
+            "api.?key"
+            "secret"
+            "token"
+            "credentials"
+            "client.?secret"
+            "access.?token"
+            "refresh.?token"
+            "connection.?string"
+            "auth"
+          )
+          
+          FOUND_ISSUES=0
+          
+          # Check for hardcoded values in env, with, or run sections
+          for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+            if [ -f "$workflow" ]; then
+              for pattern in "${SECRET_PATTERNS[@]}"; do
+                # Look for patterns like: env: PASSWORD=value (not using ${{ secrets.* }})
+                if grep -nE "^\\s+(${pattern}):\\s+[^$]" "$workflow" | grep -v '\${{' | grep -v '#'; then
+                  echo "⚠️  Potential hardcoded secret in $workflow"
+                  FOUND_ISSUES=$((FOUND_ISSUES + 1))
+                fi
+              done
+            fi
+          done
+          
+          echo "FOUND_ISSUES=$FOUND_ISSUES" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+
+      - name: Check for insecure permissions
+        id: permissions-check
+        run: |
+          echo "::group::Permissions Check"
+          
+          FOUND_ISSUES=0
+          
+          # Check each workflow for over-permissive permissions
+          for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+            if [ -f "$workflow" ]; then
+              # Warn about write-all permissions
+              if grep -q "permissions:.*write-all" "$workflow"; then
+                echo "❌ $workflow: write-all permissions detected (line: $(grep -n 'write-all' "$workflow" | cut -d: -f1))"
+                FOUND_ISSUES=$((FOUND_ISSUES + 1))
+              fi
+              
+              # Warn if permissions section is missing
+              if ! grep -q "^permissions:" "$workflow" 2>/dev/null; then
+                echo "⚠️  $workflow: no explicit permissions section (should have least-privilege declaration)"
+              fi
+            fi
+          done
+          
+          echo "FOUND_ISSUES=$FOUND_ISSUES" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+
+      - name: Check for OIDC token permissions
+        id: oidc-check
+        run: |
+          echo "::group::OIDC Token Permissions Check"
+          
+          AZURE_WORKFLOWS=0
+          MISSING_OIDC=0
+          
+          # Check for Azure workflows missing id-token: write
+          for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+            if [ -f "$workflow" ]; then
+              if grep -q "azure/login" "$workflow"; then
+                AZURE_WORKFLOWS=$((AZURE_WORKFLOWS + 1))
+                if ! grep -q "id-token: write" "$workflow"; then
+                  echo "❌ $workflow: Uses azure/login but missing 'id-token: write' permission"
+                  MISSING_OIDC=$((MISSING_OIDC + 1))
+                fi
+              fi
+            fi
+          done
+          
+          echo "AZURE_WORKFLOWS=$AZURE_WORKFLOWS" >> $GITHUB_OUTPUT
+          echo "MISSING_OIDC=$MISSING_OIDC" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+
+      - name: Check for unpinned actions
+        id: pin-check
+        run: |
+          echo "::group::Action Pinning Check"
+          
+          UNPINNED=0
+          
+          # Find actions using @main, @master, @develop, or version ranges
+          for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+            if [ -f "$workflow" ]; then
+              # Find unpinned action references
+              UNPINNED_IN_FILE=$(grep -nE "uses:.*@(main|master|develop|latest|\*|v[0-9]+\.[0-9]+\.\*)" "$workflow" || true)
+              if [ -n "$UNPINNED_IN_FILE" ]; then
+                echo "⚠️  $workflow contains unpinned actions:"
+                echo "$UNPINNED_IN_FILE"
+                UNPINNED=$((UNPINNED + 1))
+              fi
+            fi
+          done
+          
+          echo "UNPINNED=$UNPINNED" >> $GITHUB_OUTPUT
+          echo "::endgroup::"
+
+      - name: Create PR comment with results
+        if: always()
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        with:
+          script: |
+            const secrets = ${{ steps.secrets-check.outputs.FOUND_ISSUES || 0 }};
+            const permissions = ${{ steps.permissions-check.outputs.FOUND_ISSUES || 0 }};
+            const oidc = ${{ steps.oidc-check.outputs.MISSING_OIDC || 0 }};
+            const unpinned = ${{ steps.pin-check.outputs.UNPINNED || 0 }};
+            
+            let issueCount = secrets + permissions + oidc + unpinned;
+            let comment = '## 🔐 Workflow Security Validation\n\n';
+            
+            if (issueCount === 0) {
+              comment += '✅ All security checks passed!\n\n';
+            } else {
+              comment += `❌ Found ${issueCount} security issue(s):\n\n`;
+              
+              if (secrets > 0) comment += `- **${secrets}** potential hardcoded secret(s)\n`;
+              if (permissions > 0) comment += `- **${permissions}** permission issue(s)\n`;
+              if (oidc > 0) comment += `- **${oidc}** missing OIDC permission(s)\n`;
+              if (unpinned > 0) comment += `- **${unpinned}** unpinned action(s)\n`;
+              
+              comment += '\n**Action Required:** Please fix these issues before merge.\n';
+            }
+            
+            comment += '\n*This check was run by validate-workflows workflow*';
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Fail if critical issues found
+        if: |
+          failure() ||
+          steps.permissions-check.outputs.FOUND_ISSUES != 0 ||
+          steps.oidc-check.outputs.MISSING_OIDC != 0
+        run: |
+          echo "❌ Workflow validation failed. Please fix the issues above."
+          exit 1
+
+      - name: Warn if security issues found
+        if: |
+          steps.secrets-check.outputs.FOUND_ISSUES != 0 ||
+          steps.pin-check.outputs.UNPINNED != 0
+        run: |
+          echo "⚠️  Security warnings detected. Review and address before merge."
