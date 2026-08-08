@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Clean artifact directory
         run: rm -rf app/app-zip app/app-zip.zip || true
       - name: Download artifact (using gh CLI)
