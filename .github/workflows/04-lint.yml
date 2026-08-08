@@ -1,7 +1,7 @@
 name: 04 - Lint & Type Check
 
 env:
-  NODE_VERSION: "24"
+  NODE_VERSION: "20"
 
 on:
   push:
@@ -30,7 +30,9 @@ jobs:
     env:
       CI: true
     steps:
-      - uses: actions/checkout@v7`r`n      - uses: actions/setup-node@v7`r`n        with:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
           cache-dependency-path: app/client/package-lock.json
@@ -41,4 +43,3 @@ jobs:
       - name: ESLint
         run: npm run lint 2>&1 || echo "⚠️ Linting issues found but not blocking"
         continue-on-error: true
-
