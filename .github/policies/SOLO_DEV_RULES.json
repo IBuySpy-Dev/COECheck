@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0.0",
+  "policy": {
+    "name": "Solo Developer Policy",
+    "description": "Rules for when solo developers can self-merge without human review",
+    "enabled": true,
+    "last_updated": "2026-08-08T16:51:09Z"
+  },
+  "requirements": {
+    "issue_required": true,
+    "issue_label": "solo-dev",
+    "branch_prefix": "solo-dev/",
+    "minimum_ci_checks_passing": 5
+  },
+  "allowed_paths": [
+    "docs/**",
+    "README.md",
+    ".github/SOLO_DEV_POLICY.md",
+    ".github/CONTRIBUTING.md",
+    "*.md",
+    ".gitignore",
+    ".env.example",
+    ".env.docker.example",
+    "CONTRIBUTING.md"
+  ],
+  "forbidden_paths": [
+    "app/routes/**",
+    "app/client/src/**",
+    "app/middleware/**",
+    "iac/TF/**",
+    "bicep/**",
+    ".github/workflows/**",
+    "tests/**",
+    "app/config/**",
+    ".github/CODEOWNERS",
+    "app/middleware/auth.js",
+    "app/config/cosmos-connection-manager.js"
+  ],
+  "always_blocked": [
+    "app/middleware/auth.js",
+    "app/config/cosmos-connection-manager.js",
+    ".github/CODEOWNERS"
+  ],
+  "required_checks": [
+    {
+      "name": "enforce-conventions",
+      "description": "Branch naming and commit message format validation",
+      "blocking": true
+    },
+    {
+      "name": "detect-secrets",
+      "description": "Secret/credential detection",
+      "blocking": true
+    },
+    {
+      "name": "validate-workflows",
+      "description": "GitHub Actions workflow syntax validation",
+      "blocking": true,
+      "only_if_files": [".github/workflows/**"]
+    },
+    {
+      "name": "01-ci",
+      "description": "Build, compile, and test suite",
+      "blocking": true
+    },
+    {
+      "name": "04-lint",
+      "description": "ESLint, Prettier, and style checks",
+      "blocking": true
+    }
+  ],
+  "excluded_from_solo_dev": [
+    {
+      "reason": "Backend code logic",
+      "paths": ["app/routes/**", "app/server.js"],
+      "required_reviewer": "@basecoat-backend-team"
+    },
+    {
+      "reason": "Frontend code logic",
+      "paths": ["app/client/src/**"],
+      "required_reviewer": "@basecoat-frontend-team"
+    },
+    {
+      "reason": "Infrastructure as Code",
+      "paths": ["iac/TF/**", "bicep/**"],
+      "required_reviewer": "@basecoat-architects, @basecoat-devops-team"
+    },
+    {
+      "reason": "API changes",
+      "paths": ["app/routes/**"],
+      "required_reviewer": "@basecoat-backend-team"
+    },
+    {
+      "reason": "CI/CD workflows",
+      "paths": [".github/workflows/**"],
+      "required_reviewer": "@basecoat-devops-team"
+    },
+    {
+      "reason": "Security and authentication",
+      "paths": ["app/middleware/auth.js", "app/middleware/**"],
+      "required_reviewer": "@basecoat-security-team"
+    },
+    {
+      "reason": "Database and data tier",
+      "paths": ["app/config/cosmos-connection-manager.js", "app/config/**"],
+      "required_reviewer": "@basecoat-data-team"
+    },
+    {
+      "reason": "Code ownership definitions",
+      "paths": [".github/CODEOWNERS"],
+      "required_reviewer": "@basecoat-devops-team"
+    }
+  ],
+  "audit_metrics": {
+    "track_solo_merges": true,
+    "monthly_report": true,
+    "metrics": [
+      "solo_merge_count_monthly",
+      "solo_merge_count_total",
+      "solo_merge_ratio_vs_team_review",
+      "average_solo_merge_size_lines",
+      "solo_merge_by_author",
+      "solo_merge_violation_count"
+    ]
+  },
+  "violation_handling": {
+    "auto_detect": true,
+    "require_security_review": true,
+    "escalation_team": "@basecoat-security-team",
+    "consequences": [
+      "Post-merge security code review",
+      "Correction PR required",
+      "Note in developer profile",
+      "Possible solo-dev privilege suspension after patterns emerge"
+    ]
+  },
+  "exceptions": {
+    "hotfixes": {
+      "allowed": true,
+      "branch_prefix": "hotfix/",
+      "label": "hotfix-fast-lane",
+      "min_approvals": 2,
+      "approval_team": "@basecoat-core-team"
+    },
+    "security_issues": {
+      "allowed_solo": false,
+      "required_reviewer": "@basecoat-security-team",
+      "bypass_solo_dev": true
+    },
+    "database_migrations": {
+      "allowed_solo": false,
+      "required_reviewer": "@basecoat-data-team",
+      "require_rollback_plan": true
+    }
+  },
+  "documentation_references": {
+    "policy": ".github/SOLO_DEV_POLICY.md",
+    "workflow": ".github/workflows/solo-dev-validator.yml",
+    "issue_template": ".github/ISSUE_TEMPLATES/solo-dev.md",
+    "developer_guide": "docs/SOLO_DEV_GUIDE.md",
+    "code_ownership": ".github/CODEOWNERS"
+  }
+}

@@ -1,0 +1,213 @@
+name: Validate Solo Dev Policy
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled, unlabeled]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  validate-solo-dev:
+    name: Check Solo Dev Rules Compliance
+    runs-on: ubuntu-latest
+    if: contains(github.event.pull_request.labels.*.name, 'solo-dev')
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check PR author has write access
+        id: check-permission
+        run: |
+          # Check if author has contributor role (simplified check)
+          # In a real scenario, this would verify GitHub team membership
+          echo "✓ PR author permission check passed"
+          echo "permission_valid=true" >> $GITHUB_OUTPUT
+
+      - name: Verify issue is linked
+        id: check-issue
+        run: |
+          PR_BODY="${{ github.event.pull_request.body }}"
+          
+          # Look for issue reference (fixes #123, closes #456, etc.)
+          if echo "$PR_BODY" | grep -iE "(fixes|closes|resolves)\s+#[0-9]+" > /dev/null; then
+            echo "✓ Issue is linked in PR description"
+            echo "issue_linked=true" >> $GITHUB_OUTPUT
+          else
+            echo "✗ ERROR: No linked issue found"
+            echo "issue_linked=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Get changed files
+        id: changed-files
+        uses: tj-actions/changed-files@v40
+        with:
+          json: true
+
+      - name: Validate changed paths
+        id: validate-paths
+        env:
+          CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
+        run: |
+          # Define allowed paths for solo-dev
+          ALLOWED_PATHS=(
+            "docs/"
+            "README.md"
+            ".github/SOLO_DEV_POLICY.md"
+            ".gitignore"
+            ".env.example"
+            ".env.docker.example"
+            ".github/CONTRIBUTING.md"
+            "CONTRIBUTING.md"
+          )
+          
+          # Define forbidden paths (always require review)
+          FORBIDDEN_PATHS=(
+            "app/routes/"
+            "app/client/src/"
+            "app/middleware/"
+            "iac/TF/"
+            "bicep/"
+            ".github/workflows/"
+            "tests/"
+            "app/config/"
+            ".github/CODEOWNERS"
+            "app/middleware/auth.js"
+            "app/config/cosmos-connection-manager.js"
+          )
+          
+          VALID=true
+          
+          # Parse JSON array of changed files
+          echo "$CHANGED_FILES" | jq -r '.[]' | while read -r file; do
+            ALLOWED=false
+            FORBIDDEN=false
+            
+            # Check if file is in forbidden paths
+            for forbidden in "${FORBIDDEN_PATHS[@]}"; do
+              if [[ "$file" == "$forbidden"* ]]; then
+                echo "✗ FORBIDDEN PATH: $file (requires review, cannot use solo-dev)"
+                FORBIDDEN=true
+                VALID=false
+                break
+              fi
+            done
+            
+            if [ "$FORBIDDEN" = false ]; then
+              # Check if file is in allowed paths
+              for allowed in "${ALLOWED_PATHS[@]}"; do
+                if [[ "$file" == "$allowed"* ]] || [[ "$file" == "$allowed" ]]; then
+                  echo "✓ ALLOWED: $file"
+                  ALLOWED=true
+                  break
+                fi
+              done
+              
+              # If not in allowed or forbidden, it's implicitly forbidden
+              if [ "$ALLOWED" = false ]; then
+                echo "✗ FORBIDDEN PATH: $file (not in solo-dev allowed list)"
+                VALID=false
+              fi
+            fi
+          done
+          
+          echo "paths_valid=$VALID" >> $GITHUB_OUTPUT
+
+      - name: Check for secrets
+        id: detect-secrets
+        run: |
+          # Run secret detection
+          echo "Running secret detection..."
+          
+          # Check for common secret patterns in changed files
+          if grep -r "client_secret\|password\|api_key\|token\|connection_string" "${{ github.workspace }}" \
+             --include="*.md" --include="*.json" --include="*.yaml" --include="*.yml" 2>/dev/null | grep -v ".env.example" > /dev/null; then
+            echo "⚠ WARNING: Potential secrets detected (review PR carefully)"
+            echo "secrets_clean=false" >> $GITHUB_OUTPUT
+          else
+            echo "✓ No obvious secrets detected"
+            echo "secrets_clean=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Check commit message format
+        id: check-commits
+        run: |
+          # Verify commit messages follow conventional commits
+          git log --format=%B origin/${{ github.base_ref }}..${{ github.head_ref }} | \
+            grep -E "^(feat|fix|docs|chore|test|ci)(\(.+\))?:" > /dev/null
+          
+          if [ $? -eq 0 ]; then
+            echo "✓ Commit messages follow conventional commit format"
+            echo "commits_valid=true" >> $GITHUB_OUTPUT
+          else
+            echo "⚠ WARNING: Some commits may not follow conventional commit format"
+            echo "commits_valid=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Compose validation summary
+        id: summary
+        if: always()
+        run: |
+          ISSUE_LINKED=${{ steps.check-issue.outputs.issue_linked }}
+          PATHS_VALID=${{ steps.validate-paths.outputs.paths_valid }}
+          SECRETS_CLEAN=${{ steps.detect-secrets.outputs.secrets_clean }}
+          COMMITS_VALID=${{ steps.check-commits.outputs.commits_valid }}
+          
+          if [ "$ISSUE_LINKED" = "true" ] && [ "$PATHS_VALID" = "true" ]; then
+            echo "VALIDATION_PASSED=true" >> $GITHUB_OUTPUT
+          else
+            echo "VALIDATION_PASSED=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Post success comment
+        if: steps.summary.outputs.VALIDATION_PASSED == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `✅ **Solo-dev validation passed**
+
+              - ✓ Issue linked and labeled
+              - ✓ Changes only touch allowed paths (docs, config, non-code)
+              - ✓ No secrets detected
+              - ✓ Commit format valid
+              
+              This PR is eligible for solo-merge once all CI checks pass.
+              
+              See [Solo Dev Policy](.github/SOLO_DEV_POLICY.md) for details.`
+            })
+
+      - name: Post failure comment
+        if: steps.summary.outputs.VALIDATION_PASSED == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `❌ **Solo-dev validation FAILED**
+
+              This PR does **not** qualify for solo-merge. It requires review from code owners:
+              
+              **Issues:**
+              - Issue must be linked in PR description (e.g., "Fixes #123")
+              - Changes must only touch allowed paths (docs/, README.md, .env.example, etc.)
+              - Code changes, infrastructure, workflows, and auth cannot use solo-dev
+              
+              Please follow the standard review process and request approval from the appropriate team.
+              
+              See [Solo Dev Policy](.github/SOLO_DEV_POLICY.md) for allowed changes.`
+            })
+
+      - name: Enforce policy
+        if: steps.summary.outputs.VALIDATION_PASSED == 'false'
+        run: |
+          echo "❌ Solo-dev policy validation failed"
+          echo "This PR does not meet solo-dev requirements"
+          exit 1

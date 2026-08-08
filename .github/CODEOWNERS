@@ -1,4 +1,87 @@
-* @ivegamsft
-iac/ @ivegamsft
-.github/ @ivegamsft
-app/client/ @ivegamsft
+# CODEOWNERS - BaseCoat Code Ownership and Review Requirements
+#
+# This file defines path-based ownership and required reviewers per area.
+# See SOLO_DEV_POLICY.md for solo developer exemptions.
+
+# Global default - all files require at least one review
+* @basecoat-core-team
+
+# ============================================================================
+# CI/CD Workflows - require devops team review
+# ============================================================================
+.github/workflows/** @basecoat-devops-team
+
+# GitHub configuration and policies
+.github/CODEOWNERS @basecoat-devops-team
+.github/SOLO_DEV_POLICY.md @basecoat-devops-team
+.github/policies/** @basecoat-devops-team
+.gitignore @basecoat-devops-team
+
+# ============================================================================
+# Infrastructure as Code - require architect + devops
+# ============================================================================
+iac/TF/** @basecoat-architects @basecoat-devops-team
+bicep/** @basecoat-architects @basecoat-devops-team
+
+# ============================================================================
+# Frontend - require frontend team review
+# ============================================================================
+app/client/src/** @basecoat-frontend-team
+app/client/package.json @basecoat-frontend-team
+app/client/tsconfig.json @basecoat-frontend-team
+app/client/vite.config.ts @basecoat-frontend-team
+
+# ============================================================================
+# Backend API - require backend team review
+# ============================================================================
+app/routes/** @basecoat-backend-team
+app/server.js @basecoat-backend-team
+app/package.json @basecoat-backend-team
+
+# ============================================================================
+# Database & Persistence - require data architect
+# ============================================================================
+app/config/cosmos-connection-manager.js @basecoat-data-team
+iac/TF/modules/cosmos_db/** @basecoat-data-team
+app/config/assessment-types/** @basecoat-data-team
+
+# ============================================================================
+# Security-sensitive paths - require security review
+# ============================================================================
+# Workflow security
+.github/workflows/01-ci.yml @basecoat-security-team
+.github/workflows/04-lint.yml @basecoat-security-team
+.github/workflows/validate-workflows.yml @basecoat-security-team
+.github/workflows/detect-secrets.yml @basecoat-security-team
+
+# Application security
+app/middleware/auth.js @basecoat-security-team
+app/middleware/** @basecoat-backend-team @basecoat-security-team
+app/config/cosmos-connection-manager.js @basecoat-security-team
+
+# Infrastructure secrets and access control
+iac/TF/modules/security/** @basecoat-architects @basecoat-security-team
+
+# ============================================================================
+# Testing - require QA review
+# ============================================================================
+tests/** @basecoat-qa-team
+app/**/*.test.js @basecoat-qa-team
+app/**/*.test.ts @basecoat-qa-team
+*.playwright.config.ts @basecoat-qa-team
+
+# ============================================================================
+# Documentation - require tech writer review
+# ============================================================================
+docs/** @basecoat-tech-writers
+README.md @basecoat-tech-writers
+CONTRIBUTING.md @basecoat-tech-writers
+*.md @basecoat-tech-writers
+
+# ============================================================================
+# Configuration files - require appropriate team
+# ============================================================================
+.env.example @basecoat-devops-team
+.env.docker.example @basecoat-devops-team
+*.tfvars.example @basecoat-architects @basecoat-devops-team
+backend.hcl.example @basecoat-architects @basecoat-devops-team
