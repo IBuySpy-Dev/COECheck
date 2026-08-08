@@ -1,26 +1,18 @@
 ---
 name: security
-description: "Use when performing security audits, threat modeling, vulnerability assessments, or dependency reviews. Provides OWASP checklists, STRIDE templates, vulnerability report structures, and dependency audit formats."
+compatibility: [github-copilot-cli]
+description: "Use when auditing code, modeling threats, or reviewing dependencies for exploitable weaknesses. USE FOR: run OWASP security review, create STRIDE threat model, scan for hardcoded secrets, audit dependencies for CVEs, write structured vulnerability report. DO NOT USE FOR: live incident response handling, general performance tuning."
+category: security
+metadata:
+  category: security
+  maturity: stable
+  audience:
+    - developer
+allowed-tools: []
 ---
-
 # Security Skill
 
-Use this skill when the task involves auditing code for security vulnerabilities, modeling threats, reviewing dependencies for known CVEs, or enforcing secure coding standards.
-
-## When to Use
-
-- Performing an OWASP Top 10 review on an application
-- Conducting STRIDE threat modeling for a new feature or architecture change
-- Scanning for hardcoded secrets or credentials in source code
-- Auditing dependency manifests for known vulnerabilities
-- Documenting security findings in a structured vulnerability report
-- Reviewing code for secure coding compliance
-
-## How to Invoke
-
-Reference this skill by attaching `skills/security/SKILL.md` to your agent context, or instruct the agent:
-
-> Use the security skill. Apply the OWASP checklist and STRIDE threat model template to the modules being audited.
+Audit code for security vulnerabilities, model threats, review dependencies for known CVEs, and enforce secure coding standards.
 
 ## Templates in This Skill
 
@@ -33,10 +25,9 @@ Reference this skill by attaching `skills/security/SKILL.md` to your agent conte
 
 ## Agent Pairing
 
-This skill is designed to be used alongside the `security-analyst` agent. The agent drives the audit workflow; this skill provides the reference templates and checklists.
-
-For backend-specific security concerns, pair with the `backend-dev` agent's security defaults. For frontend-specific concerns (CSP, XSS, CORS), pair with the `frontend-dev` agent.
+Use with `security-analyst` agent. For backend security pair with `backend-dev`; for frontend security (CSP, XSS, CORS) pair with `frontend-dev`.
 
 ## Related Guardrails
 
-- [Security Findings Triage](../../docs/guardrails/security-findings-triage.md) — SLA-based triage process for severity classification, ownership, and remediation tracking
+- [Security Findings Triage](references/security-findings-triage.md) — SLA-based triage process for severity classification, ownership, and remediation tracking
+- [Remediation Closure Evidence Template](references/remediation-closure-evidence-template.md) — Required evidence fields for implementation-linked closure and risk-acceptance records
