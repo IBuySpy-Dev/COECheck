@@ -1,8 +1,15 @@
 ---
 name: create-instruction
-description: "Use when creating a new instruction file for a domain, language, or workflow. Covers frontmatter, applyTo patterns, naming, and writing practical guardrails."
+compatibility: [github-copilot-cli]
+description: "Use when creating a new instruction file for a domain, language, or workflow in a customization repo. USE FOR: create a new instructions file, choose applyTo glob for an instruction, write guardrails for a coding workflow, add repository standards for a language, draft instruction frontmatter and naming. DO NOT USE FOR: creating a reusable skill, writing end-user product docs, editing unrelated source code."
+category: development
+metadata:
+  category: development
+  maturity: stable
+  audience:
+    - developer
+allowed-tools: []
 ---
-
 # Create An Instruction
 
 Use this skill when adding a new `*.instructions.md` file to the shared standards set.
