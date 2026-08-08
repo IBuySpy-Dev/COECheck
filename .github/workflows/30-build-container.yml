@@ -19,7 +19,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: 'build-container-${{ github.event.inputs.environment || "dev" }}'
+  group: "build-container-${{ github.event.inputs.environment || 'dev' }}"
   cancel-in-progress: false
 
 jobs:
@@ -47,7 +47,7 @@ jobs:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           ACR_NAME: ${{ secrets.ACR_NAME }}
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
