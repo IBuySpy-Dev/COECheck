@@ -36,6 +36,11 @@ jobs:
     env:
       LOADTEST_ARTIFACT_DIR: ./.loadtest
       PROFILE: ${{ inputs.profile }}
+    outputs:
+      p95-latency: ${{ steps.metrics.outputs.p95 }}
+      p99-latency: ${{ steps.metrics.outputs.p99 }}
+      avg-latency: ${{ steps.metrics.outputs.avg }}
+      throughput: ${{ steps.metrics.outputs.throughput }}
     steps:
       - uses: actions/checkout@v7
 
@@ -75,17 +80,58 @@ jobs:
           sed -i "s|\${TARGET_URL}|${{ steps.url.outputs.url }}|g" "$LOADTEST_ARTIFACT_DIR/${{ env.PROFILE }}.yaml"
 
       - name: Run Azure Load Testing
+        id: loadtest-run
         uses: azure/load-testing@v2
         with:
           loadtestConfigFile: ${{ env.LOADTEST_ARTIFACT_DIR }}/${{ env.PROFILE }}.yaml
           loadtestResource: ${{ secrets.LOAD_TEST_RESOURCE_NAME }}
           resourceGroup: ${{ secrets.AZURE_RESOURCE_GROUP }}
 
+      - name: Capture test metrics
+        id: metrics
+        if: always()
+        run: |
+          echo "Extracting performance metrics..."
+          
+          # Initialize default values if results not available
+          P95="N/A"
+          P99="N/A"
+          AVG="N/A"
+          THROUGHPUT="N/A"
+          
+          if [ -d "${{ github.workspace }}/results" ]; then
+            # Look for summary.json or similar results file
+            if [ -f "${{ github.workspace }}/results/summary.json" ]; then
+              P95=$(jq -r '.aggregatedData.stats.p95ResponseTime // "N/A"' "${{ github.workspace }}/results/summary.json" 2>/dev/null || echo "N/A")
+              P99=$(jq -r '.aggregatedData.stats.p99ResponseTime // "N/A"' "${{ github.workspace }}/results/summary.json" 2>/dev/null || echo "N/A")
+              AVG=$(jq -r '.aggregatedData.stats.avgResponseTime // "N/A"' "${{ github.workspace }}/results/summary.json" 2>/dev/null || echo "N/A")
+              THROUGHPUT=$(jq -r '.aggregatedData.stats.throughput // "N/A"' "${{ github.workspace }}/results/summary.json" 2>/dev/null || echo "N/A")
+            fi
+          fi
+          
+          echo "p95=${P95}" >> $GITHUB_OUTPUT
+          echo "p99=${P99}" >> $GITHUB_OUTPUT
+          echo "avg=${AVG}" >> $GITHUB_OUTPUT
+          echo "throughput=${THROUGHPUT}" >> $GITHUB_OUTPUT
+          
+          echo "Performance Metrics:"
+          echo "  P95 Latency: ${P95} ms"
+          echo "  P99 Latency: ${P99} ms"
+          echo "  Average Latency: ${AVG} ms"
+          echo "  Throughput: ${THROUGHPUT} req/s"
+
       - name: Test results summary
         if: always()
         run: |
+          echo "## Load Test Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Results" >> $GITHUB_STEP_SUMMARY
+          echo "| Metric | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| P95 Latency | ${{ steps.metrics.outputs.p95 }} ms |" >> $GITHUB_STEP_SUMMARY
+          echo "| P99 Latency | ${{ steps.metrics.outputs.p99 }} ms |" >> $GITHUB_STEP_SUMMARY
+          echo "| Average Latency | ${{ steps.metrics.outputs.avg }} ms |" >> $GITHUB_STEP_SUMMARY
+          echo "| Throughput | ${{ steps.metrics.outputs.throughput }} req/s |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
           if [ -d "${{ github.workspace }}/results" ]; then
             echo "Load test results have been uploaded as artifacts." >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
