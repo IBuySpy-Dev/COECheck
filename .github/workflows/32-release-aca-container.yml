@@ -29,6 +29,7 @@ jobs:
     env:
       IMAGE_NAME: ${{ github.event.inputs.image_name || 'nextrung' }}
       IMAGE_TAG: ${{ github.event.inputs.image_tag || github.sha }}
+      CORRELATION_ID: ${{ github.run_id }}-${{ github.run_number }}
     steps:
       - name: Validate required secrets
         shell: bash
@@ -113,6 +114,7 @@ jobs:
               --resource-group "$RG" \
               --revision-weight "$LATEST=100"
       - name: Show ACA revision
+        id: show
         uses: azure/cli@v3
         with:
           inlineScript: |
@@ -120,7 +122,40 @@ jobs:
             APP_NAME="${{ steps.resolve.outputs.app_name }}"
             RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
             echo "Latest revision FQDN for '$APP_NAME':"
-            az containerapp revision list \
+            FQDN=$(az containerapp revision list \
               --name "$APP_NAME" \
               --resource-group "$RG" \
-              --query "[0].fqdn" -o tsv
+              --query "[0].fqdn" -o tsv)
+            echo "fqdn=$FQDN" >> $GITHUB_OUTPUT
+            echo "$FQDN"
+
+      - name: Audit Log - ACA Deployment
+        if: always()
+        run: |
+          TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          echo "Logging ACA deployment audit..."
+          
+          cat > aca-deployment-audit.json <<EOF
+          {
+            "timestamp": "$TIMESTAMP",
+            "correlation_id": "${{ env.CORRELATION_ID }}",
+            "action": "aca_deployment",
+            "actor": "${{ github.actor }}",
+            "environment": "${{ github.event.inputs.environment }}",
+            "aca_app": "${{ steps.resolve.outputs.app_name }}",
+            "image": "${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}",
+            "deployment_url": "${{ steps.show.outputs.fqdn }}",
+            "workflow": "${{ github.workflow }}",
+            "run_id": "${{ github.run_id }}"
+          }
+          EOF
+          
+          cat aca-deployment-audit.json
+
+      - name: Upload Audit Log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: aca-deployment-audit-${{ env.CORRELATION_ID }}
+          path: aca-deployment-audit.json
+          retention-days: 30

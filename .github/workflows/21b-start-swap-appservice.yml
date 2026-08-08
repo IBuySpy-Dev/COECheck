@@ -20,7 +20,40 @@ permissions:
   deployments: write
 
 jobs:
-  start:
+  capture-metrics-before:
+    name: Capture Pre-Swap Metrics
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    outputs:
+      before-response-time: ${{ steps.metrics.outputs.response_time }}
+      before-status: ${{ steps.metrics.outputs.status }}
+    steps:
+      - name: Capture metrics before swap
+        id: metrics
+        uses: azure/cli@v3
+        with:
+          inlineScript: |
+            echo "Capturing pre-swap metrics..."
+            # Get app insights data if available
+            RESPONSE_TIME=0
+            STATUS="Unknown"
+            
+            # Try to capture response time from health endpoint
+            if command -v curl &> /dev/null; then
+              START=$(date +%s%N)
+              HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" https://${{ github.event.inputs.webapp_name }}.azurewebsites.net/health || echo "0")
+              END=$(date +%s%N)
+              RESPONSE_TIME=$(( (END - START) / 1000000 ))
+              STATUS="$HTTP_CODE"
+            fi
+            
+            echo "response_time=${RESPONSE_TIME}" >> $GITHUB_OUTPUT
+            echo "status=${STATUS}" >> $GITHUB_OUTPUT
+            echo "Pre-swap response time: ${RESPONSE_TIME}ms (HTTP ${STATUS})"
+
+  swap:
+    name: Start/Swap Slots
+    needs: capture-metrics-before
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment }}
     steps:
@@ -37,16 +70,69 @@ jobs:
           inlineScript: |
             if [ -z "${{ github.event.inputs.slot }}" ]; then
               az webapp start --name ${{ github.event.inputs.webapp_name }} --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }}
+              echo "✅ Started production slot"
             else
               az webapp start --name ${{ github.event.inputs.webapp_name }} --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --slot ${{ github.event.inputs.slot }}
+              echo "✅ Started ${{ github.event.inputs.slot }} slot"
             fi
       - name: Swap slots (optional)
         if: ${{ github.event.inputs.slot != '' }}
+        id: swap
         uses: azure/cli@v3
         with:
           inlineScript: |
+            echo "Performing slot swap..."
             az webapp deployment slot swap \
               --name ${{ github.event.inputs.webapp_name }} \
               --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} \
               --slot ${{ github.event.inputs.slot }} \
               --target-slot production
+            echo "swap_success=true" >> $GITHUB_OUTPUT
+            echo "✅ Slot swap completed"
+
+  capture-metrics-after:
+    name: Capture Post-Swap Metrics
+    needs: swap
+    if: always()
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    outputs:
+      after-response-time: ${{ steps.metrics.outputs.response_time }}
+      after-status: ${{ steps.metrics.outputs.status }}
+    steps:
+      - name: Capture metrics after swap
+        id: metrics
+        run: |
+          echo "Capturing post-swap metrics..."
+          RESPONSE_TIME=0
+          STATUS="Unknown"
+          
+          # Allow time for app to warm up
+          sleep 10
+          
+          if command -v curl &> /dev/null; then
+            START=$(date +%s%N)
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" https://${{ github.event.inputs.webapp_name }}.azurewebsites.net/health || echo "0")
+            END=$(date +%s%N)
+            RESPONSE_TIME=$(( (END - START) / 1000000 ))
+            STATUS="$HTTP_CODE"
+          fi
+          
+          echo "response_time=${RESPONSE_TIME}" >> $GITHUB_OUTPUT
+          echo "status=${STATUS}" >> $GITHUB_OUTPUT
+          echo "Post-swap response time: ${RESPONSE_TIME}ms (HTTP ${STATUS})"
+
+  report-metrics:
+    name: Report Deployment Metrics
+    needs: [capture-metrics-before, capture-metrics-after]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish metrics to workflow summary
+        run: |
+          echo "## Deployment Metrics" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Metric | Before Swap | After Swap |" >> $GITHUB_STEP_SUMMARY
+          echo "|--------|-------------|-----------|" >> $GITHUB_STEP_SUMMARY
+          echo "| HTTP Status | ${{ needs.capture-metrics-before.outputs.before-status }} | ${{ needs.capture-metrics-after.outputs.after-status }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Response Time (ms) | ${{ needs.capture-metrics-before.outputs.before-response-time }} | ${{ needs.capture-metrics-after.outputs.after-response-time }} |" >> $GITHUB_STEP_SUMMARY

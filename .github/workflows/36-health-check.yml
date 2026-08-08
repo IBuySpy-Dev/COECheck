@@ -70,37 +70,118 @@ jobs:
           done
 
       - name: Check critical endpoints
+        id: health-check
         run: |
           URL="${{ steps.url.outputs.url }}"
+          TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
           
           echo "🔍 Testing critical application endpoints..."
           
+          # Initialize health status
+          OVERALL_STATUS="healthy"
+          CHECKS=()
+          
           # Test main page
-          if curl -f -s -L "$URL" | grep -q "NextRung\|Assessment"; then
+          RESPONSE=$(curl -f -s -L "$URL" 2>&1 || echo "failed")
+          if echo "$RESPONSE" | grep -q "NextRung\|Assessment"; then
             echo "✅ Main page: OK"
+            CHECKS+=('{"endpoint": "main_page", "status": "pass", "timestamp": "'$TIMESTAMP'"}')
           else
             echo "❌ Main page: Failed to load properly"
-            exit 1
+            CHECKS+=('{"endpoint": "main_page", "status": "fail", "timestamp": "'$TIMESTAMP'"}')
+            OVERALL_STATUS="degraded"
           fi
           
           # Test environment API
-          if curl -f -s -L "$URL/api/environment" | grep -q "env\|aad"; then
+          RESPONSE=$(curl -f -s -L "$URL/api/environment" 2>&1 || echo "failed")
+          if echo "$RESPONSE" | grep -q "env\|aad"; then
             echo "✅ Environment API: OK"
+            CHECKS+=('{"endpoint": "environment_api", "status": "pass", "timestamp": "'$TIMESTAMP'"}')
           else
             echo "❌ Environment API: Failed"
-            exit 1
+            CHECKS+=('{"endpoint": "environment_api", "status": "fail", "timestamp": "'$TIMESTAMP'"}')
+            OVERALL_STATUS="degraded"
           fi
           
           # Test assessment types API
           HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL/api/assessment-types/available")
           if [ "$HTTP_CODE" = "200" ]; then
             echo "✅ Assessment Types API: OK"
+            CHECKS+=('{"endpoint": "assessment_types_api", "status": "pass", "http_code": '$HTTP_CODE', "timestamp": "'$TIMESTAMP'"}')
           else
             echo "❌ Assessment Types API: HTTP $HTTP_CODE"
+            CHECKS+=('{"endpoint": "assessment_types_api", "status": "fail", "http_code": '$HTTP_CODE', "timestamp": "'$TIMESTAMP'"}')
+            OVERALL_STATUS="degraded"
+          fi
+          
+          # Output JSON health report
+          START=$(date +%s)
+          END=$(date +%s)
+          DURATION=$((END - START))
+          
+          cat > health-report.json <<EOF
+          {
+            "status": "$OVERALL_STATUS",
+            "timestamp": "$TIMESTAMP",
+            "duration_seconds": $DURATION,
+            "endpoint": "$URL",
+            "environment": "${{ github.event.inputs.environment }}",
+            "checks": [$(IFS=, ; echo "${CHECKS[*]}")]
+          }
+          EOF
+          
+          cat health-report.json
+          
+          if [ "$OVERALL_STATUS" = "healthy" ]; then
+            exit 0
+          else
             exit 1
           fi
 
+      - name: Upload Health Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: health-check-report-${{ github.run_id }}
+          path: health-report.json
+          retention-days: 30
+
+      - name: Publish Health Status to Summary
+        if: always()
+        run: |
+          if [ -f health-report.json ]; then
+            echo "## Health Check Results" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            jq '.' health-report.json | while IFS= read -r line; do
+              echo "$line" >> $GITHUB_STEP_SUMMARY
+            done
+          fi
+
       - name: Test authentication flow
+        run: |
+          URL="${{ steps.url.outputs.url }}"
+          
+          echo "🔐 Testing authentication endpoints..."
+          
+          # Check if MSAL configuration is loaded
+          if curl -f -s -L "$URL" | grep -q "msal\|login\|authentication"; then
+            echo "✅ Authentication: MSAL configuration appears to be loaded"
+          else
+            echo "⚠️ Authentication: MSAL configuration may not be properly loaded"
+          fi
+          
+          # Test that we don't get stuck in infinite loops
+          RESPONSE=$(curl -s -L -w "HTTPSTATUS:%{http_code}" "$URL")
+          HTTP_CODE=$(echo "$RESPONSE" | grep -o "HTTPSTATUS:[0-9]*" | cut -d: -f2)
+          
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "✅ No infinite redirect loops detected"
+          else
+            echo "❌ Potential authentication loop detected (HTTP $HTTP_CODE)"
+            exit 1
+          fi
+
+      - name: Performance check
         run: |
           URL="${{ steps.url.outputs.url }}"
           

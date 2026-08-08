@@ -29,6 +29,7 @@ jobs:
     environment: ${{ inputs.environment }}
     env:
       NODE_VERSION: '22'
+      CORRELATION_ID: ${{ github.run_id }}-${{ github.run_number }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -63,6 +64,7 @@ jobs:
           az extension add -n storage-preview || true
 
       - name: Upload static assets to $web
+        id: upload
         shell: bash
         env:
           STORAGE_ACCOUNT: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
@@ -70,14 +72,21 @@ jobs:
         run: |
           if [[ -z "$STORAGE_ACCOUNT" ]]; then echo "MANAGED_STORAGE_ACCOUNT_NAME secret missing"; exit 1; fi
           if [[ ! -d "$SRC" ]]; then echo "Source path $SRC not found"; exit 1; fi
+          
+          TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          
           az storage blob upload-batch \
             --account-name "$STORAGE_ACCOUNT" \
             --destination '$web' \
             --source "$SRC" \
             --overwrite \
             --auth-mode login
+          
+          echo "upload_timestamp=$TIMESTAMP" >> $GITHUB_OUTPUT
+          echo "✅ Upload completed"
 
       - name: Purge CDN endpoint
+        id: purge
         shell: bash
         env:
           CDN_PROFILE: ${{ secrets.CDN_PROFILE_NAME }}
@@ -89,12 +98,31 @@ jobs:
           IFS=',' read -ra PATHS <<< "$PURGE"
           JSON_PATHS=$(printf '"%s",' "${PATHS[@]}")
           JSON_PATHS="[${JSON_PATHS%,}]"
+          
+          TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          
           az cdn endpoint purge \
             --profile-name "$CDN_PROFILE" \
             --name "$CDN_ENDPOINT" \
             --resource-group "$RG" \
             --content-paths "$JSON_PATHS" \
             --no-wait
+          
+          echo "purge_timestamp=$TIMESTAMP" >> $GITHUB_OUTPUT
+          echo "✅ CDN purge initiated"
+
+      - name: Publish Release Results
+        if: always()
+        run: |
+          echo "## Static Site Release Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Item | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Correlation ID | ${{ env.CORRELATION_ID }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Storage Account | ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Upload Timestamp | ${{ steps.upload.outputs.upload_timestamp }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| CDN Endpoint | ${{ secrets.CDN_ENDPOINT_NAME }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Purge Timestamp | ${{ steps.purge.outputs.purge_timestamp }} |" >> $GITHUB_STEP_SUMMARY
 
       - name: Logout
         if: always()

@@ -21,6 +21,11 @@ jobs:
   chaos-restart:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    env:
+      CORRELATION_ID: ${{ github.run_id }}-${{ github.run_number }}
+    outputs:
+      restart-time: ${{ steps.restart.outputs.restart_time }}
+      health-status: ${{ steps.health.outputs.status }}
     steps:
       - uses: actions/checkout@v7
 
@@ -40,26 +45,90 @@ jobs:
           echo "No check_url input or APP_SERVICE_URL secret provided" >&2; exit 1
 
       - name: Restart App Service
+        id: restart
         run: |
+          TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          echo "restart_time=$TIMESTAMP" >> $GITHUB_OUTPUT
+          
+          echo "🔄 Initiating App Service restart..."
           az webapp restart \
             --name "${{ secrets.APP_SERVICE_NAME }}" \
             --resource-group "${{ secrets.AZURE_RESOURCE_GROUP }}"
+          
+          echo "✅ Restart command sent"
 
       - name: Wait for warm-up and probe
+        id: health
         shell: bash
         run: |
           url='${{ steps.resolve.outputs.url }}'
           echo "Probing $url until HTTP 200 (timeout 5m)"
           end=$((SECONDS+300))
+          STATUS="unknown"
+          
           while (( SECONDS < end )); do
             code=$(curl -sS -o /dev/null -w "%{http_code}" "$url" || true)
-            if [[ "$code" == "200" ]]; then echo "Healthy"; exit 0; fi
-            echo "Got $code, retrying..."; sleep 5
+            if [[ "$code" == "200" ]]; then
+              echo "✅ Healthy (HTTP $code)"
+              STATUS="healthy"
+              echo "status=$STATUS" >> $GITHUB_OUTPUT
+              exit 0
+            fi
+            echo "Attempt $(( (300 - (end - SECONDS)) / 5 ))/60: Got $code, retrying..."
+            sleep 5
           done
-          echo "Health check failed within timeout" >&2
+          
+          echo "❌ Health check failed within timeout"
+          STATUS="unhealthy"
+          echo "status=$STATUS" >> $GITHUB_OUTPUT
           exit 1
 
-      - name: Record chaos drill metadata
+      - name: Audit Log - Chaos Drill
         run: |
-          echo "timestamp=$(date -u +%FT%TZ)" >> $GITHUB_OUTPUT
-          echo "app_service=${{ secrets.APP_SERVICE_NAME }}" >> $GITHUB_OUTPUT
+          TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          
+          cat > chaos-drill-audit.json <<EOF
+          {
+            "timestamp": "$TIMESTAMP",
+            "correlation_id": "${{ env.CORRELATION_ID }}",
+            "action": "chaos_restart",
+            "actor": "${{ github.actor }}",
+            "environment": "${{ github.event.inputs.environment }}",
+            "app_service": "${{ secrets.APP_SERVICE_NAME }}",
+            "restart_time": "${{ steps.restart.outputs.restart_time }}",
+            "health_check_url": "${{ steps.resolve.outputs.url }}",
+            "final_status": "${{ steps.health.outputs.status }}",
+            "workflow": "${{ github.workflow }}",
+            "run_id": "${{ github.run_id }}"
+          }
+          EOF
+          
+          cat chaos-drill-audit.json
+
+      - name: Notify Results
+        if: always()
+        uses: slackapi/slack-github-action@v2
+        with:
+          webhook-url: ${{ secrets.SLACK_DEPLOYMENTS_WEBHOOK }}
+          payload: |
+            {
+              "text": "🔄 Chaos Drill - App Service Restart",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Chaos Drill Results*\nApp Service: ${{ secrets.APP_SERVICE_NAME }}\nStatus: ${{ steps.health.outputs.status }}\nActor: ${{ github.actor }}"
+                  }
+                }
+              ]
+            }
+        continue-on-error: true
+
+      - name: Upload Audit Log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: chaos-drill-audit-${{ env.CORRELATION_ID }}
+          path: chaos-drill-audit.json
+          retention-days: 30

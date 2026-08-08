@@ -17,6 +17,10 @@ permissions:
   contents: read
   id-token: write
 
+concurrency:
+  group: "db-deployment-${{ github.ref }}"
+  cancel-in-progress: false
+
 jobs:
   validate-database-artifacts:
     runs-on: ubuntu-latest

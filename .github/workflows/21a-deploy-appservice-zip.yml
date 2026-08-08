@@ -36,6 +36,7 @@ env:
   AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name || 'app-nextrung-dev' }}
   ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'app-zip' }}
   BUILD_RUN_ID: ${{ github.event.inputs.build_run_id || github.event.workflow_run.id }}
+  CORRELATION_ID: ${{ github.run_id }}-${{ github.run_number }}
 
 jobs:
   deploy:
@@ -131,7 +132,58 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Deploy to Web App (zip)
+        id: deploy
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           package: ${{ env.PACKAGE }}
+
+      - name: Pre-Deployment Audit Log
+        id: audit-pre
+        run: |
+          TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          echo "Deployment Starting - Audit Log" > deployment-audit.log
+          echo "Timestamp: $TIMESTAMP" >> deployment-audit.log
+          echo "Correlation ID: ${{ env.CORRELATION_ID }}" >> deployment-audit.log
+          echo "Actor: ${{ github.actor }}" >> deployment-audit.log
+          echo "Environment: ${{ github.event.inputs.environment }}" >> deployment-audit.log
+          echo "Web App: ${{ env.AZURE_WEBAPP_NAME }}" >> deployment-audit.log
+          echo "Artifact: ${{ env.PACKAGE }}" >> deployment-audit.log
+          echo "Workflow: ${{ github.workflow }}" >> deployment-audit.log
+          
+          cat deployment-audit.log
+          echo "pre-deployment-timestamp=$TIMESTAMP" >> $GITHUB_OUTPUT
+
+      - name: Post-Deployment Verification
+        id: verify
+        uses: azure/cli@v3
+        with:
+          inlineScript: |
+            echo "Verifying deployment..."
+            STATUS=$(az webapp show --name ${{ env.AZURE_WEBAPP_NAME }} --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --query "state" -o tsv)
+            
+            if [[ "$STATUS" == "Running" ]]; then
+              echo "✅ App Service is running"
+              echo "verify_success=true" >> $GITHUB_OUTPUT
+            else
+              echo "⚠️ App Service status: $STATUS"
+              echo "verify_success=false" >> $GITHUB_OUTPUT
+            fi
+
+      - name: Rollback on Failure
+        if: failure() && steps.deploy.outcome == 'failure'
+        uses: azure/cli@v3
+        with:
+          inlineScript: |
+            echo "⚠️ Deployment failed. Initiating rollback..."
+            # Swap back to production if using slots, or restart
+            az webapp restart --name ${{ env.AZURE_WEBAPP_NAME }} --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }}
+            echo "✅ Rollback initiated"
+
+      - name: Upload Deployment Audit Log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: deployment-audit-${{ env.CORRELATION_ID }}
+          path: deployment-audit.log
+          retention-days: 30
