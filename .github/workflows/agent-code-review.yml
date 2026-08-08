@@ -20,13 +20,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
 
       - name: Get PR diff
         id: diff
-        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -57,7 +57,7 @@ jobs:
           echo "      with PR diff, files changed, and context"
 
       - name: Add pending label
-        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
             try {

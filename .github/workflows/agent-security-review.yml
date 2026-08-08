@@ -18,9 +18,12 @@ jobs:
   check-security-label:
     name: Check Security Review Label
     runs-on: ubuntu-latest
+    outputs:
+      needs-security-review: ${{ steps.security-label.outputs.needs-security-review }}
     steps:
       - name: Detect security-review label
-        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
+        id: security-label
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -41,16 +44,16 @@ jobs:
     name: Dispatch Security Analyst Agent
     runs-on: ubuntu-latest
     needs: check-security-label
-    if: needs.check-security-label.outputs.needs-security-review == 'true'
+    if: needs.check-security-label.outputs['needs-security-review'] == 'true'
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
 
       - name: Get PR context
         id: context
-        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -88,7 +91,7 @@ jobs:
           echo "Status: ✅ Ready for agent dispatch"
 
       - name: Add security-review-pending label
-        uses: actions/github-script@60a0d83039c74a4aee1596de4a2d67f4734759c3
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
             try {
