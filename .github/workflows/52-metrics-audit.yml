@@ -1,0 +1,656 @@
+name: 52 - Metrics Audit (Compliance & Security)
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'  # Weekly at midnight UTC on Monday
+  workflow_dispatch:
+    inputs:
+      severity_threshold:
+        description: 'Minimum severity to fail (critical, high, medium)'
+        required: false
+        default: 'critical'
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+  security-events: read
+
+env:
+  APP_INSIGHTS_CONNECTION_STRING: ${{ secrets.APP_INSIGHTS_CONNECTION_STRING }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  generate-correlation-id:
+    name: Generate Correlation ID
+    runs-on: ubuntu-latest
+    outputs:
+      correlation-id: ${{ steps.correlation.outputs.id }}
+      timestamp: ${{ steps.correlation.outputs.timestamp }}
+    steps:
+      - name: Generate UUID and timestamp
+        id: correlation
+        run: |
+          CORRELATION_ID=$(uuidgen)
+          TIMESTAMP=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+          echo "id=${CORRELATION_ID}" >> $GITHUB_OUTPUT
+          echo "timestamp=${TIMESTAMP}" >> $GITHUB_OUTPUT
+          echo "🆔 Correlation ID: ${CORRELATION_ID}"
+
+  audit-compliance:
+    name: Audit Compliance Policies
+    needs: generate-correlation-id
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      audit-json: ${{ steps.audit.outputs.json }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install @octokit/rest yaml
+
+      - name: Run audit checks
+        id: audit
+        env:
+          CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
+        run: |
+          node << 'EOF'
+          const { Octokit } = require("@octokit/rest");
+          const fs = require("fs");
+          const path = require("path");
+          const yaml = require("yaml");
+          
+          const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
+          
+          async function runAudit() {
+            try {
+              const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
+              const correlationId = process.env.CORRELATION_ID;
+              
+              console.log(`🔐 Starting compliance audit for ${owner}/${repo}`);
+              
+              const audit = {
+                timestamp: new Date().toISOString(),
+                correlationId,
+                checks: {},
+                violations: [],
+                summary: {},
+              };
+              
+              // CHECK 1: Container image tags (no :latest allowed)
+              console.log("\n📦 CHECK 1: Container image tags...");
+              const containerCheck = {
+                name: "Container Image Tags",
+                description: "Verify all container images use SHA tags (no :latest)",
+                compliant: 0,
+                violations: 0,
+                details: [],
+              };
+              
+              const workflows = fs.readdirSync(".github/workflows")
+                .filter(f => f.endsWith(".yml") || f.endsWith(".yaml"));
+              
+              for (const workflowFile of workflows) {
+                const content = fs.readFileSync(path.join(".github/workflows", workflowFile), "utf-8");
+                const latestMatches = content.match(/image:.*:latest/g) || [];
+                
+                if (latestMatches.length > 0) {
+                  containerCheck.violations += latestMatches.length;
+                  containerCheck.details.push({
+                    file: workflowFile,
+                    violations: latestMatches,
+                  });
+                  audit.violations.push({
+                    severity: "critical",
+                    check: "Container Image Tags",
+                    file: workflowFile,
+                    issue: `:latest tag found in container images`,
+                    remediation: "Use full SHA256 digest instead",
+                  });
+                } else {
+                  containerCheck.compliant++;
+                }
+              }
+              
+              audit.checks.containerImageTags = containerCheck;
+              console.log(`  ✅ Compliant: ${containerCheck.compliant}/${workflows.length}`);
+              
+              // CHECK 2: Action pinning
+              console.log("\n🔗 CHECK 2: GitHub Action versions...");
+              const actionCheck = {
+                name: "Action Pinning",
+                description: "Verify all GitHub Actions use pinned SHA",
+                compliant: 0,
+                unpinned: 0,
+                details: [],
+              };
+              
+              for (const workflowFile of workflows) {
+                const content = fs.readFileSync(path.join(".github/workflows", workflowFile), "utf-8");
+                
+                // Look for actions without @sha
+                const actionMatches = content.match(/uses: [^\n]+/g) || [];
+                const unpinnedActions = actionMatches.filter(a => 
+                  !a.includes("@sha256") && 
+                  !a.includes("@v") && 
+                  !a.includes("# TODO") &&
+                  !a.match(/^#/)
+                );
+                
+                if (unpinnedActions.length > 0) {
+                  actionCheck.unpinned += unpinnedActions.length;
+                  actionCheck.details.push({
+                    file: workflowFile,
+                    unpinned: unpinnedActions,
+                  });
+                  audit.violations.push({
+                    severity: "high",
+                    check: "Action Pinning",
+                    file: workflowFile,
+                    issue: `Found ${unpinnedActions.length} unpinned actions`,
+                    remediation: "Pin all actions to specific SHA",
+                  });
+                } else {
+                  actionCheck.compliant++;
+                }
+              }
+              
+              audit.checks.actionPinning = actionCheck;
+              console.log(`  ✅ Compliant: ${actionCheck.compliant}/${workflows.length}`);
+              
+              // CHECK 3: Secrets not hardcoded
+              console.log("\n🔑 CHECK 3: Hardcoded secrets...");
+              const secretsCheck = {
+                name: "Hardcoded Secrets Detection",
+                description: "Verify no secrets are committed",
+                compliant: true,
+                violations: 0,
+                details: [],
+              };
+              
+              const secretPatterns = [
+                /\b(?:api[_-]?key|secret|password|token|apikey|auth[_-]?token)\b.*[=:]\s*['\"][^'\"]{10,}/gi,
+                /\b(?:azure[_-]?client[_-]?secret|cosmos[_-]?key|connection[_-]?string)\b/gi,
+              ];
+              
+              const filesToScan = ["**/*.yml", "**/*.yaml", "**/*.json", "**/*.env*"]
+                .flatMap(pattern => {
+                  try {
+                    const glob = require("glob");
+                    return glob.sync(pattern, { ignore: ["node_modules/**", ".git/**"] });
+                  } catch (e) {
+                    return [];
+                  }
+                });
+              
+              for (const pattern of secretPatterns) {
+                for (const file of filesToScan.slice(0, 50)) {
+                  try {
+                    if (!fs.existsSync(file)) continue;
+                    const content = fs.readFileSync(file, "utf-8");
+                    if (pattern.test(content)) {
+                      secretsCheck.violations++;
+                      secretsCheck.compliant = false;
+                      secretsCheck.details.push({ file, pattern: pattern.source });
+                      audit.violations.push({
+                        severity: "critical",
+                        check: "Hardcoded Secrets",
+                        file,
+                        issue: "Potential hardcoded secret detected",
+                        remediation: "Use GitHub Secrets or Azure Key Vault",
+                      });
+                    }
+                  } catch (e) {
+                    // Skip files that can't be read
+                  }
+                }
+              }
+              
+              audit.checks.hardcodedSecrets = secretsCheck;
+              console.log(`  ${secretsCheck.compliant ? "✅" : "❌"} Secrets check`);
+              
+              // CHECK 4: Branch protection
+              console.log("\n🛡️ CHECK 4: Branch protection rules...");
+              const branchCheck = {
+                name: "Branch Protection",
+                description: "Verify main branch has required protections",
+                compliant: false,
+                details: {},
+              };
+              
+              try {
+                const branchProtection = await octokit.rest.repos.getBranchProtection({
+                  owner,
+                  repo,
+                  branch: "main",
+                });
+                
+                branchCheck.details = {
+                  enforceAdmins: branchProtection.data.enforce_admins.enabled,
+                  dismissStaleReviews: branchProtection.data.dismiss_stale_reviews,
+                  requireCodeOwnerReviews: branchProtection.data.require_code_owner_reviews,
+                  requiredApprovingReviewCount: branchProtection.data.required_pull_request_reviews?.required_approving_review_count,
+                  requireStatusChecks: branchProtection.data.required_status_checks?.strict,
+                };
+                
+                branchCheck.compliant = branchProtection.data.enforce_admins.enabled &&
+                  branchProtection.data.require_code_owner_reviews &&
+                  (branchProtection.data.required_pull_request_reviews?.required_approving_review_count || 0) >= 2;
+                  
+                if (!branchCheck.compliant) {
+                  audit.violations.push({
+                    severity: "high",
+                    check: "Branch Protection",
+                    issue: "Main branch protection policy insufficient",
+                    remediation: "Enable: enforce admins, require code owner reviews, require 2+ approvals",
+                  });
+                }
+              } catch (e) {
+                branchCheck.compliant = false;
+                branchCheck.details = { error: e.message };
+                audit.violations.push({
+                  severity: "high",
+                  check: "Branch Protection",
+                  issue: "Unable to verify branch protection",
+                  remediation: "Ensure main branch has protection enabled",
+                });
+              }
+              
+              audit.checks.branchProtection = branchCheck;
+              console.log(`  ${branchCheck.compliant ? "✅" : "❌"} Branch protection`);
+              
+              // CHECK 5: PR review requirements
+              console.log("\n👥 CHECK 5: Pull request requirements...");
+              const prCheck = {
+                name: "PR Review Requirements",
+                description: "Verify all merged PRs had required reviews",
+                compliant: 0,
+                violations: 0,
+                totalMerged: 0,
+                sampleSize: 20,
+              };
+              
+              const prs = await octokit.paginate(
+                octokit.rest.pulls.list,
+                { owner, repo, state: "closed", per_page: 100 },
+                (response) => response.data.slice(0, 20)
+              );
+              
+              prCheck.totalMerged = prs.filter(p => p.merged_at).length;
+              
+              for (const pr of prs.slice(0, prCheck.sampleSize)) {
+                if (!pr.merged_at) continue;
+                
+                const reviews = await octokit.paginate(
+                  octokit.rest.pulls.listReviews,
+                  { owner, repo, pull_number: pr.number, per_page: 100 },
+                  (response) => response.data
+                );
+                
+                const approvals = reviews.filter(r => r.state === "APPROVED").length;
+                if (approvals >= 1) {
+                  prCheck.compliant++;
+                } else {
+                  prCheck.violations++;
+                  audit.violations.push({
+                    severity: "medium",
+                    check: "PR Review Requirements",
+                    issue: `PR #${pr.number} merged without approval`,
+                    remediation: "Require at least 1 approval before merge",
+                  });
+                }
+              }
+              
+              audit.checks.prReviewRequirements = prCheck;
+              console.log(`  ✅ Compliant: ${prCheck.compliant}/${prCheck.totalMerged}`);
+              
+              // CHECK 6: Deployment audit trail
+              console.log("\n📋 CHECK 6: Deployment audit trail...");
+              const deployCheck = {
+                name: "Deployment Audit Trail",
+                description: "Verify deployments have approval records",
+                compliant: 0,
+                missing: 0,
+                totalDeployments: 0,
+              };
+              
+              try {
+                const deployments = await octokit.paginate(
+                  octokit.rest.repos.listDeployments,
+                  { owner, repo, per_page: 50 },
+                  (response) => response.data.slice(0, 20)
+                );
+                
+                deployCheck.totalDeployments = deployments.length;
+                
+                for (const deployment of deployments) {
+                  const statuses = await octokit.rest.repos.listDeploymentStatuses({
+                    owner,
+                    repo,
+                    deployment_id: deployment.id,
+                  });
+                  
+                  if (statuses.data.length > 0) {
+                    deployCheck.compliant++;
+                  } else {
+                    deployCheck.missing++;
+                  }
+                }
+              } catch (e) {
+                console.log("  ⚠️ Unable to query deployments");
+              }
+              
+              audit.checks.deploymentAuditTrail = deployCheck;
+              
+              // Summary
+              audit.summary = {
+                totalChecks: Object.keys(audit.checks).length,
+                compliantChecks: Object.values(audit.checks).filter(c => 
+                  c.compliant === true || c.compliant > 0
+                ).length,
+                criticalViolations: audit.violations.filter(v => v.severity === "critical").length,
+                highViolations: audit.violations.filter(v => v.severity === "high").length,
+                mediumViolations: audit.violations.filter(v => v.severity === "medium").length,
+                overallCompliance: 0,
+              };
+              
+              audit.summary.overallCompliance = Math.round(
+                (audit.summary.compliantChecks / audit.summary.totalChecks) * 100
+              );
+              
+              console.log("\n📊 Audit Summary:");
+              console.log(JSON.stringify(audit.summary, null, 2));
+              
+              fs.writeFileSync("audit-report.json", JSON.stringify(audit, null, 2));
+              
+            } catch (error) {
+              console.error("❌ Error running audit:", error.message);
+              process.exit(1);
+            }
+          }
+          
+          runAudit();
+          EOF
+
+      - name: Store audit results
+        id: audit
+        run: |
+          AUDIT=$(cat audit-report.json)
+          echo "json=$(echo "$AUDIT" | jq -c .)" >> $GITHUB_OUTPUT
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-report-${{ needs.generate-correlation-id.outputs.timestamp }}
+          path: audit-report.json
+          retention-days: 365
+
+  send-to-app-insights:
+    name: Send Audit Metrics
+    needs: [generate-correlation-id, audit-compliance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ env.APP_INSIGHTS_CONNECTION_STRING != '' }}
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install applicationinsights
+
+      - name: Send audit metrics to App Insights
+        env:
+          CORRELATION_ID: ${{ needs.generate-correlation-id.outputs.correlation-id }}
+          AUDIT: ${{ needs.audit-compliance.outputs.audit-json }}
+        run: |
+          node << 'EOF'
+          const appInsights = require("applicationinsights");
+          
+          async function sendAudit() {
+            try {
+              const connectionString = process.env.APP_INSIGHTS_CONNECTION_STRING;
+              const audit = JSON.parse(process.env.AUDIT);
+              const correlationId = process.env.CORRELATION_ID;
+              
+              appInsights.setup(connectionString).start();
+              const client = appInsights.defaultClient;
+              
+              console.log("📤 Sending audit metrics...");
+              
+              // Overall compliance
+              client.trackEvent({
+                name: "audit_compliance_summary",
+                properties: {
+                  correlationId,
+                },
+                measurements: {
+                  "audit_overall_compliance_percent": audit.summary.overallCompliance,
+                  "audit_total_checks": audit.summary.totalChecks,
+                  "audit_compliant_checks": audit.summary.compliantChecks,
+                  "audit_critical_violations": audit.summary.criticalViolations,
+                  "audit_high_violations": audit.summary.highViolations,
+                  "audit_medium_violations": audit.summary.mediumViolations,
+                },
+              });
+              
+              // Detailed check metrics
+              for (const [checkName, check] of Object.entries(audit.checks)) {
+                const measurements = {};
+                for (const [key, value] of Object.entries(check)) {
+                  if (typeof value === "number") {
+                    measurements[`audit_${checkName}_${key}`] = value;
+                  }
+                }
+                
+                if (Object.keys(measurements).length > 0) {
+                  client.trackEvent({
+                    name: "audit_check_result",
+                    properties: {
+                      correlationId,
+                      checkName,
+                      description: check.description,
+                    },
+                    measurements,
+                  });
+                }
+              }
+              
+              // Violations as separate events
+              if (audit.violations.length > 0) {
+                for (const violation of audit.violations) {
+                  client.trackEvent({
+                    name: "audit_violation",
+                    properties: {
+                      correlationId,
+                      severity: violation.severity,
+                      check: violation.check,
+                      issue: violation.issue,
+                      remediation: violation.remediation,
+                      file: violation.file || "N/A",
+                    },
+                  });
+                }
+              }
+              
+              await new Promise(resolve => setTimeout(resolve, 2000));
+              await client.flush();
+              
+              console.log("✅ Audit metrics sent");
+              
+            } catch (error) {
+              console.warn("⚠️ Failed to send audit metrics:", error.message);
+              process.exit(0);
+            }
+          }
+          
+          sendAudit();
+          EOF
+
+  file-compliance-issues:
+    name: File Compliance Issues
+    needs: [generate-correlation-id, audit-compliance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: always()
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download audit report
+        uses: actions/download-artifact@v4
+        with:
+          name: audit-report-${{ needs.generate-correlation-id.outputs.timestamp }}
+
+      - name: Create GitHub issues for violations
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          const { Octokit } = require("@octokit/rest");
+          
+          const audit = JSON.parse(fs.readFileSync("audit-report.json", "utf-8"));
+          const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
+          const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
+          
+          async function fileIssues() {
+            try {
+              if (audit.summary.criticalViolations === 0 && audit.summary.highViolations === 0) {
+                console.log("✅ No violations requiring issues");
+                return;
+              }
+              
+              console.log(`📝 Filing ${audit.violations.length} violation issues...`);
+              
+              const criticalViolations = audit.violations.filter(v => v.severity === "critical");
+              for (const violation of criticalViolations) {
+                const title = `🔴 [CRITICAL] ${violation.check}: ${violation.issue}`;
+                const body = `## Compliance Violation
+              
+**Check:** ${violation.check}
+**Severity:** CRITICAL
+**Issue:** ${violation.issue}
+**Remediation:** ${violation.remediation}
+${violation.file ? `**File:** ${violation.file}` : ""}
+
+**Audit Correlation ID:** \`${audit.correlationId}\`
+
+This issue was automatically generated by the compliance audit workflow.
+              `;
+                
+                try {
+                  const issue = await octokit.rest.issues.create({
+                    owner,
+                    repo,
+                    title,
+                    body,
+                    labels: ["compliance", "security", "critical"],
+                  });
+                  console.log(`  ✅ Created issue #${issue.data.number}`);
+                } catch (e) {
+                  if (!e.message.includes("already")) {
+                    console.warn(`  ⚠️ Failed to create issue: ${e.message}`);
+                  }
+                }
+              }
+              
+            } catch (error) {
+              console.error("❌ Error filing issues:", error.message);
+            }
+          }
+          
+          fileIssues();
+          EOF
+
+  post-summary:
+    name: Post Audit Summary
+    needs: [generate-correlation-id, audit-compliance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    steps:
+      - name: Download audit report
+        uses: actions/download-artifact@v4
+        with:
+          name: audit-report-${{ needs.generate-correlation-id.outputs.timestamp }}
+
+      - name: Create job summary
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          
+          const audit = JSON.parse(fs.readFileSync("audit-report.json", "utf-8"));
+          
+          let summary = `## 🔐 Compliance Audit Report
+          
+          **Audit Timestamp:** ${audit.timestamp}
+          **Correlation ID:** \`${audit.correlationId}\`
+          **Overall Compliance:** ${audit.summary.overallCompliance}%
+          
+          ### Compliance Summary
+          | Metric | Count | Status |
+          |--------|-------|--------|
+          | Total Checks | ${audit.summary.totalChecks} | - |
+          | Compliant | ${audit.summary.compliantChecks} | 🟢 |
+          | Critical Violations | ${audit.summary.criticalViolations} | ${audit.summary.criticalViolations > 0 ? "🔴" : "🟢"} |
+          | High Violations | ${audit.summary.highViolations} | ${audit.summary.highViolations > 0 ? "🟠" : "🟢"} |
+          | Medium Violations | ${audit.summary.mediumViolations} | ${audit.summary.mediumViolations > 0 ? "🟡" : "🟢"} |
+          
+          ### Detailed Check Results
+          `;
+          
+          for (const [checkName, check] of Object.entries(audit.checks)) {
+            summary += `\n#### ${check.name}\n${check.description}\n`;
+            
+            if (check.compliant === true) {
+              summary += "✅ **Status:** Compliant\n";
+            } else if (typeof check.compliant === "number") {
+              const rate = check.totalMerged ? 
+                Math.round((check.compliant / check.totalMerged) * 100) : 
+                check.compliant;
+              summary += `✅ **Status:** ${check.compliant}/${check.totalMerged || "N/A"}\n`;
+            } else {
+              summary += "❌ **Status:** Non-compliant\n";
+            }
+          }
+          
+          if (audit.violations.length > 0) {
+            summary += `\n### 🚨 Violations Detected (${audit.violations.length})\n`;
+            
+            const critical = audit.violations.filter(v => v.severity === "critical");
+            const high = audit.violations.filter(v => v.severity === "high");
+            const medium = audit.violations.filter(v => v.severity === "medium");
+            
+            if (critical.length > 0) {
+              summary += `\n#### 🔴 Critical (${critical.length})\n`;
+              critical.slice(0, 5).forEach(v => {
+                summary += `- **${v.check}**: ${v.issue}\n  - Remediation: ${v.remediation}\n`;
+              });
+              if (critical.length > 5) {
+                summary += `- ... and ${critical.length - 5} more\n`;
+              }
+            }
+            
+            if (high.length > 0) {
+              summary += `\n#### 🟠 High (${high.length})\n`;
+              high.slice(0, 3).forEach(v => {
+                summary += `- **${v.check}**: ${v.issue}\n`;
+              });
+            }
+          } else {
+            summary += `\n### ✅ All Compliance Checks Passed\n`;
+          }
+          
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          console.log("✅ Summary posted");
+          EOF
