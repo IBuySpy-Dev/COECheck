@@ -19,7 +19,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: 'build-container-${{ github.event.inputs.environment || "dev" }}'
+  group: "build-container-${{ github.event.inputs.environment || 'dev' }}"
   cancel-in-progress: false
 
 jobs:

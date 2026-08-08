@@ -22,7 +22,7 @@ permissions:
   deployments: write
 
 concurrency:
-  group: 'infra-apply-${{ github.event.inputs.environment || "dev" }}'
+  group: "infra-apply-${{ github.event.inputs.environment || 'dev' }}"
   cancel-in-progress: false
 
 env:
