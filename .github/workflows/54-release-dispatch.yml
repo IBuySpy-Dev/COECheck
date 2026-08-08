@@ -81,30 +81,27 @@ jobs:
           script: |
             const version = '${{ github.event.inputs.version }}';
             const title = 'Release ' + version + ' Deployment Tracking';
+            const body = 'Release Deployment: ' + version + '\n' +
+              'Release Type: ${{ github.event.inputs.release_type }}\n' +
+              'Target Environments: ${{ github.event.inputs.environments }}\n\n' +
+              'Deployment Status:\n' +
+              '- [ ] Staging deployment\n' +
+              '- [ ] Staging smoke tests\n' +
+              '- [ ] Production deployment\n' +
+              '- [ ] Production validation\n' +
+              '- [ ] Monitoring active\n\n' +
+              'Rollback Plan:\n' +
+              'If issues detected:\n' +
+              '1. Scale down new instances\n' +
+              '2. Route traffic to previous version\n' +
+              '3. Notify stakeholders\n' +
+              '4. Post-incident review';
             
             const { data: issue } = await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: title,
-              body: `## Release Deployment: ${version}
-
-**Release Type:** ${{ github.event.inputs.release_type }}
-**Target Environments:** ${{ github.event.inputs.environments }}
-
-### Deployment Status
-- [ ] Staging deployment
-- [ ] Staging smoke tests
-- [ ] Production deployment
-- [ ] Production validation
-- [ ] Monitoring active
-
-### Rollback Plan
-If issues detected:
-1. Scale down new instances
-2. Route traffic to previous version
-3. Notify stakeholders
-4. Post-incident review
-              `,
+              body: body,
               labels: ['release', 'version:' + version]
             });
             

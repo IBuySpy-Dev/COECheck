@@ -35,26 +35,21 @@ jobs:
         with:
           script: |
             const title = '🚨 HOTFIX: ${{ github.event.inputs.hotfix_title }}';
-            const severity = '${{ github.event.inputs.affected_environments }}';
+            const body = 'Hotfix Alert\n' +
+              'Severity: ${{ github.event.inputs.severity }}\n' +
+              'Affected Environments: ${{ github.event.inputs.affected_environments }}\n\n' +
+              'Action Required:\n' +
+              '1. Acknowledge this issue\n' +
+              '2. Create fix branch: fix/hotfix-XXXX\n' +
+              '3. Fast-track through code review (max 1 reviewer)\n' +
+              '4. Deploy immediately after approval\n\n' +
+              'This hotfix bypasses normal sprint planning. Treat as P0.';
             
             const { data: issue } = await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: title,
-              body: `## Hotfix Alert
-              
-**Severity:** ${{ github.event.inputs.severity }}
-**Affected Environments:** ${{ github.event.inputs.affected_environments }}
-
-### Action Required
-1. Acknowledge this issue
-2. Create fix branch: \`fix/hotfix-XXXX\`
-3. Fast-track through code review (max 1 reviewer)
-4. Deploy immediately after approval
-
-### Fast-Lane Bypass
-This hotfix bypasses normal sprint planning. Treat as P0.
-            `,
+              body: body,
               labels: ['hotfix', 'type:bug', 'severity:${{ github.event.inputs.severity }}']
             });
             
