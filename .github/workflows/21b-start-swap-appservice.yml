@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
@@ -32,7 +32,7 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Start slot or production
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             if [ -z "${{ github.event.inputs.slot }}" ]; then
@@ -42,7 +42,7 @@ jobs:
             fi
       - name: Swap slots (optional)
         if: ${{ github.event.inputs.slot != '' }}
-        uses: azure/cli@v2
+        uses: azure/cli@v3
         with:
           inlineScript: |
             az webapp deployment slot swap \
