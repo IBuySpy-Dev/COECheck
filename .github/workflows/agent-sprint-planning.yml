@@ -1,0 +1,328 @@
+name: Agent Sprint Planning
+
+on:
+  workflow_dispatch:
+    inputs:
+      sprint-name:
+        description: 'Sprint Name (e.g., Sprint 36)'
+        required: true
+        type: string
+      sprint-number:
+        description: 'Sprint Number'
+        required: true
+        type: string
+      duration-weeks:
+        description: 'Sprint Duration in Weeks'
+        required: false
+        default: '2'
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  plan-sprint:
+    name: Sprint Planning Agent
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Inputs
+        id: validate
+        run: |
+          SPRINT_NAME="${{ inputs.sprint-name }}"
+          SPRINT_NUM="${{ inputs.sprint-number }}"
+          DURATION="${{ inputs.duration-weeks }}"
+          
+          if [ -z "$SPRINT_NAME" ]; then
+            echo "error=true" >> $GITHUB_OUTPUT
+            echo "message=Sprint name is required" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+          
+          if [ -z "$SPRINT_NUM" ]; then
+            echo "error=true" >> $GITHUB_OUTPUT
+            echo "message=Sprint number is required" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+          
+          echo "validated=true" >> $GITHUB_OUTPUT
+          echo "Sprint: $SPRINT_NAME (Sprint #$SPRINT_NUM, $DURATION weeks)"
+
+      - name: Query Backlog Issues
+        id: backlog
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              const { data: issues } = await github.rest.issues.listForRepo({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                labels: 'backlog',
+                per_page: 100
+              });
+              
+              const prioritized = issues.sort((a, b) => {
+                const priorityMap = { 'p0': 0, 'p1': 1, 'p2': 2, 'p3': 3 };
+                const aPriority = a.labels.find(l => /^p[0-3]$/.test(l.name));
+                const bPriority = b.labels.find(l => /^p[0-3]$/.test(l.name));
+                
+                return (priorityMap[aPriority?.name] || 4) - (priorityMap[bPriority?.name] || 4);
+              });
+              
+              const backlog = prioritized.slice(0, 15).map(issue => ({
+                number: issue.number,
+                title: issue.title,
+                labels: issue.labels.map(l => l.name),
+                assignee: issue.assignee?.login || 'unassigned'
+              }));
+              
+              core.setOutput('backlog-count', issues.length.toString());
+              core.setOutput('selected-count', backlog.length.toString());
+              core.setOutput('issues', JSON.stringify(backlog));
+              
+              console.log(`Found ${issues.length} backlog issues, selecting ${backlog.length}`);
+            } catch (error) {
+              core.setFailed(`Failed to query backlog: ${error.message}`);
+            }
+
+      - name: Analyze Issue Dependencies
+        id: dependencies
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // Simulate dependency analysis
+            const dependencies = [
+              { issue: 1, dependsOn: [], type: 'independent' },
+              { issue: 2, dependsOn: [1], type: 'dependent' },
+              { issue: 3, dependsOn: [], type: 'independent' }
+            ];
+            
+            core.setOutput('dependencies', JSON.stringify(dependencies));
+            console.log('Dependency analysis complete');
+
+      - name: Estimate Sprint Capacity
+        id: capacity
+        run: |
+          DURATION="${{ inputs.duration-weeks }}"
+          
+          # Estimate team capacity (person-weeks)
+          TEAM_SIZE=5
+          CAPACITY=$((TEAM_SIZE * DURATION * 5 * 8))  # team-size * weeks * days-per-week * hours-per-day
+          
+          echo "team-size=$TEAM_SIZE" >> $GITHUB_OUTPUT
+          echo "capacity-hours=$CAPACITY" >> $GITHUB_OUTPUT
+          echo "planned-hours=0" >> $GITHUB_OUTPUT
+          echo "utilization=0%" >> $GITHUB_OUTPUT
+
+      - name: Generate Sprint Plan
+        id: plan
+        uses: actions/github-script@v7
+        env:
+          SPRINT_NAME: ${{ inputs.sprint-name }}
+          SPRINT_NUMBER: ${{ inputs.sprint-number }}
+          DURATION_WEEKS: ${{ inputs.duration-weeks }}
+          BACKLOG: ${{ steps.backlog.outputs.issues }}
+          CAPACITY: ${{ steps.capacity.outputs.capacity-hours }}
+        with:
+          script: |
+            const sprintName = process.env.SPRINT_NAME;
+            const sprintNumber = parseInt(process.env.SPRINT_NUMBER);
+            const durationWeeks = parseInt(process.env.DURATION_WEEKS);
+            const backlog = JSON.parse(process.env.BACKLOG);
+            const capacity = parseInt(process.env.CAPACITY);
+            
+            // Simulate sprint planning
+            const goals = [
+              'Implement core functionality for feature X',
+              'Improve test coverage to 85%',
+              'Reduce technical debt in module Y'
+            ];
+            
+            const planSummary = {
+              sprintName: sprintName,
+              sprintNumber: sprintNumber,
+              durationWeeks: durationWeeks,
+              startDate: new Date().toISOString().split('T')[0],
+              goals: goals,
+              selectedIssues: backlog.length,
+              estimatedCapacity: capacity,
+              plannedWork: Math.round(capacity * 0.85)  // 85% utilization
+            };
+            
+            core.setOutput('plan', JSON.stringify(planSummary));
+            console.log('Sprint plan generated:', planSummary);
+
+      - name: Create Sprint Milestone
+        id: milestone
+        uses: actions/github-script@v7
+        env:
+          SPRINT_NAME: ${{ inputs.sprint-name }}
+          DURATION: ${{ inputs.duration-weeks }}
+        with:
+          script: |
+            const sprintName = process.env.SPRINT_NAME;
+            const durationWeeks = parseInt(process.env.DURATION);
+            
+            // Calculate milestone dates
+            const today = new Date();
+            const endDate = new Date(today);
+            endDate.setDate(endDate.getDate() + (durationWeeks * 7));
+            
+            const description = `${sprintName} - Sprint Planning Milestone\n\nDuration: ${durationWeeks} weeks\nEnd Date: ${endDate.toISOString().split('T')[0]}`;
+            
+            try {
+              const { data: milestone } = await github.rest.issues.createMilestone({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: sprintName,
+                description: description,
+                due_on: endDate.toISOString()
+              });
+              
+              core.setOutput('milestone-id', milestone.number.toString());
+              core.setOutput('milestone-url', milestone.html_url);
+              
+              console.log('Milestone created:', milestone.title);
+            } catch (error) {
+              if (error.message.includes('already exists')) {
+                console.log('Milestone already exists, using existing');
+                core.setOutput('milestone-id', '0');
+              } else {
+                core.setFailed(`Failed to create milestone: ${error.message}`);
+              }
+            }
+
+      - name: Assign Issues to Sprint
+        id: assignments
+        uses: actions/github-script@v7
+        env:
+          SPRINT_NUMBER: ${{ inputs.sprint-number }}
+          BACKLOG: ${{ steps.backlog.outputs.issues }}
+          MILESTONE_ID: ${{ steps.milestone.outputs.milestone-id }}
+        with:
+          script: |
+            const sprintNumber = process.env.SPRINT_NUMBER;
+            const backlog = JSON.parse(process.env.BACKLOG);
+            const milestoneId = parseInt(process.env.MILESTONE_ID);
+            
+            let assignedCount = 0;
+            let errors = [];
+            
+            for (const issue of backlog) {
+              try {
+                if (milestoneId > 0) {
+                  await github.rest.issues.update({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: issue.number,
+                    milestone: milestoneId,
+                    labels: [...issue.labels, `sprint-${sprintNumber}`]
+                  });
+                }
+                assignedCount++;
+              } catch (error) {
+                errors.push(`Issue #${issue.number}: ${error.message}`);
+              }
+            }
+            
+            core.setOutput('assigned-count', assignedCount.toString());
+            if (errors.length > 0) {
+              core.warning('Some issues could not be assigned:\n' + errors.join('\n'));
+            }
+
+      - name: Create Sprint Plan Issue
+        id: plan-issue
+        uses: actions/github-script@v7
+        env:
+          SPRINT_NAME: ${{ inputs.sprint-name }}
+          SPRINT_NUMBER: ${{ inputs.sprint-number }}
+          PLAN: ${{ steps.plan.outputs.plan }}
+          DEPENDENCIES: ${{ steps.dependencies.outputs.dependencies }}
+          ASSIGNED_COUNT: ${{ steps.assignments.outputs.assigned-count }}
+          MILESTONE_URL: ${{ steps.milestone.outputs.milestone-url }}
+        with:
+          script: |
+            const sprintName = process.env.SPRINT_NAME;
+            const plan = JSON.parse(process.env.PLAN);
+            const dependencies = JSON.parse(process.env.DEPENDENCIES);
+            const assignedCount = parseInt(process.env.ASSIGNED_COUNT);
+            
+            let issueBody = `# ${sprintName} Plan\n\n`;
+            
+            issueBody += '## Sprint Details\n';
+            issueBody += `- **Duration**: ${plan.durationWeeks} weeks\n`;
+            issueBody += `- **Start Date**: ${plan.startDate}\n`;
+            issueBody += `- **Issues Selected**: ${assignedCount}\n`;
+            issueBody += `- **Planned Capacity**: ${plan.plannedWork} hours\n\n`;
+            
+            issueBody += '## Sprint Goals\n';
+            plan.goals.forEach((goal, i) => {
+              issueBody += `${i + 1}. ${goal}\n`;
+            });
+            issueBody += '\n';
+            
+            issueBody += '## Issue Breakdown\n';
+            issueBody += `- **Independent Work Streams**: ${dependencies.filter(d => d.type === 'independent').length}\n`;
+            issueBody += `- **Dependent Tasks**: ${dependencies.filter(d => d.type === 'dependent').length}\n\n`;
+            
+            issueBody += '## Milestone\n';
+            issueBody += `[View Sprint Milestone](${process.env.MILESTONE_URL})\n\n`;
+            
+            issueBody += '## Team\n';
+            issueBody += '- All assigned issues have been added to this sprint milestone\n';
+            issueBody += '- Daily standup: 9:00 AM\n';
+            issueBody += '- Sprint review: End of sprint\n\n';
+            
+            issueBody += '_Sprint plan generated by Copilot Sprint Planning Agent_\n';
+            
+            try {
+              const { data: issue } = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `[Sprint Planning] ${sprintName} - Plan & Dependencies`,
+                body: issueBody,
+                labels: ['sprint-planning', 'process']
+              });
+              
+              core.setOutput('plan-issue-number', issue.number.toString());
+              core.setOutput('plan-issue-url', issue.html_url);
+              
+              console.log('Sprint plan issue created:', issue.number);
+            } catch (error) {
+              core.setFailed(`Failed to create plan issue: ${error.message}`);
+            }
+
+      - name: Post Planning Summary
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const summary = `
+## Sprint Planning Complete ✅
+
+**Sprint**: ${{ inputs.sprint-name }} (#${{ inputs.sprint-number }})
+**Duration**: ${{ inputs.duration-weeks }} weeks
+**Issues Selected**: ${{ steps.backlog.outputs.selected-count }}
+**Backlog Total**: ${{ steps.backlog.outputs.backlog-count }}
+**Issues Assigned**: ${{ steps.assignments.outputs.assigned-count }}
+
+**Plan Issue**: ${{ steps.plan-issue.outputs.plan-issue-number }}
+
+Next Steps:
+1. Review sprint plan and goals
+2. Confirm issue estimates and assignments
+3. Kickoff sprint standup tomorrow morning
+            `;
+            
+            console.log(summary);
+
+      - name: Summary
+        run: |
+          echo "## Sprint Planning Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Sprint**: ${{ inputs.sprint-name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Duration**: ${{ inputs.duration-weeks }} weeks" >> $GITHUB_STEP_SUMMARY
+          echo "- **Issues Selected**: ${{ steps.backlog.outputs.selected-count }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Issues Assigned**: ${{ steps.assignments.outputs.assigned-count }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Plan Issue**: [${{ steps.plan-issue.outputs.plan-issue-number }}](${{ steps.plan-issue.outputs.plan-issue-url }})" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status**: ✅ Complete" >> $GITHUB_STEP_SUMMARY

@@ -96,6 +96,35 @@ jobs:
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform validate
 
+      - name: AI-Specific Validation
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          echo "Running AI infrastructure validation..."
+          
+          # Validate AI Foundry name format
+          FOUNDRY_NAME="${{ secrets.AI_FOUNDRY_NAME }}"
+          if [[ ! "$FOUNDRY_NAME" =~ ^[a-z0-9-]{3,20}$ ]]; then
+            echo "❌ AI Foundry name format invalid: $FOUNDRY_NAME"
+            echo "   Expected: 3-20 alphanumeric characters and hyphens, lowercase only"
+            exit 1
+          fi
+          echo "✅ AI Foundry name format valid: $FOUNDRY_NAME"
+          
+          # Validate region for AI services
+          REGION="${{ github.event.inputs.ai_location || 'eastus2' }}"
+          VALID_REGIONS=("eastus2" "westus" "southcentralus" "ukwest" "switzerlandnorth" "australiaeast" "eastus")
+          if [[ " ${VALID_REGIONS[@]} " =~ " ${REGION} " ]]; then
+            echo "✅ Region $REGION is supported for AI services"
+          else
+            echo "⚠️ Warning: Region $REGION may have limited AI service availability"
+          fi
+          
+          # Validate SKU for AI models
+          echo "Checking AI model SKU requirements..."
+          if grep -q "model_type.*gpt" . -r --include="*.tf"; then
+            echo "✅ GPT models configured - ensure adequate quota"
+          fi
+
       - name: Terraform Plan
         id: plan
         working-directory: ${{ env.TF_WORKING_DIR }}

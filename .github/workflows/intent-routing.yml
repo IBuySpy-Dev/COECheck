@@ -1,0 +1,340 @@
+name: Intent Routing - Issue Auto-Classifier
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  classify-issue:
+    name: Auto-Classify Issue
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Issue Details
+        id: issue-details
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            
+            const details = {
+              number: issue.number,
+              title: issue.title,
+              body: issue.body || '',
+              author: issue.user.login,
+              url: issue.html_url,
+              existingLabels: issue.labels.map(l => l.name)
+            };
+            
+            core.setOutput('issue-number', details.number.toString());
+            core.setOutput('title', details.title);
+            core.setOutput('body', details.body);
+            core.setOutput('existing-labels', JSON.stringify(details.existingLabels));
+            
+            console.log('Issue #' + details.number + ':', details.title);
+
+      - name: Analyze Issue Content
+        id: analysis
+        uses: actions/github-script@v7
+        env:
+          TITLE: ${{ steps.issue-details.outputs.title }}
+          BODY: ${{ steps.issue-details.outputs.body }}
+        with:
+          script: |
+            const title = process.env.TITLE.toLowerCase();
+            const body = (process.env.BODY || '').toLowerCase();
+            const content = title + ' ' + body;
+            
+            // Type classification patterns
+            const typePatterns = {
+              bug: /bug|error|broken|crash|fail|exception|issue|problem|not working/i,
+              feature: /feature|new|enhancement|improvement|add|implement|support/i,
+              documentation: /doc|readme|guide|tutorial|handbook|wiki/i,
+              question: /question|how|why|what|help|confused|unclear/i,
+              security: /security|vulnerability|exploit|breach|attack|patch|cve|secret|credential|auth/i,
+              performance: /slow|fast|performance|latency|timeout|throughput|memory|cpu|optimize/i,
+              refactor: /refactor|cleanup|improve|technical debt|simplify|structure/i
+            };
+            
+            // Analyze content
+            let type = 'question';  // default
+            let typeScore = 0;
+            
+            for (const [issueType, pattern] of Object.entries(typePatterns)) {
+              const matches = (content.match(pattern) || []).length;
+              if (matches > typeScore) {
+                type = issueType;
+                typeScore = matches;
+              }
+            }
+            
+            core.setOutput('issue-type', type);
+            console.log('Classified as:', type);
+
+      - name: Assess Priority
+        id: priority
+        uses: actions/github-script@v7
+        env:
+          TITLE: ${{ steps.issue-details.outputs.title }}
+          ISSUE_TYPE: ${{ steps.analysis.outputs.issue-type }}
+        with:
+          script: |
+            const title = process.env.TITLE.toLowerCase();
+            const issueType = process.env.ISSUE_TYPE;
+            
+            // Priority keywords
+            const urgentKeywords = /urgent|critical|blocker|asap|emergency|down|broken/i;
+            const highKeywords = /important|regression|broken|major feature/i;
+            const lowKeywords = /minor|cosmetic|nice-to-have|enhancement/i;
+            
+            let priority = 'p2';  // default medium
+            
+            // Security issues are at least high priority
+            if (issueType === 'security') {
+              priority = urgentKeywords.test(title) ? 'p0' : 'p1';
+            } else if (issueType === 'bug') {
+              if (urgentKeywords.test(title)) {
+                priority = 'p0';
+              } else if (highKeywords.test(title)) {
+                priority = 'p1';
+              } else {
+                priority = 'p2';
+              }
+            } else if (issueType === 'performance') {
+              priority = highKeywords.test(title) ? 'p1' : 'p2';
+            } else if (issueType === 'question' || issueType === 'documentation') {
+              priority = 'p3';
+            } else if (lowKeywords.test(title)) {
+              priority = 'p3';
+            }
+            
+            core.setOutput('priority', priority);
+            console.log('Priority assessed as:', priority);
+
+      - name: Determine Project Column
+        id: project
+        env:
+          ISSUE_TYPE: ${{ steps.analysis.outputs.issue-type }}
+          PRIORITY: ${{ steps.priority.outputs.priority }}
+        run: |
+          ISSUE_TYPE="${{ env.ISSUE_TYPE }}"
+          PRIORITY="${{ env.PRIORITY }}"
+          
+          # Determine initial project column
+          case "$ISSUE_TYPE" in
+            bug)
+              COLUMN="Triage"
+              if [[ "$PRIORITY" == "p0" ]]; then
+                COLUMN="In Progress"
+              fi
+              ;;
+            feature)
+              COLUMN="Backlog"
+              ;;
+            documentation)
+              COLUMN="Backlog"
+              ;;
+            security)
+              COLUMN="Triage"
+              ;;
+            performance)
+              COLUMN="Backlog"
+              ;;
+            refactor)
+              COLUMN="Backlog"
+              ;;
+            *)
+              COLUMN="Triage"
+              ;;
+          esac
+          
+          echo "project-column=$COLUMN" >> $GITHUB_OUTPUT
+          echo "Column assignment: $COLUMN"
+
+      - name: Determine Default Owner
+        id: owner
+        env:
+          ISSUE_TYPE: ${{ steps.analysis.outputs.issue-type }}
+        run: |
+          ISSUE_TYPE="${{ env.ISSUE_TYPE }}"
+          
+          # Map issue type to default owner (team member or label)
+          case "$ISSUE_TYPE" in
+            bug)
+              OWNER="qa"
+              ;;
+            security)
+              OWNER="security"
+              ;;
+            performance)
+              OWNER="infrastructure"
+              ;;
+            documentation)
+              OWNER="docs"
+              ;;
+            refactor)
+              OWNER="engineering"
+              ;;
+            feature)
+              OWNER=""  # no default owner for features
+              ;;
+            *)
+              OWNER=""
+              ;;
+          esac
+          
+          echo "owner=$OWNER" >> $GITHUB_OUTPUT
+          echo "Default owner: $OWNER"
+
+      - name: Compile Label Set
+        id: labels
+        uses: actions/github-script@v7
+        env:
+          EXISTING_LABELS: ${{ steps.issue-details.outputs.existing-labels }}
+          ISSUE_TYPE: ${{ steps.analysis.outputs.issue-type }}
+          PRIORITY: ${{ steps.priority.outputs.priority }}
+        with:
+          script: |
+            const existing = JSON.parse(process.env.EXISTING_LABELS);
+            const issueType = process.env.ISSUE_TYPE;
+            const priority = process.env.PRIORITY;
+            
+            let labels = new Set(existing);
+            
+            // Add type label
+            labels.add(`type/${issueType}`);
+            
+            // Add priority label
+            labels.add(priority);
+            
+            // Add triage label for new issues
+            labels.add('triage');
+            
+            // Add status label
+            labels.add('status/new');
+            
+            const labelArray = Array.from(labels);
+            core.setOutput('labels', JSON.stringify(labelArray));
+            
+            console.log('Labels to apply:', labelArray);
+
+      - name: Apply Labels
+        uses: actions/github-script@v7
+        env:
+          ISSUE_NUMBER: ${{ steps.issue-details.outputs.issue-number }}
+          LABELS: ${{ steps.labels.outputs.labels }}
+        with:
+          script: |
+            const issueNumber = parseInt(process.env.ISSUE_NUMBER);
+            const labels = JSON.parse(process.env.LABELS);
+            
+            try {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                labels: labels
+              });
+              
+              console.log(`Applied ${labels.length} labels to #${issueNumber}`);
+            } catch (error) {
+              core.warning(`Failed to apply labels: ${error.message}`);
+            }
+
+      - name: Post Classification Comment
+        uses: actions/github-script@v7
+        env:
+          ISSUE_NUMBER: ${{ steps.issue-details.outputs.issue-number }}
+          ISSUE_TYPE: ${{ steps.analysis.outputs.issue-type }}
+          PRIORITY: ${{ steps.priority.outputs.priority }}
+          PROJECT_COLUMN: ${{ steps.project.outputs.project-column }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issueNumber = parseInt(process.env.ISSUE_NUMBER);
+            const issueType = process.env.ISSUE_TYPE;
+            const priority = process.env.PRIORITY;
+            const column = process.env.PROJECT_COLUMN;
+            
+            const priorityEmoji = {
+              'p0': '🔴',
+              'p1': '🟠',
+              'p2': '🟡',
+              'p3': '🟢'
+            };
+            
+            const typeEmoji = {
+              bug: '🐛',
+              feature: '✨',
+              documentation: '📝',
+              question: '❓',
+              security: '🔒',
+              performance: '⚡',
+              refactor: '♻️'
+            };
+            
+            let comment = `## 🤖 Auto-Classification Result\n\n`;
+            comment += `**Type**: ${typeEmoji[issueType] || '?'} ${issueType}\n`;
+            comment += `**Priority**: ${priorityEmoji[priority]} ${priority}\n`;
+            comment += `**Project Column**: ${column}\n\n`;
+            
+            comment += '### Actions Taken\n';
+            comment += `- ✅ Issue classified as \`${issueType}\`\n`;
+            comment += `- ✅ Priority set to \`${priority}\`\n`;
+            comment += `- ✅ Labels applied automatically\n`;
+            comment += `- ℹ️ Suggested project column: \`${column}\`\n\n`;
+            
+            comment += '_Classification performed by Copilot Intent Routing Agent_\n';
+            
+            try {
+              await github.rest.issues.createComment({
+                issue_number: issueNumber,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+              
+              console.log('Classification comment posted');
+            } catch (error) {
+              core.warning(`Failed to post comment: ${error.message}`);
+            }
+
+      - name: Suggest Automation
+        id: automation
+        run: |
+          ISSUE_TYPE="${{ steps.analysis.outputs.issue-type }}"
+          
+          if [[ "$ISSUE_TYPE" == "bug" ]]; then
+            echo "automation-candidate=true" >> $GITHUB_OUTPUT
+            echo "suggested-action=Create regression test for this bug" >> $GITHUB_OUTPUT
+          elif [[ "$ISSUE_TYPE" == "refactor" ]]; then
+            echo "automation-candidate=true" >> $GITHUB_OUTPUT
+            echo "suggested-action=Consider automating this refactoring with linting or code generation" >> $GITHUB_OUTPUT
+          else
+            echo "automation-candidate=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Log Classification Summary
+        run: |
+          echo "Issue Classification Summary"
+          echo "============================="
+          echo "Issue #: ${{ steps.issue-details.outputs.issue-number }}"
+          echo "Type: ${{ steps.analysis.outputs.issue-type }}"
+          echo "Priority: ${{ steps.priority.outputs.priority }}"
+          echo "Project Column: ${{ steps.project.outputs.project-column }}"
+          echo "Default Owner: ${{ steps.owner.outputs.owner }}"
+          echo "Labels Applied: ${{ steps.labels.outputs.labels }}"
+
+      - name: Summary
+        run: |
+          echo "## Issue Auto-Classification Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Issue**: #${{ steps.issue-details.outputs.issue-number }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Type**: ${{ steps.analysis.outputs.issue-type }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Priority**: ${{ steps.priority.outputs.priority }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Project Column**: ${{ steps.project.outputs.project-column }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status**: ✅ Classified & labeled" >> $GITHUB_STEP_SUMMARY

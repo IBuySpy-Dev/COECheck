@@ -94,7 +94,51 @@ jobs:
           fi
       - name: Terraform Validate
         working-directory: ${{ env.TF_WORKING_DIR }}
-        run: terraform validate
+        run: |
+          echo "Running Terraform validation..."
+          terraform validate
+          echo "✅ Terraform validation passed"
+
+      - name: Terraform Format Check
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          echo "Checking Terraform code formatting..."
+          if terraform fmt -check -recursive .; then
+            echo "✅ All Terraform files are properly formatted"
+          else
+            echo "⚠️ Some Terraform files need formatting. Run: terraform fmt -recursive ."
+            terraform fmt -recursive .
+            exit 1
+          fi
+
+      - name: Policy Validation
+        id: policy-check
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          echo "Running infrastructure policy validation..."
+          
+          # Check for public endpoints without approval
+          PUBLIC_ENDPOINT_CHECK=$(grep -r "public" . --include="*.tf" | grep -E "(public_network_access|public_ip)" || echo "")
+          
+          if [ -n "$PUBLIC_ENDPOINT_CHECK" ]; then
+            echo "⚠️ Public endpoint detected. Ensure approval is documented."
+            echo "Details:" 
+            echo "$PUBLIC_ENDPOINT_CHECK"
+            # Log for audit
+            echo "public-endpoint-detected=true" >> $GITHUB_OUTPUT
+          else
+            echo "✅ No public endpoints detected"
+            echo "public-endpoint-detected=false" >> $GITHUB_OUTPUT
+          fi
+          
+          # Check for encryption settings
+          ENCRYPTION_CHECK=$(grep -r "encryption" . --include="*.tf" | grep -i "enabled" || echo "")
+          if [ -n "$ENCRYPTION_CHECK" ]; then
+            echo "✅ Encryption is configured"
+          else
+            echo "⚠️ Verify encryption is properly configured in variables"
+          fi
+
       - name: Terraform Plan
         id: plan
         working-directory: ${{ env.TF_WORKING_DIR }}

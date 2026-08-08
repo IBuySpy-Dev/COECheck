@@ -135,8 +135,78 @@ jobs:
         run: terraform plan -input=false -out=tfplan-ai
 
       - name: Terraform Apply
+        id: ai-apply
         working-directory: ${{ env.TF_WORKING_DIR }}
-        run: terraform apply -input=false tfplan-ai
+        run: |
+          echo "Applying AI infrastructure changes..."
+          terraform apply -input=false tfplan-ai
+          echo "apply_complete=true" >> $GITHUB_OUTPUT
+
+      - name: AI Deployment Audit Logging
+        if: steps.ai-apply.outputs.apply_complete == 'true'
+        run: |
+          ACTOR="${{ github.actor }}"
+          TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          ENVIRONMENT="${{ github.event.inputs.environment || 'dev' }}"
+          AI_FOUNDRY="${{ github.event.inputs.ai_foundry_name || secrets.AI_FOUNDRY_NAME }}"
+          AI_LOCATION="${{ github.event.inputs.ai_location || 'eastus2' }}"
+          
+          echo "Recording AI deployment audit log..."
+          cat > ai-deployment-audit.log <<EOF
+          Timestamp: $TIMESTAMP
+          Actor: $ACTOR
+          Environment: $ENVIRONMENT
+          AI Foundry: $AI_FOUNDRY
+          Region: $AI_LOCATION
+          Action: AI Infrastructure Deployment
+          Status: Completed
+          EOF
+          
+          echo "Audit log contents:"
+          cat ai-deployment-audit.log
+          
+          # Upload audit log as artifact for retention
+          mkdir -p audit-logs
+          cp ai-deployment-audit.log audit-logs/
+
+      - name: Post-Deployment Health Check
+        id: health-check
+        if: steps.ai-apply.outputs.apply_complete == 'true'
+        uses: azure/cli@v3
+        with:
+          inlineScript: |
+            echo "Running post-deployment health checks..."
+            
+            FOUNDRY_NAME="${{ github.event.inputs.ai_foundry_name || secrets.AI_FOUNDRY_NAME }}"
+            RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+            
+            # Check if AI Foundry resource exists and is operational
+            FOUNDRY=$(az cognitiveservices account show \
+              --name "$FOUNDRY_NAME" \
+              --resource-group "$RG" 2>/dev/null || echo "{}")
+            
+            if [ -z "$(echo $FOUNDRY | jq -r '.id' 2>/dev/null)" ]; then
+              echo "⚠️ AI Foundry not immediately available - may still be provisioning"
+            else
+              echo "✅ AI Foundry provisioned successfully"
+              PROVISIONING_STATE=$(echo $FOUNDRY | jq -r '.properties.provisioningState' 2>/dev/null)
+              echo "   Provisioning State: $PROVISIONING_STATE"
+            fi
+            
+            # Check quota allocation
+            echo "Checking quota allocation..."
+            QUOTAS=$(az cognitiveservices account list-usage-metrics \
+              --name "$FOUNDRY_NAME" \
+              --resource-group "$RG" 2>/dev/null || echo "[]")
+            echo "   Quota check complete"
+
+      - name: Upload Deployment Artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-deployment-artifacts
+          path: audit-logs/
+          retention-days: 30
 
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''

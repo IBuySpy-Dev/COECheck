@@ -103,8 +103,65 @@ jobs:
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform plan -input=false -out=tfplan
       - name: Terraform Apply
+        id: apply
         working-directory: ${{ env.TF_WORKING_DIR }}
-        run: terraform apply -input=false tfplan
+        run: |
+          echo "Applying Terraform changes..."
+          terraform apply -input=false tfplan
+          echo "apply_complete=true" >> $GITHUB_OUTPUT
+
+      - name: Audit Log - Deployment
+        if: steps.apply.outputs.apply_complete == 'true'
+        uses: azure/cli@v3
+        with:
+          inlineScript: |
+            ACTOR="${{ github.actor }}"
+            TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+            ENVIRONMENT="${{ github.event.inputs.environment || 'dev' }}"
+            
+            echo "Recording deployment audit log..."
+            echo "Actor: $ACTOR"
+            echo "Environment: $ENVIRONMENT"
+            echo "Timestamp: $TIMESTAMP"
+            echo "Action: Terraform Apply"
+            
+            # Log to Application Insights if configured
+            if [ -n "${{ secrets.APPINSIGHTS_INSTRUMENTATION_KEY }}" ]; then
+              curl -X POST "https://dc.applicationinsights.azure.com/v2/track" \
+                -H "Content-Type: application/x-www-form-urlencoded" \
+                -d "name=AppEvents&$(jq -r '@uri "time=$TIMESTAMP&actor=$ACTOR&action=infra_apply&environment=$ENVIRONMENT"')" \
+                2>/dev/null || true
+            fi
+
+      - name: Notify Deployment Channel
+        if: steps.apply.outputs.apply_complete == 'true'
+        uses: slackapi/slack-github-action@v2
+        with:
+          webhook-url: ${{ secrets.SLACK_DEPLOYMENTS_WEBHOOK }}
+          payload: |
+            {
+              "text": "🚀 Infrastructure Deployment Complete",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Infrastructure Deployment*\nEnvironment: ${{ github.event.inputs.environment || 'dev' }}\nActor: ${{ github.actor }}\nStatus: ✅ Success"
+                  }
+                },
+                {
+                  "type": "context",
+                  "elements": [
+                    {
+                      "type": "mrkdwn",
+                      "text": "<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View workflow>"
+                    }
+                  ]
+                }
+              ]
+            }
+        continue-on-error: true
+
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
         uses: azure/cli@v3
