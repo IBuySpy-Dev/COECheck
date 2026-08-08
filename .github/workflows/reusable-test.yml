@@ -1,0 +1,182 @@
+name: Reusable Test Workflow
+
+on:
+  workflow_call:
+    inputs:
+      test-command:
+        description: Command to run tests with coverage
+        type: string
+        default: "npm test"
+        required: false
+      coverage-threshold:
+        description: Minimum code coverage percentage required
+        type: number
+        default: 80
+        required: false
+      upload-coverage:
+        description: Whether to upload coverage to Codecov
+        type: boolean
+        default: true
+        required: false
+    outputs:
+      test-duration:
+        description: Test execution duration in seconds
+        value: ${{ jobs.test.outputs.test-duration }}
+      coverage-percent:
+        description: Code coverage percentage
+        value: ${{ jobs.test.outputs.coverage-percent }}
+      test-count:
+        description: Total number of tests executed
+        value: ${{ jobs.test.outputs.test-count }}
+
+jobs:
+  test:
+    name: Test & Coverage
+    runs-on: ubuntu-latest
+    outputs:
+      test-duration: ${{ steps.test-metrics.outputs.duration }}
+      coverage-percent: ${{ steps.test-metrics.outputs.coverage }}
+      test-count: ${{ steps.test-metrics.outputs.count }}
+    steps:
+      # Checkout the repository code
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # Install dependencies
+      - name: Install dependencies
+        run: npm ci
+        env:
+          CI: true
+
+      # Run tests with coverage collection
+      - name: Run tests with coverage
+        id: test-step
+        run: |
+          START_TIME=$(date +%s)
+          
+          # Run the test command and capture output
+          npm test -- --coverage --coverageReporters=json-summary --coverageReporters=text 2>&1 | tee test-output.log
+          TEST_EXIT_CODE=${PIPESTATUS[0]}
+          
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          echo "test_duration=${DURATION}" >> $GITHUB_OUTPUT
+          echo "test_exit_code=${TEST_EXIT_CODE}" >> $GITHUB_OUTPUT
+        continue-on-error: true
+        env:
+          CI: true
+
+      # Extract coverage and test metrics from coverage summary
+      - name: Extract test metrics
+        id: test-metrics
+        run: |
+          # Default values if coverage-summary.json doesn't exist
+          COVERAGE=0
+          TEST_COUNT=0
+          
+          # Try to extract coverage from jest coverage summary
+          if [ -f "coverage/coverage-summary.json" ]; then
+            COVERAGE=$(node -e "const data=require('./coverage/coverage-summary.json'); console.log(Math.round(data.total.lines.pct))")
+            echo "coverage=${COVERAGE}" >> $GITHUB_OUTPUT
+          else
+            echo "coverage=0" >> $GITHUB_OUTPUT
+          fi
+          
+          # Count tests from output log
+          if [ -f "test-output.log" ]; then
+            # Extract test count from jest output (e.g., "Tests: 527 passed, 0 failed")
+            TEST_COUNT=$(grep -oP '(?<=Tests: )\d+' test-output.log | head -1)
+            if [ -z "$TEST_COUNT" ]; then
+              TEST_COUNT=0
+            fi
+          fi
+          
+          echo "count=${TEST_COUNT}" >> $GITHUB_OUTPUT
+          echo "duration=${{ steps.test-step.outputs.test_duration }}" >> $GITHUB_OUTPUT
+
+      # Check coverage meets minimum threshold
+      - name: Validate coverage threshold
+        run: |
+          COVERAGE=${{ steps.test-metrics.outputs.coverage }}
+          THRESHOLD=${{ inputs.coverage-threshold }}
+          
+          echo "Coverage Report:"
+          echo "  Current: ${COVERAGE}%"
+          echo "  Required: ${THRESHOLD}%"
+          
+          if [ "$COVERAGE" -lt "$THRESHOLD" ]; then
+            echo "❌ Coverage below threshold: ${COVERAGE}% < ${THRESHOLD}%"
+            exit 1
+          fi
+          
+          echo "✅ Coverage threshold met"
+
+      # Upload coverage to Codecov if enabled
+      - name: Upload coverage to Codecov
+        if: inputs.upload-coverage == true
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./coverage/coverage-final.json
+          flags: unittests
+          name: codecov-umbrella
+          fail_ci_if_error: false
+          verbose: true
+
+      # Generate and upload coverage report
+      - name: Generate coverage report
+        if: always()
+        run: |
+          if [ -d "coverage" ]; then
+            echo "## Coverage Report" > coverage-report.md
+            echo "" >> coverage-report.md
+            echo "**Coverage Summary:**" >> coverage-report.md
+            echo "" >> coverage-report.md
+            
+            if [ -f "coverage/coverage-summary.json" ]; then
+              node -e "
+                const data = require('./coverage/coverage-summary.json');
+                const total = data.total;
+                console.log(\`- Lines: \${total.lines.pct}%\`);
+                console.log(\`- Statements: \${total.statements.pct}%\`);
+                console.log(\`- Functions: \${total.functions.pct}%\`);
+                console.log(\`- Branches: \${total.branches.pct}%\`);
+              " >> coverage-report.md
+            fi
+          fi
+
+      # Upload coverage report as artifact
+      - name: Upload coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage/
+            coverage-report.md
+            test-output.log
+          retention-days: 30
+
+      # Ensure tests passed
+      - name: Verify test execution
+        if: steps.test-step.outputs.test_exit_code != '0'
+        run: |
+          echo "❌ Tests failed with exit code: ${{ steps.test-step.outputs.test_exit_code }}"
+          exit 1
+
+      # Summary output
+      - name: Test summary
+        if: always()
+        run: |
+          echo "## Test Execution Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Duration:** ${{ steps.test-metrics.outputs.duration }}s" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tests:** ${{ steps.test-metrics.outputs.count }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Coverage:** ${{ steps.test-metrics.outputs.coverage }}% (threshold: ${{ inputs.coverage-threshold }}%)" >> $GITHUB_STEP_SUMMARY

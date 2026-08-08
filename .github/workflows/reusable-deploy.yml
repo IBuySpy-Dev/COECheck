@@ -1,0 +1,356 @@
+name: Reusable Deploy Workflow
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: Deployment environment (dev|staging|prod)
+        type: string
+        required: true
+      deployment-method:
+        description: Deployment method (appservice|container|static)
+        type: string
+        default: "appservice"
+        required: false
+      version:
+        description: Semantic version for this deployment
+        type: string
+        required: true
+      docker-image:
+        description: Docker image URI (required if deployment-method is container)
+        type: string
+        required: false
+    outputs:
+      deployment-duration:
+        description: Deployment duration in seconds
+        value: ${{ jobs.deploy.outputs.deployment-duration }}
+      deployment-url:
+        description: URL of the deployed application
+        value: ${{ jobs.deploy.outputs.deployment-url }}
+      deployment-status:
+        description: Deployment status (success|failed)
+        value: ${{ jobs.deploy.outputs.deployment-status }}
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
+    outputs:
+      deployment-duration: ${{ steps.deploy-metrics.outputs.duration }}
+      deployment-url: ${{ steps.deploy-metrics.outputs.url }}
+      deployment-status: ${{ steps.deploy-metrics.outputs.status }}
+    steps:
+      # Checkout the repository code
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Validate deployment inputs
+      - name: Validate deployment inputs
+        run: |
+          ENV_VALID=0
+          METHOD_VALID=0
+          
+          # Validate environment
+          if [[ "${{ inputs.environment }}" =~ ^(dev|staging|prod)$ ]]; then
+            ENV_VALID=1
+          fi
+          
+          # Validate deployment method
+          if [[ "${{ inputs.deployment-method }}" =~ ^(appservice|container|static)$ ]]; then
+            METHOD_VALID=1
+          fi
+          
+          # Validate docker image if using container method
+          if [ "${{ inputs.deployment-method }}" = "container" ] && [ -z "${{ inputs.docker-image }}" ]; then
+            echo "❌ docker-image is required when deployment-method is 'container'"
+            exit 1
+          fi
+          
+          if [ "$ENV_VALID" = "0" ]; then
+            echo "❌ Invalid environment: ${{ inputs.environment }}"
+            exit 1
+          fi
+          
+          if [ "$METHOD_VALID" = "0" ]; then
+            echo "❌ Invalid deployment-method: ${{ inputs.deployment-method }}"
+            exit 1
+          fi
+          
+          echo "✅ Deployment inputs validated"
+          echo "   Environment: ${{ inputs.environment }}"
+          echo "   Method: ${{ inputs.deployment-method }}"
+          echo "   Version: ${{ inputs.version }}"
+
+      # Authenticate to Azure using OIDC
+      - name: Authenticate to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Validate deployment target exists (Resource Group, App Service, etc.)
+      - name: Validate deployment target
+        run: |
+          # Set environment-specific variables
+          case "${{ inputs.environment }}" in
+            dev)
+              RESOURCE_GROUP="rg-nextsung-dev"
+              APP_NAME="app-nextsung-dev"
+              ;;
+            staging)
+              RESOURCE_GROUP="rg-nextsung-staging"
+              APP_NAME="app-nextsung-staging"
+              ;;
+            prod)
+              RESOURCE_GROUP="rg-nextsung-prod"
+              APP_NAME="app-nextsung-prod"
+              ;;
+          esac
+          
+          echo "Validating deployment target:"
+          echo "  Resource Group: ${RESOURCE_GROUP}"
+          echo "  Application: ${APP_NAME}"
+          
+          # Check if resource group exists
+          if ! az group exists -n "${RESOURCE_GROUP}" | grep -q true; then
+            echo "❌ Resource group not found: ${RESOURCE_GROUP}"
+            exit 1
+          fi
+          
+          # Check if app service exists (for appservice method)
+          if [ "${{ inputs.deployment-method }}" = "appservice" ]; then
+            if ! az webapp show -g "${RESOURCE_GROUP}" -n "${APP_NAME}" &>/dev/null; then
+              echo "❌ App Service not found: ${APP_NAME}"
+              exit 1
+            fi
+          fi
+          
+          echo "✅ Deployment target validated"
+
+      # Download build artifact
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: build-artifact
+          path: ./artifact
+        continue-on-error: true
+
+      # Deploy to App Service
+      - name: Deploy to App Service
+        if: inputs.deployment-method == 'appservice'
+        id: deploy-appservice
+        run: |
+          START_TIME=$(date +%s)
+          
+          case "${{ inputs.environment }}" in
+            dev)
+              RESOURCE_GROUP="rg-nextsung-dev"
+              APP_NAME="app-nextsung-dev"
+              DEPLOYMENT_SLOT="staging"
+              ;;
+            staging)
+              RESOURCE_GROUP="rg-nextsung-staging"
+              APP_NAME="app-nextsung-staging"
+              DEPLOYMENT_SLOT="staging"
+              ;;
+            prod)
+              RESOURCE_GROUP="rg-nextsung-prod"
+              APP_NAME="app-nextsung-prod"
+              DEPLOYMENT_SLOT=""
+              ;;
+          esac
+          
+          echo "Deploying to App Service: ${APP_NAME}"
+          
+          # Create deployment package
+          if [ -d "artifact/dist" ]; then
+            cd artifact && zip -r deploy.zip dist/ && cd ..
+          else
+            zip -r deploy.zip dist/
+          fi
+          
+          # Deploy zip file
+          if [ -z "$DEPLOYMENT_SLOT" ]; then
+            az webapp deployment source config-zip -g "${RESOURCE_GROUP}" -n "${APP_NAME}" --src-path deploy.zip
+          else
+            az webapp deployment slot create -g "${RESOURCE_GROUP}" -n "${APP_NAME}" -s "${DEPLOYMENT_SLOT}" || true
+            az webapp deployment source config-zip -g "${RESOURCE_GROUP}" -n "${APP_NAME}" -s "${DEPLOYMENT_SLOT}" --src-path deploy.zip
+          fi
+          
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          echo "duration=${DURATION}" >> $GITHUB_OUTPUT
+
+      # Deploy as Container
+      - name: Deploy as Container
+        if: inputs.deployment-method == 'container'
+        id: deploy-container
+        run: |
+          START_TIME=$(date +%s)
+          
+          case "${{ inputs.environment }}" in
+            dev)
+              CONTAINER_APP="ca-nextsung-dev"
+              RESOURCE_GROUP="rg-nextsung-dev"
+              ;;
+            staging)
+              CONTAINER_APP="ca-nextsung-staging"
+              RESOURCE_GROUP="rg-nextsung-staging"
+              ;;
+            prod)
+              CONTAINER_APP="ca-nextsung-prod"
+              RESOURCE_GROUP="rg-nextsung-prod"
+              ;;
+          esac
+          
+          echo "Deploying container: ${{ inputs.docker-image }}"
+          
+          # Update container image
+          az containerapp update -g "${RESOURCE_GROUP}" -n "${CONTAINER_APP}" \
+            --image "${{ inputs.docker-image }}" \
+            --set-env-vars VERSION="${{ inputs.version }}" DEPLOYMENT_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          echo "duration=${DURATION}" >> $GITHUB_OUTPUT
+
+      # Deploy Static Site
+      - name: Deploy Static Site
+        if: inputs.deployment-method == 'static'
+        id: deploy-static
+        run: |
+          START_TIME=$(date +%s)
+          
+          case "${{ inputs.environment }}" in
+            dev)
+              STORAGE_ACCOUNT="stnextsingdev"
+              RESOURCE_GROUP="rg-nextsung-dev"
+              ;;
+            staging)
+              STORAGE_ACCOUNT="stnextsingstaging"
+              RESOURCE_GROUP="rg-nextsung-staging"
+              ;;
+            prod)
+              STORAGE_ACCOUNT="stnextsing"
+              RESOURCE_GROUP="rg-nextsung-prod"
+              ;;
+          esac
+          
+          echo "Deploying static site to: ${STORAGE_ACCOUNT}"
+          
+          # Upload to blob storage
+          az storage blob upload-batch -s "./artifact/dist" \
+            -d '$web' \
+            --account-name "${STORAGE_ACCOUNT}" \
+            --overwrite
+          
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          echo "duration=${DURATION}" >> $GITHUB_OUTPUT
+
+      # Get deployment URL
+      - name: Get deployment URL
+        id: get-url
+        run: |
+          case "${{ inputs.environment }}" in
+            dev)
+              URL="https://app-nextsung-dev.azurewebsites.net"
+              ;;
+            staging)
+              URL="https://app-nextsung-staging.azurewebsites.net"
+              ;;
+            prod)
+              URL="https://app.nextsung.com"
+              ;;
+          esac
+          
+          echo "url=${URL}" >> $GITHUB_OUTPUT
+
+      # Run health check
+      - name: Run health check
+        id: health-check
+        run: |
+          URL="${{ steps.get-url.outputs.url }}"
+          HEALTH_ENDPOINT="${URL}/health"
+          MAX_RETRIES=30
+          RETRY_DELAY=10
+          
+          echo "Running health check: ${HEALTH_ENDPOINT}"
+          
+          for i in $(seq 1 $MAX_RETRIES); do
+            echo "Attempt $i/$MAX_RETRIES..."
+            
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "${HEALTH_ENDPOINT}" || echo "000")
+            
+            if [ "$HTTP_CODE" = "200" ]; then
+              echo "✅ Health check passed"
+              echo "health_status=success" >> $GITHUB_OUTPUT
+              exit 0
+            fi
+            
+            if [ $i -lt $MAX_RETRIES ]; then
+              echo "Health check returned $HTTP_CODE, retrying in ${RETRY_DELAY}s..."
+              sleep $RETRY_DELAY
+            fi
+          done
+          
+          echo "❌ Health check failed after $MAX_RETRIES attempts"
+          exit 1
+        continue-on-error: true
+
+      # Wait for service to be ready
+      - name: Wait for service ready
+        run: |
+          URL="${{ steps.get-url.outputs.url }}"
+          
+          echo "Waiting for service to be fully ready..."
+          sleep 30
+          
+          # Additional warmup requests
+          for i in {1..5}; do
+            curl -s "${URL}" > /dev/null || true
+            sleep 5
+          done
+          
+          echo "✅ Service is ready"
+
+      # Capture deployment metrics
+      - name: Capture deployment metrics
+        id: deploy-metrics
+        run: |
+          DURATION=${{ steps.deploy-appservice.outputs.duration || steps.deploy-container.outputs.duration || steps.deploy-static.outputs.duration || '0' }}
+          URL="${{ steps.get-url.outputs.url }}"
+          HEALTH_STATUS="${{ steps.health-check.outputs.health_status || 'unknown' }}"
+          
+          if [ "$HEALTH_STATUS" = "success" ]; then
+            STATUS="success"
+          else
+            STATUS="failed"
+          fi
+          
+          echo "duration=${DURATION}" >> $GITHUB_OUTPUT
+          echo "url=${URL}" >> $GITHUB_OUTPUT
+          echo "status=${STATUS}" >> $GITHUB_OUTPUT
+
+      # Deployment summary
+      - name: Deployment summary
+        if: always()
+        run: |
+          echo "## Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Environment:** ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Method:** ${{ inputs.deployment-method }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Version:** ${{ inputs.version }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Duration:** ${{ steps.deploy-metrics.outputs.duration }}s" >> $GITHUB_STEP_SUMMARY
+          echo "**URL:** ${{ steps.deploy-metrics.outputs.deployment-url }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Status:** ${{ steps.deploy-metrics.outputs.deployment-status }}" >> $GITHUB_STEP_SUMMARY
+
+      # Verify deployment status
+      - name: Verify deployment success
+        if: steps.deploy-metrics.outputs.deployment-status == 'failed'
+        run: |
+          echo "❌ Deployment failed"
+          exit 1

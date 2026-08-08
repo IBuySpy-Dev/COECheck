@@ -1,0 +1,123 @@
+name: Reusable Build Workflow
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version to use
+        type: string
+        default: "20"
+        required: false
+      build-command:
+        description: Command to run for building
+        type: string
+        default: "npm run build"
+        required: false
+      cache-dependency-path:
+        description: Path to dependency file for caching (optional)
+        type: string
+        required: false
+    outputs:
+      build-duration:
+        description: Build duration in seconds
+        value: ${{ jobs.build.outputs.build-duration }}
+      build-artifact-size:
+        description: Build artifact size in KB
+        value: ${{ jobs.build.outputs.build-artifact-size }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    outputs:
+      build-duration: ${{ steps.build-metrics.outputs.duration }}
+      build-artifact-size: ${{ steps.build-metrics.outputs.size }}
+    steps:
+      # Checkout the repository code
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Setup Node.js with specified version
+      - name: Setup Node.js ${{ inputs.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          # Cache node_modules using package-lock.json by default
+          cache: npm
+          cache-dependency-path: ${{ inputs.cache-dependency-path || 'package-lock.json' }}
+
+      # Install dependencies using npm ci for reproducible builds
+      - name: Install dependencies
+        run: npm ci
+        env:
+          # Ensure consistent builds across environments
+          CI: true
+
+      # Run the build command with timing information
+      - name: Run build
+        id: build-step
+        run: |
+          START_TIME=$(date +%s)
+          ${{ inputs.build-command }}
+          END_TIME=$(date +%s)
+          DURATION=$((END_TIME - START_TIME))
+          echo "build_duration=${DURATION}" >> $GITHUB_OUTPUT
+
+      # Calculate and capture build artifact metrics
+      - name: Capture build metrics
+        id: build-metrics
+        run: |
+          # Get build duration from previous step
+          DURATION=${{ steps.build-step.outputs.build_duration }}
+          echo "duration=${DURATION}" >> $GITHUB_OUTPUT
+          
+          # Find and measure build artifacts
+          # Common output paths: dist/, build/, out/, .next/
+          ARTIFACT_SIZE=0
+          if [ -d "dist" ]; then
+            ARTIFACT_SIZE=$(du -sk dist | cut -f1)
+          elif [ -d "build" ]; then
+            ARTIFACT_SIZE=$(du -sk build | cut -f1)
+          elif [ -d "out" ]; then
+            ARTIFACT_SIZE=$(du -sk out | cut -f1)
+          elif [ -d ".next" ]; then
+            ARTIFACT_SIZE=$(du -sk .next | cut -f1)
+          fi
+          
+          echo "size=${ARTIFACT_SIZE}" >> $GITHUB_OUTPUT
+          echo "Build completed in ${DURATION}s, artifact size: ${ARTIFACT_SIZE}KB"
+
+      # Validate build was successful and within size constraints
+      - name: Validate build output
+        run: |
+          DURATION=${{ steps.build-metrics.outputs.duration }}
+          SIZE=${{ steps.build-metrics.outputs.size }}
+          
+          # Fail if build took longer than 2 minutes (120 seconds)
+          if [ "$DURATION" -gt 120 ]; then
+            echo "❌ Build took too long: ${DURATION}s (max: 120s)"
+            exit 1
+          fi
+          
+          # Fail if artifact is larger than 500MB (512000 KB)
+          if [ "$SIZE" -gt 512000 ]; then
+            echo "❌ Build artifact too large: ${SIZE}KB (max: 512000KB)"
+            exit 1
+          fi
+          
+          echo "✅ Build validation passed"
+          echo "   Duration: ${DURATION}s (max: 120s)"
+          echo "   Size: ${SIZE}KB (max: 512000KB)"
+
+      # Upload build artifact for use in downstream jobs
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifact
+          path: |
+            dist/
+            build/
+            out/
+            .next/
+          retention-days: 1
+          if-no-files-found: warn
