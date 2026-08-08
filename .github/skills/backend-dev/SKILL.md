@@ -1,25 +1,18 @@
 ---
 name: backend-dev
-description: "Use when implementing APIs, service layers, or data access patterns. Provides API spec templates, service scaffolds, error catalog structure, and repository pattern boilerplate."
+compatibility: [github-copilot-cli]
+description: "Use when implementing backend APIs, business logic, service layers, or repository-based data access. USE FOR: implement a REST endpoint, scaffold a service layer, define an error response catalog, add repository pattern data access, review backend logic for correctness. DO NOT USE FOR: frontend component styling, infrastructure provisioning, enterprise architecture strategy."
+category: development
+metadata:
+  category: development
+  maturity: stable
+  audience:
+    - developer
+allowed-tools: []
 ---
-
 # Backend Development Skill
 
-Use this skill when the task involves designing or implementing backend services, REST or GraphQL APIs, business logic layers, or database access patterns.
-
-## When to Use
-
-- Designing a new API endpoint or resource
-- Scaffolding a service layer for a feature
-- Defining error codes and structured error responses
-- Implementing a data access repository
-- Reviewing a backend implementation for correctness, security, or performance
-
-## How to Invoke
-
-Reference this skill by attaching `skills/backend-dev/SKILL.md` to your agent context, or instruct the agent:
-
-> Use the backend-dev skill. Apply the API spec template, service template, and error catalog template to the feature being built.
+Design and implement backend services, REST or GraphQL APIs, business logic layers, and database access patterns.
 
 ## Templates in This Skill
 
@@ -28,10 +21,8 @@ Reference this skill by attaching `skills/backend-dev/SKILL.md` to your agent co
 | `api-spec-template.md` | OpenAPI 3.x-compatible skeleton for a new API resource |
 | `service-template.md` | Service layer scaffold with dependency injection, error handling, and logging stubs |
 | `error-catalog-template.md` | Structured error catalog with codes, messages, HTTP status codes, and resolution hints |
-| `repository-pattern-template.md` | Data access repository pattern boilerplate, adaptable to any ORM or query builder |
+| `repository-pattern-template.md` | Data access repository pattern, adaptable to any ORM or query builder |
 
 ## Agent Pairing
 
-This skill is designed to be used alongside the `backend-dev` agent. The agent drives the workflow; this skill provides the reference templates and standards.
-
-For full-stack features, the backend-dev agent defines contracts that the `frontend-dev` agent consumes. Route data persistence requirements to the `data-tier` agent.
+Use with `backend-dev` agent. For full-stack features, backend contracts are consumed by `frontend-dev`; route data persistence to `data-tier` agent.
