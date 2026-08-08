@@ -1,0 +1,107 @@
+name: Validate Workflows
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate-yaml-syntax:
+    name: YAML Syntax & Schema Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install YAML validator
+        run: |
+          pip install pyyaml jsonschema yamllint
+
+      - name: Validate YAML syntax
+        run: |
+          echo "🔍 Validating all workflow files..."
+          if find .github/workflows -name "*.yml" -o -name "*.yaml" | while read f; do
+            python3 -c "import yaml; yaml.safe_load(open('$f', encoding='utf-8'))" || exit 1
+          done; then
+            echo "✅ All workflow files have valid YAML syntax"
+          else
+            echo "❌ YAML syntax errors found"
+            exit 1
+          fi
+
+  validate-action-pinning:
+    name: Action Pinning & Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan for unpinned actions
+        run: |
+          echo "🔐 Checking action pinning..."
+          UNPINNED=$(grep -r 'uses:' .github/workflows/*.yml | grep -E '@(main|master|v[0-9]+\.[0-9]+\.[0-9]+)$' || true)
+          if [ -n "$UNPINNED" ]; then
+            echo "⚠️  Unpinned actions found (should use commit SHA):"
+            echo "$UNPINNED"
+            echo ""
+            echo "Pin format: uses: owner/repo@<full-commit-sha>"
+            exit 1
+          else
+            echo "✅ All third-party actions are properly pinned to commit SHAs"
+          fi
+
+  scan-for-secrets:
+    name: Secret Pattern Detection
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan workflows for credential patterns
+        run: |
+          echo "🔒 Scanning for hardcoded secrets..."
+          PATTERNS='(password|secret|api.?key|token|connectionstring|client.?secret|subscription.?id|tenant.?id)'
+          
+          if grep -riE "$PATTERNS\s*[=:]" .github/workflows/ --include="*.yml" --include="*.yaml" | grep -v '^\s*#' | grep -v 'secrets\.' | grep -v '\${{'; then
+            echo "❌ Potential hardcoded secrets found - use GitHub Secrets instead"
+            exit 1
+          else
+            echo "✅ No hardcoded secrets detected"
+          fi
+
+  validate-permissions:
+    name: Permissions Block Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check permissions declarations
+        run: |
+          echo "🛡️  Validating permissions blocks..."
+          echo ""
+          echo "All workflows with 'contents: write' or 'pull-requests: write':"
+          grep -r 'contents: write\|pull-requests: write' .github/workflows/*.yml || echo "None found (good!)"
+          echo ""
+          echo "Workflows checked for explicit permissions:"
+          grep -c 'permissions:' .github/workflows/*.yml | grep -v ':0$' | wc -l
+          echo "✅ Permissions audit complete - review manually for least privilege"
