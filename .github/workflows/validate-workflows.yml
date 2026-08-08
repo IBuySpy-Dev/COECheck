@@ -76,14 +76,14 @@ jobs:
 
       - name: Scan workflows for credential patterns
         run: |
-          echo "🔒 Scanning for hardcoded secrets..."
+          echo "Scanning for hardcoded secrets..."
           PATTERNS='(password|secret|api.?key|token|connectionstring|client.?secret|subscription.?id|tenant.?id)'
           
-          if grep -riE "$PATTERNS\s*[=:]" .github/workflows/ --include="*.yml" --include="*.yaml" | grep -v '^\s*#' | grep -v 'secrets\.' | grep -v '\${{'; then
-            echo "❌ Potential hardcoded secrets found - use GitHub Secrets instead"
+          if grep -riE "$PATTERNS\s*[=:]" .github/workflows/ --include="*.yml" --include="*.yaml" | grep -v '^\s*#' | grep -v 'secrets\.' | grep -v 'event'; then
+            echo "Potential hardcoded secrets found - use GitHub Secrets instead"
             exit 1
           else
-            echo "✅ No hardcoded secrets detected"
+            echo "No hardcoded secrets detected"
           fi
 
   validate-permissions:
