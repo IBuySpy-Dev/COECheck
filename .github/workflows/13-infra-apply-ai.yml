@@ -44,7 +44,7 @@ jobs:
       TF_VAR_location: ${{ github.event.inputs.ai_location || 'eastus2' }}
       TF_VAR_app_managed_identity_principal_id: ${{ secrets.USER_ASSIGNED_IDENTITY_PRINCIPAL_ID }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Validate required secrets
         run: |
