@@ -53,30 +53,40 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           allow-no-subscriptions: true
+      # Use runner az (post azure/login) — azure/cli docker often loses OIDC subscription context
       - name: Allow runner IP on state storage firewall
         id: firewall
-        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
-        with:
-          inlineScript: |
-            set -e
-            SA="${{ secrets.TF_STATE_STORAGE_ACCOUNT }}"
-            RG="${{ secrets.TF_STATE_RESOURCE_GROUP }}"
-            if [ -z "$SA" ] || [ -z "$RG" ]; then
-              echo "::warning::TF_STATE_STORAGE_ACCOUNT or TF_STATE_RESOURCE_GROUP not set; skipping firewall config"
-              echo "runner_ip=" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            RUNNER_IP=$(curl -s https://api.ipify.org)
-            echo "Runner IP: $RUNNER_IP"
-            echo "runner_ip=$RUNNER_IP" >> "$GITHUB_OUTPUT"
-            DEFAULT_ACTION=$(az storage account show -n "$SA" -g "$RG" --query "networkRuleSet.defaultAction" -o tsv)
-            if [ "$DEFAULT_ACTION" != "Deny" ]; then
-              echo "Setting default network action to Deny"
-              az storage account update -n "$SA" -g "$RG" --default-action Deny --output none
-            fi
+        run: |
+          set -euo pipefail
+          SA="${{ secrets.TF_STATE_STORAGE_ACCOUNT }}"
+          RG="${{ secrets.TF_STATE_RESOURCE_GROUP }}"
+          SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          if [ -z "$SA" ] || [ -z "$RG" ]; then
+            echo "::warning::TF_STATE_STORAGE_ACCOUNT or TF_STATE_RESOURCE_GROUP not set; skipping firewall config"
+            echo "runner_ip=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$SUB" ]; then
+            az account set --subscription "$SUB"
+          fi
+          RUNNER_IP=$(curl -fsS https://api.ipify.org)
+          echo "Runner IP: $RUNNER_IP"
+          echo "runner_ip=$RUNNER_IP" >> "$GITHUB_OUTPUT"
+          if ! az group show -n "$RG" --query name -o tsv >/dev/null 2>&1; then
+            echo "::warning::Resource group '$RG' not visible to OIDC identity; skipping firewall (state SA may already allow public+AAD)"
+            exit 0
+          fi
+          # Prefer IP allowlist when network default is Deny. Do not force Deny when
+          # MCAPSGov bootstrap uses publicNetworkAccess=Enabled + AAD (shared key off).
+          DEFAULT_ACTION=$(az storage account show -n "$SA" -g "$RG" --query "networkRuleSet.defaultAction" -o tsv 2>/dev/null || echo "Unknown")
+          echo "Storage network defaultAction=$DEFAULT_ACTION"
+          if [ "$DEFAULT_ACTION" = "Deny" ]; then
             az storage account network-rule add -n "$SA" -g "$RG" --ip-address "$RUNNER_IP" --output none 2>/dev/null || true
-            echo "✅ Added $RUNNER_IP to storage firewall allowlist"
-            sleep 30
+            echo "Added $RUNNER_IP to storage firewall allowlist"
+            sleep 15
+          else
+            echo "Network default is not Deny; skipping IP allowlist (AAD public access path)"
+          fi
       - name: Terraform Init
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: |
@@ -108,13 +118,15 @@ jobs:
         run: terraform apply -input=false tfplan
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
-        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
-        with:
-          inlineScript: |
-            az storage account network-rule remove \
-              -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
-              -g "${{ secrets.TF_STATE_RESOURCE_GROUP }}" \
-              --ip-address "${{ steps.firewall.outputs.runner_ip }}" \
-              --output none 2>/dev/null || true
-            echo "🧹 Removed ${{ steps.firewall.outputs.runner_ip }} from storage firewall"
+        continue-on-error: true
+        run: |
+          set +e
+          SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          [ -n "$SUB" ] && az account set --subscription "$SUB"
+          az storage account network-rule remove \
+            -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
+            -g "${{ secrets.TF_STATE_RESOURCE_GROUP }}" \
+            --ip-address "${{ steps.firewall.outputs.runner_ip }}" \
+            --output none 2>/dev/null || true
+          echo "Removed ${{ steps.firewall.outputs.runner_ip }} from storage firewall (best-effort)"
 

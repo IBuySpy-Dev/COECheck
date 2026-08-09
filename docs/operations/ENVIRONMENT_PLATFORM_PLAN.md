@@ -175,8 +175,9 @@ Do **not** pull these into environment waves.
 | E1.1 | Unblock TF state storage: dedicated tfstate RG + `SecurityControl=Ignore` tag + publicNetworkAccess Enabled (AAD auth, shared key off). MCAPSGov modify policies force Disabled without the tag. | **DONE** — `terraform init -reconfigure -backend-config=backend.hcl` works |
 | E1.2 | `terraform plan` for `iac/TF` with validated tfvars/backend (never commit secrets); azurerm 5.x attribute renames (e.g. Cosmos `local_authentication_enabled`); ACA `logs_destination`; SHA image tag | **DONE** — plan clean with `deploy_azure_search=false` |
 | E1.3 | Import pre-created RG/ACR if needed; `terraform apply` core modules (App Service, ACA env+app, Cosmos, MI, Entra, ACR RBAC). Azure AI Search gated via `deploy_azure_search` (eastus2 capacity InsufficientResourcesAvailable) | **DONE** — core resources live; Search deferred |
-| E1.4 | Regenerate app env from TF outputs (`generate-env-from-terraform` / secrets scripts) | App Service settings placeholders filled **without** committing secrets |
-| E1.5 | Wire GH secrets/vars from outputs where appropriate | Deploy workflows have non-secret IDs |
+| E1.4 | Regenerate app env from TF outputs (`generate-env-from-terraform` / secrets scripts) | **DONE** — local `app/.env` generated (gitignored); no secrets committed |
+| E1.5 | Wire GH secrets/vars from outputs where appropriate | **DONE** — TF-driven GH secrets set; OIDC SP has Storage Blob Data Contributor on tfstate SA |
+| E1.6 | Fix CI `10-infra-plan` state firewall step (runner az + AAD public SA path; no force-Deny) | Plan job green on PR |
 
 **Depends on:** E0 (OIDC for apply workflows if automated).  
 **Does not include:** AI product endpoints usage (#275) — only optional AI **infra** later (#231 in E4).
