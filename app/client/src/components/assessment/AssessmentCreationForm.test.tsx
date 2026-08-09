@@ -13,6 +13,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { vi } from 'vitest';
 import { AssessmentCreationForm } from './AssessmentCreationForm';
 
 const theme = createTheme();
@@ -25,12 +26,12 @@ const renderComponent = (props = {}) => {
   );
 };
 
-// Mock fetch
-global.fetch = jest.fn();
+const fetchMock = vi.fn();
+global.fetch = fetchMock as typeof fetch;
 
 describe('AssessmentCreationForm', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Rendering', () => {
@@ -48,7 +49,7 @@ describe('AssessmentCreationForm', () => {
 
       const promptField = screen.getByLabelText('Assessment prompt');
       fireEvent.change(promptField, {
-        target: { value: 'Test prompt with 24 chars' },
+        target: { value: 'Test prompt with 24 char' },
       });
 
       expect(screen.getByText(/24 \/ 5000/)).toBeInTheDocument();
@@ -72,7 +73,7 @@ describe('AssessmentCreationForm', () => {
       renderComponent();
 
       const submitButton = screen.getByLabelText('Generate assessment');
-      fireEvent.click(submitButton);
+      fireEvent.submit(submitButton.closest('form')!);
 
       await waitFor(() => {
         expect(screen.getByText('Prompt is required')).toBeInTheDocument();
@@ -130,7 +131,7 @@ describe('AssessmentCreationForm', () => {
 
   describe('API Integration', () => {
     it('should call API with correct payload', async () => {
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           schema: {
@@ -188,12 +189,12 @@ describe('AssessmentCreationForm', () => {
         },
       };
 
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         json: async () => mockResult,
       });
 
-      const onSuccess = jest.fn();
+      const onSuccess = vi.fn();
       renderComponent({ onSuccess });
 
       const promptField = screen.getByLabelText('Assessment prompt');
@@ -210,13 +211,13 @@ describe('AssessmentCreationForm', () => {
     });
 
     it('should handle API errors', async () => {
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: false,
         status: 500,
         json: async () => ({ error: 'Internal server error' }),
       });
 
-      const onError = jest.fn();
+      const onError = vi.fn();
       renderComponent({ onError });
 
       const promptField = screen.getByLabelText('Assessment prompt');
@@ -235,7 +236,7 @@ describe('AssessmentCreationForm', () => {
     });
 
     it('should validate response structure', async () => {
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           schema: {
@@ -272,7 +273,7 @@ describe('AssessmentCreationForm', () => {
 
   describe('Loading States', () => {
     it('should show loading indicator during API call', async () => {
-      (global.fetch as jest.Mock).mockImplementation(
+      fetchMock.mockImplementation(
         () => new Promise((resolve) => setTimeout(() => resolve({ ok: true, json: async () => ({}) }), 100))
       );
 
@@ -292,7 +293,7 @@ describe('AssessmentCreationForm', () => {
     });
 
     it('should disable form elements during loading', async () => {
-      (global.fetch as jest.Mock).mockImplementation(
+      fetchMock.mockImplementation(
         () => new Promise((resolve) => setTimeout(() => resolve({ ok: true, json: async () => ({}) }), 200))
       );
 
@@ -351,7 +352,7 @@ describe('AssessmentCreationForm', () => {
         },
       };
 
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
+      fetchMock.mockResolvedValueOnce({
         ok: true,
         json: async () => mockResult,
       });
