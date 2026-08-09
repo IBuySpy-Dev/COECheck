@@ -32,3 +32,6 @@ fingerprints = [
   '''2f3273b60ecbfce9e581ba1837474460e7e18277:iac/TF/tf_outputs.json:azure-ad-client-secret:75''',
   '''cdadb148ab8fdf5694aac9b5271f8750fb2d94b5:ENVIRONMENT_VARIABLE_ALIGNMENT.md:azure-ad-client-secret:14''',
 ]
+paths = [
+  '''(?i).*(owasp-api-security-checklist|vulnerability-report-template)\.md$''',
+]
