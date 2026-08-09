@@ -8,13 +8,14 @@ on:
 
 permissions:
   issues: write
+  pull-requests: write
   contents: read
 
 jobs:
   auto-triage-new-issues:
     name: Auto-Triage New Issues
     runs-on: ubuntu-latest
-    if: github.event.action == 'opened'
+    if: github.event_name == 'issues' && github.event.action == 'opened'
     steps:
       - name: Add triage label
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
@@ -31,7 +32,7 @@ jobs:
   auto-label-by-type:
     name: Auto-Label by Issue Type
     runs-on: ubuntu-latest
-    if: github.event.action == 'opened'
+    if: github.event_name == 'issues' && github.event.action == 'opened'
     steps:
       - name: Detect issue type from title
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
