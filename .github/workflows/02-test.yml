@@ -4,6 +4,10 @@ env:
   NODE_VERSION: "22"
 
 on:
+  workflow_run:
+    workflows: ["01 - CI (Dependency & Build Check)"]
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       include_client_tests:
