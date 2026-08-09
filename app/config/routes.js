@@ -1,7 +1,10 @@
 const { logger } = require('../utility/logger');
+const { apiLimiter, authLimiter } = require('../middleware/rate-limiter');
 
 module.exports = function (app) {
   var apiVersion = require("../middleware/api-version");
+
+  app.use("/api", apiLimiter);
 
   // Create versioned router — all API routes live under /api/v1
   var v1 = apiVersion.createVersionedRouter(1);
@@ -29,7 +32,7 @@ module.exports = function (app) {
 
     // Development-specific routes FIRST (before conflicting middleware)
     v1.get("/dev/users", devRoutes.getMockUsers); // Get available mock users
-    v1.post("/dev/switch-user", devRoutes.switchMockUser); // Switch between mock users
+    v1.post("/dev/switch-user", authLimiter, devRoutes.switchMockUser); // Switch between mock users
 
     // Override standard routes with development versions
     v1.get("/schema", devRoutes.getSchema);
