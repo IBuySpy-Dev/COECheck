@@ -24,6 +24,8 @@ permissions:
   id-token: write
   deployments: write
 
+# Before manually cancelling an active run, complete docs/guardrails/deployment-cancellation.md.
+
 env:
   TF_WORKING_DIR: iac/TF-ai
   TERRAFORM_VERSION: ${{ github.event.inputs.terraform_version || '1.15.1' }}
