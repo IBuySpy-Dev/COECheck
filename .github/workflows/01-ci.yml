@@ -46,13 +46,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Security audit (warning level)
-        run: npm audit --audit-level=moderate || true
-        continue-on-error: true
+      - name: Security audit
+        run: npm audit --audit-level=high
 
       - name: Check for common issues
         run: npm run guard:public-ui || echo "⚠️ Public UI check had warnings"
         continue-on-error: true
+
+  secret-scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Scan repository history
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_ENABLE_COMMENTS: false
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
 
   react-build-check:
     name: React Build Verification
