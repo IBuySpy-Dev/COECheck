@@ -7,6 +7,29 @@ locals {
   identity_tags = merge(local.base_tags, {
     Purpose = "Managed-Identity"
   })
+
+  # azuread provider requires a trailing slash on root redirect URIs (no path segment).
+  ensure_redirect_slash = { for u in distinct(compact(concat(
+    [var.app_service_callback_url],
+    var.additional_redirect_uris,
+    var.spa_redirect_uris
+    ))) :
+    u => (
+      can(regex("https?://[^/]+$", trimsuffix(u, "/")))
+      ? "${trimsuffix(u, "/")}/"
+      : u
+    )
+  }
+
+  web_redirect_uris = [
+    for u in distinct(compact(concat([var.app_service_callback_url], var.additional_redirect_uris))) :
+    local.ensure_redirect_slash[u]
+  ]
+
+  spa_redirect_uris_normalized = [
+    for u in distinct(compact(var.spa_redirect_uris)) :
+    local.ensure_redirect_slash[u]
+  ]
 }
 
 # Create user-assigned managed identity
@@ -36,9 +59,7 @@ resource "azuread_application" "app_registration" {
   }
 
   web {
-    redirect_uris = concat([
-      var.app_service_callback_url
-    ], var.additional_redirect_uris)
+    redirect_uris = local.web_redirect_uris
     implicit_grant {
       access_token_issuance_enabled = true
       id_token_issuance_enabled     = true
@@ -47,7 +68,7 @@ resource "azuread_application" "app_registration" {
 
   # Add SPA configuration for MSAL.js cross-origin token redemption
   single_page_application {
-    redirect_uris = var.spa_redirect_uris
+    redirect_uris = local.spa_redirect_uris_normalized
   }
 
   # Expose API for MSAL.js + OBO flow
@@ -163,6 +184,7 @@ resource "azurerm_role_assignment" "storage_blob_contributor" {
 
 # Assign Search Service Contributor role to managed identity
 resource "azurerm_role_assignment" "search_contributor" {
+  count                = var.enable_search_rbac ? 1 : 0
   scope                = var.search_service_id
   role_definition_name = "Search Service Contributor"
   principal_id         = azurerm_user_assigned_identity.app_identity.principal_id

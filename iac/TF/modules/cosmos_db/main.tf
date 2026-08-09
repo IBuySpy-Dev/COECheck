@@ -7,7 +7,8 @@ resource "azurerm_cosmosdb_account" "cosmos_db" {
 
   # Enable AAD authentication only - RBAC is the ONLY allowed auth method
   # Keys are disabled per security policy: Managed Identity with RBAC only
-  local_authentication_disabled = true
+  # azurerm 5.x renamed local_authentication_disabled -> local_authentication_enabled
+  local_authentication_enabled = false
 
   # IP firewall configuration - allow specific IPs and Azure Portal access
   ip_range_filter = var.allowed_ip_ranges

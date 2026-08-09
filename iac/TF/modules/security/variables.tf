@@ -29,8 +29,15 @@ variable "storage_account_id" {
 }
 
 variable "search_service_id" {
-  description = "ID of the Azure Search service"
+  description = "ID of the Azure Search service (empty string skips Search RBAC assignment)"
   type        = string
+  default     = ""
+}
+
+variable "enable_search_rbac" {
+  description = "Whether to create Search Service Contributor RBAC (must be known at plan time)"
+  type        = bool
+  default     = false
 }
 
 variable "client_secret_display_name" {

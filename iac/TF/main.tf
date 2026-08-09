@@ -61,10 +61,11 @@ module "app_insights" {
 }
 
 module "azure_search" {
+  count  = var.deploy_azure_search ? 1 : 0
   source = "./modules/azure_search"
 
   search_name         = var.search_name
-  location            = var.location
+  location            = coalesce(var.azure_search_location, var.location)
   resource_group_name = module.resource_group.resource_group_name
   sku                 = var.azure_search_sku
   tags = merge(local.common_tags, {
@@ -145,15 +146,16 @@ module "cosmos_db" {
 module "security" {
   source = "./modules/security"
 
-  resource_group_name      = module.resource_group.resource_group_name
-  location                 = var.location
-  app_name                 = var.app_service_name
-  deployment_id            = local.deployment_id
+  resource_group_name = module.resource_group.resource_group_name
+  location            = var.location
+  app_name            = var.app_service_name
+  deployment_id       = local.deployment_id
   # MSAL.js redirect URI: app root, NOT App Service Easy Auth callback
   app_service_callback_url = "https://${var.app_service_name}.azurewebsites.net"
-  storage_account_id       = azurerm_storage_account.managed_storage.id
-  search_service_id        = module.azure_search.id
-  tags                     = local.common_tags
+  storage_account_id = azurerm_storage_account.managed_storage.id
+  search_service_id  = var.deploy_azure_search ? module.azure_search[0].id : ""
+  enable_search_rbac = var.deploy_azure_search
+  tags               = local.common_tags
   additional_redirect_uris = var.additional_redirect_uris
   # Include both localhost ports and App Service URL in SPA redirect URIs
   # MSAL.js uses these for cross-origin token redemption
@@ -283,7 +285,7 @@ module "app_service" {
     "NODE_ENV"             = "production"
 
     # Azure Search Configuration (Managed Identity/RBAC only)
-    "AZURE_SEARCH_NAME" = module.azure_search.search_service_name
+    "AZURE_SEARCH_NAME" = var.deploy_azure_search ? module.azure_search[0].search_service_name : ""
 
     # Application Insights (prefer connection string; keep ikey for backward compat)
     "APPLICATIONINSIGHTS_CONNECTION_STRING" = module.app_insights.connection_string
@@ -359,6 +361,8 @@ resource "azurerm_container_app_environment" "coecheck_acae" {
   location            = var.location
   resource_group_name = module.resource_group.resource_group_name
 
+  # azurerm 5.x: workspace id is only valid when destination is log-analytics
+  logs_destination           = "log-analytics"
   log_analytics_workspace_id = azurerm_log_analytics_workspace.aca_logs.id
 
   tags = merge(local.common_tags, { Purpose = "Container-Apps-Env" })
@@ -386,7 +390,7 @@ resource "azurerm_container_app" "coecheck_aca" {
   template {
     container {
       name   = "app"
-      image  = "${azurerm_container_registry.acr.login_server}/${var.aca_image_repository}:latest"
+      image  = "${azurerm_container_registry.acr.login_server}/${var.aca_image_repository}:${var.aca_image_tag}"
       cpu    = var.aca_cpu
       memory = var.aca_memory
       # Surface MI client ID for SDKs that accept explicit client ID (optional but helpful)
@@ -421,7 +425,7 @@ resource "azurerm_container_app" "coecheck_aca" {
       }
       env {
         name  = "AZURE_SEARCH_NAME"
-        value = module.azure_search.search_service_name
+        value = var.deploy_azure_search ? module.azure_search[0].search_service_name : ""
       }
       env {
         name  = "NODE_ENV"

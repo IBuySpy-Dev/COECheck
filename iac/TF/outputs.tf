@@ -103,7 +103,7 @@ output "user_assigned_identity_client_id" {
 
 output "search_service_name" {
   description = "The name of the Azure Cognitive Search service"
-  value       = module.azure_search.search_service_name
+  value       = var.deploy_azure_search ? module.azure_search[0].search_service_name : ""
 }
 
 output "app_client_id" {
