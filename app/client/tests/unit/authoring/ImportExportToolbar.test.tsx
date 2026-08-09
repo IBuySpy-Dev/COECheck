@@ -5,6 +5,16 @@ import ImportExportToolbar from '../../../src/components/authoring/ImportExportT
 import { createAssessment } from '../../../src/components/authoring/types';
 import type { AuthoringAssessment } from '../../../src/components/authoring/types';
 
+const mockImportType = vi.hoisted(() => vi.fn());
+const mockExportType = vi.hoisted(() => vi.fn());
+
+vi.mock('@/api/types', () => ({
+  assessmentTypeApi: {
+    importType: mockImportType,
+    exportType: mockExportType,
+  },
+}));
+
 describe('ImportExportToolbar', () => {
   const mockAssessment: AuthoringAssessment = {
     ...createAssessment(),
@@ -27,6 +37,8 @@ describe('ImportExportToolbar', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockImportType.mockImplementation(async data => ({ assessmentType: data }));
+    mockExportType.mockRejectedValue(new Error('Use local export fallback'));
   });
 
   it('renders export, import, and copy buttons', () => {
