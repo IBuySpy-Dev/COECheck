@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+message_file="${1:-}"
+if [[ -z "$message_file" || ! -f "$message_file" ]]; then
+  echo "commit-msg hook: commit message file not found" >&2
+  exit 1
+fi
+
+patterns=(
+  "private key|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"
+  "GitHub token|gh[pousr]_[A-Za-z0-9]{20,}"
+  "AWS access key|AKIA[0-9A-Z]{16}"
+  "storage connection string|DefaultEndpointsProtocol=.*AccountKey="
+  "assigned credential|(api[_-]?key|secret|client[_-]?secret|password|token)[[:space:]]*[:=][[:space:]]*[^[:space:]]+"
+  "US Social Security number|[0-9]{3}-[0-9]{2}-[0-9]{4}"
+  "payment card number|[0-9]{4}[- ][0-9]{4}[- ][0-9]{4}[- ][0-9]{4}"
+)
+
+for entry in "${patterns[@]}"; do
+  label="${entry%%|*}"
+  regex="${entry#*|}"
+  if grep -Eiq -- "$regex" "$message_file"; then
+    echo "Commit blocked: message contains a possible ${label}." >&2
+    echo "Remove sensitive data from the commit message and retry." >&2
+    exit 1
+  fi
+done
