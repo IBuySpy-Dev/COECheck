@@ -46,6 +46,7 @@ jobs:
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
       - name: Azure login (OIDC)
         uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
         with:
@@ -119,6 +120,7 @@ jobs:
           ACA_ENVIRONMENT_NAME: ${{ secrets.ACA_ENVIRONMENT_NAME }}
           ACA_APP_NAME: ${{ secrets.ACA_APP_NAME }}
           MANAGED_STORAGE_ACCOUNT_NAME: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
+          COSMOS_DB_ENDPOINT: ${{ secrets.COSMOS_DB_ENDPOINT }}
           AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           GITHUB_OIDC_ISSUER: https://token.actions.githubusercontent.com/ibuyspy

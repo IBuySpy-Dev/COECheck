@@ -55,10 +55,19 @@ TENANT="${ARM_TENANT_ID:-${AZURE_TENANT_ID:-}}"
 LOCATION="${TF_VAR_location:-eastus2}"
 ISSUER="${GITHUB_OIDC_ISSUER:-https://token.actions.githubusercontent.com/ibuyspy}"
 
+# Derive cosmos account name from endpoint secret if output missing
+if [[ -z "$COSMOS" && -n "${COSMOS_DB_ENDPOINT:-}" ]]; then
+  # https://cosmos-NAME.documents.azure.com:443/
+  COSMOS="$(printf '%s' "$COSMOS_DB_ENDPOINT" | sed -n 's~https://\([^.]*\)\.documents\.azure\.com.*~\1~p')"
+fi
+
 if command -v az >/dev/null 2>&1 && [[ -n "$RG" ]]; then
   APP_INS="$(az monitor app-insights component list -g "$RG" --query "[0].name" -o tsv 2>/dev/null || true)"
   ASP="$(az appservice plan list -g "$RG" --query "[0].name" -o tsv 2>/dev/null || true)"
   ST="$(az storage account list -g "$RG" --query "[0].name" -o tsv 2>/dev/null || true)"
+  if [[ -z "$COSMOS" ]]; then
+    COSMOS="$(az cosmosdb list -g "$RG" --query "[0].name" -o tsv 2>/dev/null || true)"
+  fi
 fi
 
 ASP="${ASP:-asp-placeholder}"
