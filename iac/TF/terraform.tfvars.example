@@ -66,3 +66,6 @@ additional_redirect_uris = [
 ]
 
 # Note: AI Foundry is deployed separately via iac/TF-ai/ (see TF-ai/README.md)
+# For GitHub Enterprise Cloud with custom Actions OIDC issuer path:
+# github_oidc_issuer = "https://token.actions.githubusercontent.com/<enterprise-slug>"
+

@@ -209,7 +209,7 @@ variable "enable_github_oidc" {
 }
 
 variable "github_oidc_issuer" {
-  description = "OIDC issuer for GitHub Actions"
+  description = "OIDC issuer for GitHub Actions. GitHub Enterprise Cloud orgs often use https://token.actions.githubusercontent.com/<enterprise-slug> — match the issuer in workflow OIDC token claims."
   type        = string
   default     = "https://token.actions.githubusercontent.com"
 }
