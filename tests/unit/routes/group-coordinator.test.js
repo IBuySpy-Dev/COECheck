@@ -131,26 +131,38 @@ describe('group-coordinator routes', () => {
         jest.resetModules();
     });
 
-    function findHandler(method, routePath) {
+    function findHandlers(method, routePath) {
         for (const layer of router.stack) {
             if (layer.route) {
                 const routeMethod = Object.keys(layer.route.methods)[0];
                 if (routeMethod === method && layer.route.path === routePath) {
-                    const handlers = layer.route.stack.map(s => s.handle);
-                    return handlers[handlers.length - 1];
+                    return layer.route.stack.map(s => s.handle);
                 }
             }
         }
-        return null;
+        return [];
     }
 
     async function callRoute(method, routePath, reqOverrides = {}) {
-        const handler = findHandler(method, routePath);
-        if (!handler) {
+        const handlers = findHandlers(method, routePath);
+        if (!handlers.length) {
             throw new Error(`Route ${method.toUpperCase()} ${routePath} not found in router`);
         }
         const fullReq = { params: {}, body: {}, query: {}, user: { id: 'admin-1' }, ...reqOverrides };
-        await handler(fullReq, res, next);
+
+        const invoke = async (index) => {
+            if (index >= handlers.length) return;
+            let movedNext = false;
+            const localNext = () => {
+                movedNext = true;
+            };
+            await handlers[index](fullReq, res, localNext);
+            if (movedNext) {
+                await invoke(index + 1);
+            }
+        };
+
+        await invoke(0);
         return { status: res.statusCode, body: res.body };
     }
 
@@ -207,7 +219,7 @@ describe('group-coordinator routes', () => {
                 body: { assessmentTypeKey: 'coecheck' },
             });
             expect(res.statusCode).toBe(400);
-            expect(result.body.error).toContain('Group name is required');
+            expect(result.body.error).toBe('Validation failed');
         });
 
         it('should return 400 for missing assessmentTypeKey', async () => {
@@ -215,7 +227,7 @@ describe('group-coordinator routes', () => {
                 body: { name: 'Test Group' },
             });
             expect(res.statusCode).toBe(400);
-            expect(result.body.error).toContain('Assessment type key is required');
+            expect(result.body.error).toBe('Validation failed');
         });
 
         it('should return 400 for empty name', async () => {
@@ -237,7 +249,7 @@ describe('group-coordinator routes', () => {
             const result = await callRoute('post', '/', {
                 body: { name: 'Deadline Group', assessmentTypeKey: 'coecheck', dueDate: '2025-12-31T23:59:59Z' },
             });
-            expect(result.body.dueDate).toBe('2025-12-31T23:59:59Z');
+            expect(result.body.dueDate).toBe('2025-12-31T23:59:59.000Z');
         });
     });
 
@@ -285,7 +297,7 @@ describe('group-coordinator routes', () => {
                 params: { id: 'agrp-002' },
                 body: { dueDate: '2026-01-01T00:00:00Z' },
             });
-            expect(result.body.dueDate).toBe('2026-01-01T00:00:00Z');
+            expect(result.body.dueDate).toBe('2026-01-01T00:00:00.000Z');
         });
 
         it('should return 400 for empty name', async () => {
@@ -294,7 +306,7 @@ describe('group-coordinator routes', () => {
                 body: { name: '' },
             });
             expect(res.statusCode).toBe(400);
-            expect(result.body.error).toContain('Group name cannot be empty');
+            expect(result.body.error).toBe('Validation failed');
         });
 
         it('should return 404 for non-existent group', async () => {
@@ -366,7 +378,7 @@ describe('group-coordinator routes', () => {
                 body: {},
             });
             expect(res.statusCode).toBe(400);
-            expect(result.body.error).toContain('emails array is required');
+            expect(result.body.error).toBe('Validation failed');
         });
 
         it('should return 400 for empty emails array', async () => {
@@ -383,7 +395,7 @@ describe('group-coordinator routes', () => {
                 body: { emails: ['', '  '] },
             });
             expect(res.statusCode).toBe(400);
-            expect(result.body.error).toContain('No valid email addresses');
+            expect(result.body.error).toBe('Validation failed');
         });
 
         it('should return 404 for non-existent group', async () => {

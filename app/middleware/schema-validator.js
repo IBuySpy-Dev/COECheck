@@ -47,6 +47,85 @@ function validate(schema) {
  * Joi schemas for API endpoints
  */
 const schemas = {
+  // Fetch current user's assessments
+  listMyAssessments: Joi.object({
+    upn: Joi.string().email().optional(),
+  }).required(),
+
+  // Create assessment
+  createAssessment: Joi.object({
+    title: Joi.string().min(1).max(255).required(),
+    category: Joi.string().max(100).optional(),
+    assessmentTypeKey: Joi.string().max(100).optional(),
+    assessmentType: Joi.string().max(100).optional(),
+    author: Joi.object().optional(),
+    sections: Joi.object().optional(),
+    status: Joi.string().optional(),
+    metadata: Joi.object().optional(),
+    deleted: Joi.boolean().optional(),
+    created: Joi.string().isoDate().optional(),
+  }).required(),
+
+  // Generic assessment update payload
+  updateAssessment: Joi.object({
+    title: Joi.string().min(1).max(255).optional(),
+    category: Joi.string().max(100).optional(),
+    assessmentTypeKey: Joi.string().max(100).optional(),
+    assessmentType: Joi.string().max(100).optional(),
+    status: Joi.string().optional(),
+    sections: Joi.object().optional(),
+    metadata: Joi.object().optional(),
+    author: Joi.object().optional(),
+    deleted: Joi.boolean().optional(),
+    unlockedForEdit: Joi.boolean().optional(),
+  }).min(1).required(),
+
+  // Save/merge responses
+  updateAssessmentResponses: Joi.object({
+    sections: Joi.object().optional(),
+    responses: Joi.object().optional(),
+  })
+    .or('sections', 'responses')
+    .required(),
+
+  // Group coordinator routes
+  createAssessmentGroup: Joi.object({
+    name: Joi.string().trim().min(1).max(255).required(),
+    description: Joi.string().allow('').max(2000).optional(),
+    assessmentTypeKey: Joi.string().trim().min(1).max(100).required(),
+    dueDate: Joi.string().isoDate().allow(null).optional(),
+  }).required(),
+
+  updateAssessmentGroup: Joi.object({
+    name: Joi.string().trim().min(1).max(255).optional(),
+    description: Joi.string().allow('').max(2000).optional(),
+    dueDate: Joi.string().isoDate().allow(null).optional(),
+  }).min(1).required(),
+
+  inviteAssessmentGroupMembers: Joi.object({
+    emails: Joi.array().items(Joi.string().email()).min(1).required(),
+  }).required(),
+
+  // Admin config routes
+  updateSystemConfig: Joi.object({
+    display: Joi.object().optional(),
+    features: Joi.object().optional(),
+    assessment: Joi.object().optional(),
+  }).min(1).required(),
+
+  updateSystemConfigSection: Joi.object().min(1).required(),
+
+  // Admin users routes
+  updateAdminUserRole: Joi.object({
+    role: Joi.string()
+      .valid('Assessment.Admin', 'Assessment.Contributor', 'Assessment.Reader')
+      .required(),
+  }).required(),
+
+  updateAdminUserStatus: Joi.object({
+    status: Joi.string().valid('active', 'inactive').required(),
+  }).required(),
+
   // Assessment generation schema
   generateAssessment: Joi.object({
     assessmentType: Joi.string()

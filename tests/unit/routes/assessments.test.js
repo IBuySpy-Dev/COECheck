@@ -88,6 +88,11 @@ describe('assessments routes', () => {
             jest.fn((req, res, next) => next())
         );
 
+        jest.mock('../../../app/middleware/rate-limiter', () => ({
+            apiLimiter: jest.fn((req, res, next) => next()),
+            authLimiter: jest.fn((req, res, next) => next()),
+        }));
+
         // Mock system-config to return allowEditCompleted: false (default locked behavior)
         jest.mock('../../../app/utility/system-config', () => ({
             checkEditLock: jest.fn(async (doc, assessmentTypeConfig) => {
@@ -122,22 +127,21 @@ describe('assessments routes', () => {
         jest.resetModules();
     });
 
-    function findHandler(method, routePath) {
+    function findHandlers(method, routePath) {
         for (const layer of router.stack) {
             if (layer.route) {
                 const routeMethod = Object.keys(layer.route.methods)[0];
                 if (routeMethod === method && layer.route.path === routePath) {
-                    const handlers = layer.route.stack.map(s => s.handle);
-                    return handlers[handlers.length - 1];
+                    return layer.route.stack.map(s => s.handle);
                 }
             }
         }
-        return null;
+        return [];
     }
 
     async function callRoute(method, routePath, reqOverrides = {}) {
-        const handler = findHandler(method, routePath);
-        if (!handler) throw new Error(`Route ${method.toUpperCase()} ${routePath} not found`);
+        const handlers = findHandlers(method, routePath);
+        if (!handlers.length) throw new Error(`Route ${method.toUpperCase()} ${routePath} not found`);
         const fullReq = {
             params: {},
             body: {},
@@ -150,7 +154,22 @@ describe('assessments routes', () => {
             },
             ...reqOverrides
         };
-        await handler(fullReq, res, next);
+
+        const invoke = async (index) => {
+            if (index >= handlers.length) {
+                return;
+            }
+            let movedNext = false;
+            const localNext = () => {
+                movedNext = true;
+            };
+            await handlers[index](fullReq, res, localNext);
+            if (movedNext) {
+                await invoke(index + 1);
+            }
+        };
+
+        await invoke(0);
         return { status: res.statusCode, body: res.body };
     }
 
@@ -232,6 +251,13 @@ describe('assessments routes', () => {
             const result = await callRoute('post', '/', { body: { title: 'Test' } });
             expect(res.statusCode).toBe(500);
             expect(result.body.error).toBe('Failed to create assessment');
+        });
+
+        it('should return 400 when title is missing', async () => {
+            const result = await callRoute('post', '/', { body: { category: 'test' } });
+            expect(res.statusCode).toBe(400);
+            expect(result.body.error).toBe('Validation failed');
+            expect(Array.isArray(result.body.details)).toBe(true);
         });
     });
 
@@ -467,6 +493,15 @@ describe('assessments routes', () => {
                 body: { sections: {} }
             });
             expect(res.statusCode).toBe(404);
+        });
+
+        it('should return 400 when both sections and responses are missing', async () => {
+            const result = await callRoute('put', '/:id/responses', {
+                params: { id: 'assess-1' },
+                body: {}
+            });
+            expect(res.statusCode).toBe(400);
+            expect(result.body.error).toBe('Validation failed');
         });
 
         it('should return 500 when upsert fails', async () => {

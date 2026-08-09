@@ -11,6 +11,7 @@ const fs = require('fs');
 const { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } = require('../config/constants');
 const { logActivity, getActivities, ACTIONS } = require('../utility/activity-logger');
 const { logger, withReq } = require('../utility/logger');
+const { validate, schemas } = require('../middleware/schema-validator');
 
 const DEV_USERS_PATH = path.join(__dirname, '../config/dev-fallback/coecheck/data/users.json');
 
@@ -117,7 +118,7 @@ router.get('/users/:id', async function (req, res) {
 
 // ─── PUT /api/admin/users/:id/role — update user role ───────────────────
 
-router.put('/users/:id/role', async function (req, res) {
+router.put('/users/:id/role', validate(schemas.updateAdminUserRole), async function (req, res) {
     try {
         const userId = req.params.id;
         const { role } = req.body;
@@ -230,7 +231,7 @@ router.get('/users/:id/groups', async function (req, res) {
 
 // ─── PUT /api/admin/users/:id/status — activate/deactivate user ────────
 
-router.put('/users/:id/status', async function (req, res) {
+router.put('/users/:id/status', validate(schemas.updateAdminUserStatus), async function (req, res) {
     try {
         const userId = req.params.id;
         const { status } = req.body;

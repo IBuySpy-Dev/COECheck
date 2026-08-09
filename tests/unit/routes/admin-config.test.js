@@ -79,26 +79,38 @@ describe('admin-config routes', () => {
         jest.resetModules();
     });
 
-    function findHandler(method, routePath) {
+    function findHandlers(method, routePath) {
         for (const layer of router.stack) {
             if (layer.route) {
                 const routeMethod = Object.keys(layer.route.methods)[0];
                 if (routeMethod === method && layer.route.path === routePath) {
-                    const handlers = layer.route.stack.map(s => s.handle);
-                    return handlers[handlers.length - 1];
+                    return layer.route.stack.map(s => s.handle);
                 }
             }
         }
-        return null;
+        return [];
     }
 
     async function callRoute(method, routePath, reqOverrides = {}) {
-        const handler = findHandler(method, routePath);
-        if (!handler) {
+        const handlers = findHandlers(method, routePath);
+        if (!handlers.length) {
             throw new Error(`Route ${method.toUpperCase()} ${routePath} not found in router`);
         }
         const fullReq = { params: {}, body: {}, query: {}, user: { roles: ['Assessment.Admin'] }, ...reqOverrides };
-        await handler(fullReq, res, next);
+
+        const invoke = async (index) => {
+            if (index >= handlers.length) return;
+            let movedNext = false;
+            const localNext = () => {
+                movedNext = true;
+            };
+            await handlers[index](fullReq, res, localNext);
+            if (movedNext) {
+                await invoke(index + 1);
+            }
+        };
+
+        await invoke(0);
         return { status: res.statusCode, body: res.body };
     }
 
@@ -142,12 +154,13 @@ describe('admin-config routes', () => {
         it('should return 400 for non-object body', async () => {
             const result = await callRoute('put', '/config', { body: null });
             expect(res.statusCode).toBe(400);
-            expect(result.body.error).toContain('valid configuration object');
+            expect(result.body.error).toBe('Validation failed');
         });
 
         it('should return 400 for string body', async () => {
             const result = await callRoute('put', '/config', { body: 'not-an-object' });
             expect(res.statusCode).toBe(400);
+            expect(result.body.error).toBe('Validation failed');
         });
     });
 
@@ -195,7 +208,7 @@ describe('admin-config routes', () => {
                 body: null,
             });
             expect(res.statusCode).toBe(400);
-            expect(result.body.error).toContain('valid section object');
+            expect(result.body.error).toBe('Validation failed');
         });
     });
 
