@@ -1,62 +1,81 @@
 variable "subscription_id" {
-  description = "Azure Subscription ID"
+  description = "Azure Subscription ID. Local: gitignored terraform.tfvars. CI: TF_VAR_subscription_id ← secrets.AZURE_SUBSCRIPTION_ID (set-github-secrets-from-terraform.ps1). Never generate tfvars in CI."
   type        = string
+  sensitive   = true
+  validation {
+    condition     = length(trimspace(var.subscription_id)) > 0
+    error_message = "subscription_id is required via terraform.tfvars (local) or TF_VAR_subscription_id / AZURE_SUBSCRIPTION_ID secret (CI)."
+  }
 }
 
 variable "tenant_id" {
-  description = "Azure Tenant ID"
+  description = "Azure Tenant ID. Local: terraform.tfvars. CI: TF_VAR_tenant_id ← secrets.AZURE_TENANT_ID."
   type        = string
+  sensitive   = true
+  validation {
+    condition     = length(trimspace(var.tenant_id)) > 0
+    error_message = "tenant_id is required via terraform.tfvars (local) or TF_VAR_tenant_id / AZURE_TENANT_ID secret (CI)."
+  }
 }
 
 variable "resource_group_name" {
   description = "Name of the Azure Resource Group"
   type        = string
+  default     = "rg-nextrung-dev"
 }
 
 variable "location" {
   description = "Azure region for the resources"
   type        = string
-  default     = "Sweden Central"
+  default     = "eastus2"
 }
 
 variable "app_insights_name" {
   description = "Name of the Azure Application Insights"
   type        = string
+  default     = "appi-nextrung-dev"
 }
 
 variable "search_name" {
-  description = "Name of the Azure Search Service"
+  description = "Name of the Azure Search Service (unused when deploy_azure_search=false)"
   type        = string
+  default     = "srch-nextrung-dev"
 }
 
 variable "storage_account_name" {
   description = "Name of the Azure Storage Account"
   type        = string
+  default     = "stnextrungdev"
 }
 
 variable "cdn_profile_name" {
-  description = "Name of the Azure CDN Profile"
+  description = "Name of the Azure CDN Profile (unused when deploy_cdn=false)"
   type        = string
+  default     = "cdnp-nextrung-dev"
 }
 
 variable "cdn_endpoint_name" {
-  description = "Name of the Azure CDN Endpoint"
+  description = "Name of the Azure CDN Endpoint (unused when deploy_cdn=false)"
   type        = string
+  default     = "cdne-nextrung-dev"
 }
 
 variable "app_service_plan_name" {
   description = "Name of the Azure App Service Plan"
   type        = string
+  default     = "asp-nextrung-dev"
 }
 
 variable "app_service_name" {
   description = "Name of the Azure App Service"
   type        = string
+  default     = "app-nextrung-dev"
 }
 
 variable "cosmos_db_account_name" {
   description = "Name of the Azure Cosmos DB Account"
   type        = string
+  default     = "cosmos-nextrung-dev"
 }
 
 variable "cosmos_db_database_name" {
@@ -66,8 +85,9 @@ variable "cosmos_db_database_name" {
 }
 
 variable "apim_name" {
-  description = "Name of the Azure API Management service"
+  description = "Name of the Azure API Management service (unused when deploy_apim=false)"
   type        = string
+  default     = "apim-nextrung-dev"
 }
 
 variable "apim_publisher_email" {
@@ -104,6 +124,7 @@ variable "storage_allowed_ip_ranges" {
 variable "managed_storage_account_name" {
   description = "Name of the managed storage account"
   type        = string
+  default     = "stnextrungdevmi"
 }
 
 variable "cdn_location" {
@@ -151,7 +172,7 @@ variable "azure_search_location" {
 variable "deploy_azure_search" {
   description = "Whether to deploy Azure AI Search (disable when region capacity blocks create)"
   type        = bool
-  default     = true
+  default     = false
 }
 
 # Global tagging variables
@@ -179,8 +200,9 @@ variable "application_name" {
 
 # Azure Container Registry (ACR)
 variable "acr_name" {
-  description = "Name of the Azure Container Registry"
+  description = "Name of the Azure Container Registry (globally unique; override in tfvars/GH secrets after first apply)"
   type        = string
+  default     = "acrnextrungdev8897"
 }
 
 variable "acr_sku" {
@@ -209,9 +231,9 @@ variable "enable_github_oidc" {
 }
 
 variable "github_oidc_issuer" {
-  description = "OIDC issuer for GitHub Actions. GitHub Enterprise Cloud orgs often use https://token.actions.githubusercontent.com/<enterprise-slug> — match the issuer in workflow OIDC token claims."
+  description = "OIDC issuer for GitHub Actions. GitHub Enterprise Cloud orgs often use https://token.actions.githubusercontent.com/<enterprise-slug> — match the issuer in workflow OIDC token claims. Override via terraform.tfvars or TF_VAR_github_oidc_issuer from GH secrets."
   type        = string
-  default     = "https://token.actions.githubusercontent.com"
+  default     = "https://token.actions.githubusercontent.com/ibuyspy"
 }
 
 variable "github_oidc_audiences" {
@@ -223,7 +245,12 @@ variable "github_oidc_audiences" {
 variable "github_oidc_subjects" {
   description = "List of GitHub OIDC subjects to trust (e.g., repo:ORG/REPO:ref:refs/heads/main)"
   type        = list(string)
-  default     = []
+  default = [
+    "repo:IBuySpy-Dev/COECheck:environment:prod",
+    "repo:IBuySpy-Dev/COECheck:environment:dev",
+    "repo:IBuySpy-Dev/COECheck:ref:refs/heads/master",
+    "repo:IBuySpy-Dev/COECheck:pull_request"
+  ]
 }
 
 # Azure Load Testing
@@ -237,11 +264,13 @@ variable "load_test_name" {
 variable "aca_environment_name" {
   description = "Name of the Azure Container Apps Environment"
   type        = string
+  default     = "acae-nextrung-dev"
 }
 
 variable "aca_app_name" {
   description = "Name of the Azure Container App"
   type        = string
+  default     = "aca-nextrung-dev"
 }
 
 variable "aca_image_repository" {

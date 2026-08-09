@@ -83,16 +83,20 @@ jobs:
             cp -R client/dist/* "$STAGING/client/dist/"
             echo "  ✅ Included React frontend (client/dist/)"
           fi
-          echo "Staging contents:"; find "$STAGING" -maxdepth 3 -type f | sed 's/^/  /'
+          # Production deps required: App Service Run-From-Zip is read-only and skips Oryx npm install
+          echo "Installing production node_modules into staging..."
+          npm ci --omit=dev --prefix "$STAGING"
+          test -d "$STAGING/node_modules/express" || { echo "::error::express missing after npm ci"; exit 1; }
+          echo "Staging contents (depth 2):"; find "$STAGING" -maxdepth 2 -type d | sed 's/^/  /' | head -n 40
           pushd "$STAGING" >/dev/null
           zip -r "../${{ env.ARTIFACT_NAME }}.zip" . \
-            -x "**/node_modules/**" "**/tests/**" "**/playwright-report/**" "**/*.log" || true
+            -x "**/tests/**" "**/playwright-report/**" "**/*.log" || true
           popd >/dev/null
           echo "Zip content summary (first 40 lines):"
           unzip -l "${{ env.ARTIFACT_NAME }}.zip" | head -n 40 || true
-          if unzip -l "${{ env.ARTIFACT_NAME }}.zip" | grep -q node_modules; then
-            echo "::error::node_modules directory leaked into artifact."; exit 1; fi
-          echo "✅ Minimal package created: ${{ env.ARTIFACT_NAME }}.zip"
+          unzip -l "${{ env.ARTIFACT_NAME }}.zip" | grep -q 'node_modules/express' \
+            || { echo "::error::express not packaged"; exit 1; }
+          echo "✅ Package created with production node_modules: ${{ env.ARTIFACT_NAME }}.zip"
       - name: Upload artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

@@ -1,7 +1,7 @@
 # Environment / Platform Plan — Separate from App Backlog
 
 **Date:** 2026-08-09  
-**Status:** IN PROGRESS (E0 complete; E1 core stack applied — Search optional/deferred on capacity)  
+**Status:** IN PROGRESS (E0–E1 done; E2 runtime — zip must include prod node_modules; CI uses secrets→TF_VAR only)  
 **Tracking:** #531  
 **Related:** `REPO_RESCUE_PLAN.md` (merge-lane rescue COMPLETE), residual ACR note  
 **Default branch:** `master`
@@ -177,7 +177,7 @@ Do **not** pull these into environment waves.
 | E1.3 | Import pre-created RG/ACR if needed; `terraform apply` core modules (App Service, ACA env+app, Cosmos, MI, Entra, ACR RBAC). Azure AI Search gated via `deploy_azure_search` (eastus2 capacity InsufficientResourcesAvailable) | **DONE** — core resources live; Search deferred |
 | E1.4 | Regenerate app env from TF outputs (`generate-env-from-terraform` / secrets scripts) | **DONE** — local `app/.env` generated (gitignored); no secrets committed |
 | E1.5 | Wire GH secrets/vars from outputs where appropriate | **DONE** — TF-driven GH secrets set; OIDC SP has Storage Blob Data Contributor on tfstate SA |
-| E1.6 | Fix CI `10-infra-plan` state firewall step (runner az + AAD public SA path; no force-Deny) | Plan job green on PR |
+| E1.6 | Fix CI `10-infra-plan`: runner-az firewall, enterprise OIDC issuer FICs; **no CI tfvars generation** — outputs → `set-github-secrets-from-terraform.ps1` → `TF_VAR_subscription_id`/`tenant_id`; names via `variables.tf` defaults | **DONE** — plan green on PR #534; tfvars generator removed on E2 branch |
 
 **Depends on:** E0 (OIDC for apply workflows if automated).  
 **Does not include:** AI product endpoints usage (#275) — only optional AI **infra** later (#231 in E4).
@@ -190,9 +190,9 @@ Do **not** pull these into environment waves.
 
 | Step | Issue(s) | Action | Done when |
 |------|----------|--------|-----------|
-| E2.1 | #251 | Collect Kudu/docker logs; fix **env-level** causes: Node version on stack, `PORT`/`WEBSITE_PORT`, startup command, missing app settings | Worker starts &lt; timeout |
-| E2.2 | #272 | Grant Cosmos data-plane RBAC to app MI; correct `COSMOS_*` + `USE_MANAGED_IDENTITY`; validate `NODE_ENV` for host (prefer production settings, not `production-local` in Azure) | Health no longer hangs on Cosmos |
-| E2.3 | #230 | Run zip build + deploy workflows; smoke `/health`; seed **data** only if scripts are ops-owned | First successful App Service deploy |
+| E2.1 | #251 | Logs: crash was missing `express` under Run-From-Zip (no Oryx). Fix: package prod `node_modules` in `20-build-zip`; stack `NODE\|20-lts`, `PORT=8080`, startup `node server.js` | Worker starts &lt; timeout |
+| E2.2 | #272 | Cosmos SQL Data Contributor on app MI; app settings `USE_MANAGED_IDENTITY` + `COSMOS_*` + `AZURE_CLIENT_ID` (UAMI) | Health no longer hangs on Cosmos |
+| E2.3 | #230 | Zip build (with deps) + `21a` deploy; smoke `/health` | First successful App Service deploy |
 | E2.4 | #316 (partial) | Alert rule on health/login failures via App Insights availability | Alert exists |
 
 **Boundary:** If startup fails due to **application bug** in route code, file/park under app backlog — do not “fix product” inside E2 beyond config toggles.

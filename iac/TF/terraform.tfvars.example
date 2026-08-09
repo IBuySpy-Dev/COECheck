@@ -1,9 +1,16 @@
 # Example Terraform Variables Configuration
-# Copy this file to terraform.tfvars and customize values for your environment
+# Copy this file to terraform.tfvars and customize values for your environment.
+#
+# Flow (BaseCoat):
+#   1. Local apply uses this gitignored terraform.tfvars (subscription/tenant + any name overrides).
+#   2. After apply: pwsh ./iac/TF/scripts/set-github-secrets-from-terraform.ps1
+#      → pushes outputs into GitHub secrets (no CI-generated tfvars files).
+#   3. CI plan/apply sets only TF_VAR_subscription_id / TF_VAR_tenant_id from those secrets;
+#      resource names use variables.tf defaults (override secrets only when intentionally changing names).
 
 # Core Azure Configuration
 resource_group_name   = "rg-nextrung-YOUR_ENV_ID"
-location              = "Sweden Central"
+location              = "eastus2"
 subscription_id       = "YOUR_SUBSCRIPTION_ID"
 tenant_id             = "YOUR_TENANT_ID"
 
