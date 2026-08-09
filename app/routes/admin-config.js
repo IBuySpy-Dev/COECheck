@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs');
+const { validate, schemas } = require('../middleware/schema-validator');
 
 const CONFIG_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'system-config.json');
 
@@ -96,7 +97,7 @@ router.get('/config', async (_req, res) => {
 
 // ── PUT /api/admin/config ──────────────────────────────────────────────────
 
-router.put('/config', async (req, res) => {
+router.put('/config', validate(schemas.updateSystemConfig), async (req, res) => {
   try {
     const isDevMode = (process.env.NODE_ENV || 'development') === 'development';
     const newConfig = req.body;
@@ -183,7 +184,7 @@ router.get('/config/:section', async (req, res) => {
 
 // ── PUT /api/admin/config/:section ─────────────────────────────────────────
 
-router.put('/config/:section', async (req, res) => {
+router.put('/config/:section', validate(schemas.updateSystemConfigSection), async (req, res) => {
   try {
     const { section } = req.params;
     if (!VALID_SECTIONS.includes(section)) {

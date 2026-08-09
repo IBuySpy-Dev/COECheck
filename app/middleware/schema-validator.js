@@ -88,6 +88,44 @@ const schemas = {
     .or('sections', 'responses')
     .required(),
 
+  // Group coordinator routes
+  createAssessmentGroup: Joi.object({
+    name: Joi.string().trim().min(1).max(255).required(),
+    description: Joi.string().allow('').max(2000).optional(),
+    assessmentTypeKey: Joi.string().trim().min(1).max(100).required(),
+    dueDate: Joi.string().isoDate().allow(null).optional(),
+  }).required(),
+
+  updateAssessmentGroup: Joi.object({
+    name: Joi.string().trim().min(1).max(255).optional(),
+    description: Joi.string().allow('').max(2000).optional(),
+    dueDate: Joi.string().isoDate().allow(null).optional(),
+  }).min(1).required(),
+
+  inviteAssessmentGroupMembers: Joi.object({
+    emails: Joi.array().items(Joi.string().email()).min(1).required(),
+  }).required(),
+
+  // Admin config routes
+  updateSystemConfig: Joi.object({
+    display: Joi.object().optional(),
+    features: Joi.object().optional(),
+    assessment: Joi.object().optional(),
+  }).min(1).required(),
+
+  updateSystemConfigSection: Joi.object().min(1).required(),
+
+  // Admin users routes
+  updateAdminUserRole: Joi.object({
+    role: Joi.string()
+      .valid('Assessment.Admin', 'Assessment.Contributor', 'Assessment.Reader')
+      .required(),
+  }).required(),
+
+  updateAdminUserStatus: Joi.object({
+    status: Joi.string().valid('active', 'inactive').required(),
+  }).required(),
+
   // Assessment generation schema
   generateAssessment: Joi.object({
     assessmentType: Joi.string()

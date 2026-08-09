@@ -10,6 +10,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { logActivity, ACTIONS } = require('../utility/activity-logger');
 const { logger, withReq } = require('../utility/logger');
+const { validate, schemas } = require('../middleware/schema-validator');
 
 const DEV_GROUPS_PATH = path.join(__dirname, '../config/dev-fallback/coecheck/data/assessment-groups.json');
 
@@ -123,7 +124,7 @@ router.get('/', async function (req, res) {
 
 // ─── POST / — create a new assessment group ─────────────────────────────
 
-router.post('/', async function (req, res) {
+router.post('/', validate(schemas.createAssessmentGroup), async function (req, res) {
     try {
         const { name, description, assessmentTypeKey, dueDate } = req.body;
 
@@ -218,7 +219,7 @@ router.get('/:id', async function (req, res) {
 
 // ─── PUT /:id — update group metadata ───────────────────────────────────
 
-router.put('/:id', async function (req, res) {
+router.put('/:id', validate(schemas.updateAssessmentGroup), async function (req, res) {
     try {
         const groupId = req.params.id;
         const { name, description, dueDate } = req.body;
@@ -325,7 +326,7 @@ router.delete('/:id', async function (req, res) {
 
 // ─── POST /:id/invite — invite members by email ────────────────────────
 
-router.post('/:id/invite', async function (req, res) {
+router.post('/:id/invite', validate(schemas.inviteAssessmentGroupMembers), async function (req, res) {
     try {
         const groupId = req.params.id;
         const { emails } = req.body;
