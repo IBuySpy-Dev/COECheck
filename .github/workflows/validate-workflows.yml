@@ -1,6 +1,11 @@
 name: Validate Workflows
 
 on:
+  push:
+    branches:
+      - master
+    paths:
+      - '.github/workflows/**'
   pull_request:
     paths:
       - '.github/workflows/**'
@@ -111,4 +116,3 @@ jobs:
           echo "Workflows checked for explicit permissions:"
           grep -c 'permissions:' .github/workflows/*.yml | grep -v ':0$' | wc -l
           echo "✅ Permissions audit complete - review manually for least privilege"
-
