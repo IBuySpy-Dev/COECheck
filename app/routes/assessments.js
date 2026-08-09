@@ -4,6 +4,11 @@ var authenticate = require('../middleware/authenticate');
 const { logger, withReq } = require('../utility/logger');
 const { checkEditLock } = require('../utility/system-config');
 const { validate, schemas } = require('../middleware/schema-validator');
+const { apiLimiter } = require('../middleware/rate-limiter');
+
+// Router-scoped limiter so CodeQL can associate rate limiting with auth handlers
+// (global /api limiter in config/routes.js still applies as defense in depth).
+router.use(apiLimiter);
 
 // setup DocDB
 var client = require('../config/data').docDbClient();
