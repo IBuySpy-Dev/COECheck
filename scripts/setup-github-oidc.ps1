@@ -44,6 +44,8 @@ param(
   [Parameter(Mandatory=$true)][string]$TenantId,
   [Parameter(Mandatory=$true)][string]$AppName,
   [Parameter(Mandatory=$true)][string]$GitHubRepo,
+  # GHEC enterprise slug issuer, e.g. https://token.actions.githubusercontent.com/ibuyspy
+  [string]$GitHubOidcIssuer = "https://token.actions.githubusercontent.com",
   [switch]$DryRun
 )
 
@@ -63,43 +65,51 @@ function Add-FederatedCredential {
     [string]$AppObjectId,
     [string]$CredName,
     [string]$Subject,
-    [string]$Description
+    [string]$Description,
+    [string]$Issuer
   )
 
   $existing = az ad app federated-credential list `
     --id $AppObjectId `
     --query "[?name=='$CredName'].name" -o tsv 2>$null
 
-  $params = @{
+  # Write JSON via temp file to avoid PowerShell quoting issues with az --parameters
+  $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("fic-" + [guid]::NewGuid().ToString() + ".json")
+  $payload = [ordered]@{
     name        = $CredName
-    issuer      = "https://token.actions.githubusercontent.com"
+    issuer      = $Issuer
     subject     = $Subject
     audiences   = @("api://AzureADTokenExchange")
     description = $Description
-  } | ConvertTo-Json -Compress
-
-  if ($existing) {
-    Write-Host "ℹ️  Federated credential '$CredName' already exists — updating" -ForegroundColor Yellow
-    if ($DryRun) {
-      Write-Host "[DRY-RUN] Would update federated credential '$CredName' (subject: $Subject)" -ForegroundColor Yellow
-      return
-    }
-    az ad app federated-credential update `
-      --id $AppObjectId `
-      --federated-credential-id $CredName `
-      --parameters $params --output none
-    Write-Host "✅ Updated federated credential: $CredName" -ForegroundColor Green
-  } else {
-    if ($DryRun) {
-      Write-Host "[DRY-RUN] Would create federated credential '$CredName' (subject: $Subject)" -ForegroundColor Yellow
-      return
-    }
-    az ad app federated-credential create `
-      --id $AppObjectId `
-      --parameters $params --output none
-    Write-Host "✅ Created federated credential: $CredName" -ForegroundColor Green
   }
-}
+  $payload | ConvertTo-Json -Compress | Set-Content -Path $tmp -Encoding utf8NoBOM
+
+  try {
+      if ($existing) {
+        Write-Host "ℹ️  Federated credential '$CredName' already exists — updating" -ForegroundColor Yellow
+        if ($DryRun) {
+          Write-Host "[DRY-RUN] Would update federated credential '$CredName' (subject: $Subject, issuer: $Issuer)" -ForegroundColor Yellow
+          return
+        }
+        az ad app federated-credential update `
+          --id $AppObjectId `
+          --federated-credential-id $CredName `
+          --parameters "@$tmp" --output none
+        Write-Host "✅ Updated federated credential: $CredName" -ForegroundColor Green
+      } else {
+        if ($DryRun) {
+          Write-Host "[DRY-RUN] Would create federated credential '$CredName' (subject: $Subject, issuer: $Issuer)" -ForegroundColor Yellow
+          return
+        }
+        az ad app federated-credential create `
+          --id $AppObjectId `
+          --parameters "@$tmp" --output none
+        Write-Host "✅ Created federated credential: $CredName" -ForegroundColor Green
+      }
+    } finally {
+      if (Test-Path $tmp) { Remove-Item $tmp -Force -ErrorAction SilentlyContinue }
+    }
+  }
 
 # ── Main ─────────────────────────────────────────────────────────────────────
 Write-Host "🚀 GitHub Actions OIDC Setup" -ForegroundColor Blue
@@ -152,13 +162,16 @@ if (-not $DryRun -and $appId -ne "<would-be-created>") {
 Write-Host ""
 Write-Host "ℹ️  Configuring federated identity credentials for GitHub Actions..." -ForegroundColor Cyan
 
+Write-Host "ℹ️  OIDC issuer    : $GitHubOidcIssuer" -ForegroundColor Cyan
+
 # Environment-based credentials
 foreach ($envName in @('prod', 'dev')) {
   Add-FederatedCredential `
     -AppObjectId $appObjectId `
     -CredName "github-actions-env-$envName" `
     -Subject "repo:${GitHubRepo}:environment:${envName}" `
-    -Description "GitHub Actions OIDC for $GitHubRepo environment $envName"
+    -Description "GitHub Actions OIDC for $GitHubRepo environment $envName" `
+    -Issuer $GitHubOidcIssuer
 }
 
 # Branch-based credential (master)
@@ -166,14 +179,16 @@ Add-FederatedCredential `
   -AppObjectId $appObjectId `
   -CredName "github-actions-branch-master" `
   -Subject "repo:${GitHubRepo}:ref:refs/heads/master" `
-  -Description "GitHub Actions OIDC for $GitHubRepo branch master"
+  -Description "GitHub Actions OIDC for $GitHubRepo branch master" `
+  -Issuer $GitHubOidcIssuer
 
 # Pull request credential
 Add-FederatedCredential `
   -AppObjectId $appObjectId `
   -CredName "github-actions-pull-request" `
   -Subject "repo:${GitHubRepo}:pull_request" `
-  -Description "GitHub Actions OIDC for $GitHubRepo pull requests"
+  -Description "GitHub Actions OIDC for $GitHubRepo pull requests" `
+  -Issuer $GitHubOidcIssuer
 
 # 4) Summary
 Write-Host ""

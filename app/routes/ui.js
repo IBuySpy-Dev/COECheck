@@ -6,6 +6,7 @@ const authenticate = require('../middleware/authenticate');
 const CosmosConnectionManager = require('../config/cosmos-connection-manager');
 const assessmentConfig = require('../config/assessment-config');
 const { logger, withReq } = require('../utility/logger');
+const { resolvePathWithin, isSafeRouteKey } = require('../utility/safe-path');
 
 const cosmosManager= new CosmosConnectionManager();
 
@@ -60,10 +61,14 @@ function getUIPaths(pageKey) {
 router.get('/:pageKey', async (req, res) => {
   try {
     const pageKey = req.params.pageKey;
+    if (!isSafeRouteKey(pageKey)) {
+      return res.status(400).json({ error: 'Invalid page key' });
+    }
     
     // Handle common UI file requests
     if (pageKey.endsWith('-common')) {
-      const commonFilePath = path.join(__dirname, '../config/assessment-common/ui', `${pageKey}.json`);
+      const commonUIPath = path.resolve(__dirname, '../config/assessment-common/ui');
+      const commonFilePath = resolvePathWithin(commonUIPath, `${pageKey}.json`);
       if (fs.existsSync(commonFilePath)) {
         const commonData = fs.readFileSync(commonFilePath, 'utf8');
         return res.json(JSON.parse(commonData));
@@ -144,6 +149,9 @@ router.get('/:pageKey', async (req, res) => {
 router.post('/:pageKey', authenticate, async (req, res) => {
   try {
     const pageKey = req.params.pageKey;
+    if (!isSafeRouteKey(pageKey)) {
+      return res.status(400).json({ error: 'Invalid page key' });
+    }
     const uiDef = req.body;
     await cosmosManager.upsertDocument(UI_COLLECTION, pageKey, uiDef);
     res.json({ success: true });
@@ -156,6 +164,9 @@ router.post('/:pageKey', authenticate, async (req, res) => {
 router.put('/:pageKey', authenticate, async (req, res) => {
   try {
     const pageKey = req.params.pageKey;
+    if (!isSafeRouteKey(pageKey)) {
+      return res.status(400).json({ error: 'Invalid page key' });
+    }
     const uiDef = req.body;
     await cosmosManager.upsertDocument(UI_COLLECTION, pageKey, uiDef);
     res.json({ success: true });
@@ -168,6 +179,9 @@ router.put('/:pageKey', authenticate, async (req, res) => {
 router.delete('/:pageKey', authenticate, async (req, res) => {
   try {
     const pageKey = req.params.pageKey;
+    if (!isSafeRouteKey(pageKey)) {
+      return res.status(400).json({ error: 'Invalid page key' });
+    }
     await cosmosManager.deleteDocument(UI_COLLECTION, pageKey);
     res.json({ success: true });
   } catch (err) {
