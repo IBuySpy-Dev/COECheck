@@ -88,6 +88,11 @@ describe('assessments routes', () => {
             jest.fn((req, res, next) => next())
         );
 
+        jest.mock('../../../app/middleware/rate-limiter', () => ({
+            apiLimiter: jest.fn((req, res, next) => next()),
+            authLimiter: jest.fn((req, res, next) => next()),
+        }));
+
         // Mock system-config to return allowEditCompleted: false (default locked behavior)
         jest.mock('../../../app/utility/system-config', () => ({
             checkEditLock: jest.fn(async (doc, assessmentTypeConfig) => {
