@@ -110,6 +110,22 @@ jobs:
             echo "::error::No backend configuration available. Run bootstrap-infra.ps1 and set-github-secrets-from-terraform.ps1 first."
             exit 1
           fi
+      - name: Generate CI tfvars from remote state
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        env:
+          AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          APP_SERVICE_NAME: ${{ secrets.APP_SERVICE_NAME }}
+          ACR_NAME: ${{ secrets.ACR_NAME }}
+          ACA_ENVIRONMENT_NAME: ${{ secrets.ACA_ENVIRONMENT_NAME }}
+          ACA_APP_NAME: ${{ secrets.ACA_APP_NAME }}
+          MANAGED_STORAGE_ACCOUNT_NAME: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          GITHUB_OIDC_ISSUER: https://token.actions.githubusercontent.com/ibuyspy
+        run: |
+          set -euo pipefail
+          chmod +x scripts/generate-ci-tfvars.sh
+          ./scripts/generate-ci-tfvars.sh ci.auto.tfvars
       - name: Terraform Plan
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform plan -input=false -out=tfplan

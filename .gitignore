@@ -676,3 +676,8 @@ app/config/assessment-development-toolkit/AUDIT-REPORT.md
 # Build artifacts
 app/deploy-staging/
 
+
+# CI-generated terraform vars
+*.auto.tfvars
+**/*.auto.tfvars
+
