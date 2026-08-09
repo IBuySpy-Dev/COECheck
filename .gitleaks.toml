@@ -6,15 +6,29 @@ title = "NextRung secret scanning rules"
 useDefault = true
 
 [allowlist]
-description = "Known placeholder values used in documentation and templates"
+description = "Known placeholders + rotated historical findings (files removed from tree)"
 regexTarget = "match"
 regexes = [
   '''<your[-_][a-z0-9_-]+>''',
   '''<YOUR_[A-Z0-9_]+>''',
   '''YOUR_[A-Z0-9_]+_HERE''',
   '''00000000-0000-0000-0000-000000000000''',
-  '''eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9\.\.\.''',
-  '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiZXhwIjoxNjAwMDAwMDAwfQ\.3R-5E7''',
+  '''\*{4,}''',
   '''xyzabc123secret456''',
   '''foundations_q1''',
+]
+# Historical leaks only present in old commits; secrets rotated/removed from tree.
+# Fingerprints from gitleaks CLI on 2026-08-09 (#524 merge-lane unblock).
+fingerprints = [
+  '''87fde07f58dcb19cc7a8427b81f11e109b82cadf:.github/base-coat/docs/guardrails/secrets-in-workflows.md:generic-api-key:19''',
+  '''d74b075982c683f54573af55260fa410d4ed0802:docs/PRE_COMMIT_CHECKLIST.md:generic-api-key:70''',
+  '''d74b075982c683f54573af55260fa410d4ed0802:docs/PRE_COMMIT_CHECKLIST.md:generic-api-key:84''',
+  '''1637d3e4c37827786f9069857218664ad35068a9:app/test-auth-api.js:jwt:3''',
+  '''2f3273b60ecbfce9e581ba1837474460e7e18277:DEPLOYMENT_ENV_CONFIG.md:generic-api-key:15''',
+  '''2f3273b60ecbfce9e581ba1837474460e7e18277:GITHUB_SECRETS_UPDATE_GUIDE.md:generic-api-key:45''',
+  '''2f3273b60ecbfce9e581ba1837474460e7e18277:GITHUB_SECRETS_UPDATE_GUIDE.md:generic-api-key:79''',
+  '''2f3273b60ecbfce9e581ba1837474460e7e18277:TERRAFORM_DEPLOYMENT_STATUS.md:generic-api-key:73''',
+  '''2f3273b60ecbfce9e581ba1837474460e7e18277:iac/TF/tf_outputs.json:generic-api-key:85''',
+  '''2f3273b60ecbfce9e581ba1837474460e7e18277:iac/TF/tf_outputs.json:azure-ad-client-secret:75''',
+  '''cdadb148ab8fdf5694aac9b5271f8750fb2d94b5:ENVIRONMENT_VARIABLE_ALIGNMENT.md:azure-ad-client-secret:14''',
 ]
