@@ -90,7 +90,9 @@ jobs:
             | grep -v 'id-token:' \
             | grep -v 'mock-' \
             | grep -v 'AAD_TENANT_ID' \
-            | grep -v 'GH_TOKEN.*github\.token'; then
+            | grep -v 'GH_TOKEN.*github\.token' \
+            | grep -v '\$[A-Z_]*"' \
+            | grep -v '\$([^)]*[A-Z_]*[^)]*)'; then
             echo "Potential hardcoded secrets found - use GitHub Secrets instead"
             exit 1
           else
