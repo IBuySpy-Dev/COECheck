@@ -26,6 +26,7 @@ permissions:
 
 concurrency:
   group: "infra-apply-ai-${{ github.event.inputs.environment || 'dev' }}"
+  # Before manually cancelling an active run, complete docs/guardrails/deployment-cancellation.md.
   cancel-in-progress: false
 
 env:
