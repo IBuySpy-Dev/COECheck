@@ -92,7 +92,7 @@ jobs:
             | grep -vE 'GH_TOKEN.*github\.token' \
             | grep -vF '${{' \
             | grep -vE '=\s*\$[A-Za-z_{]' \
-            | grep -vE '\$[A-Z_]*"' \
+            | grep -vE ':\s*"\$[A-Za-z_][A-Za-z0-9_]*"$' \
             | grep -vE '\$\([^)]*[A-Z_]*[^)]*\)' \
             | grep -vE ':[^:]*#.*example' \
             | grep -vE ':\s*#'; then
