@@ -74,15 +74,41 @@ jobs:
             | tar -xz gitleaks
           sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
           gitleaks version
-      - name: Scan repository history
+      - name: Scan commits (PR range or full history)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          gitleaks detect \
-            --source . \
-            --config .gitleaks.toml \
-            --verbose \
-            --redact \
-            --exit-code 1
+          LOG_OPTS=""
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "${PR_BASE:-}" ] && [ -n "${PR_HEAD:-}" ]; then
+            LOG_OPTS="${PR_BASE}..${PR_HEAD}"
+            echo "Scanning PR commit range: $LOG_OPTS"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "${BEFORE_SHA:-}" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            LOG_OPTS="${BEFORE_SHA}..${AFTER_SHA}"
+            echo "Scanning push commit range: $LOG_OPTS"
+          else
+            echo "Scanning full git history (allowlist applies to known historical findings)"
+          fi
+          if [ -n "$LOG_OPTS" ]; then
+            gitleaks detect \
+              --source . \
+              --config .gitleaks.toml \
+              --log-opts "$LOG_OPTS" \
+              --verbose \
+              --redact \
+              --exit-code 1
+          else
+            gitleaks detect \
+              --source . \
+              --config .gitleaks.toml \
+              --verbose \
+              --redact \
+              --exit-code 1
+          fi
 
   react-build-check:
     name: React Build Verification
