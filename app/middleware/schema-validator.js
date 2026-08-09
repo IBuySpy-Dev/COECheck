@@ -47,6 +47,47 @@ function validate(schema) {
  * Joi schemas for API endpoints
  */
 const schemas = {
+  // Fetch current user's assessments
+  listMyAssessments: Joi.object({
+    upn: Joi.string().email().optional(),
+  }).required(),
+
+  // Create assessment
+  createAssessment: Joi.object({
+    title: Joi.string().min(1).max(255).required(),
+    category: Joi.string().max(100).optional(),
+    assessmentTypeKey: Joi.string().max(100).optional(),
+    assessmentType: Joi.string().max(100).optional(),
+    author: Joi.object().optional(),
+    sections: Joi.object().optional(),
+    status: Joi.string().optional(),
+    metadata: Joi.object().optional(),
+    deleted: Joi.boolean().optional(),
+    created: Joi.string().isoDate().optional(),
+  }).required(),
+
+  // Generic assessment update payload
+  updateAssessment: Joi.object({
+    title: Joi.string().min(1).max(255).optional(),
+    category: Joi.string().max(100).optional(),
+    assessmentTypeKey: Joi.string().max(100).optional(),
+    assessmentType: Joi.string().max(100).optional(),
+    status: Joi.string().optional(),
+    sections: Joi.object().optional(),
+    metadata: Joi.object().optional(),
+    author: Joi.object().optional(),
+    deleted: Joi.boolean().optional(),
+    unlockedForEdit: Joi.boolean().optional(),
+  }).min(1).required(),
+
+  // Save/merge responses
+  updateAssessmentResponses: Joi.object({
+    sections: Joi.object().optional(),
+    responses: Joi.object().optional(),
+  })
+    .or('sections', 'responses')
+    .required(),
+
   // Assessment generation schema
   generateAssessment: Joi.object({
     assessmentType: Joi.string()

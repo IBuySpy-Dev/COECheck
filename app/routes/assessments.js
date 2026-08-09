@@ -3,6 +3,7 @@ var router = express.Router();
 var authenticate = require('../middleware/authenticate');
 const { logger, withReq } = require('../utility/logger');
 const { checkEditLock } = require('../utility/system-config');
+const { validate, schemas } = require('../middleware/schema-validator');
 
 // setup DocDB
 var client = require('../config/data').docDbClient();
@@ -91,7 +92,7 @@ router.get('/:id', authenticate, function (req, res) {
 });
 
 /* POST my assessments */
-router.post('/my', authenticate, function (req, res) {
+router.post('/my', authenticate, validate(schemas.listMyAssessments), function (req, res) {
     logger.info('Request for my assessments', withReq(req));
     
     if (!req.user) {
@@ -130,7 +131,7 @@ router.post('/my', authenticate, function (req, res) {
 });
 
 /* POST assessment */
-router.post('/', authenticate, function (req, res) {
+router.post('/', authenticate, validate(schemas.createAssessment), function (req, res) {
     logger.info('Creating new assessment', withReq(req));
     
     if (!req.user) {
@@ -194,7 +195,7 @@ router.post('/', authenticate, function (req, res) {
 });
 
 /* PUT assessment */
-router.put('/:id', authenticate, async function (req, res) {
+router.put('/:id', authenticate, validate(schemas.updateAssessment), async function (req, res) {
     var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
     var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
 
@@ -266,7 +267,7 @@ router.put('/:id/status', authenticate, async function (req, res) {
 });
 
 /* PUT assessment responses */
-router.put('/:id/responses', authenticate, async function (req, res) {
+router.put('/:id/responses', authenticate, validate(schemas.updateAssessmentResponses), async function (req, res) {
     var colLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
     var docLink = 'dbs/' + config.database + '/colls/' + 'Assessments' + '/docs/' + req.params.id;
 
