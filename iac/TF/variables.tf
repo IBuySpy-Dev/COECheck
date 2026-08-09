@@ -142,6 +142,18 @@ variable "azure_search_sku" {
   default     = "basic"
 }
 
+variable "azure_search_location" {
+  description = "Optional override region for Azure AI Search when primary region has capacity constraints"
+  type        = string
+  default     = null
+}
+
+variable "deploy_azure_search" {
+  description = "Whether to deploy Azure AI Search (disable when region capacity blocks create)"
+  type        = bool
+  default     = true
+}
+
 # Global tagging variables
 variable "common_tags" {
   description = "Common tags to apply to all resources"
@@ -236,6 +248,13 @@ variable "aca_image_repository" {
   description = "Name of the container repository inside ACR (e.g., nextrung)"
   type        = string
   default     = "nextrung"
+}
+
+variable "aca_image_tag" {
+  description = "Container image tag. Prefer full git SHA (repo policy is SHA-only; avoid latest)."
+  type        = string
+  # Existing E0-pushed SHA in ACR; release workflows should override with the deploy commit SHA.
+  default     = "7b61d9c49adc9584dcbbc20929af723370374a32"
 }
 
 variable "aca_target_port" {

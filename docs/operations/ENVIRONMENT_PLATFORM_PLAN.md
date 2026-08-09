@@ -1,7 +1,7 @@
 # Environment / Platform Plan — Separate from App Backlog
 
 **Date:** 2026-08-09  
-**Status:** IN PROGRESS (E0 executing)  
+**Status:** IN PROGRESS (E0 complete; E1 core stack applied — Search optional/deferred on capacity)  
 **Tracking:** #531  
 **Related:** `REPO_RESCUE_PLAN.md` (merge-lane rescue COMPLETE), residual ACR note  
 **Default branch:** `master`
@@ -172,9 +172,9 @@ Do **not** pull these into environment waves.
 
 | Step | Action | Done when |
 |------|--------|-----------|
-| E1.1 | Unblock TF state storage firewall (runner or operator IP) | `terraform init` works |
-| E1.2 | `terraform plan` for `iac/TF` with validated tfvars/backend (never commit secrets) | Plan clean |
-| E1.3 | `terraform apply` core modules | Resources exist; outputs published |
+| E1.1 | Unblock TF state storage: dedicated tfstate RG + `SecurityControl=Ignore` tag + publicNetworkAccess Enabled (AAD auth, shared key off). MCAPSGov modify policies force Disabled without the tag. | **DONE** — `terraform init -reconfigure -backend-config=backend.hcl` works |
+| E1.2 | `terraform plan` for `iac/TF` with validated tfvars/backend (never commit secrets); azurerm 5.x attribute renames (e.g. Cosmos `local_authentication_enabled`); ACA `logs_destination`; SHA image tag | **DONE** — plan clean with `deploy_azure_search=false` |
+| E1.3 | Import pre-created RG/ACR if needed; `terraform apply` core modules (App Service, ACA env+app, Cosmos, MI, Entra, ACR RBAC). Azure AI Search gated via `deploy_azure_search` (eastus2 capacity InsufficientResourcesAvailable) | **DONE** — core resources live; Search deferred |
 | E1.4 | Regenerate app env from TF outputs (`generate-env-from-terraform` / secrets scripts) | App Service settings placeholders filled **without** committing secrets |
 | E1.5 | Wire GH secrets/vars from outputs where appropriate | Deploy workflows have non-secret IDs |
 
