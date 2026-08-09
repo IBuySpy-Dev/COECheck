@@ -152,8 +152,7 @@ app.use(express.Router());
 // SPA fallback — send React index.html for any non-API route
 const reactBuildPath = path.join(__dirname, 'client', 'dist');
 if (fs.existsSync(reactBuildPath)) {
-  // Express 5 / path-to-regexp v8 requires a named wildcard (bare '*' throws at boot)
-  app.get('/{*path}', (req, res, next) => {
+  app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/health')) {
       return next();
     }
