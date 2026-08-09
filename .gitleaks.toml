@@ -1,0 +1,20 @@
+title = "NextRung secret scanning rules"
+
+# Track the maintained Gitleaks ruleset so newly supported credential formats
+# are detected without duplicating upstream rules in this repository.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known placeholder values used in documentation and templates"
+regexTarget = "match"
+regexes = [
+  '''<your[-_][a-z0-9_-]+>''',
+  '''<YOUR_[A-Z0-9_]+>''',
+  '''YOUR_[A-Z0-9_]+_HERE''',
+  '''00000000-0000-0000-0000-000000000000''',
+  '''eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9\.\.\.''',
+  '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiZXhwIjoxNjAwMDAwMDAwfQ\.3R-5E7''',
+  '''xyzabc123secret456''',
+  '''foundations_q1''',
+]
