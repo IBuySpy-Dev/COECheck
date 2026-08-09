@@ -152,6 +152,16 @@ describe('schema routes', () => {
             expect(firstExistsCall).toContain('schema.json');
         });
 
+        it.each(['../private', '..\\private', '%2e%2e%2fprivate'])('should reject unsafe assessment type %s', async (assessmentType) => {
+            const result = await callRoute('get', '/:assessmentType', {
+                params: { assessmentType }
+            });
+
+            expect(result.status).toBe(400);
+            expect(result.body.error).toBe('Invalid assessment type');
+            expect(mockFs.existsSync).not.toHaveBeenCalled();
+        });
+
         it('should fall back to coecheck schema when type not found', async () => {
             let callCount = 0;
             mockFs.existsSync.mockImplementation(() => {

@@ -1,0 +1,56 @@
+name: PR Closure
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  auto-close-on-pr-merge:
+    name: Auto-Close on PR Merge
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.merged
+    steps:
+      - name: Find and close linked issues
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const body = pr.body || '';
+            const closePattern = /(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#(\d+)/gi;
+            const matches = [...body.matchAll(closePattern)];
+            
+            if (matches.length === 0) {
+              console.log('⚠️  No linked issue found in PR #' + pr.number);
+              console.log('Tip: Use "Closes #XXXX" in PR description to auto-close issues');
+              return;
+            }
+            
+            for (const match of matches) {
+              const issueNumber = parseInt(match[1]);
+              
+              try {
+                // Close the linked issue
+                github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  state: 'closed'
+                });
+                
+                // Add comment explaining the closure
+                github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  body: '✅ Closed by PR #' + pr.number + ': ' + pr.title + '\n\nLink: ' + pr.html_url
+                });
+                
+                console.log('✅ Issue #' + issueNumber + ' closed by PR #' + pr.number);
+              } catch (error) {
+                console.log('❌ Failed to close issue #' + issueNumber + ': ' + error.message);
+              }
+            }

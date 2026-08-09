@@ -1,4 +1,18 @@
 * @ivegamsft
-iac/ @ivegamsft
-.github/ @ivegamsft
-app/client/ @ivegamsft
+
+# High-risk infrastructure and delivery paths
+/iac/ @ivegamsft
+/.github/workflows/ @ivegamsft
+
+# High-risk authentication and authorization paths
+/app/middleware/ @ivegamsft
+/app/config/auth.js @ivegamsft
+/app/config/msal-auth.js @ivegamsft
+/app/client/src/auth/ @ivegamsft
+
+# Security policy and enforcement guidance
+/docs/guardrails/ @ivegamsft
+
+# Remaining repository-specific ownership
+/.github/ @ivegamsft
+/app/client/ @ivegamsft

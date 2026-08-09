@@ -92,6 +92,18 @@ COECheck/
 - [npm](https://www.npmjs.com/) v9 or later
 - [Git](https://git-scm.com/)
 
+### Git Hooks
+
+Enable the repository-managed commit-message checks once after cloning:
+
+```powershell
+./scripts/install-git-hooks.ps1
+```
+
+On macOS or Linux, run `./scripts/install-git-hooks.sh` instead. The installer
+sets `core.hooksPath` only for the current checkout. Commits whose messages
+contain likely credentials or common PII patterns are rejected locally.
+
 ### Local Development
 
 > **Important**: All commands run from the `app/` directory.
