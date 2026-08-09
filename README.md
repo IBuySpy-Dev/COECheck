@@ -149,7 +149,116 @@ npm run test:e2e     # Run Playwright E2E tests
 
 ---
 
-## Roles & Permissions
+## CI/CD Pipeline & Workflows
+
+NextRung uses **GitHub Actions** for all CI/CD automation. The workflow system is divided into distinct phases with dependencies and manual gates.
+
+### Workflow Dependency Graph
+
+```
+┌─── 01-ci ────────────────────────────────────────────────┐
+│     (Dependency & Security Check)                         │
+│     Trigger: push (all branches), pull_request            │
+│                                                            │
+└────→ 02-test ←──────────────────────────────────────────┐ │
+       (Unit Tests)                                         │ │
+       Trigger: workflow_run (01-ci success), schedule    │ │
+                                                            │ │
+       ├──→ 04-lint ──────────────────────────────────────┘ │
+       │    (ESLint & Type Check)                           │
+       │    Trigger: push, pull_request                     │
+       │                                                    │
+       └──→ 03-build-artifact ──→ 20-build-zip             │
+            (Build Artifact)       (Package for Deploy)     │
+            Trigger: push          Trigger: workflow_run    │
+                                                            │
+                          ↓                                 │
+                   21a-deploy-appservice-zip               │
+                   (Deploy to App Service)                 │
+                   Trigger: manual (workflow_dispatch)     │
+                          ↓                                │
+                   21b-start-swap-appservice               │
+                   (Blue-Green Swap)                       │
+                   Trigger: manual (workflow_dispatch)     │
+                          ↓                                │
+                   36-health-check                         │
+                   (Post-Deploy Validation)                │
+                   Trigger: manual (workflow_dispatch)     │
+```
+
+### Workflow Phases
+
+#### Phase 1: CI Gating (Automatic on Push/PR)
+| Workflow | Purpose | Triggers | Status Check |
+|----------|---------|----------|---|
+| **01-ci** | Dependency & security audit | `push`, `pull_request`, `workflow_dispatch` | ✅ npm audit, npm ci, basic build |
+| **04-lint** | ESLint & TypeScript type check | `push`, `pull_request`, `workflow_dispatch` | ✅ ESLint, tsc type checking |
+| **validate-workflows** | YAML syntax & action pinning | `push` (master), `pull_request`, `workflow_dispatch` | ✅ YAML validation, action pinning audit |
+
+#### Phase 2: Testing (Automatic after CI Passes)
+| Workflow | Purpose | Triggers | Status Check |
+|----------|---------|----------|---|
+| **02-test** | Jest unit tests (backend + React frontend) | `workflow_run` (01-ci), `schedule` (nightly), `workflow_dispatch` | ✅ Jest test suite |
+| **05-e2e** | Playwright E2E tests | `schedule` (nightly), `workflow_dispatch` | ✅ Playwright E2E scenarios |
+
+#### Phase 3: Build & Package (Automatic or Manual)
+| Workflow | Purpose | Triggers | Status Check |
+|----------|---------|----------|---|
+| **03-build-artifact** | Build Node.js app + dependencies | `push` (master, app changes), `workflow_dispatch` | ✅ Full build, Vite React build |
+| **20-build-zip** | Package artifact for deployment | `workflow_run` (01-ci success on master), `workflow_dispatch` | ✅ ZIP packaging |
+| **30-build-container** | Build Docker image to ACR | `workflow_run` (03-build-artifact), `workflow_dispatch` | ✅ Docker build, ACR push |
+
+#### Phase 4: Deployment (Manual Gates)
+| Workflow | Purpose | Triggers | Status Check |
+|----------|---------|----------|---|
+| **21a-deploy-appservice-zip** | Deploy ZIP to App Service | `workflow_dispatch` | Manual release gate |
+| **21b-start-swap-appservice** | Blue-green deployment swap | `workflow_dispatch` | Manual release gate |
+| **32-release-aca-container** | Deploy container to Container Apps | `workflow_dispatch` | Manual release gate |
+| **36-health-check** | Post-deployment smoke tests | `workflow_dispatch` | ✅ Health endpoint validation |
+
+#### Phase 5: Infrastructure (Manual Gates)
+| Workflow | Purpose | Triggers |
+|----------|---------|----------|
+| **10-infra-plan** | Terraform plan | `workflow_dispatch` |
+| **11-infra-apply** | Terraform apply | `workflow_dispatch` |
+| **database-cicd** | Database migrations & validation | `push` (database/*), `pull_request`, `workflow_dispatch` |
+
+#### Phase 6: Governance (Scheduled + Manual)
+| Workflow | Purpose | Triggers |
+|----------|---------|----------|
+| **action-pinning-audit** | Weekly action pinning compliance check | `schedule` (Mondays 10 AM), `workflow_dispatch` |
+| **issue-lifecycle** | Auto-triage, auto-label, backlog transitions | `issues` events, `pull_request` events |
+| **validate-bom** | Bill-of-Materials validation | `pull_request`, `workflow_dispatch` |
+
+#### Phase 7: Metrics & Analytics (Scheduled)
+| Workflow | Purpose | Triggers |
+|----------|---------|----------|
+| **50-metrics-sprint** | Daily sprint velocity & burndown | `schedule` (daily 9 AM UTC), `workflow_dispatch` |
+| **51-metrics-workflow** | Daily workflow performance & health | `schedule` (daily), `workflow_dispatch` |
+| **52-metrics-audit** | Weekly governance & compliance audit | `schedule` (weekly), `workflow_dispatch` |
+
+#### Phase 8: Agent Dispatch (Automatic or Manual)
+| Workflow | Purpose | Triggers |
+|----------|---------|----------|
+| **agent-code-review** | Dispatch code-review agent on PR changes | `pull_request` (opened, synchronize, reopened), `workflow_dispatch` |
+| **agent-security-review** | Dispatch security-analyst agent (if labeled) | `pull_request` (labeled, opened, synchronize, reopened), `workflow_dispatch` |
+| **agent-sprint-planning** | Manual sprint planning dispatch | `workflow_dispatch` |
+
+#### Phase 9: Release & Hotfix (Manual)
+| Workflow | Purpose | Triggers |
+|----------|---------|----------|
+| **53-hotfix-fast-lane** | Create P0 hotfix issue with fast-track labels | `workflow_dispatch` with inputs |
+| **54-release-dispatch** | Release coordination & validation | `workflow_dispatch` with inputs |
+
+### Security & Best Practices
+
+- **Action Pinning**: All GitHub Actions pinned to full commit SHAs (no `@v` tags)
+- **OIDC Federated Credentials**: Azure authentication via OIDC, no client secrets stored
+- **Secret Scanning**: Workflow files scanned for hardcoded secrets, credentials, and PII
+- **Branch Protection**: Master branch requires passing CI checks before merge (enforced via BaseCoat governance rules)
+- **Concurrency Control**: Build workflows use concurrency groups to prevent simultaneous deployments
+
+---
 
 | Permission | Admin | Contributor | Reader |
 |---|---|---|---|
