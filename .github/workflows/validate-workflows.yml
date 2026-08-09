@@ -82,20 +82,15 @@ jobs:
         run: |
           echo "Scanning for hardcoded secrets..."
           PATTERNS='(password|secret|api.?key|token|connectionstring|client.?secret|subscription.?id|tenant.?id)'
-          if grep -riE "$PATTERNS\s*[=:]" .github/workflows/ --include="*.yml" --include="*.yaml" --exclude="validate-workflows.yml" \
-            | grep -vE '^\s*#' \
-            | grep -vE 'secrets\.' \
-            | grep -vE 'github\.token' \
-            | grep -vE 'id-token:\s*(read|write|none)' \
+
+          if grep -riE "$PATTERNS[[:space:]]*[=:]" .github/workflows/ --include="*.yml" --include="*.yaml" --exclude="validate-workflows.yml" \
+            | grep -vE 'id-token:[[:space:]]*(read|write|none)' \
             | grep -vE ':.*mock-' \
-            | grep -vE 'AAD_TENANT_ID' \
-            | grep -vE 'GH_TOKEN.*github\.token' \
-            | grep -vF '${{' \
-            | grep -vE '=\s*\$[A-Za-z_{]' \
-            | grep -vE ':\s*"\$[A-Za-z_][A-Za-z0-9_]*"$' \
-            | grep -vE ':\s*\$\([^)]+\)\s*$' \
+            | grep -v 'secrets\.' \
+            | grep -vE 'github\.(event|token)' \
+            | grep -vE '=[[:space:]]*\$[A-Za-z_{]' \
             | grep -vE ':[^:]*#.*example' \
-            | grep -vE ':\s*#'; then
+            | grep -vE ':[[:space:]]*#'; then
             echo "Potential hardcoded secrets found - use GitHub Secrets instead"
             exit 1
           else
