@@ -40,6 +40,9 @@ jobs:
       ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # IDs only — names come from variables.tf defaults (no generated tfvars)
+      TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_tenant_id: ${{ secrets.AZURE_TENANT_ID }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Setup Terraform
@@ -111,29 +114,57 @@ jobs:
             echo "::error::No backend configuration available. Run bootstrap-infra.ps1 and set-github-secrets-from-terraform.ps1 first."
             exit 1
           fi
-      - name: Generate CI tfvars from remote state
-        working-directory: ${{ env.TF_WORKING_DIR }}
-        env:
-          AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
-          APP_SERVICE_NAME: ${{ secrets.APP_SERVICE_NAME }}
-          ACR_NAME: ${{ secrets.ACR_NAME }}
-          ACA_ENVIRONMENT_NAME: ${{ secrets.ACA_ENVIRONMENT_NAME }}
-          ACA_APP_NAME: ${{ secrets.ACA_APP_NAME }}
-          MANAGED_STORAGE_ACCOUNT_NAME: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
-          COSMOS_DB_ENDPOINT: ${{ secrets.COSMOS_DB_ENDPOINT }}
-          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          GITHUB_OIDC_ISSUER: https://token.actions.githubusercontent.com/ibuyspy
-        run: |
-          set -euo pipefail
-          chmod +x scripts/generate-ci-tfvars.sh
-          ./scripts/generate-ci-tfvars.sh ci.auto.tfvars
       - name: Terraform Plan
         working-directory: ${{ env.TF_WORKING_DIR }}
-        run: terraform plan -input=false -out=tfplan
+        run: |
+          set -euo pipefail
+          if [ -z "${TF_VAR_subscription_id:-}" ] || [ -z "${TF_VAR_tenant_id:-}" ]; then
+            echo "::error::AZURE_SUBSCRIPTION_ID / AZURE_TENANT_ID secrets missing. Run set-github-secrets-from-terraform.ps1 after apply."
+            exit 1
+          fi
+          terraform plan -input=false -out=tfplan
       - name: Terraform Apply
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform apply -input=false tfplan
+      - name: Sync GitHub secrets from Terraform outputs
+        if: success()
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Non-interactive subset: push non-secret resource names + ids already available as outputs
+          # Full secret sync (client secret etc.) remains the local set-github-secrets-from-terraform.ps1 path.
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          out = json.loads(subprocess.check_output(["terraform", "output", "-json"], text=True))
+          def v(k):
+              n = out.get(k) or {}
+              return n.get("value")
+          mapping = {
+              "AZURE_RESOURCE_GROUP": v("resource_group_name"),
+              "APP_SERVICE_NAME": v("app_service_name"),
+              "APP_SERVICE_URL": v("app_service_url"),
+              "ACR_NAME": v("acr_name"),
+              "ACR_LOGIN_SERVER": v("acr_login_server"),
+              "ACA_ENVIRONMENT_NAME": v("aca_environment_name"),
+              "ACA_APP_NAME": v("aca_app_name"),
+              "ACA_APP_HOSTNAME": v("aca_app_hostname"),
+              "MANAGED_STORAGE_ACCOUNT_NAME": v("managed_storage_account_name"),
+              "COSMOS_DB_ACCOUNT_NAME": v("cosmos_db_name"),
+              "COSMOS_DB_ENDPOINT": v("cosmos_db_endpoint"),
+              "COSMOS_DB_DATABASE": v("cosmos_database_name"),
+              "USER_ASSIGNED_IDENTITY_CLIENT_ID": v("user_assigned_identity_client_id"),
+              "USER_ASSIGNED_IDENTITY_PRINCIPAL_ID": v("user_assigned_identity_principal_id"),
+          }
+          repo = os.environ.get("GITHUB_REPOSITORY")
+          for key, val in mapping.items():
+              if not val:
+                  print(f"skip {key} (empty)")
+                  continue
+              subprocess.check_call(["gh", "secret", "set", key, "-R", repo, "-b", str(val)])
+              print(f"set secret {key}")
+          PY
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
         continue-on-error: true
