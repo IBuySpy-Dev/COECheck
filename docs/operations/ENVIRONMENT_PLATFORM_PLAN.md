@@ -1,7 +1,7 @@
 # Environment / Platform Plan — Separate from App Backlog
 
 **Date:** 2026-08-09  
-**Status:** PLANNED  
+**Status:** IN PROGRESS (E0 executing)  
 **Tracking:** #531  
 **Related:** `REPO_RESCUE_PLAN.md` (merge-lane rescue COMPLETE), residual ACR note  
 **Default branch:** `master`
