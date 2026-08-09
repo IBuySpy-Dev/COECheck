@@ -49,16 +49,16 @@ jobs:
           AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
           ACR_NAME: ${{ secrets.ACR_NAME }}
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Azure login (OIDC)
-        uses: azure/login@6c251865b888b2d0f8874deb8b1b16e913d8f35c
+        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Resolve ACA app name
         id: resolve
-        uses: azure/cli@6fbf44d541017b3fb5ce5f190074f144bada77718
+        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
         with:
           inlineScript: |
             set -euo pipefail
@@ -82,7 +82,7 @@ jobs:
             fi
             echo "app_name=$APP_NAME" >> "$GITHUB_OUTPUT"
       - name: Update ACA image
-        uses: azure/cli@6fbf44d541017b3fb5ce5f190074f144bada77718
+        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
         with:
           inlineScript: |
             set -euo pipefail
@@ -97,7 +97,7 @@ jobs:
               --image "$IMAGE" \
               --revision-suffix "$SUFFIX"
       - name: Route traffic to latest revision
-        uses: azure/cli@6fbf44d541017b3fb5ce5f190074f144bada77718
+        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
         with:
           inlineScript: |
             set -euo pipefail
@@ -113,7 +113,7 @@ jobs:
               --resource-group "$RG" \
               --revision-weight "$LATEST=100"
       - name: Show ACA revision
-        uses: azure/cli@6fbf44d541017b3fb5ce5f190074f144bada77718
+        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
         with:
           inlineScript: |
             set -euo pipefail
