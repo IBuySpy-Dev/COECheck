@@ -114,7 +114,7 @@ jobs:
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: |
           set -euo pipefail
-          if [ -z "${TF_VAR_subscription_id:-}" ] || [ -z "${TF_VAR_tenant_id:-}" ]; then
+          if [ -z "$TF_VAR_subscription_id" ] || [ -z "$TF_VAR_tenant_id" ]; then
             echo "::error::AZURE_SUBSCRIPTION_ID / AZURE_TENANT_ID secrets missing. Run iac/TF/scripts/set-github-secrets-from-terraform.ps1 after apply."
             exit 1
           fi
