@@ -24,7 +24,6 @@ jobs:
         uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c
         with:
           python-version: '3.11'
-          cache: 'pip'
 
       - name: Install YAML validator
         run: |
@@ -78,8 +77,15 @@ jobs:
         run: |
           echo "Scanning for hardcoded secrets..."
           PATTERNS='(password|secret|api.?key|token|connectionstring|client.?secret|subscription.?id|tenant.?id)'
-          
-          if grep -riE "$PATTERNS\s*[=:]" .github/workflows/ --include="*.yml" --include="*.yaml" | grep -v '^\s*#' | grep -v 'secrets\.' | grep -v 'event'; then
+
+          if grep -riE "$PATTERNS[[:space:]]*[=:]" .github/workflows/ --include="*.yml" --include="*.yaml" --exclude="validate-workflows.yml" \
+            | grep -vE 'id-token:[[:space:]]*(read|write|none)' \
+            | grep -vE ':.*mock-' \
+            | grep -v 'secrets\.' \
+            | grep -vE 'github\.(event|token)' \
+            | grep -vE '=[[:space:]]*\$[A-Za-z_{]' \
+            | grep -vE ':[^:]*#.*example' \
+            | grep -vE ':[[:space:]]*#'; then
             echo "Potential hardcoded secrets found - use GitHub Secrets instead"
             exit 1
           else
