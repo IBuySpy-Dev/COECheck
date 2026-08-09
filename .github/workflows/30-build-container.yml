@@ -1,6 +1,10 @@
 name: 30 - Build Container (ACR)
 
 on:
+  workflow_run:
+    workflows: ["03 - Build Artifact"]
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       environment:

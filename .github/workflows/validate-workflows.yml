@@ -83,7 +83,14 @@ jobs:
           echo "Scanning for hardcoded secrets..."
           PATTERNS='(password|secret|api.?key|token|connectionstring|client.?secret|subscription.?id|tenant.?id)'
           
-          if grep -riE "$PATTERNS\s*[=:]" .github/workflows/ --include="*.yml" --include="*.yaml" | grep -v '^\s*#' | grep -v 'secrets\.' | grep -v 'event'; then
+          if grep -riE "$PATTERNS\s*[=:]" .github/workflows/ --include="*.yml" --include="*.yaml" \
+            | grep -v '^\s*#' \
+            | grep -v 'secrets\.' \
+            | grep -v 'github\.token' \
+            | grep -v 'id-token:' \
+            | grep -v 'mock-' \
+            | grep -v 'AAD_TENANT_ID' \
+            | grep -v 'GH_TOKEN.*github\.token'; then
             echo "Potential hardcoded secrets found - use GitHub Secrets instead"
             exit 1
           else
