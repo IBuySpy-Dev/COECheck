@@ -33,5 +33,3 @@ jobs:
           $schemaPath = 'hub/factory/intake/bom.schema.json'
           $validatorPath = 'hub/factory/intake/validate-bom.ps1'
           & $validatorPath -IntakeFile $intakePath -SchemaFile $schemaPath -StrictMode $true
-
-

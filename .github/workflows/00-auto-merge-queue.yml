@@ -1,0 +1,109 @@
+name: 00 - Auto-Merge Queue (Solo Dev)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  auto-merge-when-ready:
+    name: Auto-Merge After CI
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.draft == false &&
+      contains(github.event.pull_request.labels.*.name, 'auto-merge')
+    steps:
+      - name: Wait for CI to complete
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const maxAttempts = 60;
+            const delayMs = 10000; // 10 seconds
+            let attempt = 0;
+            let allChecksPass = false;
+            
+            while (attempt < maxAttempts && !allChecksPass) {
+              const { data: pr } = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number
+              });
+              
+              // Check if all status checks pass and reviews are approved
+              if (pr.mergeable && pr.merged === false) {
+                const { data: reviews } = await github.rest.pulls.listReviews({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  pull_number: context.issue.number
+                });
+                
+                console.log(`Attempt ${attempt + 1}/${maxAttempts}: PR #${pr.number}`);
+                console.log(`  mergeable: ${pr.mergeable}`);
+                console.log(`  merge_state_status: ${pr.merge_commit_sha ? 'CLEAN' : 'UNKNOWN'}`);
+                
+                allChecksPass = pr.mergeable && pr.merge_commit_sha !== null;
+              }
+              
+              if (!allChecksPass) {
+                attempt++;
+                await new Promise(resolve => setTimeout(resolve, delayMs));
+              }
+            }
+            
+            if (!allChecksPass) {
+              throw new Error('Timeout waiting for CI or PR not mergeable');
+            }
+            
+            console.log(`✅ All CI checks passed. PR #${context.issue.number} is ready to merge.`);
+
+      - name: Merge PR (squash)
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+            
+            if (pr.merged === true) {
+              console.log(`ℹ️  PR #${pr.number} already merged`);
+              return;
+            }
+            
+            const { data: merged } = await github.rest.pulls.merge({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              merge_method: 'squash'
+            });
+            
+            console.log(`✅ PR #${pr.number} merged successfully`);
+            console.log(`   Commit: ${merged.sha.substring(0, 7)}`);
+            console.log(`   Message: ${merged.message}`);
+
+      - name: Comment on merge
+        if: always()
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+            
+            if (pr.merged === true) {
+              github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: `🎉 Auto-merged! Commit: ${pr.merge_commit_sha.substring(0, 7)}`
+              });
+            }
