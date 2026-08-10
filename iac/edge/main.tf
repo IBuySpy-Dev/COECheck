@@ -201,16 +201,18 @@ resource "azurerm_cdn_frontdoor_firewall_policy" "edge" {
   custom_block_response_status_code = 403
   tags                              = local.tags
 
-  managed_rule {
-    type    = "Microsoft_DefaultRuleSet"
-    version = "2.1"
-    action  = "Block"
-  }
-
-  managed_rule {
-    type    = "Microsoft_BotManagerRuleSet"
-    version = "1.0"
-    action  = "Block"
+  # Managed rule sets require Premium_AzureFrontDoor (provider validates).
+  # Standard SKU still gets a WAF policy shell (custom rules / mode); MRS only on Premium.
+  dynamic "managed_rule" {
+    for_each = var.front_door_sku_name == "Premium_AzureFrontDoor" ? [
+      { type = "Microsoft_DefaultRuleSet", version = "2.1", action = "Block" },
+      { type = "Microsoft_BotManagerRuleSet", version = "1.0", action = "Block" },
+    ] : []
+    content {
+      type    = managed_rule.value.type
+      version = managed_rule.value.version
+      action  = managed_rule.value.action
+    }
   }
 }
 
