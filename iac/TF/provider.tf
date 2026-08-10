@@ -14,6 +14,11 @@ terraform {
       source  = "hashicorp/random"
       version = ">= 3.5.1"
     }
+    # Service Connector (Microsoft.ServiceLinker/linkers) — PE is separate in modules/network (#552)
+    azapi = {
+      source  = "Azure/azapi"
+      version = "~> 2.2"
+    }
   }
 
   # Remote state backend (Azure Storage) — values supplied via -backend-config=backend.hcl
@@ -34,4 +39,8 @@ provider "azurerm" {
 
 provider "azuread" {
   # No specific configuration needed
+}
+
+provider "azapi" {
+  # Uses same ARM credentials as azurerm (OIDC in CI / az login locally)
 }

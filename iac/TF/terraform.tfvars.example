@@ -48,22 +48,16 @@ github_oidc_subjects = [
   "repo:YOUR_ORG/YOUR_REPO:pull_request"
 ]
 
-# Cosmos DB firewall: include ACA outbound IP to allow container app access
-cosmos_allowed_ip_ranges = [
-  # Azure Portal IPs — see https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-firewall
-  # "0.0.0.0",           # Allow all (for development) - REMOVE FOR PRODUCTION
-  # "YOUR_PORTAL_IP_1",
-  # "YOUR_PORTAL_IP_2",
-  "YOUR_ACA_OUTBOUND_IP" # ACA outbound IP (Container Apps environment)
-]
+# Private Link + Service Connector (#552 / ADR-004). Defaults are true in variables.tf.
+# PE path replaces durable public IP allowlists for data plane (BaseCoat RBAC-only).
+# enable_private_networking = true
+# enable_service_connector  = true
+# First enable may replace the ACA environment (subnet attach) — review plan carefully.
+# ACR PE is created only when acr_sku = "Premium".
 
-# Storage firewall: include ACA outbound IP to allow container app access  
-storage_allowed_ip_ranges = [
-  # Azure Portal IPs — see https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-firewall
-  # "YOUR_PORTAL_IP_1",
-  # "YOUR_PORTAL_IP_2",
-  "YOUR_ACA_OUTBOUND_IP" # ACA outbound IP (Container Apps environment)
-]
+# Optional residual IP filters (not a substitute for PE). Prefer empty when PE is on.
+cosmos_allowed_ip_ranges  = []
+storage_allowed_ip_ranges = []
 
 # Additional redirect URIs for Azure AD app (include ACA hostname)
 # Includes both Easy Auth callback and MSAL root URL redirects

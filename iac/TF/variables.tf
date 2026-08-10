@@ -283,7 +283,7 @@ variable "aca_image_tag" {
   description = "Container image tag. Prefer full git SHA (repo policy is SHA-only; avoid latest)."
   type        = string
   # Existing E0-pushed SHA in ACR; release workflows should override with the deploy commit SHA.
-  default     = "7b61d9c49adc9584dcbbc20929af723370374a32"
+  default = "7b61d9c49adc9584dcbbc20929af723370374a32"
 }
 
 variable "aca_target_port" {
@@ -320,6 +320,45 @@ variable "spa_redirect_uris" {
     "http://localhost:3004/",
     "http://localhost:5173/"
   ]
+}
+
+# -------------------------
+# Private Link + Service Connector (#552 / ADR-003)
+# -------------------------
+
+variable "enable_private_networking" {
+  description = "Create platform VNet, PE subnet, ACA infra subnet, Private DNS, and Private Endpoints (Cosmos, Storage blob/web, optional ACR). Default true per private-origin target. First enable may recreate ACA environment."
+  type        = bool
+  default     = true
+}
+
+variable "enable_service_connector" {
+  description = "Create Azure Service Connector (ServiceLinker) from ACA to Cosmos + Storage using user-assigned MI. Auth/env only — PE is owned by enable_private_networking (no double PE)."
+  type        = bool
+  default     = true
+}
+
+variable "vnet_name" {
+  description = "Platform VNet name when enable_private_networking=true"
+  type        = string
+  default     = "vnet-nextrung-dev"
+}
+
+variable "vnet_address_space" {
+  type    = list(string)
+  default = ["10.20.0.0/16"]
+}
+
+variable "pe_subnet_prefix" {
+  description = "Private endpoint subnet CIDR"
+  type        = string
+  default     = "10.20.1.0/24"
+}
+
+variable "aca_subnet_prefix" {
+  description = "ACA environment infrastructure subnet CIDR (/23 minimum for Consumption)"
+  type        = string
+  default     = "10.20.2.0/23"
 }
 
 # Note: Azure AI Foundry variables have been moved to iac/TF-ai/ (separate deployment)

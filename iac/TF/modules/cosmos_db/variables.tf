@@ -53,6 +53,12 @@ variable "allowed_ip_ranges" {
   ]
 }
 
+variable "public_network_access_enabled" {
+  description = "Allow public data-plane access. Set false when Private Endpoints + ACA VNet are enabled (#552)."
+  type        = bool
+  default     = true
+}
+
 variable "create_custom_role" {
   description = "Whether to create the custom Cosmos DB role definition"
   type        = bool
