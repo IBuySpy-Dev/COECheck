@@ -79,6 +79,16 @@ output "app_insights_connection_string" {
   sensitive   = true
 }
 
+output "login_alerts_action_group_id" {
+  description = "Ops action group for login/auth metric alerts (#316)"
+  value       = module.app_insights.ops_action_group_id
+}
+
+output "homepage_availability_web_test_id" {
+  description = "Standard web test ID when availability_test_url is set"
+  value       = module.app_insights.availability_web_test_id
+}
+
 output "app_insights_instrumentation_key" {
   description = "Application Insights instrumentation key (SPA env + legacy clients)"
   value       = module.app_insights.instrumentation_key
