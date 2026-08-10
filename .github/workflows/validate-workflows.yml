@@ -120,3 +120,67 @@ jobs:
           echo "Workflows checked for explicit permissions:"
           grep -c 'permissions:' .github/workflows/*.yml | grep -v ':0$' | wc -l
           echo "✅ Permissions audit complete - review manually for least privilege"
+
+  # #481 fleet YAML corruption + #484 Copilot job naming
+  validate-generation-integrity:
+    name: Generation Integrity & Framework Jobs
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c
+        with:
+          python-version: '3.11'
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Fail on embedded literal escape sequences (#481)
+        run: |
+          set -euo pipefail
+          echo "Scanning for fleet-style escape-sequence corruption..."
+          # Build needle via chr so this workflow file does not contain the bad sequence
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          needle = chr(92) + "r" + chr(92) + "n"  # backslash-r-backslash-n
+          bad = []
+          for path in sorted(Path(".github/workflows").glob("*.y*ml")):
+              text = path.read_text(encoding="utf-8", errors="replace")
+              if needle in text:
+                  bad.append(str(path).replace("\\", "/"))
+          if bad:
+              print("ERROR: workflow(s) contain embedded literal escape sequences:")
+              for b in bad:
+                  print(f"  - {b}")
+              print("Regenerate with real newlines. See docs/BASECOAT-GENERATION-LEARNINGS.md")
+              sys.exit(1)
+          print("No embedded escape-sequence corruption")
+          PY
+
+      - name: Enforce copilot-setup-steps job id (#484)
+        run: |
+          set -euo pipefail
+          f=".github/workflows/copilot-setup-steps.yml"
+          if [ ! -f "$f" ]; then
+            echo "INFO: $f not present — skip"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import sys, yaml
+          path = ".github/workflows/copilot-setup-steps.yml"
+          with open(path, encoding="utf-8") as fh:
+              data = yaml.safe_load(fh)
+          jobs = (data or {}).get("jobs") or {}
+          if "copilot-setup-steps" not in jobs:
+              print(f"ERROR: {path} must define job id 'copilot-setup-steps' (found: {list(jobs)})")
+              sys.exit(1)
+          print("OK: copilot-setup-steps job present")
+          PY
+
+      - name: Run local workflow validator
+        run: python3 scripts/validate-workflows-local.py
