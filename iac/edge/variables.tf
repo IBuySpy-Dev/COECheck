@@ -86,9 +86,9 @@ variable "waf_mode" {
 }
 
 variable "enable_api_route" {
-  description = "W5: route /api/* (or api_patterns_to_match) to platform ACA hostname"
+  description = "W5: route /api/* (or api_patterns_to_match) to platform ACA hostname. Default true — required when spa_origin_backend=aca (default SPA origin uses the same ACA origin group)."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "spa_origin_backend" {

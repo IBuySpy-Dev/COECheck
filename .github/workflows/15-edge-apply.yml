@@ -20,9 +20,9 @@ on:
         required: false
         default: 'false'
       enable_api_route:
-        description: 'W5 route /api to ACA'
+        description: 'W5 route /api to ACA (must be true when spa_origin_backend=aca)'
         required: false
-        default: 'false'
+        default: 'true'
       custom_domain_host:
         description: 'Optional custom domain host (W3); empty skips'
         required: false
