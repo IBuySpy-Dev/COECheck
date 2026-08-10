@@ -204,4 +204,48 @@ describe('jwt-auth middleware', () => {
         const passedToken = mockVerify.mock.calls[0][0];
         expect(passedToken).toBe('  token-with-spaces');
     });
+
+    it('should accept both v1 and v2 issuers and api:// + bare clientId audiences', () => {
+        const previousClientId = process.env.AAD_CLIENT_ID;
+        const previousTenantId = process.env.AAD_TENANT_ID;
+        process.env.AAD_CLIENT_ID = 'test-client-id';
+        process.env.AAD_TENANT_ID = 'test-tenant-id';
+
+        jest.resetModules();
+        mockVerify.mockClear();
+        const freshJwtAuth = require('../../../app/middleware/jwt-auth');
+
+        req.headers.authorization = 'Bearer my-token';
+        mockVerify.mockImplementation((token, getKey, options, callback) => {
+            callback(new Error('test'), null);
+        });
+
+        freshJwtAuth(req, res, next);
+
+        expect(mockVerify).toHaveBeenCalledWith(
+            'my-token',
+            expect.any(Function),
+            expect.objectContaining({
+                algorithms: ['RS256'],
+                audience: ['api://test-client-id', 'test-client-id'],
+                issuer: [
+                    'https://sts.windows.net/test-tenant-id/',
+                    'https://login.microsoftonline.com/test-tenant-id/v2.0',
+                ],
+            }),
+            expect.any(Function)
+        );
+
+        if (previousClientId === undefined) {
+            delete process.env.AAD_CLIENT_ID;
+        } else {
+            process.env.AAD_CLIENT_ID = previousClientId;
+        }
+        if (previousTenantId === undefined) {
+            delete process.env.AAD_TENANT_ID;
+        } else {
+            process.env.AAD_TENANT_ID = previousTenantId;
+        }
+        jest.resetModules();
+    });
 });

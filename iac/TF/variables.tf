@@ -146,9 +146,21 @@ variable "deploy_apim" {
 }
 
 variable "cosmos_containers" {
-  description = "List of Cosmos DB containers to create"
+  description = "List of Cosmos DB containers to create (must match app colls/* / cosmosManager names)"
   type        = list(string)
-  default     = ["Assessments", "Groups", "Schema"]
+  # Keep in sync with app data plane: assessments, schema, users, activity, teams, groups, flags.
+  # "Groups" retained for legacy docs; AssessmentGroups is the group-coordinator collection (#579).
+  default = [
+    "Assessments",
+    "AssessmentTypes",
+    "AssessmentGroups",
+    "Groups",
+    "Schema",
+    "Users",
+    "Activity",
+    "Teams",
+    "SystemConfig",
+  ]
 }
 
 variable "app_service_plan_sku" {

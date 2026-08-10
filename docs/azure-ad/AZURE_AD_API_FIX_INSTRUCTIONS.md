@@ -91,3 +91,32 @@ After configuration, the authentication flow is:
 | AADSTS65001 | User consent not granted | Admin must grant consent in portal |
 | AADSTS700016 | App not found in tenant | Verify `AAD_CLIENT_ID` and `AAD_TENANT_ID` |
 | AADSTS7000218 | Missing required claim | Check `scopes.js` configuration |
+
+## SPA router + token validation notes (#579)
+
+### BrowserRouter (required with MSAL redirect)
+
+MSAL browser redirect uses `response_mode=fragment` by default. The SPA **must** use
+`BrowserRouter` (not `HashRouter`). With `HashRouter`, the auth code in `location.hash`
+is treated as a client route, so `handleRedirectPromise()` never completes and the UI
+stays on `/login` after a successful Entra sign-in.
+
+Express already serves `client/dist/index.html` for non-API routes (SPA fallback), which
+is what `BrowserRouter` needs under AFD / ACA / App Service.
+
+### Access token version (JWT middleware)
+
+Entra app `accessTokenAcceptedVersion` / `requestedAccessTokenVersion` may be `2`.
+Access tokens then use:
+
+- `iss`: `https://login.microsoftonline.com/{tenantId}/v2.0`
+- `aud`: `api://{clientId}` (or bare `{clientId}` in some registrations)
+
+`app/middleware/jwt-auth.js` accepts **both** v1 (`sts.windows.net`) and v2 issuers and
+both audience shapes. Do not pin JWT validation to a single issuer string.
+
+### API client token wiring
+
+`AuthProvider` must call `setTokenGetter(getAccessToken)` so axios attaches the Bearer
+access token on protected API calls (`/api/v1/user`, etc.).
+
