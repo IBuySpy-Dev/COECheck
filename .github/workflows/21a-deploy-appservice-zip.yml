@@ -36,6 +36,8 @@ env:
   AZURE_WEBAPP_NAME: ${{ github.event.inputs.webapp_name || 'app-nextrung-dev' }}
   ARTIFACT_NAME: ${{ github.event.inputs.artifact_name || 'app-zip' }}
   BUILD_RUN_ID: ${{ github.event.inputs.build_run_id || github.event.workflow_run.id }}
+  # #438 structured deploy correlation (run-attempt-sha)
+  DEPLOYMENT_CORRELATION_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
 
 jobs:
   deploy:
@@ -44,6 +46,23 @@ jobs:
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Observe deploy start
+        uses: ./.github/actions/deploy-observability
+        with:
+          phase: start
+          target: appservice-zip
+          correlation_id: ${{ env.DEPLOYMENT_CORRELATION_ID }}
+          app_insights_connection_string: ${{ secrets.APPINSIGHTS_CONNECTION_STRING }}
+      - name: Observe pre-deploy health baseline
+        uses: ./.github/actions/deploy-observability
+        with:
+          phase: pre-health
+          target: appservice-zip
+          health_url: ${{ secrets.APP_SERVICE_URL }}
+          probe_attempts: "1"
+          fail_on_unhealthy: "false"
+          correlation_id: ${{ env.DEPLOYMENT_CORRELATION_ID }}
+          app_insights_connection_string: ${{ secrets.APPINSIGHTS_CONNECTION_STRING }}
       - name: Clean artifact directory
         run: rm -rf app/app-zip app/app-zip.zip || true
       - name: Download artifact (using gh CLI)
@@ -136,30 +155,45 @@ jobs:
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           package: ${{ env.PACKAGE }}
-      - name: Post-deploy health probe
+      - name: Resolve health base URL
+        id: health_base
         shell: bash
         env:
           APP_SERVICE_URL: ${{ secrets.APP_SERVICE_URL }}
         run: |
-          set -euo pipefail
           BASE="${APP_SERVICE_URL:-}"
           if [ -z "$BASE" ]; then
             BASE="https://${{ env.AZURE_WEBAPP_NAME }}.azurewebsites.net"
             echo "APP_SERVICE_URL secret empty; using $BASE"
           fi
-          BASE="${BASE%/}"
-          echo "Probing $BASE/health"
-          # Warm-up after zip swap
-          for i in 1 2 3 4 5 6; do
-            code=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 20 "$BASE/health" || echo "000")
-            echo "attempt=$i http=$code"
-            if [ "$code" = "200" ]; then
-              head -c 200 /tmp/health.json || true
-              echo
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::Health probe failed for $BASE/health"
-          exit 1
+          echo "url=${BASE%/}" >> "$GITHUB_OUTPUT"
+      - name: Post-deploy health probe (observed)
+        uses: ./.github/actions/deploy-observability
+        with:
+          phase: post-health
+          target: appservice-zip
+          health_url: ${{ steps.health_base.outputs.url }}
+          probe_attempts: "6"
+          probe_delay_seconds: "10"
+          fail_on_unhealthy: "true"
+          correlation_id: ${{ env.DEPLOYMENT_CORRELATION_ID }}
+          app_insights_connection_string: ${{ secrets.APPINSIGHTS_CONNECTION_STRING }}
+      - name: Observe deploy end
+        if: success()
+        uses: ./.github/actions/deploy-observability
+        with:
+          phase: end
+          target: appservice-zip
+          status: ok
+          correlation_id: ${{ env.DEPLOYMENT_CORRELATION_ID }}
+          app_insights_connection_string: ${{ secrets.APPINSIGHTS_CONNECTION_STRING }}
+      - name: Observe deploy error
+        if: failure()
+        uses: ./.github/actions/deploy-observability
+        with:
+          phase: error
+          target: appservice-zip
+          status: fail
+          correlation_id: ${{ env.DEPLOYMENT_CORRELATION_ID }}
+          app_insights_connection_string: ${{ secrets.APPINSIGHTS_CONNECTION_STRING }}
 

@@ -1,0 +1,141 @@
+name: Deploy observability
+description: >
+  Structured deployment correlation + JSON events for GitHub Actions (#438).
+  Optionally forwards customEvent to Application Insights when a connection
+  string input is provided. Never fails the job on telemetry errors.
+
+inputs:
+  phase:
+    description: "Lifecycle phase: start | pre-health | post-health | end | error"
+    required: true
+  target:
+    description: "Deploy target label (e.g. aca, appservice-zip)"
+    required: true
+  status:
+    description: "ok | fail | skip"
+    required: false
+    default: "ok"
+  health_url:
+    description: "URL to probe when phase is pre-health or post-health"
+    required: false
+    default: ""
+  correlation_id:
+    description: "Optional override; default is run_id-attempt-sha"
+    required: false
+    default: ""
+  app_insights_connection_string:
+    description: "Optional Application Insights connection string (secret)"
+    required: false
+    default: ""
+  probe_attempts:
+    description: "Health probe attempts (pre/post-health only)"
+    required: false
+    default: "1"
+  probe_delay_seconds:
+    description: "Seconds between probe attempts"
+    required: false
+    default: "5"
+  fail_on_unhealthy:
+    description: "If true, fail the step when post-health is non-200"
+    required: false
+    default: "false"
+
+outputs:
+  correlation_id:
+    description: Deployment correlation ID
+    value: ${{ steps.emit.outputs.correlation_id }}
+  http_code:
+    description: Last health HTTP code when probed
+    value: ${{ steps.probe.outputs.http_code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Ensure correlation ID
+      id: cid
+      shell: bash
+      run: |
+        set -euo pipefail
+        CID="${{ inputs.correlation_id }}"
+        if [ -z "$CID" ]; then
+          CID="${DEPLOYMENT_CORRELATION_ID:-}"
+        fi
+        if [ -z "$CID" ]; then
+          SHORT_SHA="$(echo "${GITHUB_SHA:-unknown}" | cut -c1-12)"
+          CID="${GITHUB_RUN_ID:-0}-${GITHUB_RUN_ATTEMPT:-0}-${SHORT_SHA}"
+        fi
+        echo "correlation_id=$CID" >> "$GITHUB_OUTPUT"
+        echo "DEPLOYMENT_CORRELATION_ID=$CID" >> "$GITHUB_ENV"
+        echo "correlationId=$CID"
+
+    - name: Optional health probe
+      id: probe
+      if: inputs.health_url != '' && (inputs.phase == 'pre-health' || inputs.phase == 'post-health')
+      shell: bash
+      run: |
+        set +e
+        URL="${{ inputs.health_url }}"
+        case "$URL" in
+          http://*|https://*) ;;
+          *) URL="https://${URL}" ;;
+        esac
+        URL="${URL%/}"
+        case "$URL" in
+          */health) ;;
+          *) URL="${URL}/health" ;;
+        esac
+        ATTEMPTS="${{ inputs.probe_attempts }}"
+        DELAY="${{ inputs.probe_delay_seconds }}"
+        CODE="000"
+        i=1
+        while [ "$i" -le "$ATTEMPTS" ]; do
+          CODE=$(curl -sS -o /tmp/deploy-observe-health.json -w "%{http_code}" --max-time 20 "$URL" || echo "000")
+          echo "probe_attempt=$i url=$URL http=$CODE"
+          if [ "$CODE" = "200" ]; then
+            break
+          fi
+          if [ "$i" -lt "$ATTEMPTS" ]; then
+            sleep "$DELAY"
+          fi
+          i=$((i + 1))
+        done
+        echo "http_code=$CODE" >> "$GITHUB_OUTPUT"
+        echo "health_url=$URL" >> "$GITHUB_OUTPUT"
+        if [ "${{ inputs.fail_on_unhealthy }}" = "true" ] && [ "$CODE" != "200" ]; then
+          echo "::error::Health probe failed http=$CODE url=$URL correlationId=${{ steps.cid.outputs.correlation_id }}"
+          exit 1
+        fi
+
+    - name: Emit structured event
+      id: emit
+      shell: bash
+      env:
+        DEPLOYMENT_CORRELATION_ID: ${{ steps.cid.outputs.correlation_id }}
+        APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ inputs.app_insights_connection_string }}
+      run: |
+        set -euo pipefail
+        SCRIPT="${{ github.workspace }}/scripts/ci/emit-deploy-event.sh"
+        if [ ! -f "$SCRIPT" ]; then
+          echo "::error::emit-deploy-event.sh not found at $SCRIPT"
+          exit 1
+        fi
+        chmod +x "$SCRIPT"
+        HEALTH_URL="${{ steps.probe.outputs.health_url }}"
+        if [ -z "$HEALTH_URL" ]; then
+          HEALTH_URL="${{ inputs.health_url }}"
+        fi
+        HTTP_CODE="${{ steps.probe.outputs.http_code }}"
+        STATUS="${{ inputs.status }}"
+        if [ -n "$HTTP_CODE" ] && [ "$HTTP_CODE" != "200" ] && [ "$STATUS" = "ok" ]; then
+          if [ "${{ inputs.phase }}" = "pre-health" ]; then
+            STATUS="baseline"
+          else
+            STATUS="degraded"
+          fi
+        fi
+        "$SCRIPT" \
+          "${{ inputs.phase }}" \
+          "${{ inputs.target }}" \
+          "$STATUS" \
+          "$HEALTH_URL" \
+          "$HTTP_CODE"

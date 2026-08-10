@@ -15,6 +15,7 @@
 | Edge secrets sync | `iac/edge/scripts/set-github-secrets-from-edge.ps1` |
 | Health workflow | `.github/workflows/36-health-check.yml` |
 | Login failure alerts / runbook (#316) | `docs/operations/LOGIN_FAILURE_RUNBOOK.md` + `iac/TF/modules/app_insights` |
+| Deploy workflow observability (#438) | `.github/actions/deploy-observability` + `scripts/ci/emit-deploy-event.sh` (wired in `21a`, `32`) |
 
 ## Target architecture (#541 + #543)
 
