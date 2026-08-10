@@ -55,3 +55,43 @@ If a secret is found in a workflow file:
 
 - [GitHub Docs: Using secrets in workflows](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions)
 - Governance instructions §2: "No Secrets — Ever"
+
+## Automated scan (`validate-workflows.yml`) — #480
+
+Job **Secret Pattern Detection** greps workflow YAML for high-risk keys
+(`password|secret|api.?key|token|connectionstring|client.?secret|subscription.?id|tenant.?id`)
+followed by `=` or `:`.
+
+### Safe exclusions (do not treat as findings)
+
+| Exclusion | Why safe |
+|-----------|----------|
+| `id-token: write/read/none` | OIDC permission, not a credential |
+| `secrets.*` / `${{ secrets.X }}` | GitHub Secrets reference |
+| `github.token` / `github.event` | Built-in Actions context |
+| `mock-` values | Test fixtures |
+| `token=$VAR` / `= $NAME` shell assigns | Runtime env vars (e.g. ACR OIDC token → `GITHUB_OUTPUT`) |
+| `${TOKEN}` / `${GH_TOKEN}` / `${GITHUB_TOKEN}` | Shell expansion of runner env |
+| `env.GH_TOKEN` / `env.GITHUB_TOKEN` | Env binding to token from secrets |
+| Lines with `# example` comments | Documentation samples |
+
+### Authoring guidance
+
+```bash
+# ✅ OK — shell assigns from az CLI / OIDC (excluded)
+TOKEN=$(az acr login -n "$ACR" --expose-token -o tsv --query accessToken)
+echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+
+# ✅ OK — secrets context
+client-id: ${{ secrets.AZURE_CLIENT_ID }}
+
+# ❌ FAIL — literal
+token: "eyJhbGciOi..."
+password: "SuperSecret123"
+```
+
+When adding a **new legitimate pattern** that trips the scan, extend the
+`grep -vE` exclusion list in `.github/workflows/validate-workflows.yml` **and**
+document it in this table. Prefer tightening the match over broad excludes.
+
+Local parity: `scripts/validate-workflows-local.sh` / `.py` when present.
