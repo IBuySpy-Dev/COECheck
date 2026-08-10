@@ -91,6 +91,22 @@ variable "enable_api_route" {
   default     = false
 }
 
+variable "spa_origin_backend" {
+  description = <<-EOT
+    Where AFD default /* sends browser SPA traffic:
+    - aca: single-origin fallback via stable ACA FQDN (required while storage $web is private/empty)
+    - storage: Model B static website origin (requires populated $web + reachable origin)
+    Default aca prevents edge apply from re-pointing /* at empty private storage (outage #562/#564).
+  EOT
+  type        = string
+  default     = "aca"
+
+  validation {
+    condition     = contains(["aca", "storage"], var.spa_origin_backend)
+    error_message = "spa_origin_backend must be aca or storage."
+  }
+}
+
 variable "api_patterns_to_match" {
   description = "AFD path patterns for API origin group"
   type        = list(string)

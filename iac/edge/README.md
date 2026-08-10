@@ -29,12 +29,24 @@ This root is **separate** from `iac/TF` (platform). It must not recreate Cosmos,
 
 | Wave | Flag / resource |
 |------|-----------------|
-| W1 | `enable_front_door=true` — origin group + route → storage web host |
+| W1 | `enable_front_door=true` — AFD profile/endpoint + default route |
 | W2 | Workflows `14-edge-plan` / `15-edge-apply` |
 | W3 | `custom_domain_host` — managed cert + `dns_validation_records` |
-| W4 | `private_origin=true` + `Premium_AzureFrontDoor` — PE to storage |
-| W5 | `enable_api_route=true` — `/api/*` → ACA hostname |
+| W4 | `private_origin=true` + `Premium_AzureFrontDoor` — PE to storage (Model B) |
+| W5 | `enable_api_route=true` — `/api/*` → stable ACA hostname |
+| SPA backend | `spa_origin_backend=aca` (default) or `storage` (Model B) |
 | Entra | `manage_entra_spa_redirects=true` (default) — SPA URIs on app registration |
+
+### SPA origin backend (`spa_origin_backend`)
+
+| Value | Default `/*` origin | When to use |
+|-------|---------------------|-------------|
+| `aca` | `og-api-aca` (stable ACA FQDN) | **Default** while storage `$web` is private/empty or workflow 22 cannot upload |
+| `storage` | `og-static-web` (platform storage web host) | Model B after `$web` is populated and origin is reachable (PE or allowlist) |
+
+`spa_origin_backend=aca` requires `enable_api_route=true`. Uses platform `aca_app_hostname` / `aca_app_url` (never a revision-scoped host).
+
+After outage recovery (#562/#564), leave `spa_origin_backend=aca` until static release path is fixed. Manual emergency routes (`route-spa-aca`, `route-health`, `route-index`, endpoint `*-ep2`) should be removed once TF owns `route-static-default`.
 
 ## Platform remote state contract
 

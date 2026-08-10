@@ -97,6 +97,15 @@ check "api_route_needs_aca_host" {
   }
 }
 
+check "spa_aca_needs_api_origin" {
+  assert {
+    condition = !var.enable_front_door || var.spa_origin_backend != "aca" || (
+      var.enable_api_route && length(local.aca_hostname_clean) > 0
+    )
+    error_message = "spa_origin_backend=aca requires enable_api_route=true and a stable platform ACA hostname (not a revision FQDN)."
+  }
+}
+
 # Entra SPA: when manage_entra_spa_redirects=true but app_application_id is empty
 # (platform state pre-contract), azuread_application_redirect_uris count stays 0.
 # Apply platform first after edge contract outputs land, then re-apply edge.
@@ -141,7 +150,8 @@ resource "azurerm_cdn_frontdoor_origin" "static" {
   count                          = local.fd_enabled ? 1 : 0
   name                           = "origin-static-web"
   cdn_frontdoor_origin_group_id  = azurerm_cdn_frontdoor_origin_group.static[0].id
-  enabled                        = true
+  # Keep storage origin defined for Model B cutover; disable while SPA is served from ACA.
+  enabled                        = var.spa_origin_backend == "storage"
   certificate_name_check_enabled = true
   host_name                      = local.storage_web_host
   http_port                      = 80
@@ -151,7 +161,7 @@ resource "azurerm_cdn_frontdoor_origin" "static" {
   weight                         = 1000
 
   dynamic "private_link" {
-    for_each = var.private_origin ? [1] : []
+    for_each = var.private_origin && var.spa_origin_backend == "storage" ? [1] : []
     content {
       request_message        = "Allow Azure Front Door private origin to static storage"
       target_type            = "blob"
@@ -161,18 +171,28 @@ resource "azurerm_cdn_frontdoor_origin" "static" {
   }
 }
 
+# Default /* — ACA single-origin fallback (outage recovery) or Model B storage.
+# Uses stable platform ACA hostname via og-api-aca when spa_origin_backend=aca.
 resource "azurerm_cdn_frontdoor_route" "static_default" {
   count                         = local.fd_enabled ? 1 : 0
   name                          = "route-static-default"
   cdn_frontdoor_endpoint_id     = azurerm_cdn_frontdoor_endpoint.edge[0].id
-  cdn_frontdoor_origin_group_id = azurerm_cdn_frontdoor_origin_group.static[0].id
-  cdn_frontdoor_origin_ids      = [azurerm_cdn_frontdoor_origin.static[0].id]
-  enabled                       = true
-  forwarding_protocol           = "HttpsOnly"
-  https_redirect_enabled        = true
-  patterns_to_match             = ["/*"]
-  supported_protocols           = ["Http", "Https"]
-  link_to_default_domain        = true
+  cdn_frontdoor_origin_group_id = (
+    var.spa_origin_backend == "aca"
+    ? azurerm_cdn_frontdoor_origin_group.api[0].id
+    : azurerm_cdn_frontdoor_origin_group.static[0].id
+  )
+  cdn_frontdoor_origin_ids = (
+    var.spa_origin_backend == "aca"
+    ? [azurerm_cdn_frontdoor_origin.api[0].id]
+    : [azurerm_cdn_frontdoor_origin.static[0].id]
+  )
+  enabled                = true
+  forwarding_protocol    = "HttpsOnly"
+  https_redirect_enabled = true
+  patterns_to_match      = ["/*"]
+  supported_protocols    = ["Http", "Https"]
+  link_to_default_domain = true
 
   cdn_frontdoor_custom_domain_ids = var.custom_domain_host != "" ? [
     azurerm_cdn_frontdoor_custom_domain.edge[0].id
