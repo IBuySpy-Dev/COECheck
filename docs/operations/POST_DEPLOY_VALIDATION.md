@@ -47,3 +47,7 @@ gh workflow run "36 - Post-Deployment Health Check" -f environment=dev
 - [ ] `validate` / 36-health-check succeeded
 - [ ] No open Sev1/Sev2 for the lane
 - [ ] (prod) environment protection + reviewers satisfied
+
+## Optional load test (#462)
+
+See [LOAD_TEST_PROMOTION.md](./LOAD_TEST_PROMOTION.md). Workflow `40-run-load-test` supports `workflow_call` for staging smoke/load before prod.
