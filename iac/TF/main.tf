@@ -474,6 +474,17 @@ resource "azurerm_container_app" "coecheck_aca" {
   tags = merge(local.common_tags, { Purpose = "Container-App" })
 
   depends_on = [azurerm_container_registry.acr]
+
+  # Platform TF owns identity/registry wiring and the ACA shell only.
+  # Image tags + revision deploys are release/container pipeline work (layer Stuff),
+  # not platform apply — ignore template drift so PE/SC applies never push a Docker revision.
+  lifecycle {
+    ignore_changes = [
+      template,
+      # Ingress traffic/revision weights are managed by release workflows
+      ingress,
+    ]
+  }
 }
 
 # Note: Azure AI Foundry is deployed separately via iac/TF-ai/ (see TF-ai/README.md)
