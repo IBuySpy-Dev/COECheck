@@ -18,10 +18,17 @@ variable "tenant_id" {
   }
 }
 
+# ---------------------------------------------------------------------------
+# CAF naming: only base tokens are required. Resource names are generated in
+# naming.tf (local.names). Optional overrides default to null for brownfield
+# lock-in via CI TF_VAR_* from terraform outputs — never hardcode env names here.
+# ---------------------------------------------------------------------------
+
 variable "resource_group_name" {
-  description = "Name of the Azure Resource Group"
+  description = "Optional override. Default: CAF rg-{workload}-{env} (naming.tf)"
   type        = string
-  default     = "rg-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "location" {
@@ -30,64 +37,95 @@ variable "location" {
   default     = "eastus2"
 }
 
-variable "app_insights_name" {
-  description = "Name of the Azure Application Insights"
+variable "name_instance" {
+  description = "Stable uniqueness token for globally unique names (ACR, storage). Null = md5(subscription|workload|env)[:4]. Do not change after first apply."
   type        = string
-  default     = "appi-nextrung-dev"
+  default     = null
+  nullable    = true
+}
+
+variable "network_name_suffix" {
+  description = "Optional override for PE/network name suffix. Default: {workload}-{env}"
+  type        = string
+  default     = null
+  nullable    = true
+}
+
+variable "log_analytics_workspace_name" {
+  description = "Optional override. Default: CAF log-{workload}-{env}"
+  type        = string
+  default     = null
+  nullable    = true
+}
+
+variable "app_insights_name" {
+  description = "Optional override. Default: CAF appi-{workload}-{env}"
+  type        = string
+  default     = null
+  nullable    = true
 }
 
 variable "search_name" {
-  description = "Name of the Azure Search Service (unused when deploy_azure_search=false)"
+  description = "Optional override. Default: CAF srch-{workload}-{env}"
   type        = string
-  default     = "srch-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "storage_account_name" {
-  description = "Name of the Azure Storage Account"
+  description = "Deprecated unused alias — static origin uses managed_storage_account_name"
   type        = string
-  default     = "stnextrungdev"
+  default     = null
+  nullable    = true
 }
 
 variable "cdn_profile_name" {
-  description = "Name of the Azure CDN Profile (unused when deploy_cdn=false)"
+  description = "Optional override (unused when deploy_cdn=false). Default: CAF cdnp-{workload}-{env}"
   type        = string
-  default     = "cdnp-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "cdn_endpoint_name" {
-  description = "Name of the Azure CDN Endpoint (unused when deploy_cdn=false)"
+  description = "Optional override (unused when deploy_cdn=false). Default: CAF cdne-{workload}-{env}"
   type        = string
-  default     = "cdne-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "app_service_plan_name" {
-  description = "Name of the Azure App Service Plan"
+  description = "Optional override. Default: CAF asp-{workload}-{env}"
   type        = string
-  default     = "asp-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "app_service_name" {
-  description = "Name of the Azure App Service"
+  description = "Optional override. Default: CAF app-{workload}-{env}"
   type        = string
-  default     = "app-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "cosmos_db_account_name" {
-  description = "Name of the Azure Cosmos DB Account"
+  description = "Optional override. Default: CAF cosmos-{workload}-{env}"
   type        = string
-  default     = "cosmos-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "cosmos_db_database_name" {
-  description = "Name of the Azure Cosmos DB Database"
+  description = "Optional override. Default: {workload}"
   type        = string
-  default     = "nextrung"
+  default     = null
+  nullable    = true
 }
 
 variable "apim_name" {
-  description = "Name of the Azure API Management service (unused when deploy_apim=false)"
+  description = "Optional override (unused when deploy_apim=false). Default: CAF apim-{workload}-{env}"
   type        = string
-  default     = "apim-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "apim_publisher_email" {
@@ -122,9 +160,10 @@ variable "storage_allowed_ip_ranges" {
 }
 
 variable "managed_storage_account_name" {
-  description = "Name of the managed storage account"
+  description = "Optional override. Default: CAF st{workload}{env}{instance} (max 24)"
   type        = string
-  default     = "stnextrungdevmi"
+  default     = null
+  nullable    = true
 }
 
 variable "cdn_location" {
@@ -146,22 +185,10 @@ variable "deploy_apim" {
 }
 
 variable "cosmos_containers" {
-  description = "List of Cosmos DB containers to create (must match app colls/* / cosmosManager names)"
+  description = "Optional override of app Cosmos container IDs. Null = local.app_cosmos_containers in naming.tf (app schema, not CAF Azure names)."
   type        = list(string)
-  # count-indexed resources: NEVER reorder existing names — only append.
-  # Live indices 0-2 are Assessments, Groups, Schema (#579 apply blocked on replace).
-  # Keep in sync with app data plane (Users, Activity, Teams, AssessmentTypes, etc.).
-  default = [
-    "Assessments",
-    "Groups",
-    "Schema",
-    "AssessmentTypes",
-    "AssessmentGroups",
-    "Users",
-    "Activity",
-    "Teams",
-    "SystemConfig",
-  ]
+  default     = null
+  nullable    = true
 }
 
 variable "app_service_plan_sku" {
@@ -200,22 +227,27 @@ variable "common_tags" {
 }
 
 variable "environment" {
-  description = "Environment name (e.g., dev, test, prod)"
+  description = "CAF environment token (dev, test, stage, prod). Used to generate all resource names."
   type        = string
-  default     = "Production"
+  default     = "dev"
+  validation {
+    condition     = contains(["dev", "test", "stage", "prod", "production"], lower(var.environment))
+    error_message = "environment must be one of: dev, test, stage, prod."
+  }
 }
 
 variable "application_name" {
-  description = "Name of the application"
+  description = "CAF workload short name (lowercase recommended). Used to generate all resource names."
   type        = string
-  default     = "NextRung"
+  default     = "nextrung"
 }
 
 # Azure Container Registry (ACR)
 variable "acr_name" {
-  description = "Name of the Azure Container Registry (globally unique; override in tfvars/GH secrets after first apply)"
+  description = "Optional override. Default: CAF acr{workload}{env}{instance} (globally unique)"
   type        = string
-  default     = "acrnextrungdev8897"
+  default     = null
+  nullable    = true
 }
 
 variable "acr_sku" {
@@ -275,15 +307,17 @@ variable "load_test_name" {
 
 # Azure Container Apps (ACA)
 variable "aca_environment_name" {
-  description = "Name of the Azure Container Apps Environment"
+  description = "Optional override. Default: CAF acae-{workload}-{env}"
   type        = string
-  default     = "acae-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "aca_app_name" {
-  description = "Name of the Azure Container App"
+  description = "Optional override. Default: CAF aca-{workload}-{env}"
   type        = string
-  default     = "aca-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "aca_image_repository" {
@@ -352,9 +386,10 @@ variable "enable_service_connector" {
 }
 
 variable "vnet_name" {
-  description = "Platform VNet name when enable_private_networking=true"
+  description = "Optional override. Default: CAF vnet-{workload}-{env}"
   type        = string
-  default     = "vnet-nextrung-dev"
+  default     = null
+  nullable    = true
 }
 
 variable "vnet_address_space" {

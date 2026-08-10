@@ -20,18 +20,9 @@ variable "database_name" {
 }
 
 variable "containers" {
-  description = "List of container names to create"
+  description = "App Cosmos container IDs (data-plane schema). Passed from root local.app_cosmos_containers — not CAF Azure resource names."
   type        = list(string)
-  default = [
-    "Assessments",
-    "Groups",
-    "Schema",
-    "ui_definitions",
-    "AssessmentTypes",
-    "AssessmentVersions",
-    "AssessmentInstances",
-    "AssessmentAnalytics"
-  ]
+  # No default: root naming.tf owns the list so module cannot drift.
 }
 
 variable "app_managed_identity_principal_id" {

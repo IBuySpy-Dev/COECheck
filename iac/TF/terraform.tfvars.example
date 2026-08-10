@@ -1,72 +1,68 @@
-# Example Terraform Variables Configuration
-# Copy this file to terraform.tfvars and customize values for your environment.
+# Example Terraform variables — BASE TOKENS + IDs only.
+# Copy to gitignored terraform.tfvars. Resource names are GENERATED in naming.tf (CAF).
+# Optional name overrides lock brownfield resources; leave null/omit for greenfield.
 #
 # Flow (BaseCoat):
-#   1. Local apply uses this gitignored terraform.tfvars (subscription/tenant + any name overrides).
-#   2. After apply: pwsh ./iac/TF/scripts/set-github-secrets-from-terraform.ps1
-#      → pushes outputs into GitHub secrets (no CI-generated tfvars files).
-#   3. CI plan/apply sets only TF_VAR_subscription_id / TF_VAR_tenant_id from those secrets;
-#      resource names use variables.tf defaults (override secrets only when intentionally changing names).
+#   1. Local: set subscription_id, tenant_id, application_name, environment, location.
+#   2. Apply → names generated (rg-{workload}-{env}, acr{workload}{env}{instance}, …).
+#   3. pwsh ./iac/TF/scripts/set-github-secrets-from-terraform.ps1
+#      → secrets hold live names for CI brownfield lock-in (empty secret must NOT set TF_VAR).
+#   4. CI plan/apply: TF_VAR_application_name + TF_VAR_environment + non-empty secret overrides.
+#
+# See docs/guardrails/caf-naming.md and iac/TF/naming.tf
 
-# Core Azure Configuration
-resource_group_name   = "rg-nextrung-YOUR_ENV_ID"
-location              = "eastus2"
-subscription_id       = "YOUR_SUBSCRIPTION_ID"
-tenant_id             = "YOUR_TENANT_ID"
+# --- Required IDs (never commit real values) ---
+subscription_id = "YOUR_SUBSCRIPTION_ID"
+tenant_id       = "YOUR_TENANT_ID"
 
-# Application Services
-app_insights_name     = "appi-nextrung-YOUR_ENV_ID"
-search_name           = "srch-nextrung-YOUR_ENV_ID"
-storage_account_name  = "stnextrungYOURENVID"
-cdn_profile_name      = "cdnp-nextrung-YOUR_ENV_ID"
-cdn_endpoint_name     = "cdne-nextrung-YOUR_ENV_ID"
-app_service_plan_name = "asp-nextrung-YOUR_ENV_ID"
-app_service_name      = "app-nextrung-YOUR_ENV_ID"
+# --- CAF base tokens (only these drive generated names) ---
+application_name = "nextrung"
+environment      = "dev"
+location         = "eastus2"
+# name_instance  = null  # default: md5(sub|workload|env)[:4] — do not change after first apply
 
-# Container Services
-acr_name              = "acrnextrungYOURENVID"
-aca_environment_name  = "acae-nextrung-YOUR_ENV_ID"
-aca_app_name          = "aca-nextrung-YOUR_ENV_ID"
-# Prefer full git SHA (repo is SHA-only for container tags; avoid latest)
-aca_image_tag         = "YOUR_GIT_COMMIT_SHA"
-# Azure AI Search — set false if primary region has no SKU capacity
-deploy_azure_search   = true
-# azure_search_location = "eastus"  # optional override when location capacity is constrained
-
-# Data Services
-cosmos_db_account_name = "cosmos-nextrung-YOUR_ENV_ID"
-apim_name             = "apim-nextrung-YOUR_ENV_ID"
-managed_storage_account_name = "stnextrungYOURENVIDmi"
+# --- Optional brownfield name overrides (null = generate) ---
+# Use when live names differ from generation (legacy PE suffix, unique ACR/storage).
+# resource_group_name            = null
+# acr_name                       = null
+# managed_storage_account_name   = null
+# aca_app_name                   = null
+# aca_environment_name           = null
+# cosmos_db_account_name         = null
+# cosmos_db_database_name        = null
+# app_service_name               = null
+# app_service_plan_name          = null
+# app_insights_name              = null
+# log_analytics_workspace_name   = null
+# network_name_suffix            = null  # PE names: pe-cosmos-{suffix}
+# load_test_name                 = null
+# vnet_name                      = null
 
 # GitHub OIDC subjects trusted for federated credentials
-# Allows GitHub Actions runs in the specified environment to obtain tokens
 github_oidc_subjects = [
-  "repo:YOUR_ORG/YOUR_REPO:environment:Production",
-  "repo:YOUR_ORG/YOUR_REPO:environment:prod",
   "repo:YOUR_ORG/YOUR_REPO:environment:dev",
+  "repo:YOUR_ORG/YOUR_REPO:environment:prod",
   "repo:YOUR_ORG/YOUR_REPO:ref:refs/heads/master",
   "repo:YOUR_ORG/YOUR_REPO:pull_request"
 ]
 
-# Private Link + Service Connector (#552 / ADR-004). Defaults are true in variables.tf.
-# PE path replaces durable public IP allowlists for data plane (BaseCoat RBAC-only).
+# Private Link + Service Connector (#552 / ADR-004). Defaults true in variables.tf.
 # enable_private_networking = true
 # enable_service_connector  = true
 # First enable may replace the ACA environment (subnet attach) — review plan carefully.
 # ACR PE is created only when acr_sku = "Premium".
 
-# Optional residual IP filters (not a substitute for PE). Prefer empty when PE is on.
 cosmos_allowed_ip_ranges  = []
 storage_allowed_ip_ranges = []
 
-# Additional redirect URIs for Azure AD app (include ACA hostname)
-# Includes both Easy Auth callback and MSAL root URL redirects
-additional_redirect_uris = [
-  "https://aca-nextrung-YOUR_ENV_ID.YOUR_ACA_DOMAIN.azurecontainerapps.io/.auth/login/aad/callback",
-  "https://aca-nextrung-YOUR_ENV_ID.YOUR_ACA_DOMAIN.azurecontainerapps.io/"
-]
+# Prefer full git SHA for container tags (avoid :latest)
+# aca_image_tag = "YOUR_GIT_COMMIT_SHA"
+deploy_azure_search = true
 
-# Note: AI Foundry is deployed separately via iac/TF-ai/ (see TF-ai/README.md)
-# For GitHub Enterprise Cloud with custom Actions OIDC issuer path:
+# Additional redirect URIs for Azure AD app (include ACA hostname after first apply)
+# additional_redirect_uris = [
+#   "https://aca-nextrung-dev.YOUR_ACA_DOMAIN.azurecontainerapps.io/",
+# ]
+
+# Note: AI Foundry is deployed separately via iac/TF-ai/
 # github_oidc_issuer = "https://token.actions.githubusercontent.com/<enterprise-slug>"
-
