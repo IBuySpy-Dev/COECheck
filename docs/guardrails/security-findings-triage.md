@@ -13,6 +13,18 @@
 
 SLA clock starts at detection time (alert creation), not when a human first views it.
 
+## Repository labels (routing)
+
+| Label | Use |
+|-------|-----|
+| `security-review` | Request security review on a PR (triggers `agent-security-review.yml`) |
+| `security-review-pending` | Automated: review requested, triage in progress |
+| `security-debt` | Accepted Medium/Low finding tracked outside the PR |
+| `priority: critical` / `priority: high` / `priority: medium` / `priority: low` | Severity for issues filed from findings |
+| `security` | General security work item |
+
+Workflow: `.github/workflows/agent-security-review.yml` posts the triage checklist when `security-review` is applied.
+
 ## Ownership and Responsibility
 
 | Role | Responsibility |

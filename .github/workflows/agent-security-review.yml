@@ -1,3 +1,6 @@
+# Security findings triage: docs/guardrails/security-findings-triage.md (#241)
+# SLA: Critical 24h | High 7d | Medium 30d | Low 90d
+# Labels: security-review, security-review-pending, security-debt, priority:*
 name: Agent - Security Review Dispatch
 
 on:
@@ -8,7 +11,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  issues: read
+  issues: write
 
 concurrency:
   group: 'security-review-${{ github.event.pull_request.number }}'
@@ -105,4 +108,38 @@ jobs:
             } catch (error) {
               console.log('⚠️  Could not add label: ' + error.message);
             }
+
+      # Triage routing per docs/guardrails/security-findings-triage.md (#241)
+      - name: Post security findings triage checklist
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const body = [
+              '## Security findings triage (automated)',
+              '',
+              'Follow **`docs/guardrails/security-findings-triage.md`** for every finding from this review.',
+              '',
+              '| Severity | Remediate within | Merge impact |',
+              '|----------|------------------|--------------|',
+              '| **Critical** | 24 hours | **Block merge** |',
+              '| **High** | 7 days | **Block merge** |',
+              '| **Medium** | 30 days | Fix in PR or file `security-debt` + owner |',
+              '| **Low** | 90 days | File `security-debt` + owner |',
+              '',
+              '### Routing',
+              '1. Assign severity + CODEOWNER within **24h of detection**.',
+              '2. Critical/High on new code → request changes; do not merge.',
+              '3. Medium/Low pre-existing → issue with labels `security-debt` + `priority:*`.',
+              '4. False positives → document + CODEOWNER approval before suppress.',
+              '',
+              '_Posted by `agent-security-review.yml` when `security-review` is requested (#241)._'
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
+            console.log('Posted security findings triage checklist');
 
