@@ -80,3 +80,8 @@ Non-compliant resource names will be rejected during code review and should be c
 - [CAF — Define your naming convention](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming)
 - [CAF — Abbreviations for Azure resource types](https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-abbreviations)
 - [Azure naming rules and restrictions](https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules)
+
+### Automated enforcement (#459)
+
+- `iac/TF/caf_checks.tf` — `check` blocks on effective `local.names` (fails plan on drift).
+- `scripts/validate-caf-naming.sh` — static generator prefix gate in `10-infra-plan`.

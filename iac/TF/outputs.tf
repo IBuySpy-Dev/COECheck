@@ -168,7 +168,7 @@ output "service_principal_id" {
 }
 
 output "app_client_secret" {
-  description = "The client secret for the application"
+  description = "SENSITIVE — Entra MSAL confidential client secret for OBO only (#460). Rotate per docs/operations/CREDENTIAL_ROTATION.md. Prefer cert/FIC follow-up."
   value       = module.security.app_client_secret
   sensitive   = true
 }
