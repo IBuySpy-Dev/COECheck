@@ -36,7 +36,8 @@ docs/
 │   ├── DISABLED_WORKFLOWS.md
 │   └── WORKFLOW_MAP.md
 └── operations/                      # Ops disposition notes
-    └── SENSITIVE_ARTIFACT_DISPOSITION.md
+    ├── SENSITIVE_ARTIFACT_DISPOSITION.md
+    └── GENERATED_ARTIFACTS.md
 ```
 
 ## Quick Links
@@ -54,6 +55,7 @@ docs/
 | **Azure AD Setup** | [azure-ad/AZURE_AD_API_FIX_INSTRUCTIONS.md](azure-ad/AZURE_AD_API_FIX_INSTRUCTIONS.md) |
 | **CI/CD Workflows** | [deployment/WORKFLOW_MAP.md](deployment/WORKFLOW_MAP.md) |
 | **Sensitive artifact disposition** | [operations/SENSITIVE_ARTIFACT_DISPOSITION.md](operations/SENSITIVE_ARTIFACT_DISPOSITION.md) |
+| **Generated artifact locations** | [operations/GENERATED_ARTIFACTS.md](operations/GENERATED_ARTIFACTS.md) |
 | **Terraform (IaC)** | [../iac/TF/README.md](../iac/TF/README.md) |
 | **GitHub Secrets** | [guides/GITHUB_SECRETS_UPDATE_GUIDE.md](guides/GITHUB_SECRETS_UPDATE_GUIDE.md) |
 | **OIDC Federation** | [guardrails/oidc-federation.md](guardrails/oidc-federation.md) |

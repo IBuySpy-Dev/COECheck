@@ -563,22 +563,43 @@ app/public/lib/css/main.css
 **/dist/
 **/build/
 
-# Test reports and temporary files
-**/*REPORT.md
+# --- Generated evidence (targeted; do not use **/*REPORT.md — hides durable docs under docs/) ---
+# Preferred scratch tree for local/CI disposable outputs
+.temp/
+.temp/**
+**/.temp/
+.temp_*.json
+.tmp_*.json
+.temp/artifacts/
+.temp/artifacts/**
+
+# Root-only generated / superseded audit dump names (durable copies live under docs/)
+/*-AUDIT-REPORT.md
+/*_AUDIT_REPORT.md
+/COMPREHENSIVE_*REPORT*.md
+/RBAC_FIX_COMPLETION_REPORT.md
+/cosmos-db-audit-report.md
+
+# Test & coverage outputs
 **/tests/**/coverage/
 **/test-results/
 test_results.txt
 **/test_results.txt
+test-artifacts/
+**/junit.xml
+**/playwright-report/
+**/playwright/.cache/
 
-# Development utilities
+# Development utilities / one-off scripts
 **/browser-test*.js
 **/dev_*.json
 **/*-debug.*
 **/debug.*
-
-# Temporary development files
 **/*-temp.*
 **/*-backup.*
+*-temp.*
+*-backup.*
+temp-*
 
 # OS and Editor files
 .DS_Store
@@ -590,23 +611,19 @@ Thumbs.db
 # Application Insights keys
 ApplicationInsights*.json
 
-# Temporary workspace artifacts - organized in .temp/
-.temp/
-**/.temp/
-
-# Legacy temp patterns (moved to .temp/)
+# Legacy deploy package logs
 deploy/*.zip
 deploy/deployment-*.zip
 deploy/deployment.log
 deploy/terraform-output.log
 
-# Deployment artifacts
+# Deployment packages
 *-deployment.zip
 *-deployment.tar.gz
 app-service-*.zip
 deployment-packages/
 
-# Azure logs and diagnostics (never commit live dumps — see docs/operations/SENSITIVE_ARTIFACT_DISPOSITION.md)
+# Azure logs and diagnostics (see docs/operations/SENSITIVE_ARTIFACT_DISPOSITION.md)
 app-logs/
 app-logs.zip
 app-service-logs/
@@ -615,72 +632,62 @@ app-service-logs.zip
 kudu-logs/
 **/LogFiles/
 
-# Test artifacts and temporary files
-test-artifacts/
-temp-*
-*-temp.*
-*-backup.*
-
 # Test zip files
 **/test-*.zip
 **/*-test.zip
 
-# Environment and build artifacts
+# Logs and env (keep .env.example)
 *.log
 *.env
 *.env.*
 !.env.example
+!.env.docker.example
 
 # Backup files
 *.backup
 *.bak
 
-# Terraform files
+# Terraform local state and secrets (examples stay tracked)
 *.tfstate
 *.tfstate.*
 .terraform/
 *.tfvars
 !*.tfvars.example
 terraform.tfvars.json
+*.auto.tfvars
+**/*.auto.tfvars
+iac/TF/backend.hcl
 
 # Prevent frontend dependencies in public folder
 public/node_modules/
 app/public/node_modules/
 
-# Temporary deployment and test artifacts (root level)
-.temp/
-.temp_*.json
-.tmp_*.json
+# Job / deploy noise
 artifacts*.json
 *_job_logs.zip
 deployment_error.log
-# Test and debug files (added by cleanup script)
-*test*.html
-*debug*.html
-app/test-*.js
-app/*test.js
-app/proxy-test.js
-app/simple-e2e-test.js
-public/msal-*.html
-public/debug-*.html
-public/get-token.html
-public/js/debug-*.js
 
-# Design reference files (untracked, local only)
+# One-off root/public debug HTML and ad-hoc app test harnesses (not unit tests under tests/)
+/*test*.html
+/*debug*.html
+/app/test-*.js
+/app/proxy-test.js
+/app/simple-e2e-test.js
+/public/msal-*.html
+/public/debug-*.html
+/public/get-token.html
+/public/js/debug-*.js
+
+# Design reference files (local only)
 NewUI/
 stitch.zip
 COECheck-UI-Design-Prompt.md
 
-# Generated audit/report artifacts
+# Assessment toolkit generated audit output
 app/config/assessment-development-toolkit/temp-audit-output.txt
 app/config/assessment-development-toolkit/audit-results-*.json
 app/config/assessment-development-toolkit/AUDIT-REPORT.md
 
-# Build artifacts
+# Build staging
 app/deploy-staging/
-
-
-# CI-generated terraform vars
-*.auto.tfvars
-**/*.auto.tfvars
 
