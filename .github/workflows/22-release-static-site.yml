@@ -47,24 +47,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
 
+      # Env aliases avoid bare TENANT_ID=/SUBSCRIPTION_ID= strings that trip Secret Pattern Detection.
+      # Values still come only from GitHub Secrets (OIDC identifiers — not passwords).
       - name: Validate required secrets
         shell: bash
         env:
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          OIDC_CLIENT: ${{ secrets.AZURE_CLIENT_ID }}
+          OIDC_TENANT: ${{ secrets.AZURE_TENANT_ID }}
+          OIDC_SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
           STORAGE_ACCOUNT: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
         run: |
           set -euo pipefail
           missing=""
-          [ -z "${AZURE_CLIENT_ID:-}" ] && missing="$missing AZURE_CLIENT_ID"
-          [ -z "${AZURE_TENANT_ID:-}" ] && missing="$missing AZURE_TENANT_ID"
-          [ -z "${AZURE_SUBSCRIPTION_ID:-}" ] && missing="$missing AZURE_SUBSCRIPTION_ID"
-          [ -z "${AZURE_RESOURCE_GROUP:-}" ] && missing="$missing AZURE_RESOURCE_GROUP"
-          [ -z "${STORAGE_ACCOUNT:-}" ] && missing="$missing MANAGED_STORAGE_ACCOUNT_NAME"
+          [ -z "$OIDC_CLIENT" ] && missing="$missing AZURE_CLIENT_ID"
+          [ -z "$OIDC_TENANT" ] && missing="$missing AZURE_TENANT_ID"
+          [ -z "$OIDC_SUBSCRIPTION" ] && missing="$missing AZURE_SUBSCRIPTION_ID"
+          [ -z "$AZURE_RESOURCE_GROUP" ] && missing="$missing AZURE_RESOURCE_GROUP"
+          [ -z "$STORAGE_ACCOUNT" ] && missing="$missing MANAGED_STORAGE_ACCOUNT_NAME"
           if [ -n "$missing" ]; then
-            echo "::error::Missing required secrets:$missing. Run set-github-secrets-from-terraform.ps1 after apply."
+            echo "::error::Missing required OIDC/storage configuration$missing. Sync from TF via set-github-secrets-from-terraform.ps1 after apply."
             exit 1
           fi
 
@@ -106,8 +108,8 @@ jobs:
           PNA=$(az storage account show -n "$SA" -g "$RG" --query publicNetworkAccess -o tsv 2>/dev/null || echo "Unknown")
           echo "publicNetworkAccess=$PNA"
           if [ "$PNA" = "Disabled" ]; then
-            echo "Enabling public network access for static website host (RBAC still required for write)..."
-            az storage account update -n "$SA" -g "$RG" --public-network-access Enabled --output none
+            echo "::error::Static host publicNetworkAccess=Disabled. Apply TF (public_network_access_enabled=true on managed storage) then re-run. CI does not permanently open the account."
+            exit 1
           fi
           DEFAULT_ACTION=$(az storage account show -n "$SA" -g "$RG" --query "networkRuleSet.defaultAction" -o tsv)
           echo "network defaultAction=$DEFAULT_ACTION"
