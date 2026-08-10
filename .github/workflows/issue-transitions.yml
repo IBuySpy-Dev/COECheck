@@ -6,19 +6,140 @@ on:
 
 permissions:
   issues: write
+  contents: read
+  # Org Projects V2 usually needs a PAT/App token (see GH_PROJECT_TOKEN).
+  # GITHUB_TOKEN alone is often insufficient for org-owned boards.
 
 jobs:
   auto-transition-on-backlog:
     name: Auto-Transition Backlog → Ready
     runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     if: github.event.label.name == 'sprint-ready'
+    env:
+      # Prefer dedicated project token; fall back to GITHUB_TOKEN (repo projects only).
+      GH_TOKEN: ${{ secrets.GH_PROJECT_TOKEN || secrets.GITHUB_TOKEN }}
+      PROJECT_OWNER: ${{ vars.SPRINT_PROJECT_OWNER || github.repository_owner }}
+      PROJECT_NUMBER: ${{ vars.SPRINT_PROJECT_NUMBER }}
+      # Status single-select option name on the board (e.g. Ready, Todo, Backlog)
+      PROJECT_STATUS_NAME: ${{ vars.SPRINT_PROJECT_STATUS_READY || 'Ready' }}
+      ISSUE_URL: ${{ github.event.issue.html_url }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
     steps:
-      - name: Log sprint-ready transition
+      - name: Add issue to sprint project and set status
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Issue #${ISSUE_NUMBER} labeled sprint-ready"
+
+          if [ -z "${PROJECT_NUMBER:-}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "reason=SPRINT_PROJECT_NUMBER repo variable is not set" >> "$GITHUB_OUTPUT"
+            echo "Configure vars.SPRINT_PROJECT_NUMBER (+ optional SPRINT_PROJECT_OWNER, SPRINT_PROJECT_STATUS_READY)"
+            echo "and secrets.GH_PROJECT_TOKEN (classic/fine-grained with Projects write) for org boards."
+            exit 0
+          fi
+
+          echo "Resolving project ${PROJECT_OWNER}/#${PROJECT_NUMBER}..."
+          set +e
+          ITEM_JSON=$(gh project item-add "$PROJECT_NUMBER" \
+              --owner "$PROJECT_OWNER" \
+              --url "$ISSUE_URL" \
+              --format json 2>&1)
+          ADD_RC=$?
+          set -e
+
+          ITEM_ID=""
+          if [ $ADD_RC -ne 0 ]; then
+            if echo "$ITEM_JSON" | grep -qiE 'already exists|duplicate|already in the project'; then
+              echo "Issue already on project board"
+            else
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "reason=gh project item-add failed: ${ITEM_JSON}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            ITEM_ID=$(echo "$ITEM_JSON" | jq -r '.id // empty')
+          fi
+
+          if [ -z "${ITEM_ID:-}" ] || [ "$ITEM_ID" = "null" ]; then
+            ITEM_ID=$(gh project item-list "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json --limit 500 \
+              | jq -r --arg u "$ISSUE_URL" '.items[]? | select(.content.url==$u) | .id' | head -1 || true)
+          fi
+
+          if [ -z "${ITEM_ID:-}" ] || [ "$ITEM_ID" = "null" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "reason=Could not resolve project item id after add" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "item_id=$ITEM_ID" >> "$GITHUB_OUTPUT"
+          echo "added=true" >> "$GITHUB_OUTPUT"
+
+          PROJECT_ID=$(gh project view "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json | jq -r '.id')
+          FIELD_JSON=$(gh project field-list "$PROJECT_NUMBER" --owner "$PROJECT_OWNER" --format json)
+          STATUS_FIELD=$(echo "$FIELD_JSON" | jq -r '.fields[]? | select(.name=="Status") | .id' | head -1)
+          STATUS_OPT=$(echo "$FIELD_JSON" | jq -r --arg n "$PROJECT_STATUS_NAME" \
+            '.fields[]? | select(.name=="Status") | .options[]? | select(.name==$n) | .id' | head -1)
+
+          if [ -n "$STATUS_FIELD" ] && [ "$STATUS_FIELD" != "null" ] && [ -n "$STATUS_OPT" ] && [ "$STATUS_OPT" != "null" ]; then
+            gh project item-edit \
+              --project-id "$PROJECT_ID" \
+              --id "$ITEM_ID" \
+              --field-id "$STATUS_FIELD" \
+              --single-select-option-id "$STATUS_OPT"
+            echo "status_set=$PROJECT_STATUS_NAME" >> "$GITHUB_OUTPUT"
+            echo "Set Status -> $PROJECT_STATUS_NAME"
+          else
+            echo "status_set=" >> "$GITHUB_OUTPUT"
+            echo "Status option '$PROJECT_STATUS_NAME' not found — item added without status change"
+          fi
+
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "reason=ok" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on issue
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        env:
+          SKIP: ${{ steps.project.outputs.skip }}
+          REASON: ${{ steps.project.outputs.reason }}
+          STATUS_SET: ${{ steps.project.outputs.status_set }}
+          ADDED: ${{ steps.project.outputs.added }}
+          PROJECT_NUMBER: ${{ env.PROJECT_NUMBER }}
+          PROJECT_OWNER: ${{ env.PROJECT_OWNER }}
         with:
           script: |
-            console.log('✅ Issue #' + context.issue.number + ' marked sprint-ready');
-            console.log('Note: Add to sprint milestone manually or via sprint planning workflow');
+            const skip = process.env.SKIP === 'true';
+            const reason = process.env.REASON || '';
+            const statusSet = process.env.STATUS_SET || '';
+            const owner = process.env.PROJECT_OWNER;
+            const num = process.env.PROJECT_NUMBER;
+            let body;
+            if (skip) {
+              body = [
+                '⚠️ **sprint-ready**: project board update skipped',
+                '',
+                reason,
+                '',
+                'Configure repository variables:',
+                '- `SPRINT_PROJECT_NUMBER` (required)',
+                '- `SPRINT_PROJECT_OWNER` (optional, default repo owner)',
+                '- `SPRINT_PROJECT_STATUS_READY` (optional, default `Ready`)',
+                '',
+                'For **organization** Projects V2, set secret `GH_PROJECT_TOKEN` with Projects write scope.',
+              ].join('\n');
+            } else {
+              body = [
+                `✅ **sprint-ready**: issue added to project \`${owner} #${num}\``,
+                statusSet ? `Status set to **${statusSet}**.` : 'Status field not updated (option missing or unnamed).',
+              ].join('\n');
+            }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
 
   validate-backlog-items:
     name: Validate Backlog Items
@@ -31,32 +152,28 @@ jobs:
           script: |
             const issue = context.payload.issue;
             const body = issue.body || '';
-            
-            const hasAcceptanceCriteria = 
-              body.includes('## Acceptance Criteria') || 
-              body.includes('acceptance criteria') ||
-              body.includes('## Acceptance Criteria');
-            
+
+            const hasAcceptanceCriteria =
+              body.includes('## Acceptance Criteria') ||
+              body.includes('acceptance criteria');
+
             if (!hasAcceptanceCriteria) {
               console.log('⚠️  Issue #' + issue.number + ' missing acceptance criteria');
-              console.log('Tip: Add "## Acceptance Criteria" section before moving to in-progress');
-              
-              // Remove the 'in-progress' label to block the transition
-              github.rest.issues.removeLabel({
+
+              await github.rest.issues.removeLabel({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: issue.number,
                 name: 'in-progress'
               });
-              
-              // Add comment explaining why
-              github.rest.issues.createComment({
+
+              await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: issue.number,
                 body: '❌ **Cannot move to in-progress**\n\nThis issue is missing an "Acceptance Criteria" section in the description.\n\nPlease add the following section before marking as in-progress:\n\n```\n## Acceptance Criteria\n- Criterion 1\n- Criterion 2\n```\n\nOnce added, re-apply the `in-progress` label.'
               });
-              
+
               console.log('✅ Removed in-progress label and added comment');
             } else {
               console.log('✅ Issue #' + issue.number + ' has acceptance criteria');
