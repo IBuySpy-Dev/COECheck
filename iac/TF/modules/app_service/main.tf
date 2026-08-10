@@ -6,9 +6,11 @@ resource "azurerm_linux_web_app" "coecheck_app" {
 
   app_settings = merge({
     # Node.js Runtime Configuration for Linux
+    # Zip model A (see #539 / PLATFORM_RUNBOOK): Run-From-Package mounts the zip
+    # read-only. Oryx cannot npm-install into that mount — CI bakes prod node_modules.
     "WEBSITE_NODE_DEFAULT_VERSION"        = "22-lts"
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
-    "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
+    "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "false"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
 
     # Working Directory and Startup Configuration

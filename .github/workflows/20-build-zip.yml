@@ -83,8 +83,10 @@ jobs:
             cp -R client/dist/* "$STAGING/client/dist/"
             echo "  ✅ Included React frontend (client/dist/)"
           fi
-          # Production deps required: App Service Run-From-Zip is read-only and skips Oryx npm install
-          echo "Installing production node_modules into staging..."
+          # Model A (#539): WEBSITE_RUN_FROM_PACKAGE=1 → read-only zip mount.
+          # Oryx does not install deps (SCM_DO_BUILD_DURING_DEPLOYMENT=false).
+          # Container lane installs deps in Dockerfile instead — do not drop this for zip.
+          echo "Installing production node_modules into staging (Run-From-Package)..."
           npm ci --omit=dev --prefix "$STAGING"
           test -d "$STAGING/node_modules/express" || { echo "::error::express missing after npm ci"; exit 1; }
           echo "Staging contents (depth 2):"; find "$STAGING" -maxdepth 2 -type d | sed 's/^/  /' | head -n 40

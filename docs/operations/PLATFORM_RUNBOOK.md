@@ -1,6 +1,6 @@
 # Platform Runbook (Environment / Ops)
 
-**Tracks:** #531 E5, #458, #457, #463  
+**Tracks:** #531 E5, #539 zip model, #458, #457, #463  
 **Scope:** Azure platform + CI only — not product UX.
 
 ## Quick links
@@ -18,6 +18,30 @@
 1. **Zip / App Service:** `20-build-zip` → `21a-deploy-appservice-zip` → `/health` probe  
 2. **Container / ACA:** `30-build-container` (SHA + Trivy CRITICAL) → `32-release-aca-container` → `/health`  
 3. **Infra:** `10-infra-plan` → `11-infra-apply` (OIDC; no CI tfvars)
+
+## Dependency ownership (zip vs container) — #539
+
+| Lane | Who installs prod deps | Who builds React | Artifact contains `node_modules`? |
+|------|------------------------|------------------|-----------------------------------|
+| **Zip / App Service** | **CI** (`npm ci --omit=dev` in `20-build-zip`) | CI (`client` build → `client/dist`) | **Yes (production only)** |
+| **Container / ACA** | **Image build** (`Dockerfile` `npm install --omit=dev`) | Dockerfile multi-stage | In **image**, not a zip |
+
+### Zip model A (canonical) — Run-From-Package
+
+App Service settings (Terraform `modules/app_service`):
+
+| Setting | Value | Why |
+|---------|-------|-----|
+| `WEBSITE_RUN_FROM_PACKAGE` | `1` | Zip mounted read-only as wwwroot (atomic swap) |
+| `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` | Oryx **cannot** durable-install into an RFP mount; do not pretend it does |
+
+**Do not** set both RFP=1 and Oryx build=true expecting Oryx to supply `node_modules`. Live symptom of that mistake: no `oryx-manifest.toml`, startup runs bare `node server.js`, missing modules if CI omitted them.
+
+**Alternative (not used):** Oryx-on-deploy would need RFP off/unset, `SCM_DO_BUILD_DURING_DEPLOYMENT=true`, and a zip **without** `node_modules`. Switching requires an explicit design change — not a one-line flip in prod.
+
+### Container lane
+
+Unchanged: Dockerfile owns install + frontend build. ACA pulls SHA-tagged image via UAMI AcrPull. No Oryx involvement.
 
 ## Health & observability
 

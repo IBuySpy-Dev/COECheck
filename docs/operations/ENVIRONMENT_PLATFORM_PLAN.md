@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-09  
 **Status:** E0–E4 DONE; E5 ops closeout (tag deferred until runtime healthy)  
-**Tracking:** #531  
+**Tracking:** #531 (parent), #539 (zip RFP/Oryx model)  
 **Related:** `REPO_RESCUE_PLAN.md` (merge-lane rescue COMPLETE), residual ACR note  
 **Default branch:** `master`
 
@@ -213,6 +213,8 @@ Do **not** pull these into environment waves.
 
 **E3 residual:** Cosmos private path (PE/VNet) for ACA/App Service — same as E2; no durable public IP allowlist.
 
+**Zip dependency model (#539):** Run-From-Package only — `WEBSITE_RUN_FROM_PACKAGE=1`, `SCM_DO_BUILD_DURING_DEPLOYMENT=false`. CI bakes production `node_modules` into the zip (`20-build-zip`). Container lane still owns deps in the Dockerfile. Do not rely on Oryx under RFP.
+
 ---
 
 ### Wave E4 — Lanes, safety, AI infra module
@@ -298,6 +300,7 @@ When an environment task discovers an app defect: **log app issue, stay on env f
 | Version | Date | Note |
 |---------|------|------|
 | 1.0 | 2026-08-09 | Initial split + waves after #524 rescue |
+| 1.1 | 2026-08-10 | #539 zip Model A: RFP on, Oryx build off; docs + TF |
 
 **Owner:** platform / devops  
 **Approver:** repo maintainer before E1 apply (irreversible Azure cost)
