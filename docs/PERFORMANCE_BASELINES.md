@@ -23,8 +23,8 @@ This document establishes the baseline performance metrics for the COECheck appl
 | CLS | ≤ 0.1 | 0.006 | PASS |
 | JS bundle (gzip, all assets) | ≤ 250 KB *(legacy)* | **~393 KB** at audit | See ADR-006 + #605 re-measure |
 | CSS bundle (gzip) | ≤ 50 KB | 0 KB separate (Emotion/MUI runtime; fonts external) | N/A / note |
-| API p95 | ≤ 500 ms | FD `/health` p95 **~2434 ms** (p50 ~1617 ms) | **MISS** — tracking issue |
-| API p99 | ≤ 1000 ms | FD `/health` max ~2434 ms (n=15) | **MISS** — tracking issue |
+| API p95 | ≤ 500 ms | FD `/health` p95 **~2434 ms** (p50 ~1617 ms) | **MISS** — #607 (warm path + ACA min replicas) |
+| API p99 | ≤ 1000 ms | FD `/health` max ~2434 ms (n=15) | **MISS** — #607 |
 
 ### Bundle budget update (#605) — 2026-08-10 lab
 
@@ -119,6 +119,33 @@ npx lighthouse https://<fd-host>/ --only-categories=performance --form-factor=de
 ```
 
 Record LCP/FCP/TTFB here after warm-path deploy. If LCP remains > 2.5 s solely due to origin TTFB/cold start after shell work, treat as **platform exemption** linked to #607 (min replicas / cache) rather than further SPA cuts.
+
+### Edge latency / ACA scale (#607) — lab + IaC
+
+**Cause class:** cold ACA origin (scale-to-zero / no warm replica) dominates FD `/health` samples above; not SPA JS.
+
+| Control | Value | Where |
+|---------|-------|--------|
+| `aca_min_replicas` | **1** (default) | `iac/TF` + `azapi_update_resource.aca_scale` |
+| `aca_max_replicas` | **10** (default) | same |
+| Runbook | cold vs warm, measure, rollback | [operations/ACA_SCALE_AND_LATENCY.md](operations/ACA_SCALE_AND_LATENCY.md) |
+| k6 (FD warm path) | steady p95/p99 thresholds | `tests/load/fd-health-warm.js` |
+
+**Post-apply re-measure (fill after governed infra apply + FD probe):**
+
+| Metric | Before (cold-biased) | After warm path | Status |
+|--------|----------------------|-----------------|--------|
+| FD `/health` cold probe | ~1.5–3 s (audit) | _TBD_ | info |
+| FD `/health` warm p50 | ~1617 ms | _TBD_ | |
+| FD `/health` warm p95 | ~2434 ms | _TBD_ (target ≤ 500 ms) | |
+| FD `/health` warm p99 | ~2434 ms | _TBD_ (target ≤ 1000 ms) | |
+
+```powershell
+$env:BASE_URL = "https://<front-door-host>"   # no secrets
+k6 run tests/load/fd-health-warm.js
+```
+
+If warm p95 still misses with `min_replicas >= 1`, investigate Cosmos/PE path and App Insights dependency duration — do not lower the budget without an explicit exemption.
 
 ---
 

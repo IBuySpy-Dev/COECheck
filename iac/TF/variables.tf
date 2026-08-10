@@ -370,6 +370,33 @@ variable "aca_memory" {
   default     = "1.0Gi"
 }
 
+variable "aca_min_replicas" {
+  description = "ACA min replicas. Use >=1 for warm-path FD /health p95 (#607). 0 enables scale-to-zero (cold starts)."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.aca_min_replicas >= 0 && var.aca_min_replicas <= 30
+    error_message = "aca_min_replicas must be between 0 and 30."
+  }
+}
+
+variable "aca_max_replicas" {
+  description = "ACA max replicas under HTTP scale rules (#607)."
+  type        = number
+  default     = 10
+
+  validation {
+    condition     = var.aca_max_replicas >= 1 && var.aca_max_replicas <= 30
+    error_message = "aca_max_replicas must be between 1 and 30."
+  }
+
+  validation {
+    condition     = var.aca_max_replicas >= var.aca_min_replicas
+    error_message = "aca_max_replicas must be >= aca_min_replicas."
+  }
+}
+
 # Optional list of additional redirect URIs to register on the Azure AD app (e.g., ACA hostnames)
 variable "additional_redirect_uris" {
   description = "Additional redirect URIs for the Azure AD application"

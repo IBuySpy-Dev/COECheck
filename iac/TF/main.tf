@@ -402,6 +402,11 @@ resource "azurerm_container_app" "coecheck_aca" {
   }
 
   template {
+    # Warm-path latency (#607): default min_replicas=1 avoids scale-to-zero cold starts
+    # on FD → ACA. Release pipelines still own image tags; see lifecycle ignore_changes.
+    min_replicas = var.aca_min_replicas
+    max_replicas = var.aca_max_replicas
+
     container {
       name   = "app"
       image  = "${azurerm_container_registry.acr.login_server}/${var.aca_image_repository}:${var.aca_image_tag}"
@@ -489,6 +494,30 @@ resource "azurerm_container_app" "coecheck_aca" {
       secret,
     ]
   }
+}
+
+# -------------------------
+# ACA scale (warm path) — #607
+# -------------------------
+# azurerm_container_app.template is ignored after create so platform applies never
+# push Docker revisions. Scale (min/max replicas) is still platform-owned for the
+# FD /health p95 budget. Patch scale only via azapi so image/env stay release-owned.
+resource "azapi_update_resource" "aca_scale" {
+  type        = "Microsoft.App/containerApps@2024-03-01"
+  resource_id = azurerm_container_app.coecheck_aca.id
+
+  body = {
+    properties = {
+      template = {
+        scale = {
+          minReplicas = var.aca_min_replicas
+          maxReplicas = var.aca_max_replicas
+        }
+      }
+    }
+  }
+
+  depends_on = [azurerm_container_app.coecheck_aca]
 }
 
 # -------------------------

@@ -57,6 +57,12 @@ storage_allowed_ip_ranges = []
 
 # Prefer full git SHA for container tags (avoid :latest)
 # aca_image_tag = "YOUR_GIT_COMMIT_SHA"
+
+# ACA scale — warm path for FD /health p95 (#607). Defaults: min=1, max=10.
+# Set min=0 only when accepting scale-to-zero cold starts (budget exemption).
+# aca_min_replicas = 1
+# aca_max_replicas = 10
+
 deploy_azure_search = true
 
 # Additional redirect URIs for Azure AD app (include ACA hostname after first apply)

@@ -320,6 +320,16 @@ output "aca_app_hostname" {
   value       = try(azurerm_container_app.coecheck_aca.ingress[0].fqdn, null)
 }
 
+output "aca_min_replicas" {
+  description = "Configured ACA min replicas (warm path when >= 1) — #607"
+  value       = var.aca_min_replicas
+}
+
+output "aca_max_replicas" {
+  description = "Configured ACA max replicas — #607"
+  value       = var.aca_max_replicas
+}
+
 output "aca_app_url" {
   description = "Full HTTPS URL of the Azure Container App using stable ingress FQDN"
   value       = try(azurerm_container_app.coecheck_aca.ingress[0].fqdn, null) != null ? "https://${azurerm_container_app.coecheck_aca.ingress[0].fqdn}" : null
