@@ -38,7 +38,8 @@ docs/
 ├── operations/                      # Incidents, RCAs, disposition notes
 │   ├── SENSITIVE_ARTIFACT_DISPOSITION.md
 │   ├── ROOT_DOC_DISPOSITION.md
-│   └── GENERATED_ARTIFACTS.md
+│   ├── GENERATED_ARTIFACTS.md
+│   └── REPO_CLEANUP.md
 ├── reference/                       # Stable audit baselines and profile audits
 ├── security/                        # CVE / security remediation plans
 ├── planning/                        # Wave and dependency planning
@@ -63,6 +64,7 @@ docs/
 | **Root doc disposition** | [operations/ROOT_DOC_DISPOSITION.md](operations/ROOT_DOC_DISPOSITION.md) |
 | **Sensitive artifact disposition** | [operations/SENSITIVE_ARTIFACT_DISPOSITION.md](operations/SENSITIVE_ARTIFACT_DISPOSITION.md) |
 | **Generated artifact locations** | [operations/GENERATED_ARTIFACTS.md](operations/GENERATED_ARTIFACTS.md) |
+| **Repo cleanup tool** | [operations/REPO_CLEANUP.md](operations/REPO_CLEANUP.md) |
 | **Terraform (IaC)** | [../iac/TF/README.md](../iac/TF/README.md) |
 | **GitHub Secrets** | [guides/GITHUB_SECRETS_UPDATE_GUIDE.md](guides/GITHUB_SECRETS_UPDATE_GUIDE.md) |
 | **OIDC Federation** | [guardrails/oidc-federation.md](guardrails/oidc-federation.md) |
@@ -77,3 +79,4 @@ docs/
 | [scripts/README.md](../scripts/README.md) | Utility and build scripts reference |
 | [tests/README.md](../tests/README.md) | Test suite overview |
 | [iac/TF/README.md](../iac/TF/README.md) | Terraform infrastructure configuration |
+
