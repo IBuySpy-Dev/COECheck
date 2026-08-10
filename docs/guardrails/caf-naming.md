@@ -85,3 +85,5 @@ Non-compliant resource names will be rejected during code review and should be c
 
 - `iac/TF/caf_checks.tf` — `check` blocks on effective `local.names` (fails plan on drift).
 - `scripts/validate-caf-naming.sh` — static generator prefix gate in `10-infra-plan`.
+
+Brownfield overrides in `local.names` may differ from generated CAF names; `caf_checks.tf` validates **generated** names so greenfield stays compliant while lock-in overrides remain allowed.

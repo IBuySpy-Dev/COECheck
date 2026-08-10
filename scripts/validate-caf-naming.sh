@@ -38,7 +38,7 @@ require_line load_test 'load_test\s*=\s*"alt-'
 require_line storage_static 'storage_static\s*=\s*substr\("st'
 require_line acr 'acr\s*=\s*substr\("acr'
 
-for c in caf_resource_group caf_aca_app caf_storage_static caf_acr caf_cosmos_account; do
+for c in caf_generated_resource_group caf_generated_aca_app caf_generated_storage_static caf_generated_acr caf_generated_cosmos_account; do
   if ! grep -q "check \"$c\"" "$CHECKS"; then
     echo "::error::missing check block $c"
     fail=1
