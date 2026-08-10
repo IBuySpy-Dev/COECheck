@@ -1,0 +1,8 @@
+# Copy to backend.hcl (gitignored). Never commit real credentials.
+# Use a DIFFERENT key than platform state.
+
+resource_group_name  = "<tfstate-rg>"
+storage_account_name = "<tfstate-sa>"
+container_name       = "tfstate"
+key                  = "nextrung-edge.tfstate"
+use_azuread_auth     = true

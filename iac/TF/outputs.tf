@@ -4,8 +4,8 @@ output "managed_storage_url" {
 }
 
 output "static_site_url" {
-  description = "Preferred public frontend URL (CDN when enabled, else static website)"
-  value       = var.deploy_cdn ? "https://${azurerm_cdn_endpoint.cdn_endpoint[0].fqdn}" : trimsuffix(azurerm_storage_account.managed_storage.primary_web_endpoint, "/")
+  description = "Origin static website URL (may be private). Public FE URL comes from iac/edge output static_site_url / GH secret STATIC_SITE_URL."
+  value       = trimsuffix(azurerm_storage_account.managed_storage.primary_web_endpoint, "/")
 }
 
 output "deployment_summary" {
@@ -48,18 +48,18 @@ output "apim_principal_id" {
 }
 
 output "cdn_endpoint_url" {
-  description = "The URL of the CDN endpoint"
-  value       = var.deploy_cdn ? "https://${azurerm_cdn_endpoint.cdn_endpoint[0].fqdn}" : ""
+  description = "DEPRECATED empty — use iac/edge Front Door outputs (ADR-003)"
+  value       = ""
 }
 
 output "cdn_profile_name" {
-  description = "The name of the CDN profile"
-  value       = var.deploy_cdn ? azurerm_cdn_profile.cdn_profile[0].name : ""
+  description = "DEPRECATED empty — classic CDN removed from platform (ADR-003)"
+  value       = ""
 }
 
 output "cdn_endpoint_name" {
-  description = "The name of the CDN endpoint"
-  value       = var.deploy_cdn ? azurerm_cdn_endpoint.cdn_endpoint[0].name : ""
+  description = "DEPRECATED empty — classic CDN removed from platform (ADR-003)"
+  value       = ""
 }
 
 

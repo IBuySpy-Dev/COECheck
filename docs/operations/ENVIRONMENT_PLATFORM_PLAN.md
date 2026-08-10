@@ -1,8 +1,8 @@
 # Environment / Platform Plan — Separate from App Backlog
 
 **Date:** 2026-08-09  
-**Status:** E0–E5 DONE for rescue scope; **#541** target FE static (B) + ACA API (C) platform skeleton  
-**Tracking:** #531 (parent), #539 (zip Model A legacy), #541 (B+C target)  
+**Status:** E0–E5 DONE; **#541** B+C skeleton; **#543** platform vs edge (Front Door) split  
+**Tracking:** #531 (parent), #539 (zip A), #541 (B+C), #543 (edge layer)  
 **Related:** `REPO_RESCUE_PLAN.md` (merge-lane rescue COMPLETE), residual ACR note  
 **Default branch:** `master`
 

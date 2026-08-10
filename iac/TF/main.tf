@@ -5,9 +5,11 @@ data "azurerm_client_config" "current" {}
 locals {
   # Prefer live primary web endpoint (region suffix e.g. z20) over hard-coded z1.
   storage_web_endpoint = trimsuffix(replace(azurerm_storage_account.managed_storage.primary_web_endpoint, "https://", ""), "/")
-  cdn_endpoint_url     = var.deploy_cdn ? azurerm_cdn_endpoint.cdn_endpoint[0].fqdn : "${var.cdn_endpoint_name}.azureedge.net"
+  # Public FE URL is edge-owned (iac/edge). Platform only knows origin storage host.
+  cdn_endpoint_url     = var.cdn_endpoint_name != "" ? "${var.cdn_endpoint_name}.azureedge.net" : ""
   storage_https_url    = "https://${local.storage_web_endpoint}"
-  cdn_https_url        = "https://${local.cdn_endpoint_url}"
+  # Optional legacy/override URL for App Service CORS until edge STATIC_SITE_URL is wired as input.
+  cdn_https_url        = local.cdn_endpoint_url != "" ? "https://${local.cdn_endpoint_url}" : local.storage_https_url
   # Derived names
   derived_load_test_name = coalesce(var.load_test_name, "alt-${var.application_name}-${var.environment}")
 
@@ -74,9 +76,9 @@ module "azure_search" {
   })
 }
 
-# Static website host (Frontend Model B) — public endpoint for $web only path.
-# RBAC-only data plane (no shared keys). Network default Deny; CI opens runner IP temporarily.
-# public_network_access must be Enabled for static website + CI upload without Private Endpoint.
+# Static website ORIGIN (Frontend Model B) — platform layer keeps storage private.
+# Public browser entry is Azure Front Door in iac/edge (ADR-003 / #543), not this account.
+# RBAC-only data plane (no shared keys). No durable IP allowlists.
 resource "azurerm_storage_account" "managed_storage" {
   name                     = var.managed_storage_account_name
   resource_group_name      = module.resource_group.resource_group_name
@@ -87,9 +89,8 @@ resource "azurerm_storage_account" "managed_storage" {
   min_tls_version          = "TLS1_2"
   # Enforce MI/RBAC only: disallow shared key access
   shared_access_key_enabled     = false
-  public_network_access_enabled = true
-  # Required for static website anonymous read of $web via *.web.core.windows.net
-  allow_nested_items_to_be_public = true
+  public_network_access_enabled = false
+  allow_nested_items_to_be_public = false
 
   network_rules {
     default_action = "Deny"
@@ -115,29 +116,9 @@ resource "azurerm_role_assignment" "storage_blob_data_contributor_github_sp" {
   principal_id         = module.security.service_principal_id
 }
 
-resource "azurerm_cdn_profile" "cdn_profile" {
-  count               = var.deploy_cdn ? 1 : 0
-  name                = var.cdn_profile_name
-  location            = var.cdn_location
-  resource_group_name = module.resource_group.resource_group_name
-  sku                 = "Standard_Microsoft"
-
-  tags = local.cdn_tags
-}
-
-resource "azurerm_cdn_endpoint" "cdn_endpoint" {
-  count               = var.deploy_cdn ? 1 : 0
-  name                = var.cdn_endpoint_name
-  profile_name        = azurerm_cdn_profile.cdn_profile[0].name
-  location            = var.cdn_location
-  resource_group_name = module.resource_group.resource_group_name
-  origin_host_header  = local.storage_web_endpoint
-
-  origin {
-    name      = "storageorigin"
-    host_name = local.storage_web_endpoint
-  }
-}
+# Classic azurerm_cdn_* removed from platform (ADR-003 / #543).
+# Public ingress: iac/edge (Azure Front Door). If state still has CDN resources,
+# run one platform apply after this change to destroy them (deploy_cdn must be false).
 
 module "cosmos_db" {
   source = "./modules/cosmos_db"
@@ -347,7 +328,7 @@ module "apim" {
   backend_url      = "https://${module.app_service.app_service_default_hostname}"
   apim_gateway_url = "${var.apim_name}.azure-api.net"
   frontend_domain  = local.storage_web_endpoint
-  cdn_domain       = var.deploy_cdn ? local.cdn_endpoint_url : ""
+  cdn_domain       = "" # public FE host is iac/edge; do not invent classic CDN FQDN here
 
   tags = merge(local.common_tags, {
     Purpose = "API-Management"
