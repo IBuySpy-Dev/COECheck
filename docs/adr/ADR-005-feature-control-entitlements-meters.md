@@ -76,6 +76,9 @@ effective(capability) =
 - Tenant (or org) binds to one package (plus optional add-ons later).
 - Evaluation is **server-side**; UI only reflects `GET /api/entitlements/me`
   (name illustrative).
+- **Implemented seed (#585):** `app/config/package-catalog.js`,
+  `app/services/entitlements-service.js`, routes under `/api/v1/entitlements`,
+  and [package-entitlements reference](../reference/package-entitlements.md).
 
 ### 4. Meters and future billing
 
