@@ -94,8 +94,11 @@ try {
     $envMap.AZURE_STORAGE_URL     = Get-OutVal 'managed_storage_url'
     $envMap.AZURE_CDN_URL         = Get-OutVal 'cdn_endpoint_url'
 
-    # App Insights connection string (sensitive in TF, but local .env is gitignored)
+    # App Insights (sensitive in TF, but local .env is gitignored). Wire same component
+    # used by App Service + ACA so local production-like runs emit to the shared resource.
     $envMap.APPLICATIONINSIGHTS_CONNECTION_STRING = Get-OutVal 'app_insights_connection_string'
+    $envMap.APPINSIGHTS_INSTRUMENTATIONKEY        = Get-OutVal 'app_insights_instrumentation_key'
+    $envMap.APPINSIGHTS_CLOUD_ROLE_NAME           = 'nextrung-local'
 
     # Azure Search name may not be exported at root – leave blank if missing
     $envMap.AZURE_SEARCH_NAME     = Get-OutVal 'search_service_name'

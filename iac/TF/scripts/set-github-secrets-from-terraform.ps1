@@ -220,6 +220,7 @@ $map = [ordered]@{
   'COSMOS_DB_DATABASE'    = (Get-OutVal $outs 'cosmos_database_name')
   'COSMOS_DB_ACCOUNT_NAME' = (Get-OutVal $outs 'cosmos_db_name')
   'APPLICATIONINSIGHTS_CONNECTION_STRING' = (Get-OutVal $outs 'app_insights_connection_string')
+  'APPINSIGHTS_INSTRUMENTATIONKEY'        = (Get-OutVal $outs 'app_insights_instrumentation_key')
 
   # Application Deployment Targets (names; CI prefers variables.tf defaults over empty TF_VAR)
   'APP_SERVICE_NAME'      = (Get-OutVal $outs 'app_service_name')

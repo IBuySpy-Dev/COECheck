@@ -45,7 +45,21 @@ locals {
     ),
     ""
   )
-  aca_hostname_clean = trimsuffix(replace(local.aca_hostname, "https://", ""), "/")
+  # Prefer stable ingress FQDN. If platform still exports a revision host
+  # (name--rev.env.azurecontainerapps.io), strip the --revision segment.
+  aca_hostname_raw = trimsuffix(replace(local.aca_hostname, "https://", ""), "/")
+  aca_hostname_clean = (
+    length(local.aca_hostname_raw) == 0 ? "" :
+    can(regex("--", local.aca_hostname_raw)) ? replace(local.aca_hostname_raw, "/--[^.]+/", "") :
+    local.aca_hostname_raw
+  )
+
+  app_service_url_raw = try(data.terraform_remote_state.platform.outputs.app_service_url, "")
+  app_service_origin = (
+    length(local.app_service_url_raw) == 0 ? "" :
+    startswith(local.app_service_url_raw, "https://") ? trimsuffix(local.app_service_url_raw, "/") :
+    "https://${trimsuffix(local.app_service_url_raw, "/")}"
+  )
 
   app_application_id = try(data.terraform_remote_state.platform.outputs.app_application_id, "")
   app_client_id      = try(data.terraform_remote_state.platform.outputs.app_client_id, "")
@@ -58,10 +72,14 @@ locals {
     ""
   )
 
+  # Public browser origins that host the SPA/API UI (not only AFD).
+  # localhost stays in var.spa_redirect_uris for local dev/test.
   spa_redirect_uris_effective = distinct(compact(concat(
     var.spa_redirect_uris,
     local.public_fe_url != "" ? ["${trimsuffix(local.public_fe_url, "/")}/"] : [],
-    local.fd_enabled ? ["https://${azurerm_cdn_frontdoor_endpoint.edge[0].host_name}/"] : []
+    local.fd_enabled ? ["https://${azurerm_cdn_frontdoor_endpoint.edge[0].host_name}/"] : [],
+    length(local.aca_hostname_clean) > 0 ? ["https://${local.aca_hostname_clean}/"] : [],
+    length(local.app_service_origin) > 0 ? ["${local.app_service_origin}/"] : []
   )))
 }
 

@@ -1,6 +1,10 @@
 var express = require('express');
 var router = express.Router();
 const { logger, withReq } = require('../utility/logger');
+const {
+    resolveInstrumentationKey,
+    isAppInsightsConfigured,
+} = require('../config/appInsights');
 
 // Centralized environment mode detection
 function getEnvironmentMode() {
@@ -54,16 +58,20 @@ router.get('/', function (req, res) {
         data.aad_tenant_id = process.env.AAD_TENANT_ID || process.env.TENANT_ID;
     }
 
-    // Add App Insights if present
-    if (process.env.APPINSIGHTS_INSTRUMENTATIONKEY) {
-        data.appinsights_instrumentationkey = process.env.APPINSIGHTS_INSTRUMENTATIONKEY;
+    // Prefer explicit IK; fall back to parsing connection string (ACA often has CS only).
+    // Never expose the connection string itself.
+    const instrumentationKey = resolveInstrumentationKey();
+    if (instrumentationKey) {
+        data.appinsights_instrumentationkey = instrumentationKey;
     }
+
+    const appInsightsConfigured = isAppInsightsConfigured();
 
     logger.info('Environment API called', withReq(req, {
         nodeEnv: process.env.NODE_ENV,
         hasAADClientId: !!process.env.AAD_CLIENT_ID,
         hasAADTenantId: !!(process.env.AAD_TENANT_ID || process.env.TENANT_ID),
-        hasAppInsights: !!process.env.APPINSIGHTS_INSTRUMENTATIONKEY
+        hasAppInsights: appInsightsConfigured
     }));
 
     // Enhanced response with additional metadata for frontend
@@ -72,7 +80,8 @@ router.get('/', function (req, res) {
         timestamp: new Date().toISOString(),
         // Add MSAL configuration hints for frontend
         msal_ready: !!(data.aad_client_id && data.aad_tenant_id),
-        auth_method: getEnvironmentMode() // Clean environment mode detection
+        auth_method: getEnvironmentMode(), // Clean environment mode detection
+        appinsights_configured: appInsightsConfigured
     };
 
     // Return data 

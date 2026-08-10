@@ -1,29 +1,30 @@
+'use strict';
+
 const { createLogger, format, transports } = require('winston');
 const { v4: uuidv4 } = require('uuid');
 
-// Application Insights integration - check if available
-let appInsights = null;
-try {
-    // Application Insights is configured in config/appInsights.js during startup
-    appInsights = require('applicationinsights');
-    if (!appInsights.defaultClient) {
-        appInsights = null; // Not initialized yet
+/**
+ * Lazily resolve Application Insights defaultClient.
+ * Module load often happens before config/appInsights.js setup runs, so never
+ * cache "null" from require-time.
+ */
+function getAiClient() {
+    try {
+        const appInsights = require('applicationinsights');
+        return appInsights.defaultClient || null;
+    } catch (_error) {
+        return null;
     }
-} catch (error) {
-    // Application Insights not configured or not installed
-    appInsights = null;
 }
 
-// Correlation ID middleware for Express
 function requestIdMiddleware(req, res, next) {
     const hdrId = req.headers['x-request-id'] || req.headers['x-correlation-id'];
-    const id = (typeof hdrId === 'string' && hdrId.trim()) ? hdrId.trim() : uuidv4();
+    const id = typeof hdrId === 'string' && hdrId.trim() ? hdrId.trim() : uuidv4();
     req.correlationId = id;
     res.setHeader('x-request-id', id);
     next();
 }
 
-// Build a JSON logger with minimal PII and timestamp
 const logger = createLogger({
     level: process.env.LOG_LEVEL || 'info',
     format: format.combine(
@@ -32,62 +33,67 @@ const logger = createLogger({
         format.splat(),
         format.json()
     ),
-    transports: [
-        new transports.Console()
-    ]
+    transports: [new transports.Console()],
 });
 
-// Helper to attach correlation id to log meta
 function withReq(req, meta = {}) {
     return Object.assign({ correlationId: req && req.correlationId }, meta);
 }
 
-// Enhanced logger with Application Insights integration
 const enhancedLogger = {
-    // Proxy all winston methods
     ...logger,
-    
-    // Custom methods that also log to Application Insights when available
-    info: function(message, meta = {}) {
+
+    info: function (message, meta = {}) {
         logger.info(message, meta);
-        if (appInsights?.defaultClient) {
-            appInsights.defaultClient.trackTrace({
+        const client = getAiClient();
+        if (client) {
+            client.trackTrace({
                 message: message,
-                severityLevel: 1, // Information
-                properties: meta
+                severityLevel: 1,
+                properties: meta,
             });
         }
     },
-    
-    warn: function(message, meta = {}) {
+
+    warn: function (message, meta = {}) {
         logger.warn(message, meta);
-        if (appInsights?.defaultClient) {
-            appInsights.defaultClient.trackTrace({
+        const client = getAiClient();
+        if (client) {
+            client.trackTrace({
                 message: message,
-                severityLevel: 2, // Warning
-                properties: meta
+                severityLevel: 2,
+                properties: meta,
             });
         }
     },
-    
-    error: function(message, meta = {}) {
+
+    error: function (message, meta = {}) {
         logger.error(message, meta);
-        if (appInsights?.defaultClient) {
+        const client = getAiClient();
+        if (client) {
             if (meta.error || meta.stack) {
-                // Log as exception if error object provided
-                appInsights.defaultClient.trackException({
+                client.trackException({
                     exception: meta.error || new Error(message),
-                    properties: meta
+                    properties: meta,
                 });
             } else {
-                appInsights.defaultClient.trackTrace({
+                client.trackTrace({
                     message: message,
-                    severityLevel: 3, // Error
-                    properties: meta
+                    severityLevel: 3,
+                    properties: meta,
                 });
             }
         }
-    }
+    },
+
+    debug: function (message, meta = {}) {
+        logger.debug(message, meta);
+    },
 };
 
-module.exports = { logger: enhancedLogger, requestIdMiddleware, withReq };
+module.exports = {
+    logger: enhancedLogger,
+    requestIdMiddleware,
+    withReq,
+    getAiClient,
+};

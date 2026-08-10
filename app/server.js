@@ -135,6 +135,26 @@ app.get('/health', async function(req, res) {
         overallStatus = 503;
     }
 
+    // Application Insights readiness (boolean only — never emit secrets)
+    try {
+        const {
+            isAppInsightsConfigured,
+            resolveCloudRoleName,
+        } = require('./config/appInsights');
+        const configured = isAppInsightsConfigured();
+        health.checks.appInsights = {
+            status: configured ? 'OK' : 'SKIPPED',
+            configured,
+            cloudRole: configured ? resolveCloudRoleName() : null
+        };
+    } catch (error) {
+        health.checks.appInsights = {
+            status: 'ERROR',
+            configured: false,
+            message: 'App Insights check failed'
+        };
+    }
+
     // Set overall status based on checks
     if (overallStatus !== 200) {
         health.status = 'DEGRADED';
