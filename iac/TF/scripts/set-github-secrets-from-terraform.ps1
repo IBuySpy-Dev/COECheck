@@ -243,8 +243,10 @@ $map = [ordered]@{
   'ACA_ENVIRONMENT_NAME'  = (Get-OutVal $outs 'aca_environment_name')
   'ACA_APP_NAME'          = (Get-OutVal $outs 'aca_app_name')
   'ACA_APP_HOSTNAME'      = (Get-OutVal $outs 'aca_app_hostname')
-  # Note: OIDC issuer default lives in variables.tf (cannot use GH secret name GITHUB_*).
-}
+    # Manual-trigger job that seeds Cosmos via app UAMI (workflow 33-seed-cosmos.yml)
+    'ACA_SEED_JOB_NAME'     = (Get-OutVal $outs 'aca_seed_job_name')
+    # Note: OIDC issuer default lives in variables.tf (cannot use GH secret name GITHUB_*).
+  }
 
 Write-Host "Repo: $repoSlug" -ForegroundColor Cyan
 Write-Host "Setting GitHub repository-level secrets:" -ForegroundColor Cyan

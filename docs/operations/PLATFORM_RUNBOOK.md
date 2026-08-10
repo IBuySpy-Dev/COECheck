@@ -35,6 +35,35 @@
 3. **Frontend static upload:** `22-release-static-site` → `$web` (OIDC RBAC; network via PE/VNet or explicit interim) → probe **edge** URL  
 4. **API container:** `30` → `32` → `/health`  
 5. **Zip legacy A:** `20` → `21a` → `/health`  
+6. **Cosmos sample/config seed:** `33-seed-cosmos` (ACA Job + app UAMI) — see below  
+
+### Cosmos seed via ACA Job (#230 / #272)
+
+Private Cosmos (public network **disabled**, keys off) is only reachable from VNet/PE paths. **Do not** seed from a laptop or public GitHub runner data plane, and **do not** open Cosmos public access for seed.
+
+| Piece | Owner | Notes |
+|-------|--------|------|
+| `azurerm_container_app_job.cosmos_seed` | platform TF `iac/TF` | Manual trigger; same ACA env + app UAMI as API |
+| Job command | image | `node scripts/seed-database.js` (WORKDIR `/app`) |
+| Data-plane auth | Cosmos SQL RBAC on app UAMI | `USE_MANAGED_IDENTITY=true` + `AZURE_CLIENT_ID` |
+| Trigger | workflow `33-seed-cosmos.yml` | OIDC control plane only — starts the job, does not talk to Cosmos from the runner |
+| Secret | `ACA_SEED_JOB_NAME` | From TF output via `set-github-secrets-from-terraform.ps1` |
+
+**Operator path**
+
+1. Ensure platform apply created the job (`11-infra-apply` after this resource lands).  
+2. Ensure a SHA image with `scripts/seed-database.js` is in ACR (`30-build-container`).  
+3. Sync secrets if needed: `pwsh iac/TF/scripts/set-github-secrets-from-terraform.ps1`.  
+4. Dispatch **33 - Seed Cosmos (ACA Job)** with environment `dev` (optional `image_tag` = commit SHA).  
+5. Workflow updates the job image, starts one execution, polls until `Succeeded` / `Failed`.  
+6. Verify via authenticated API / job logs — not unauthenticated public Cosmos SDK from CI.
+
+**Forbidden**
+
+- `az cosmosdb update --public-network-access Enabled` for seed convenience  
+- Operator CLI seed as user principal against PE-only account  
+- Storing Cosmos keys or connection strings for seed workflows  
+
 
 ### Empty-state guard (#547)
 

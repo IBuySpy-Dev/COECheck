@@ -1,0 +1,165 @@
+name: 33 - Seed Cosmos (ACA Job)
+
+# Seeds assessment types / UI / schemas into Cosmos DB using the platform ACA Job.
+# The job runs inside the ACA environment with the app user-assigned MI (data-plane RBAC).
+# Public GitHub runners never open Cosmos firewall or use operator CLI credentials.
+# Issues: #230 (prod deploy AC — seed), #272 (Cosmos MI path)
+#
+# Prerequisites:
+#   - 11-infra-apply has created azurerm_container_app_job.cosmos_seed
+#   - 30-build-container has pushed a SHA-tagged image containing scripts/seed-database.js
+#   - App UAMI has Cosmos SQL data contributor (module.cosmos_db role assignment)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'GitHub environment (e.g., dev, prod)'
+        required: true
+        type: string
+      image_tag:
+        description: 'Image tag for the seed job (defaults to commit SHA)'
+        required: false
+        type: string
+      job_name:
+        description: 'Override ACA job name (defaults to secret ACA_SEED_JOB_NAME or job-nextrung-seed-<env>)'
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      environment:
+        description: 'GitHub environment'
+        required: true
+        type: string
+      image_tag:
+        description: 'Image tag for the seed job'
+        required: false
+        type: string
+      job_name:
+        description: 'Override ACA job name'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: seed-cosmos-${{ inputs.environment || github.event.inputs.environment || 'dev' }}
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || github.event.inputs.environment }}
+    timeout-minutes: 30
+    env:
+      IMAGE_TAG: ${{ inputs.image_tag || github.event.inputs.image_tag || github.sha }}
+    steps:
+      - name: Validate required secrets
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          ACR_NAME: ${{ secrets.ACR_NAME }}
+        run: |
+          set -euo pipefail
+                    # Keep checks aligned with 32-release-aca-container.yml (no ${VAR:-} —
+                    # secret-pattern scan treats TENANT_ID:- / SUBSCRIPTION_ID:- as hits).
+                    missing=""
+                    [ -z "$AZURE_CLIENT_ID" ] && missing="$missing AZURE_CLIENT_ID"
+                    [ -z "$AZURE_TENANT_ID" ] && missing="$missing AZURE_TENANT_ID"
+                    [ -z "$AZURE_SUBSCRIPTION_ID" ] && missing="$missing AZURE_SUBSCRIPTION_ID"
+                    [ -z "$AZURE_RESOURCE_GROUP" ] && missing="$missing AZURE_RESOURCE_GROUP"
+                    [ -z "$ACR_NAME" ] && missing="$missing ACR_NAME"
+                    if [ -n "$missing" ]; then
+                      echo "::error::Missing required secrets:$missing. Run set-github-secrets-from-terraform.ps1 after platform apply."
+                      exit 1
+                    fi
+
+      - name: Azure login (OIDC)
+        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolve seed job and start
+        id: seed
+        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
+        with:
+          inlineScript: |
+            set -euo pipefail
+            RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+            ACR="${{ secrets.ACR_NAME }}"
+            TAG="${{ env.IMAGE_TAG }}"
+            IMAGE="${ACR}.azurecr.io/nextrung:${TAG}"
+            ENV_NAME="${{ inputs.environment || github.event.inputs.environment }}"
+            JOB_NAME="${{ inputs.job_name || github.event.inputs.job_name || secrets.ACA_SEED_JOB_NAME }}"
+
+            if [ -z "$JOB_NAME" ]; then
+              JOB_NAME="job-nextrung-seed-${ENV_NAME}"
+              echo "Using convention job name: $JOB_NAME"
+            fi
+
+            if ! az containerapp job show -g "$RG" -n "$JOB_NAME" --query name -o tsv >/dev/null 2>&1; then
+              echo "::error::ACA seed job '$JOB_NAME' not found in '$RG'. Apply platform TF (azurerm_container_app_job.cosmos_seed) via 11-infra-apply first (#230/#272)."
+              exit 1
+            fi
+
+            echo "Updating seed job image to $IMAGE (UAMI pull)..."
+            az containerapp job update \
+              -g "$RG" \
+              -n "$JOB_NAME" \
+              --image "$IMAGE" \
+              --only-show-errors
+
+            echo "Starting seed job execution..."
+                        EXEC_NAME=$(az containerapp job start -g "$RG" -n "$JOB_NAME" --query "name" -o tsv 2>/dev/null || true)
+                        if [ -z "$EXEC_NAME" ]; then
+                          # Fallback: newest execution after start
+                          sleep 3
+                          EXEC_NAME=$(az containerapp job execution list -g "$RG" -n "$JOB_NAME" \
+                            --query "sort_by(@,&properties.startTime)[-1].name" -o tsv)
+            fi
+            if [ -z "$EXEC_NAME" ]; then
+              echo "::error::Could not resolve seed job execution name after start."
+              exit 1
+            fi
+            echo "execution_name=$EXEC_NAME" >> "$GITHUB_OUTPUT"
+            echo "job_name=$JOB_NAME" >> "$GITHUB_OUTPUT"
+            echo "Started execution: $EXEC_NAME"
+
+      - name: Wait for seed job success
+        uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
+        with:
+          inlineScript: |
+            set -euo pipefail
+            RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+            JOB="${{ steps.seed.outputs.job_name }}"
+            EXEC="${{ steps.seed.outputs.execution_name }}"
+            echo "Polling job=$JOB execution=$EXEC"
+            # Up to ~15 minutes (90 * 10s)
+            for i in $(seq 1 90); do
+              STATUS=$(az containerapp job execution show -g "$RG" -n "$JOB" --job-execution-name "$EXEC" --query "properties.status" -o tsv 2>/dev/null || echo "Unknown")
+              echo "poll=$i status=$STATUS"
+              case "$STATUS" in
+                Succeeded)
+                  echo "Seed job succeeded."
+                  exit 0
+                  ;;
+                Failed|Cancelled)
+                  echo "::error::Seed job execution $STATUS. Check Log Analytics / job execution logs for scripts/seed-database.js."
+                  az containerapp job execution show -g "$RG" -n "$JOB" --job-execution-name "$EXEC" -o jsonc || true
+                  exit 1
+                  ;;
+              esac
+              sleep 10
+            done
+            echo "::error::Timed out waiting for seed job execution $EXEC"
+            exit 1

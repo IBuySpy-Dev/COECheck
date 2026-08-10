@@ -35,12 +35,14 @@ locals {
     apim             = "apim-${local.workload}-${local.env}"
     aca_environment  = "acae-${local.workload}-${local.env}"
     aca_app          = "aca-${local.workload}-${local.env}"
-    vnet             = "vnet-${local.workload}-${local.env}"
-    log_analytics    = "log-${local.workload}-${local.env}"
-    load_test        = "alt-${local.workload}-${local.env}"
-    cdn_profile      = "cdnp-${local.workload}-${local.env}"
-    cdn_endpoint     = "cdne-${local.workload}-${local.env}"
-    name_suffix      = "${local.workload}-${local.env}"
+    # Manual-trigger job: seed Cosmos sample/config data via app UAMI inside ACA VNet (#230/#272)
+    aca_seed_job  = "job-${local.workload}-seed-${local.env}"
+    vnet          = "vnet-${local.workload}-${local.env}"
+    log_analytics = "log-${local.workload}-${local.env}"
+    load_test     = "alt-${local.workload}-${local.env}"
+    cdn_profile   = "cdnp-${local.workload}-${local.env}"
+    cdn_endpoint  = "cdne-${local.workload}-${local.env}"
+    name_suffix   = "${local.workload}-${local.env}"
     # Globally unique: no hyphens; max lengths enforced below
     storage_static = substr("st${local.workload_alnum}${local.env_alnum}${local.instance_alnum}", 0, 24)
     acr            = substr("acr${local.workload_alnum}${local.env_alnum}${local.instance_alnum}", 0, 50)
@@ -58,6 +60,7 @@ locals {
     apim                    = coalesce(var.apim_name, local.generated.apim)
     aca_environment         = coalesce(var.aca_environment_name, local.generated.aca_environment)
     aca_app                 = coalesce(var.aca_app_name, local.generated.aca_app)
+    aca_seed_job            = local.generated.aca_seed_job
     vnet                    = coalesce(var.vnet_name, local.generated.vnet)
     log_analytics           = coalesce(var.log_analytics_workspace_name, local.generated.log_analytics)
     load_test               = coalesce(var.load_test_name, local.generated.load_test)
