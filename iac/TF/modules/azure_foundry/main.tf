@@ -56,6 +56,13 @@ resource "azurerm_ai_services" "ai_foundry" {
   resource_group_name = var.resource_group_name
   sku_name            = "S0" # Standard pricing tier
 
+  # Required for Entra ID (managed identity) token auth. Regional endpoints
+  # (*.api.cognitive.microsoft.com) reject bearer tokens without a subdomain.
+  custom_subdomain_name = lower(replace(var.foundry_name, "/[^a-zA-Z0-9-]/", ""))
+
+  # Keyless: app + operators use RBAC (Cognitive Services OpenAI User)
+  local_authentication_enabled = false
+
   # Identity configuration for secure access
   identity {
     type = "SystemAssigned"
