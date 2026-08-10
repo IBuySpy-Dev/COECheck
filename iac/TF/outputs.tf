@@ -1,6 +1,11 @@
 output "managed_storage_url" {
-  description = "The URL of the managed storage website"
-  value       = "https://${azurerm_storage_account.managed_storage.name}.z1.web.core.windows.net/"
+  description = "Static website URL (Frontend Model B primary host when CDN off)"
+  value       = trimsuffix(azurerm_storage_account.managed_storage.primary_web_endpoint, "/")
+}
+
+output "static_site_url" {
+  description = "Preferred public frontend URL (CDN when enabled, else static website)"
+  value       = var.deploy_cdn ? "https://${azurerm_cdn_endpoint.cdn_endpoint[0].fqdn}" : trimsuffix(azurerm_storage_account.managed_storage.primary_web_endpoint, "/")
 }
 
 output "deployment_summary" {

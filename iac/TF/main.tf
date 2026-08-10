@@ -3,8 +3,9 @@ data "azurerm_client_config" "current" {}
 
 # Local values for computed/derived names, URLs, and tags
 locals {
-  storage_web_endpoint = "${var.storage_account_name}.z1.web.core.windows.net"
-  cdn_endpoint_url     = "${var.cdn_endpoint_name}.azureedge.net"
+  # Prefer live primary web endpoint (region suffix e.g. z20) over hard-coded z1.
+  storage_web_endpoint = trimsuffix(replace(azurerm_storage_account.managed_storage.primary_web_endpoint, "https://", ""), "/")
+  cdn_endpoint_url     = var.deploy_cdn ? azurerm_cdn_endpoint.cdn_endpoint[0].fqdn : "${var.cdn_endpoint_name}.azureedge.net"
   storage_https_url    = "https://${local.storage_web_endpoint}"
   cdn_https_url        = "https://${local.cdn_endpoint_url}"
   # Derived names
@@ -73,7 +74,9 @@ module "azure_search" {
   })
 }
 
-# Create a new storage account for use with managed identity
+# Static website host (Frontend Model B) — public endpoint for $web only path.
+# RBAC-only data plane (no shared keys). Network default Deny; CI opens runner IP temporarily.
+# public_network_access must be Enabled for static website + CI upload without Private Endpoint.
 resource "azurerm_storage_account" "managed_storage" {
   name                     = var.managed_storage_account_name
   resource_group_name      = module.resource_group.resource_group_name
@@ -83,7 +86,9 @@ resource "azurerm_storage_account" "managed_storage" {
   account_kind             = "StorageV2"
   min_tls_version          = "TLS1_2"
   # Enforce MI/RBAC only: disallow shared key access
-  shared_access_key_enabled       = false
+  shared_access_key_enabled     = false
+  public_network_access_enabled = true
+  # Required for static website anonymous read of $web via *.web.core.windows.net
   allow_nested_items_to_be_public = true
 
   network_rules {
@@ -100,6 +105,14 @@ resource "azurerm_storage_account_static_website" "static_website" {
   storage_account_id = azurerm_storage_account.managed_storage.id
   index_document     = "index.html"
   error_404_document = "index.html"
+}
+
+# GitHub OIDC SP uploads to $web via --auth-mode login (workflow 22)
+resource "azurerm_role_assignment" "storage_blob_data_contributor_github_sp" {
+  count                = var.enable_github_oidc ? 1 : 0
+  scope                = azurerm_storage_account.managed_storage.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = module.security.service_principal_id
 }
 
 resource "azurerm_cdn_profile" "cdn_profile" {

@@ -231,8 +231,11 @@ $map = [ordered]@{
   'USER_ASSIGNED_IDENTITY_CLIENT_ID' = (Get-OutVal $outs 'user_assigned_identity_client_id')
   'USER_ASSIGNED_IDENTITY_PRINCIPAL_ID' = (Get-OutVal $outs 'user_assigned_identity_principal_id')
   'MANAGED_STORAGE_ACCOUNT_NAME' = (Get-OutVal $outs 'managed_storage_account_name')
+  # Frontend Model B — static host URL (CDN preferred when deploy_cdn=true)
+  'STATIC_SITE_URL'              = (Get-OutVal $outs 'static_site_url')
+  'MANAGED_STORAGE_URL'          = (Get-OutVal $outs 'managed_storage_url')
 
-  # CDN Configuration
+  # CDN Configuration (empty when deploy_cdn=false — workflow 22 skips purge)
   'CDN_PROFILE_NAME'      = (Get-OutVal $outs 'cdn_profile_name')
   'CDN_ENDPOINT_NAME'     = (Get-OutVal $outs 'cdn_endpoint_name')
   'CDN_ENDPOINT_URL'      = (Get-OutVal $outs 'cdn_endpoint_url')

@@ -1,6 +1,6 @@
 # Platform Runbook (Environment / Ops)
 
-**Tracks:** #531 E5, #539 zip model, #458, #457, #463  
+**Tracks:** #531 E5, #539 zip model, #541 FE/API split target, #458, #457, #463  
 **Scope:** Azure platform + CI only — not product UX.
 
 ## Quick links
@@ -13,35 +13,51 @@
 | TF secrets sync | `iac/TF/scripts/set-github-secrets-from-terraform.ps1` |
 | Health workflow | `.github/workflows/36-health-check.yml` |
 
+## Target architecture (#541)
+
+| Tier | Model | Host | Who builds deps | Runtime `node_modules`? |
+|------|-------|------|-----------------|-------------------------|
+| **Frontend** | **B** (static) | Storage `$web` (`STATIC_SITE_URL`) ± CDN | CI `app/client` only (`22-release-static-site`) | **No** |
+| **API** | **C** (container) | **ACA** | Dockerfile / image (`30` → `32`) | **In image** |
+| Zip / App Service | **A** (legacy mono) | App Service RFP | CI full zip (`20` → `21a`) | Prod modules in zip |
+
+**App-lane residual for full split:** FE API base URL, MSAL redirects to static host, Express CORS for static origin (not done in env PRs).
+
 ## Deploy paths
 
-1. **Zip / App Service:** `20-build-zip` → `21a-deploy-appservice-zip` → `/health` probe  
-2. **Container / ACA:** `30-build-container` (SHA + Trivy CRITICAL) → `32-release-aca-container` → `/health`  
-3. **Infra:** `10-infra-plan` → `11-infra-apply` (OIDC; no CI tfvars)
+1. **Frontend static (target B):** `22-release-static-site` → `$web` upload (temp FW IP) → optional CDN purge → static probe  
+2. **API container (target C):** `30-build-container` (SHA + Trivy) → `32-release-aca-container` → `/health`  
+3. **Zip / App Service (legacy mono A):** `20-build-zip` → `21a-deploy-appservice-zip` → `/health`  
+4. **Infra:** `10-infra-plan` → `11-infra-apply` (OIDC; no CI tfvars)
 
-## Dependency ownership (zip vs container) — #539
+## Dependency ownership
 
 | Lane | Who installs prod deps | Who builds React | Artifact contains `node_modules`? |
 |------|------------------------|------------------|-----------------------------------|
-| **Zip / App Service** | **CI** (`npm ci --omit=dev` in `20-build-zip`) | CI (`client` build → `client/dist`) | **Yes (production only)** |
-| **Container / ACA** | **Image build** (`Dockerfile` `npm install --omit=dev`) | Dockerfile multi-stage | In **image**, not a zip |
+| **Static FE (B)** | N/A (static files only) | CI `app/client` → `dist` | **No** |
+| **ACA API (C)** | **Image build** | Optional in image until app split | In **image** |
+| **Zip mono (A)** | **CI** (`npm ci --omit=dev` in `20-build-zip`) | CI client build | **Yes (production only)** |
 
-### Zip model A (canonical) — Run-From-Package
+### Frontend Model B — static website
+
+- TF: `public_network_access_enabled=true`, network `default_action=Deny`, **no shared keys**, OIDC SP `Storage Blob Data Contributor`
+- CI: temporary runner IP allowlist + **always** remove (same pattern as state storage) — **not** a durable FW workaround
+- Secrets from TF: `MANAGED_STORAGE_ACCOUNT_NAME`, `STATIC_SITE_URL`, `MANAGED_STORAGE_URL`; CDN secrets optional
+
+### Zip model A (legacy mono) — Run-From-Package
 
 App Service settings (Terraform `modules/app_service`):
 
 | Setting | Value | Why |
 |---------|-------|-----|
 | `WEBSITE_RUN_FROM_PACKAGE` | `1` | Zip mounted read-only as wwwroot (atomic swap) |
-| `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` | Oryx **cannot** durable-install into an RFP mount; do not pretend it does |
+| `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` | Oryx **cannot** durable-install into an RFP mount |
 
-**Do not** set both RFP=1 and Oryx build=true expecting Oryx to supply `node_modules`. Live symptom of that mistake: no `oryx-manifest.toml`, startup runs bare `node server.js`, missing modules if CI omitted them.
+**Do not** set both RFP=1 and Oryx build=true. Live symptom: no `oryx-manifest.toml`, bare `node server.js`.
 
-**Alternative (not used):** Oryx-on-deploy would need RFP off/unset, `SCM_DO_BUILD_DURING_DEPLOYMENT=true`, and a zip **without** `node_modules`. Switching requires an explicit design change — not a one-line flip in prod.
+### Container / ACA Model C
 
-### Container lane
-
-Unchanged: Dockerfile owns install + frontend build. ACA pulls SHA-tagged image via UAMI AcrPull. No Oryx involvement.
+Dockerfile owns install (+ FE until product split). ACA pulls SHA-tagged image via UAMI AcrPull. No Oryx.
 
 ## Health & observability
 

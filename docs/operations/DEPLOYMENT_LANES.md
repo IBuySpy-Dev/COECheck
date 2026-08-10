@@ -1,25 +1,34 @@
 # Deployment Lanes (GitHub Environments)
 
-**Tracks:** #442, #531 E4.2  
+**Tracks:** #442, #531 E4.2, #541 target FE/API  
 **Repo:** IBuySpy-Dev/COECheck
 
 ## Environments
 
 | Environment | Purpose | Protection (current) | Secrets source |
 |-------------|---------|----------------------|----------------|
-| `dev` | Primary platform lane (App Service + ACA + TF apply) | None (solo-dev) | Repo secrets + env-scoped OIDC trio / ACR |
+| `dev` | Primary platform lane (static FE + ACA API + TF apply; zip legacy) | None (solo-dev) | Repo secrets + env-scoped OIDC trio / ACR |
 | `staging` | Promotion lane (created E4) | None until reviewers assigned | Mirror from TF outputs when provisioned |
 | `prod` | Production lane (created E4) | None until reviewers assigned | Mirror from TF outputs when provisioned |
 | `copilot` | Agent / automation isolation | N/A | Minimal |
 
+## Target deploy composition (#541)
+
+| Component | Model | Workflows | Notes |
+|-----------|-------|-----------|-------|
+| Frontend | B static | `22-release-static-site` | No runtime node_modules |
+| API | C container | `30-build-container` → `32-release-aca-container` | ACA primary |
+| Mono zip | A legacy | `20-build-zip` → `21a-deploy-appservice-zip` | Keep until app split done |
+
 ## Rules
 
-1. Deploy workflows (`21a`, `32`, `11-infra-apply`, container build) bind `environment:` to the target lane.
+1. Deploy workflows (`22`, `21a`, `32`, `11-infra-apply`, container build) bind `environment:` to the target lane.
 2. **No CI-generated tfvars.** Terraform names/defaults live in `iac/TF/variables.tf`; apply outputs → `set-github-secrets-from-terraform.ps1` → GitHub secrets/vars.
 3. Empty secrets must not override TF defaults (see plan/apply workflows).
 4. DB deploy concurrency: `cancel-in-progress: false` (`database-cicd.yml`) — BaseCoat DB guardrail.
-5. Post-deploy health: App Service and ACA workflows probe `/health` and fail the job on non-200.
+5. Post-deploy health: ACA/App Service probe `/health`; static site probes `STATIC_SITE_URL`.
 6. Container images: SHA tags only; Trivy CRITICAL/HIGH gate on `30-build-container`.
+7. Storage/static CI firewall: temporary runner IP only, always cleaned up — never durable allowlist.
 
 ## OIDC least privilege (#445 / E4.3) — tracked exception
 
