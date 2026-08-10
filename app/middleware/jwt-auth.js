@@ -36,10 +36,22 @@ function jwtAuthenticate(req, res, next) {
 
     const token = authHeader.substring(7); // Remove 'Bearer ' prefix
 
+    // Accept both v1 and v2 access-token shapes. Entra app may emit
+    // requestedAccessTokenVersion=2 (iss=login.microsoftonline.com/.../v2.0)
+    // while older tokens use sts.windows.net. Audience may be api://{clientId}
+    // or bare clientId depending on resource registration (#579).
+    const audiences = clientId
+        ? [`api://${clientId}`, clientId]
+        : undefined;
+    const issuers = [
+        `https://sts.windows.net/${tenantId}/`,
+        `https://login.microsoftonline.com/${tenantId}/v2.0`,
+    ];
+
     // Verify and decode the token using env-driven config
     jwt.verify(token, getKey, {
-        audience: clientId ? `api://${clientId}` : undefined,
-        issuer: `https://sts.windows.net/${tenantId}/`,
+        audience: audiences,
+        issuer: issuers,
         algorithms: ['RS256']
     }, (err, decoded) => {
         if (err) {

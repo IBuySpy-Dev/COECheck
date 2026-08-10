@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider, CssBaseline, CircularProgress, Box } from '@mui/material';
 import theme from './theme/theme';
 import { AuthProvider } from './auth/AuthProvider';
@@ -54,7 +54,9 @@ function App() {
       <ErrorBoundary>
         <AuthProvider>
           <FeatureFlagProvider>
-          <HashRouter>
+          {/* BrowserRouter required: MSAL redirect uses response_mode=fragment;
+              HashRouter would consume the auth code as a route (#579). */}
+          <BrowserRouter>
             <TelemetryProvider>
             <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -286,7 +288,7 @@ function App() {
             </Routes>
             </Suspense>
             </TelemetryProvider>
-          </HashRouter>
+          </BrowserRouter>
           </FeatureFlagProvider>
         </AuthProvider>
       </ErrorBoundary>

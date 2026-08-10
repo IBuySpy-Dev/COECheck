@@ -3,6 +3,7 @@ import { PublicClientApplication, InteractionRequiredAuthError } from '@azure/ms
 import { MsalProvider } from '@azure/msal-react';
 import { createMsalConfig, getLoginRequest, getTokenRequest } from './msalConfig';
 import { API_BASE } from '@/config/api';
+import { setTokenGetter } from '@/api/client';
 import { trackError } from '@/telemetry/telemetry';
 import type { EnvironmentConfig, UserInfo, AppRole } from '@/types/user';
 
@@ -180,6 +181,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       trackError(error instanceof Error ? error : new Error(String(error)), { context: 'switch-user' });
     }
   }, [isDevelopment]);
+
+  // Wire API client interceptor so protected calls send the MSAL access token (#579).
+  useEffect(() => {
+    setTokenGetter(getAccessToken);
+    return () => {
+      setTokenGetter(async () => null);
+    };
+  }, [getAccessToken]);
 
   const contextValue: AuthContextType = {
     isAuthenticated: !!userInfo,
