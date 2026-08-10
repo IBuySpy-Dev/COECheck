@@ -247,17 +247,7 @@ output "acr_resource_id" {
   value       = azurerm_container_registry.acr.id
 }
 
-output "acr_admin_username" {
-  description = "The admin username for the ACR (when admin is enabled)"
-  value       = azurerm_container_registry.acr.admin_username
-  sensitive   = true
-}
-
-output "acr_admin_password" {
-  description = "The admin password for the ACR (when admin is enabled)"
-  value       = azurerm_container_registry.acr.admin_password
-  sensitive   = true
-}
+# acr_admin_username / acr_admin_password outputs removed (#446) — admin account disabled.
 
 output "github_oidc_client_id" {
   description = "Client ID of the per-lane GitHub Actions deploy app (set as AZURE_CLIENT_ID on the matching GitHub Environment) (#445)"

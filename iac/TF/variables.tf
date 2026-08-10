@@ -257,9 +257,13 @@ variable "acr_sku" {
 }
 
 variable "acr_admin_enabled" {
-  description = "Enable ACR admin user. Must stay false — AcrPush (OIDC SP) and AcrPull (app MI) only (BaseCoat RBAC-only)."
+  description = "ACR admin user. Must remain false (#446 / AUDIT-004) — AcrPush (OIDC deploy SP) and AcrPull (app MI) only."
   type        = bool
   default     = false
+  validation {
+    condition     = var.acr_admin_enabled == false
+    error_message = "acr_admin_enabled must be false. Use OIDC AcrPush + managed identity AcrPull (BaseCoat RBAC-only, #446)."
+  }
 }
 
 variable "assign_acr_pull_to_webapp" {
