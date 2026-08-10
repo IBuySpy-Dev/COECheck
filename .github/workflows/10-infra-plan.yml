@@ -49,59 +49,71 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           allow-no-subscriptions: true
-      # Use runner az (post azure/login) — azure/cli docker often loses OIDC subscription context
-      - name: Allow runner IP on state storage firewall
+      # Temporary session open only (always restored). Not a durable storage FW exception (#547).
+      - name: Open state storage for runner (temporary)
         id: firewall
         run: |
           set -euo pipefail
           SA="${{ secrets.TF_STATE_STORAGE_ACCOUNT }}"
           RG="${{ secrets.TF_STATE_RESOURCE_GROUP }}"
           SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          CONTAINER="${{ secrets.TF_STATE_CONTAINER }}"
+          echo "runner_ip=" >> "$GITHUB_OUTPUT"
+          echo "opened_default_allow=false" >> "$GITHUB_OUTPUT"
           if [ -z "$SA" ] || [ -z "$RG" ]; then
             echo "::warning::TF_STATE_STORAGE_ACCOUNT or TF_STATE_RESOURCE_GROUP not set; skipping firewall config"
-            echo "runner_ip=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ -n "$SUB" ]; then
             az account set --subscription "$SUB"
           fi
-          RUNNER_IP=$(curl -fsS https://api.ipify.org)
-          echo "Runner IP: $RUNNER_IP"
-          echo "runner_ip=$RUNNER_IP" >> "$GITHUB_OUTPUT"
           if ! az group show -n "$RG" --query name -o tsv >/dev/null 2>&1; then
-            echo "::warning::Resource group '$RG' not visible to OIDC identity; skipping firewall (state SA may already allow public+AAD)"
+            echo "::warning::Resource group '$RG' not visible to OIDC identity; skipping firewall"
             exit 0
           fi
-          # Prefer IP allowlist when network default is Deny. Do not force Deny when
-          # MCAPSGov bootstrap uses publicNetworkAccess=Enabled + AAD (shared key off).
           DEFAULT_ACTION=$(az storage account show -n "$SA" -g "$RG" --query "networkRuleSet.defaultAction" -o tsv 2>/dev/null || echo "Unknown")
           echo "Storage network defaultAction=$DEFAULT_ACTION"
-          if [ "$DEFAULT_ACTION" = "Deny" ]; then
-            az storage account network-rule add -n "$SA" -g "$RG" --ip-address "$RUNNER_IP" --output none 2>/dev/null || true
-            echo "Added $RUNNER_IP to storage firewall allowlist"
-            # Propagation can exceed 15s; probe with AAD blob list before terraform init (#547).
-            CONTAINER="${{ secrets.TF_STATE_CONTAINER }}"
-            REACHABLE=0
-            for i in $(seq 1 18); do
-              if [ -n "$CONTAINER" ] && az storage blob list \
-                --account-name "$SA" \
-                --container-name "$CONTAINER" \
-                --auth-mode login \
-                --num-results 1 \
-                --query "[0].name" -o tsv >/dev/null 2>&1; then
-                echo "State storage reachable after attempt $i"
-                REACHABLE=1
-                break
-              fi
-              echo "Waiting for storage firewall propagation ($i/18)..."
-              sleep 10
-            done
-            if [ "$REACHABLE" -ne 1 ]; then
-              echo "::warning::State storage still not reachable after firewall wait; terraform init may 403"
-            fi
-          else
-            echo "Network default is not Deny; skipping IP allowlist (AAD public access path)"
+          if [ "$DEFAULT_ACTION" != "Deny" ]; then
+            echo "Network default is not Deny; no temporary open needed"
+            exit 0
           fi
+          probe() {
+            [ -n "$CONTAINER" ] && az storage blob list \
+              --account-name "$SA" \
+              --container-name "$CONTAINER" \
+              --auth-mode login \
+              --num-results 1 \
+              --query "[0].name" -o tsv >/dev/null 2>&1
+          }
+          RUNNER_IP=$(curl -fsS https://api.ipify.org)
+          echo "Runner IP (ipify): $RUNNER_IP"
+          echo "runner_ip=$RUNNER_IP" >> "$GITHUB_OUTPUT"
+          if az storage account network-rule add -n "$SA" -g "$RG" --ip-address "$RUNNER_IP" --output none; then
+            echo "Added IP allow rule for $RUNNER_IP"
+          else
+            echo "::warning::network-rule add failed for $RUNNER_IP (will try session default Allow)"
+          fi
+          for i in $(seq 1 6); do
+            if probe; then
+              echo "State storage reachable via IP rule after attempt $i"
+              exit 0
+            fi
+            echo "IP-rule probe $i/6 failed (multi-egress common on GHA)..."
+            sleep 8
+          done
+          echo "::notice::Opening defaultAction=Allow for this job only; always() restores Deny"
+          az storage account update -n "$SA" -g "$RG" --default-action Allow --output none
+          echo "opened_default_allow=true" >> "$GITHUB_OUTPUT"
+          for i in $(seq 1 12); do
+            if probe; then
+              echo "State storage reachable after default Allow (attempt $i)"
+              exit 0
+            fi
+            echo "Waiting after default Allow ($i/12)..."
+            sleep 10
+          done
+          echo "::error::State storage still unreachable after temporary open"
+          exit 1
       - name: Terraform Init
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: |
@@ -144,17 +156,25 @@ jobs:
           name: tfplan
           path: ${{ env.TF_WORKING_DIR }}/tfplan
 
-      - name: Remove runner IP from state storage firewall
-        if: always() && steps.firewall.outputs.runner_ip != ''
+      - name: Restore state storage network (temporary open)
+        if: always() && (steps.firewall.outputs.runner_ip != '' || steps.firewall.outputs.opened_default_allow == 'true')
         continue-on-error: true
         run: |
           set +e
           SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
           [ -n "$SUB" ] && az account set --subscription "$SUB"
-          az storage account network-rule remove \
-            -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
-            -g "${{ secrets.TF_STATE_RESOURCE_GROUP }}" \
-            --ip-address "${{ steps.firewall.outputs.runner_ip }}" \
-            --output none 2>/dev/null || true
-          echo "Removed ${{ steps.firewall.outputs.runner_ip }} from storage firewall (best-effort)"
+          SA="${{ secrets.TF_STATE_STORAGE_ACCOUNT }}"
+          RG="${{ secrets.TF_STATE_RESOURCE_GROUP }}"
+          if [ "${{ steps.firewall.outputs.opened_default_allow }}" = "true" ]; then
+            az storage account update -n "$SA" -g "$RG" --default-action Deny --output none
+            echo "Restored defaultAction=Deny"
+          fi
+          if [ -n "${{ steps.firewall.outputs.runner_ip }}" ]; then
+            az storage account network-rule remove \
+              -n "$SA" \
+              -g "$RG" \
+              --ip-address "${{ steps.firewall.outputs.runner_ip }}" \
+              --output none 2>/dev/null || true
+            echo "Removed ${{ steps.firewall.outputs.runner_ip }} from IP allowlist (best-effort)"
+          fi
 
