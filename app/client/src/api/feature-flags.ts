@@ -1,10 +1,14 @@
 import apiClient from './client';
 
+export type DegradeMode = 'hide' | 'disable' | 'readonly' | 'fallback' | 'hard-block';
+
 export interface FeatureFlag {
   name: string;
   enabled: boolean;
-  status: 'ga' | 'preview' | 'experimental' | 'hidden';
+  status: 'ga' | 'preview' | 'experimental' | 'hidden' | string;
   label: string;
+  degradeMode?: DegradeMode;
+  core?: boolean;
 }
 
 export interface FeatureFlagConfig {
@@ -12,6 +16,8 @@ export interface FeatureFlagConfig {
     enabled: boolean;
     status: string;
     label: string;
+    degradeMode?: DegradeMode;
+    core?: boolean;
     updatedAt?: string;
   }>;
 }
@@ -28,6 +34,6 @@ export const featureFlagApi = {
   getAdminFlags: () =>
     apiClient.get<FeatureFlagConfig>('flags/admin').then(r => r.data),
 
-  updateFlag: (flagId: string, data: Partial<{ enabled: boolean; status: string; label: string }>) =>
+  updateFlag: (flagId: string, data: Partial<{ enabled: boolean; status: string; label: string; degradeMode: DegradeMode }>) =>
     apiClient.put<FlagUpdateResponse>(`flags/admin/${flagId}`, data).then(r => r.data),
 };

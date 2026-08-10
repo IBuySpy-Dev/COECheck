@@ -1,78 +1,103 @@
 const path = require('path');
 const fs = require('fs');
+const {
+  DEFAULT_FLAGS,
+  isFlagEnabled,
+  mergeWithDefaults,
+  denyAllFlags,
+  normalizeDegradeMode,
+} = require('../config/feature-flag-catalog');
 
 const FLAGS_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'feature-flags.json');
 
-const DEFAULT_FLAGS = {
-  'view-modes': { enabled: true, status: 'ga' },
-  'system-config': { enabled: true, status: 'ga' },
-  'system-setup': { enabled: true, status: 'ga' },
-  'assessment-editor': { enabled: true, status: 'ga' },
-  'assessment-detail': { enabled: true, status: 'ga' },
-  'type-editor': { enabled: true, status: 'preview' },
-  'authoring-toolkit': { enabled: true, status: 'preview' },
-  'user-management': { enabled: true, status: 'experimental' },
-  'activity-log': { enabled: true, status: 'preview' },
-  'excel-import': { enabled: false, status: 'hidden' },
-  'ai-assistant': { enabled: false, status: 'hidden' },
-};
+function readDevFlags() {
+  try {
+    const data = JSON.parse(fs.readFileSync(FLAGS_FILE, 'utf8'));
+    return mergeWithDefaults(data.flags || {});
+  } catch {
+    return mergeWithDefaults(null);
+  }
+}
 
-function readFlags() {
+async function loadFlagsForGate() {
   const isDevMode = (process.env.NODE_ENV || 'development') === 'development';
 
   if (isDevMode) {
-    try {
-      const data = JSON.parse(fs.readFileSync(FLAGS_FILE, 'utf8'));
-      return data.flags || DEFAULT_FLAGS;
-    } catch {
-      return { ...DEFAULT_FLAGS };
-    }
+    return { flags: readDevFlags(), source: 'dev-file' };
   }
 
-  // In production, flags are loaded asynchronously — fallback to defaults
-  // for synchronous middleware. The route handler can do async checks.
-  return { ...DEFAULT_FLAGS };
+  try {
+    const CosmosConnectionManager = require('../config/cosmos-connection-manager');
+    const cosmosManager = new CosmosConnectionManager();
+    await cosmosManager.getClient();
+
+    const results = await cosmosManager.queryDocuments('SystemConfig', {
+      query: 'SELECT * FROM c WHERE c.id = @id',
+      parameters: [{ name: '@id', value: 'feature-flags' }],
+    });
+
+    if (!results || results.length === 0 || !results[0]?.flags) {
+      return { flags: mergeWithDefaults(null), source: 'catalog-default' };
+    }
+
+    return { flags: mergeWithDefaults(results[0].flags), source: 'cosmos' };
+  } catch (err) {
+    return {
+      flags: denyAllFlags(),
+      source: 'deny-all-on-error',
+      error: err && err.message ? err.message : 'flag-store-error',
+    };
+  }
+}
+
+function deny(res, flagName, reason, degradeMode) {
+  return res.status(404).json({
+    error: 'Not found',
+    code: 'FEATURE_FLAG_DENIED',
+    flag: flagName,
+    reason,
+    degradeMode: normalizeDegradeMode(degradeMode),
+  });
 }
 
 /**
- * Middleware factory: returns 404 if the named flag is disabled.
- * @param {string} flagName - The flag identifier to check
+ * Middleware factory: deny (404) unless the named flag is explicitly enabled.
+ * Fail-closed on missing flags, disabled flags, and store errors (#583 / ADR-005).
+ * @param {string} flagName
  */
 function requireFlag(flagName) {
   return async function requireFlagMiddleware(req, res, next) {
     try {
-      let flags;
-      const isDevMode = (process.env.NODE_ENV || 'development') === 'development';
-
-      if (isDevMode) {
-        flags = readFlags();
-      } else {
-        // Production: read from Cosmos DB
-        const CosmosConnectionManager = require('../config/cosmos-connection-manager');
-        const cosmosManager = new CosmosConnectionManager();
-        await cosmosManager.getClient();
-
-        try {
-          const results = await cosmosManager.queryDocuments('SystemConfig', {
-            query: 'SELECT * FROM c WHERE c.id = @id',
-            parameters: [{ name: '@id', value: 'feature-flags' }],
-          });
-          flags = results[0]?.flags || DEFAULT_FLAGS;
-        } catch {
-          flags = { ...DEFAULT_FLAGS };
-        }
-      }
-
+      const { flags, source } = await loadFlagsForGate();
       const flag = flags[flagName];
-      if (!flag || !flag.enabled) {
-        return res.status(404).json({ error: 'Not found' });
+
+      req.featureFlag = {
+        name: flagName,
+        enabled: isFlagEnabled(flag),
+        status: flag?.status || 'hidden',
+        degradeMode: normalizeDegradeMode(flag?.degradeMode),
+        source,
+      };
+
+      if (source === 'deny-all-on-error') {
+        return deny(res, flagName, 'flag_store_error', flag?.degradeMode || 'hard-block');
       }
 
-      next();
+      if (!flag) {
+        return deny(res, flagName, 'flag_missing', 'hard-block');
+      }
+
+      if (!isFlagEnabled(flag)) {
+        return deny(res, flagName, 'flag_disabled', flag.degradeMode);
+      }
+
+      return next();
     } catch {
-      next();
+      return deny(res, flagName, 'flag_evaluation_error', 'hard-block');
     }
   };
 }
 
 module.exports = requireFlag;
+module.exports.loadFlagsForGate = loadFlagsForGate;
+module.exports.DEFAULT_FLAGS = DEFAULT_FLAGS;
