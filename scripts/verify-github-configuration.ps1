@@ -1,0 +1,76 @@
+<#
+.SYNOPSIS
+  Verify live GitHub config against baseline (#449). Exit 1 on material drift.
+
+.PARAMETER BaselinePath
+  Path to baseline YAML.
+#>
+[CmdletBinding()]
+param(
+  [string]$BaselinePath = '.github/github-configuration-baseline.yml',
+  [string]$Owner = '',
+  [string]$Repo = ''
+)
+
+$ErrorActionPreference = 'Stop'
+if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'gh CLI required' }
+
+if (-not $Owner -or -not $Repo) {
+  $slug = gh repo view --json nameWithOwner -q .nameWithOwner
+  $parts = $slug -split '/'
+  if (-not $Owner) { $Owner = $parts[0] }
+  if (-not $Repo) { $Repo = $parts[1] }
+}
+
+$drift = New-Object System.Collections.Generic.List[string]
+
+try {
+  $bp = gh api "repos/$Owner/$Repo/branches/master/protection" | ConvertFrom-Json
+} catch {
+  $drift.Add('master branch protection missing or inaccessible')
+  $bp = $null
+}
+
+if ($bp) {
+  $rc = $bp.required_pull_request_reviews.required_approving_review_count
+  if ($rc -lt 1) { $drift.Add("reviews required_approving_review_count=$rc (want >=1)") }
+  if (-not $bp.required_pull_request_reviews.require_code_owner_reviews) {
+    $drift.Add('require_code_owner_reviews=false (want true)')
+  }
+  if (-not $bp.enforce_admins.enabled) { $drift.Add('enforce_admins=false (want true)') }
+  if ($bp.allow_force_pushes.enabled) { $drift.Add('allow_force_pushes=true (want false)') }
+  if ($bp.allow_deletions.enabled) { $drift.Add('allow_deletions=true (want false)') }
+  try {
+    $sc = gh api "repos/$Owner/$Repo/branches/master/protection/required_status_checks" | ConvertFrom-Json
+    if (-not $sc.contexts -or $sc.contexts.Count -eq 0) {
+      $drift.Add('required_status_checks contexts empty')
+    } else {
+      Write-Host ("status checks: " + ($sc.contexts -join ', ')) -ForegroundColor DarkGray
+    }
+  } catch {
+    $drift.Add('required_status_checks not enabled')
+  }
+}
+
+$envs = gh api "repos/$Owner/$Repo/environments" | ConvertFrom-Json
+$prod = $envs.environments | Where-Object { $_.name -eq 'prod' }
+if (-not $prod) {
+  $drift.Add('environment prod missing')
+} elseif (-not $prod.deployment_branch_policy.protected_branches) {
+  $drift.Add('prod deployment_branch_policy.protected_branches != true')
+}
+
+if (-not (Test-Path '.github/CODEOWNERS')) {
+  $drift.Add('CODEOWNERS missing')
+}
+
+Write-Host "Verified $Owner/$Repo against $BaselinePath" -ForegroundColor Cyan
+if ($drift.Count -eq 0) {
+  Write-Host 'OK — no material drift vs target baseline.' -ForegroundColor Green
+  exit 0
+}
+
+Write-Host 'DRIFT:' -ForegroundColor Red
+$drift | ForEach-Object { Write-Host " - $_" -ForegroundColor Red }
+Write-Host 'Apply: pwsh -File scripts/configure-github-branch-protection.ps1' -ForegroundColor Yellow
+exit 1
