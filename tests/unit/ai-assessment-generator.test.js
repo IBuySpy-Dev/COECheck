@@ -7,10 +7,14 @@ describe('ai-assessment-generator', () => {
 
   beforeEach(() => {
     jest.resetModules();
+    jest.dontMock('openai');
+    jest.dontMock('@azure/identity');
     // Default to mock mode
     delete process.env.USE_AI_FOUNDRY;
     delete process.env.AZURE_AI_ENDPOINT;
     delete process.env.AZURE_AI_DEPLOYMENT;
+    delete process.env.AZURE_OPENAI_ENDPOINT;
+    delete process.env.AZURE_OPENAI_DEPLOYMENT_ID;
   });
 
   afterEach(() => {
@@ -19,7 +23,24 @@ describe('ai-assessment-generator', () => {
     delete process.env.USE_AI_FOUNDRY;
     delete process.env.AZURE_AI_ENDPOINT;
     delete process.env.AZURE_AI_DEPLOYMENT;
+    delete process.env.AZURE_OPENAI_ENDPOINT;
+    delete process.env.AZURE_OPENAI_DEPLOYMENT_ID;
   });
+
+  function loadGeneratorWithOpenAIMock(mockCreate) {
+    jest.doMock('openai', () => ({
+      AzureOpenAI: jest.fn().mockImplementation(() => ({
+        chat: { completions: { create: mockCreate } },
+      })),
+    }));
+    jest.doMock('@azure/identity', () => ({
+      DefaultAzureCredential: jest.fn(),
+      ManagedIdentityCredential: jest.fn(),
+      AzureCliCredential: jest.fn(),
+      getBearerTokenProvider: jest.fn(() => async () => 'test-token'),
+    }));
+    return require('../../app/utility/ai-assessment-generator');
+  }
 
   // ── Theme detection ──────────────────────────────────────────────────────
 
@@ -206,23 +227,12 @@ describe('ai-assessment-generator', () => {
     it('calls Azure OpenAI when USE_AI_FOUNDRY=true and endpoint is set', async () => {
       const mockCreate = jest.fn().mockResolvedValue(mockAIResponse);
 
-      jest.mock('@azure/openai', () => ({
-        AzureOpenAI: jest.fn().mockImplementation(() => ({
-          chat: { completions: { create: mockCreate } },
-        })),
-      }));
-      jest.mock('@azure/identity', () => ({
-        DefaultAzureCredential: jest.fn(),
-        ManagedIdentityCredential: jest.fn(),
-        AzureCliCredential: jest.fn(),
-      }));
-
       process.env.USE_AI_FOUNDRY = 'true';
       process.env.AZURE_AI_ENDPOINT = 'https://test.openai.azure.com';
       process.env.AZURE_AI_DEPLOYMENT = 'gpt-4o';
       process.env.NODE_ENV = 'development';
 
-      generator = require('../../app/utility/ai-assessment-generator');
+      generator = loadGeneratorWithOpenAIMock(mockCreate);
       const result = await generator.generateAssessment('security assessment', { sectionCount: 3 });
 
       expect(result.model).toBe('gpt-4o');
@@ -232,35 +242,37 @@ describe('ai-assessment-generator', () => {
       expect(result.tokensUsed).toBe(1500);
       expect(mockCreate).toHaveBeenCalledTimes(1);
 
-      // Verify system prompt was passed
       const callArgs = mockCreate.mock.calls[0][0];
       expect(callArgs.messages[0].role).toBe('system');
       expect(callArgs.messages[1].role).toBe('user');
       expect(callArgs.messages[1].content).toContain('security assessment');
     });
 
+    it('accepts AZURE_OPENAI_ENDPOINT alias when AZURE_AI_ENDPOINT unset', async () => {
+      const mockCreate = jest.fn().mockResolvedValue(mockAIResponse);
+
+      process.env.USE_AI_FOUNDRY = 'true';
+      process.env.AZURE_OPENAI_ENDPOINT = 'https://alias.openai.azure.com';
+      process.env.AZURE_OPENAI_DEPLOYMENT_ID = 'gpt-4o';
+      process.env.NODE_ENV = 'development';
+
+      generator = loadGeneratorWithOpenAIMock(mockCreate);
+      const result = await generator.generateAssessment('security assessment');
+
+      expect(result.model).toBe('gpt-4o');
+      expect(mockCreate).toHaveBeenCalled();
+    });
+
     it('falls back to mock when AI call fails', async () => {
       const mockCreate = jest.fn().mockRejectedValue(new Error('Service unavailable'));
-
-      jest.mock('@azure/openai', () => ({
-        AzureOpenAI: jest.fn().mockImplementation(() => ({
-          chat: { completions: { create: mockCreate } },
-        })),
-      }));
-      jest.mock('@azure/identity', () => ({
-        DefaultAzureCredential: jest.fn(),
-        ManagedIdentityCredential: jest.fn(),
-        AzureCliCredential: jest.fn(),
-      }));
 
       process.env.USE_AI_FOUNDRY = 'true';
       process.env.AZURE_AI_ENDPOINT = 'https://test.openai.azure.com';
       process.env.NODE_ENV = 'development';
 
-      generator = require('../../app/utility/ai-assessment-generator');
+      generator = loadGeneratorWithOpenAIMock(mockCreate);
       const result = await generator.generateAssessment('security assessment');
 
-      // Should fall back to mock
       expect(result.model).toBe('mock-generator');
       expect(result.assessment).toBeDefined();
     });
@@ -268,22 +280,11 @@ describe('ai-assessment-generator', () => {
     it('falls back to mock when AI returns empty response', async () => {
       const mockCreate = jest.fn().mockResolvedValue({ choices: [] });
 
-      jest.mock('@azure/openai', () => ({
-        AzureOpenAI: jest.fn().mockImplementation(() => ({
-          chat: { completions: { create: mockCreate } },
-        })),
-      }));
-      jest.mock('@azure/identity', () => ({
-        DefaultAzureCredential: jest.fn(),
-        ManagedIdentityCredential: jest.fn(),
-        AzureCliCredential: jest.fn(),
-      }));
-
       process.env.USE_AI_FOUNDRY = 'true';
       process.env.AZURE_AI_ENDPOINT = 'https://test.openai.azure.com';
       process.env.NODE_ENV = 'development';
 
-      generator = require('../../app/utility/ai-assessment-generator');
+      generator = loadGeneratorWithOpenAIMock(mockCreate);
       const result = await generator.generateAssessment('test');
 
       expect(result.model).toBe('mock-generator');
@@ -292,22 +293,11 @@ describe('ai-assessment-generator', () => {
     it('enriches AI response with UUIDs and metadata', async () => {
       const mockCreate = jest.fn().mockResolvedValue(mockAIResponse);
 
-      jest.mock('@azure/openai', () => ({
-        AzureOpenAI: jest.fn().mockImplementation(() => ({
-          chat: { completions: { create: mockCreate } },
-        })),
-      }));
-      jest.mock('@azure/identity', () => ({
-        DefaultAzureCredential: jest.fn(),
-        ManagedIdentityCredential: jest.fn(),
-        AzureCliCredential: jest.fn(),
-      }));
-
       process.env.USE_AI_FOUNDRY = 'true';
       process.env.AZURE_AI_ENDPOINT = 'https://test.openai.azure.com';
       process.env.NODE_ENV = 'development';
 
-      generator = require('../../app/utility/ai-assessment-generator');
+      generator = loadGeneratorWithOpenAIMock(mockCreate);
       const result = await generator.generateAssessment('security test');
 
       const assessment = result.assessment;

@@ -1,9 +1,9 @@
 /**
  * AI Assessment Generator — generates assessment types from natural language prompts.
  *
- * When USE_AI_FOUNDRY=true and AZURE_AI_ENDPOINT is configured, delegates to
- * Azure OpenAI via managed identity. Otherwise returns a deterministic mock
- * assessment shaped by prompt keywords.
+ * When USE_AI_FOUNDRY=true and AZURE_AI_ENDPOINT (or AZURE_OPENAI_ENDPOINT) is
+ * configured, delegates to Azure OpenAI via managed identity (Entra token).
+ * Otherwise returns a deterministic mock assessment shaped by prompt keywords.
  */
 
 const { v4: uuidv4 } = require('uuid');
@@ -17,23 +17,42 @@ const { recordTokenUsage, recordLatency, recordCost } = require('./observability
 
 let _aiClient = null;
 
+function resolveAIEndpoint() {
+    return process.env.AZURE_AI_ENDPOINT || process.env.AZURE_OPENAI_ENDPOINT || '';
+}
+
+function resolveAIDeployment() {
+    return (
+        process.env.AZURE_AI_DEPLOYMENT ||
+        process.env.AZURE_OPENAI_DEPLOYMENT_ID ||
+        process.env.AZURE_OPENAI_DEPLOYMENT ||
+        'gpt-4o'
+    );
+}
+
 function getAIClient() {
     if (_aiClient) return _aiClient;
 
-    const { AzureOpenAI } = require('@azure/openai');
-    const { DefaultAzureCredential, ManagedIdentityCredential, AzureCliCredential } = require('@azure/identity');
+    // openai@4 AzureOpenAI + Entra token provider (keyless). @azure/openai@2 is companion-only.
+    const { AzureOpenAI } = require('openai');
+    const {
+        DefaultAzureCredential,
+        ManagedIdentityCredential,
+        AzureCliCredential,
+        getBearerTokenProvider
+    } = require('@azure/identity');
 
-    const endpoint = process.env.AZURE_AI_ENDPOINT;
-    const deployment = process.env.AZURE_AI_DEPLOYMENT || 'gpt-4o';
+    const endpoint = resolveAIEndpoint();
+    const deployment = resolveAIDeployment();
+    const apiVersion = process.env.AZURE_OPENAI_API_VERSION || '2024-10-21';
 
     if (!endpoint) {
-        throw new Error('AZURE_AI_ENDPOINT is required when USE_AI_FOUNDRY=true');
+        throw new Error('AZURE_AI_ENDPOINT (or AZURE_OPENAI_ENDPOINT) is required when USE_AI_FOUNDRY=true');
     }
 
-    // Mirror the Cosmos connection manager credential strategy
-    let credential;
     const nodeEnv = process.env.NODE_ENV || 'development';
     const clientId = process.env.AZURE_CLIENT_ID;
+    let credential;
 
     if (nodeEnv === 'development' || nodeEnv === 'production-local') {
         credential = new AzureCliCredential();
@@ -46,8 +65,18 @@ function getAIClient() {
         logger.info('AI client: using DefaultAzureCredential');
     }
 
+    const azureADTokenProvider = getBearerTokenProvider(
+        credential,
+        'https://cognitiveservices.azure.com/.default'
+    );
+
     _aiClient = {
-        client: new AzureOpenAI({ endpoint, credential, deployment, apiVersion: '2024-10-21' }),
+        client: new AzureOpenAI({
+            endpoint,
+            deployment,
+            apiVersion,
+            azureADTokenProvider
+        }),
         deployment,
     };
 
@@ -465,7 +494,9 @@ async function generateWithAI(prompt, options = {}) {
 // ── Public API ──────────────────────────────────────────────────────────────
 
 async function generateAssessment(prompt, options = {}) {
-    const useAI = process.env.USE_AI_FOUNDRY === 'true' && !!process.env.AZURE_AI_ENDPOINT;
+    const useAI =
+        process.env.USE_AI_FOUNDRY === 'true' &&
+        !!resolveAIEndpoint();
 
     if (useAI) {
         try {

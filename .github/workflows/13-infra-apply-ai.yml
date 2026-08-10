@@ -195,13 +195,17 @@ jobs:
             exit 0
           fi
           # Endpoint + deployment only — no API key (app UAMI has Cognitive Services OpenAI User)
+          # Generator reads AZURE_AI_* (+ USE_AI_FOUNDRY); service also accepts AZURE_OPENAI_*
           az containerapp update -n "$APP" -g "$RG" \
             --set-env-vars \
+              "USE_AI_FOUNDRY=true" \
+              "AZURE_AI_ENDPOINT=$AZURE_OPENAI_ENDPOINT" \
+              "AZURE_AI_DEPLOYMENT=$AZURE_OPENAI_DEPLOYMENT_ID" \
               "AZURE_OPENAI_ENDPOINT=$AZURE_OPENAI_ENDPOINT" \
               "AZURE_OPENAI_DEPLOYMENT_ID=$AZURE_OPENAI_DEPLOYMENT_ID" \
               "AZURE_OPENAI_USE_MANAGED_IDENTITY=true" \
             --output none
-          echo "Wired OpenAI endpoint + deployment to ACA app (MI flag set; no key)"
+          echo "Wired AI Foundry endpoint + deployment to ACA (MI; no API key)"
 
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
