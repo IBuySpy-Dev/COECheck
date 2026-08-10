@@ -4,6 +4,9 @@
 # Stage 1: Build React frontend
 FROM node:22-alpine AS react-build
 
+# Upgrade npm to pick up tar >= 7.5.19 (fixes CVE-2026-59873)
+RUN npm install -g npm@12.0.2
+
 WORKDIR /app/client
 COPY client/package*.json ./
 RUN npm install
@@ -12,6 +15,9 @@ RUN npm run build
 
 # Stage 2: Production stage
 FROM node:22-alpine AS production
+
+# Upgrade npm to pick up tar >= 7.5.19 (fixes CVE-2026-59873)
+RUN npm install -g npm@12.0.2
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
