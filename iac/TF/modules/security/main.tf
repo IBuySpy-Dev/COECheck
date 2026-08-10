@@ -50,6 +50,11 @@ resource "random_uuid" "oauth2_permission_scope_access_as_user" {}
 resource "azuread_application" "app_registration" {
   display_name = "app-${var.app_name}"
 
+  # Fail apply if another app already uses this display name (orphan duplicates
+  # from lost state / greenfield retries). Prefer import of the deploy app over
+  # creating a second registration (#577).
+  prevent_duplicate_names = true
+
   # Application ID URI + API permissions are split resources below so we can
   # reference client_id after create. Keep empty/bootstrap values here and
   # ignore drift from the dedicated resources (IaC source of truth — #567).
