@@ -200,6 +200,16 @@ output "app_role_reader_id" {
   value       = module.security.app_role_reader_id
 }
 
+output "app_role_assignment_admin_id" {
+  description = "Admin Entra group → Assessment.Admin assignment id (#604)"
+  value       = module.security.app_role_assignment_admin_id
+}
+
+output "app_role_assignment_user_reader_id" {
+  description = "User Entra group → Assessment.Reader assignment id (#604)"
+  value       = module.security.app_role_assignment_user_reader_id
+}
+
 output "cosmos_db_name" {
   description = "The name of the Cosmos DB account"
   value       = module.cosmos_db.cosmos_db_name

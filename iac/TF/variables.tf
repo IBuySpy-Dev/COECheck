@@ -388,6 +388,13 @@ variable "spa_redirect_uris" {
   ]
 }
 
+# Entra group → application role assignments (#604)
+variable "create_app_role_assignments" {
+  description = "When true (default), Terraform assigns the managed admin Entra group to Assessment.Admin and the user group to Assessment.Reader on the enterprise application."
+  type        = bool
+  default     = true
+}
+
 # -------------------------
 # Private Link + Service Connector (#552 / ADR-003)
 # -------------------------

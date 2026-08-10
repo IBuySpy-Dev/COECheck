@@ -54,21 +54,8 @@ resource "azuread_group" "assessment_user" {
   }
 }
 
-# Optional: Create app role assignments for more granular permissions
-# Note: These require app registration with proper app roles defined
-# resource "azuread_app_role_assignment" "admin_role" {
-#   count               = var.create_app_role_assignments ? 1 : 0
-#   app_role_id         = "app-role-id-for-admin"  # Define in app registration
-#   principal_object_id = azuread_group.assessment_admin.object_id
-#   resource_object_id  = var.service_principal_object_id
-# }
-
-# resource "azuread_app_role_assignment" "user_role" {
-#   count               = var.create_app_role_assignments ? 1 : 0
-#   app_role_id         = "app-role-id-for-user"   # Define in app registration
-#   principal_object_id = azuread_group.assessment_user.object_id
-#   resource_object_id  = var.service_principal_object_id
-# }
+# App role assignments live in main.tf (azuread_app_role_assignment.assign_*),
+# using group + service principal + app_role IDs from this module only (#604).
 
 # Output the group information for use in other modules
 output "admin_group" {

@@ -163,19 +163,30 @@ locals {
   app_role_reader_id      = one([for r in azuread_application.app_registration.app_role : r.id if r.value == "Assessment.Reader"])
 }
 
-# Optionally assign roles to Entra ID groups
+# Group → enterprise app role assignments (#604).
+# Identifiers come only from Terraform references (no hardcoded object/role IDs).
 resource "azuread_app_role_assignment" "assign_admin" {
   count               = var.create_app_role_assignments ? 1 : 0
   app_role_id         = local.app_role_admin_id
-  principal_object_id = azuread_group.assessment_admin.id
+  principal_object_id = azuread_group.assessment_admin.object_id
   resource_object_id  = azuread_service_principal.app_sp.object_id
+
+  depends_on = [
+    azuread_service_principal.app_sp,
+    azuread_group.assessment_admin,
+  ]
 }
 
 resource "azuread_app_role_assignment" "assign_user_reader" {
   count               = var.create_app_role_assignments ? 1 : 0
   app_role_id         = local.app_role_reader_id
-  principal_object_id = azuread_group.assessment_user.id
+  principal_object_id = azuread_group.assessment_user.object_id
   resource_object_id  = azuread_service_principal.app_sp.object_id
+
+  depends_on = [
+    azuread_service_principal.app_sp,
+    azuread_group.assessment_user,
+  ]
 }
 
 # Create service principal for the application

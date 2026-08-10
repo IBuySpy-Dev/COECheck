@@ -106,9 +106,9 @@ variable "user_dynamic_rule" {
 }
 
 variable "create_app_role_assignments" {
-  description = "Create app role assignments for the groups"
+  description = "Declaratively assign Terraform Entra groups to app roles (#604): admin group → Assessment.Admin, user group → Assessment.Reader. Default true so RBAC is managed in IaC."
   type        = bool
-  default     = false
+  default     = true
 }
 
 # Note: cosmos_db_id variable removed as role assignments are now handled in cosmos_db module
