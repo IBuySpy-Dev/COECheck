@@ -13,6 +13,8 @@ describe('AIFoundryService', () => {
     // Clear environment variables to ensure mock mode
     delete process.env.AZURE_OPENAI_ENDPOINT;
     delete process.env.AZURE_OPENAI_API_KEY;
+    delete process.env.AZURE_OPENAI_USE_MANAGED_IDENTITY;
+    delete process.env.AZURE_OPENAI_DEPLOYMENT_ID;
     service = new AIFoundryService();
   });
 
@@ -31,6 +33,25 @@ describe('AIFoundryService', () => {
       expect(newService.endpoint).toBe(config.endpoint);
       expect(newService.apiKey).toBe(config.apiKey);
       expect(newService.deploymentId).toBe(config.deploymentId);
+      expect(newService.useMockMode).toBe(false);
+    });
+
+    test('should enable live mode with endpoint + managed identity flag (no API key)', () => {
+      const newService = new AIFoundryService({
+        endpoint: 'https://example.openai.azure.com',
+        useManagedIdentity: true,
+        deploymentId: 'aif-nextrung-dev-gpt-4o'
+      });
+      expect(newService.useMockMode).toBe(false);
+      expect(newService.useManagedIdentity).toBe(true);
+    });
+
+    test('should enable live mode when endpoint set and no key (MI default)', () => {
+      const newService = new AIFoundryService({
+        endpoint: 'https://example.openai.azure.com'
+      });
+      expect(newService.useMockMode).toBe(false);
+      expect(newService.useManagedIdentity).toBe(true);
     });
   });
 

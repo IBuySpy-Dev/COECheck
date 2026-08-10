@@ -61,7 +61,7 @@ No config files are needed in CI.
 | `location` | | `eastus2` | Region with GPT model availability |
 | `ai_foundry_name` | ✅ | — | Name for AI Foundry resources |
 | `ai_model_name` | | `gpt-4o` | OpenAI model to deploy |
-| `ai_model_version` | | `2024-08-06` | Model version |
+| `ai_model_version` | | `2024-11-20` | Model version (avoid deprecated versions for new deployments) |
 | `ai_model_sku` | | `GlobalStandard` | Deployment SKU |
 | `ai_model_capacity` | | `10` | TPM capacity (thousands) |
 | `app_managed_identity_principal_id` | | `""` | App MI principal ID for RBAC |

@@ -31,14 +31,26 @@ class AIFoundryService {
     this.apiKey = config.apiKey || process.env.AZURE_OPENAI_API_KEY;
     this.deploymentId = config.deploymentId || process.env.AZURE_OPENAI_DEPLOYMENT_ID || 'gpt-4o';
     this.modelVersion = config.modelVersion || 'gpt-4o';
-    
-    // Use mock mode if credentials not configured
-    this.useMockMode = !this.endpoint || !this.apiKey;
-    
+    this.apiVersion = config.apiVersion || process.env.AZURE_OPENAI_API_VERSION || '2024-10-21';
+    const miFlag = config.useManagedIdentity ?? process.env.AZURE_OPENAI_USE_MANAGED_IDENTITY;
+    this.useManagedIdentity =
+      miFlag === true ||
+      miFlag === 'true' ||
+      miFlag === '1' ||
+      (!this.apiKey && !!this.endpoint);
+
+    // Live mode needs endpoint + (API key OR managed identity)
+    this.useMockMode = !this.endpoint || (!this.apiKey && !this.useManagedIdentity);
+    this._client = null;
+
     if (this.useMockMode) {
       logger.info('AIFoundryService initialized in MOCK mode (Azure credentials not configured)');
     } else {
-      logger.info(`AIFoundryService initialized with endpoint: ${this.endpoint}`);
+      logger.info('AIFoundryService initialized', {
+        endpoint: this.endpoint,
+        deploymentId: this.deploymentId,
+        auth: this.apiKey ? 'apiKey' : 'managedIdentity'
+      });
     }
   }
 
@@ -236,13 +248,66 @@ Return ONLY valid JSON matching this format:
   }
 
   /**
-   * Call Azure OpenAI API
+   * Lazy Azure OpenAI client (API key or Entra managed identity)
+   * @private
+   */
+  async _getClient() {
+    if (this._client) {
+      return this._client;
+    }
+
+    // eslint-disable-next-line import/no-extraneous-dependencies, global-require
+    const { AzureOpenAI } = require('openai');
+    const common = {
+      endpoint: this.endpoint,
+      deployment: this.deploymentId,
+      apiVersion: this.apiVersion
+    };
+
+    if (this.apiKey && !this.useManagedIdentity) {
+      this._client = new AzureOpenAI({ ...common, apiKey: this.apiKey });
+      return this._client;
+    }
+
+    // eslint-disable-next-line global-require
+    const { DefaultAzureCredential, getBearerTokenProvider } = require('@azure/identity');
+    const credentialOptions = {};
+    if (process.env.AZURE_CLIENT_ID) {
+      credentialOptions.managedIdentityClientId = process.env.AZURE_CLIENT_ID;
+    }
+    const credential = new DefaultAzureCredential(credentialOptions);
+    const azureADTokenProvider = getBearerTokenProvider(
+      credential,
+      'https://cognitiveservices.azure.com/.default'
+    );
+    this._client = new AzureOpenAI({ ...common, azureADTokenProvider });
+    return this._client;
+  }
+
+  /**
+   * Call Azure OpenAI chat completions
    * @private
    */
   async _callAzureOpenAI(userPrompt, systemPrompt = '', options = {}) {
-    // Placeholder for actual Azure OpenAI integration
-    // When real credentials are available, this will make HTTP calls to Azure
-    throw new Error('Azure OpenAI integration not yet implemented. Configure AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY to enable.');
+    const client = await this._getClient();
+    const messages = [];
+    if (systemPrompt) {
+      messages.push({ role: 'system', content: systemPrompt });
+    }
+    messages.push({ role: 'user', content: userPrompt });
+
+    const completion = await client.chat.completions.create({
+      model: this.deploymentId,
+      messages,
+      temperature: options.temperature ?? 0.2,
+      max_tokens: options.maxTokens ?? 2000
+    });
+
+    const content = completion?.choices?.[0]?.message?.content;
+    if (!content) {
+      throw new Error('Azure OpenAI returned an empty completion');
+    }
+    return content;
   }
 
   /**

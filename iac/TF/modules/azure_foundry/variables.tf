@@ -36,9 +36,9 @@ variable "model_name" {
 }
 
 variable "model_version" {
-  description = "Version of the OpenAI model to deploy"
+  description = "Version of the OpenAI model to deploy (use a non-deprecated version available in the target region)"
   type        = string
-  default     = "2024-08-06"
+  default     = "2024-11-20"
 }
 
 variable "model_sku" {

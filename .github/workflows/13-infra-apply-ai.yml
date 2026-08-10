@@ -14,6 +14,18 @@ on:
         description: 'Azure region for AI resources'
         required: false
         default: 'eastus2'
+      ai_model_name:
+        description: 'OpenAI model name (e.g. gpt-4o)'
+        required: false
+        default: 'gpt-4o'
+      ai_model_version:
+        description: 'OpenAI model version (must not be deprecating for new deployments)'
+        required: false
+        default: '2024-11-20'
+      ai_model_sku:
+        description: 'Deployment SKU (GlobalStandard, Standard, DataZoneStandard)'
+        required: false
+        default: 'GlobalStandard'
       terraform_version:
         description: 'Terraform version'
         required: false
@@ -47,6 +59,9 @@ jobs:
       TF_VAR_resource_group_name: ${{ secrets.AZURE_RESOURCE_GROUP }}
       TF_VAR_ai_foundry_name: ${{ github.event.inputs.ai_foundry_name || secrets.AI_FOUNDRY_NAME }}
       TF_VAR_location: ${{ github.event.inputs.ai_location || 'eastus2' }}
+      TF_VAR_ai_model_name: ${{ github.event.inputs.ai_model_name || 'gpt-4o' }}
+      TF_VAR_ai_model_version: ${{ github.event.inputs.ai_model_version || '2024-11-20' }}
+      TF_VAR_ai_model_sku: ${{ github.event.inputs.ai_model_sku || 'GlobalStandard' }}
       TF_VAR_app_managed_identity_principal_id: ${{ secrets.USER_ASSIGNED_IDENTITY_PRINCIPAL_ID }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -151,6 +166,42 @@ jobs:
       - name: Terraform Apply
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform apply -input=false tfplan-ai
+
+      - name: Publish AI outputs (non-secret)
+        id: ai_out
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          set -euo pipefail
+          ENDPOINT=$(terraform output -raw ai_services_endpoint)
+          DEPLOY=$(terraform output -raw gpt_deployment_name)
+          echo "endpoint_set=$([ -n "$ENDPOINT" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "deployment=$DEPLOY" >> "$GITHUB_OUTPUT"
+          # Mask endpoint host only for log noise; value is needed for ACA env
+          {
+            echo "AZURE_OPENAI_ENDPOINT=$ENDPOINT"
+            echo "AZURE_OPENAI_DEPLOYMENT_ID=$DEPLOY"
+          } >> "$GITHUB_ENV"
+          echo "AI deployment name: $DEPLOY"
+
+      - name: Wire AI endpoint to Container App (MI auth path)
+        if: steps.ai_out.outputs.endpoint_set == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+          APP="${{ vars.ACA_APP_NAME }}"
+          if [ -z "$APP" ]; then
+            echo "::warning::ACA_APP_NAME variable not set; skip ACA wire"
+            exit 0
+          fi
+          # Endpoint + deployment only — no API key (app UAMI has Cognitive Services OpenAI User)
+          az containerapp update -n "$APP" -g "$RG" \
+            --set-env-vars \
+              "AZURE_OPENAI_ENDPOINT=$AZURE_OPENAI_ENDPOINT" \
+              "AZURE_OPENAI_DEPLOYMENT_ID=$AZURE_OPENAI_DEPLOYMENT_ID" \
+              "AZURE_OPENAI_USE_MANAGED_IDENTITY=true" \
+            --output none
+          echo "Wired OpenAI endpoint + deployment to ACA app (MI flag set; no key)"
 
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
