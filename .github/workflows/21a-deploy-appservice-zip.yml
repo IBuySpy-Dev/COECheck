@@ -65,85 +65,46 @@ jobs:
           app_insights_connection_string: ${{ secrets.APPINSIGHTS_CONNECTION_STRING }}
       - name: Clean artifact directory
         run: rm -rf app/app-zip app/app-zip.zip || true
-      - name: Download artifact (using gh CLI)
+      # #448 / AUDIT-006 — fail closed: only deploy the named CI artifact from BUILD_RUN_ID.
+      # Never rebuild from workspace or pick an unrelated artifact (supply-chain).
+      - name: Download CI artifact (exact name)
         id: download
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "Downloading artifact $ARTIFACT_NAME from run $BUILD_RUN_ID..."
-          if gh run download $BUILD_RUN_ID -n "$ARTIFACT_NAME" -D app; then
-            echo "Download succeeded"
-            exit 0
-          else
-            echo "Download failed"
+          set -euo pipefail
+          if [[ -z "${BUILD_RUN_ID:-}" ]]; then
+            echo "::error::BUILD_RUN_ID is required. Pass build_run_id or trigger via workflow_run from 20-build-zip."
             exit 1
           fi
-
-      - name: Fallback download (list by run)
-        if: failure() && steps.download.outcome == 'failure' && env.BUILD_RUN_ID
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "Primary download failed, attempting to list artifacts for run $BUILD_RUN_ID and download matching name..."
-          # Try to find an artifact matching requested name first
-          ART_NAME=$(gh api repos/${{ github.repository }}/actions/runs/$BUILD_RUN_ID/artifacts --jq ".artifacts[] | select(.name == \"${ARTIFACT_NAME}\") | .name" | head -n1 || true)
-          if [[ -z "$ART_NAME" ]]; then
-            # Fallback to first artifact if exact name not found
-            ART_NAME=$(gh api repos/${{ github.repository }}/actions/runs/$BUILD_RUN_ID/artifacts --jq '.artifacts[0].name' || true)
-          fi
-          if [[ -z "$ART_NAME" || "$ART_NAME" == "null" ]]; then
-            echo "No artifacts found on the specified run." >&2
+          echo "Downloading exact artifact '$ARTIFACT_NAME' from run $BUILD_RUN_ID (provenance chain)"
+          if ! gh run download "$BUILD_RUN_ID" -n "$ARTIFACT_NAME" -D app; then
+            echo "::error::Artifact '$ARTIFACT_NAME' unavailable on run $BUILD_RUN_ID. Re-run 20-build-zip; do not deploy unreconciled packages."
             exit 1
           fi
-          echo "Found artifact name: $ART_NAME"
-          gh run download $BUILD_RUN_ID -n "$ART_NAME" -D app
-      - name: Validate artifact
+      - name: Validate CI artifact
         shell: bash
         run: |
-          set +e
-          echo "Listing app directory (top level):"
-          ls -la app || true
-          echo "Searching for zip artifacts under app/ ..."
-          find app -maxdepth 3 -type f -name '*.zip' -printf '  %p\n' || true
-
+          set -euo pipefail
           ZIP_A="app/${ARTIFACT_NAME}.zip"
           ZIP_B="app/${ARTIFACT_NAME}/${ARTIFACT_NAME}.zip"
-
           if [[ -f "$ZIP_A" ]]; then
             TARGET="$ZIP_A"
           elif [[ -f "$ZIP_B" ]]; then
             TARGET="$ZIP_B"
           else
-            # Generic discovery: first zip we can find
-            DISCOVERED=$(find app -maxdepth 3 -type f -name '*.zip' | head -n1 || true)
-            if [[ -n "$DISCOVERED" ]]; then
-              TARGET="$DISCOVERED"
-              echo "Fell back to discovered zip: $DISCOVERED"
-            else
-              echo "Expected artifact not found at $ZIP_A or $ZIP_B and no other zip discovered. Building fallback zip from current app/ workspace..."
-              pushd app >/dev/null
-              if [[ -f zip-exclude.txt ]]; then
-                zip -r app-zip.zip . -x@zip-exclude.txt
-              else
-                zip -r app-zip.zip .
-              fi
-              popd >/dev/null
-              TARGET="app/app-zip.zip"
-              echo "Built fallback package at $TARGET"
-            fi
-          fi
-
-          if [[ ! -f "$TARGET" ]]; then
-            echo "::error::Failed to resolve deployment package file. Exiting with failure." >&2
+            echo "::error::Expected package missing at $ZIP_A or $ZIP_B after download. Refusing workspace rebuild (#448)."
+            ls -la app || true
             exit 1
           fi
-
-          FILE_SIZE=$(stat -c%s "$TARGET" 2>/dev/null || echo 0)
-          echo "Resolved deployment package: $TARGET (${FILE_SIZE} bytes)"
-          echo "PACKAGE=$TARGET" >> $GITHUB_ENV
-      - name: Azure login (OIDC)
+          FILE_SIZE=$(stat -c%s "$TARGET" 2>/dev/null || wc -c < "$TARGET")
+          if [[ "${FILE_SIZE}" -lt 1 ]]; then
+            echo "::error::Package is empty: $TARGET"
+            exit 1
+          fi
+          echo "Resolved CI package: $TARGET (${FILE_SIZE} bytes)"
+          echo "PACKAGE=$TARGET" >> "$GITHUB_ENV"      - name: Azure login (OIDC)
         uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
