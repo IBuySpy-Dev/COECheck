@@ -198,12 +198,13 @@ module "security" {
 }
 
 # Azure Container Registry (for containerized deployment pipelines)
+# Admin account disabled (#446) — push via OIDC AcrPush, pull via app MI AcrPull.
 resource "azurerm_container_registry" "acr" {
   name                = local.names.acr
   resource_group_name = module.resource_group.resource_group_name
   location            = var.location
   sku                 = var.acr_sku
-  admin_enabled       = var.acr_admin_enabled
+  admin_enabled       = var.acr_admin_enabled # validated false
 
   tags = merge(local.common_tags, { Purpose = "Container-Registry" })
 }

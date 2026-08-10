@@ -59,3 +59,14 @@ Entra federated identity credentials must use the **exact** `iss` claim from the
 
 - [Azure OIDC with GitHub Actions](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure)
 - Governance instructions §11
+
+## ACR authentication (#446)
+
+Container Registry **admin account must stay disabled** (cr_admin_enabled = false, TF-validated).
+
+| Action | Identity | Role |
+|--------|----------|------|
+| docker push / build workflow | GitHub OIDC deploy SP | **AcrPush** |
+| Runtime pull (ACA / App Service) | App user-assigned MI | **AcrPull** |
+
+Workflows use z acr login --expose-token after zure/login@v2 — never admin username/password secrets.
