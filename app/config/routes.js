@@ -120,29 +120,26 @@ module.exports = function (app) {
   } else {
     // In production, use the regular routes with authentication
     logger.info('Using production routes with authentication');
-    const authenticate = require("../middleware/authenticate");
-
-    // Group-based role enrichment middleware (maps Entra group IDs → app roles)
-    const enrichRoles = require("../middleware/enrich-roles");
+    // #596: authenticate → enrichRoles → userRegistration (never global pre-auth)
+    const secure = require("../middleware/secure-chain");
+    const authorize = require("../middleware/authorize");
 
     // Production routes with full authentication and Cosmos DB
-    v1.use("/schema", authenticate, enrichRoles, require("../routes/schema"));
-    v1.use("/assessments/history", authenticate, enrichRoles, require("../routes/assessment-history"));
-    v1.use("/assessments", authenticate, enrichRoles, require("../routes/assessments"));
+    v1.use("/schema", ...secure, require("../routes/schema"));
+    v1.use("/assessments/history", ...secure, require("../routes/assessment-history"));
+    v1.use("/assessments", ...secure, require("../routes/assessments"));
     v1.use(
       "/assessment-types",
-      authenticate,
-      enrichRoles,
+      ...secure,
       require("../routes/assessment-types")
     );
     v1.use(
       "/assessment-instances",
-      authenticate,
-      enrichRoles,
+      ...secure,
       require("../routes/assessment-instances")
     );
     v1.use("/documentation", require("../routes/documentation"));
-    v1.use("/user", authenticate, enrichRoles, require("../routes/user"));
+    v1.use("/user", ...secure, require("../routes/user"));
     v1.use("/user-obo", require("../routes/user-obo"));
 
     // Environment and UI routes (common to both modes)
@@ -175,21 +172,17 @@ module.exports = function (app) {
     v1.use("/telemetry", require("../routes/telemetry"));
 
     // AI generation routes (production — requires authentication + author role)
-    const authorize = require("../middleware/authorize");
-    v1.use("/ai", authenticate, enrichRoles, authorize.requireAuthor, require("../routes/ai-generate"));
+    v1.use("/ai", ...secure, authorize.requireAuthor, require("../routes/ai-generate"));
 
     // Admin routes (production — requires authentication + admin role)
-    v1.use("/admin", authenticate, enrichRoles, require("../routes/admin-data"));
-    v1.use("/admin", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-users"));
-    v1.use("/admin/assessment-types", authenticate, enrichRoles, require("../routes/assessment-type-authoring"));
-    v1.use("/admin", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-config"));
-    v1.use("/admin/group-mappings", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-group-mappings"));
-    v1.use("/admin/teams", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-teams"));
-    v1.use("/admin/faqs", authenticate, enrichRoles, authorize.requireAdmin, require("../routes/admin-faqs"));
-    v1.use("/groups", authenticate, enrichRoles, authorize.requireContributor, require("../routes/group-coordinator"));
-
-    // User auto-registration middleware (production)
-    app.use(require("../middleware/user-registration"));
+    v1.use("/admin", ...secure, require("../routes/admin-data"));
+    v1.use("/admin", ...secure, authorize.requireAdmin, require("../routes/admin-users"));
+    v1.use("/admin/assessment-types", ...secure, require("../routes/assessment-type-authoring"));
+    v1.use("/admin", ...secure, authorize.requireAdmin, require("../routes/admin-config"));
+    v1.use("/admin/group-mappings", ...secure, authorize.requireAdmin, require("../routes/admin-group-mappings"));
+    v1.use("/admin/teams", ...secure, authorize.requireAdmin, require("../routes/admin-teams"));
+    v1.use("/admin/faqs", ...secure, authorize.requireAdmin, require("../routes/admin-faqs"));
+    v1.use("/groups", ...secure, authorize.requireContributor, require("../routes/group-coordinator"));
   }
 
   // Mount versioned API router

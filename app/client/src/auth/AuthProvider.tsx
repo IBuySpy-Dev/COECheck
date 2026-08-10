@@ -72,13 +72,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const firstAccount = accounts[0];
           if (firstAccount) {
             instance.setActiveAccount(firstAccount);
+
+            // #595: prefer id-token roles; if absent, backend /user is authoritative.
+            // Never invent Assessment.Reader before consulting the API.
+            const claimRoles = (firstAccount.idTokenClaims?.roles as AppRole[] | undefined) || [];
+            let roles: AppRole[] = Array.isArray(claimRoles) ? claimRoles.filter(Boolean) : [];
+
+            if (roles.length === 0) {
+              try {
+                const tokenRequest = getTokenRequest(config.aad_client_id);
+                const tokenResponse = await instance.acquireTokenSilent({
+                  ...tokenRequest,
+                  account: firstAccount,
+                });
+                const userRes = await fetch(`${API_BASE}/user`, {
+                  headers: { Authorization: `Bearer ${tokenResponse.accessToken}` },
+                });
+                if (userRes.ok) {
+                  const body = await userRes.json();
+                  if (Array.isArray(body.roles) && body.roles.length > 0) {
+                    roles = body.roles as AppRole[];
+                  }
+                }
+              } catch (roleErr) {
+                trackError(
+                  roleErr instanceof Error ? roleErr : new Error(String(roleErr)),
+                  { context: 'auth-resolve-roles' }
+                );
+              }
+            }
+
             setUserInfo({
               profile: {
                 name: firstAccount.name || firstAccount.username,
                 email: firstAccount.username,
                 upn: firstAccount.username,
               },
-              roles: (firstAccount.idTokenClaims?.roles as AppRole[]) || ['Assessment.Reader'],
+              roles,
             });
           }
 
