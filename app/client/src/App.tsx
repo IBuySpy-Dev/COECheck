@@ -10,9 +10,11 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import { TelemetryProvider } from './telemetry/TelemetryProvider';
 import AppLayout from './components/layout/AppLayout';
 
+// Critical-path routes stay eager so first paint does not wait on a second chunk (#606 LCP).
+import Login from './pages/Login';
+import Home from './pages/Home';
+
 // Lazy-loaded page components for route-level code splitting
-const Login = lazy(() => import('./pages/Login'));
-const Home = lazy(() => import('./pages/Home'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Help = lazy(() => import('./pages/Help'));
 const NewAssessment = lazy(() => import('./pages/NewAssessment'));
