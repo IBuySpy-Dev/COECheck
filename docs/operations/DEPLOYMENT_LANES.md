@@ -1,44 +1,101 @@
 # Deployment Lanes (GitHub Environments)
 
 **Tracks:** #442, #531 E4.2, #541 target FE/API  
-**Repo:** IBuySpy-Dev/COECheck
+**Repo:** IBuySpy-Dev/COECheck  
+**Last updated:** 2026-08-10 (formal lanes + promotion policy)
 
 ## Environments
 
-| Environment | Purpose | Protection (current) | Secrets source |
-|-------------|---------|----------------------|----------------|
-| `dev` | Primary platform lane (static FE + ACA API + TF apply; zip legacy) | None (solo-dev) | Repo secrets + env-scoped OIDC trio / ACR |
-| `staging` | Promotion lane (created E4) | None until reviewers assigned | Mirror from TF outputs when provisioned |
-| `prod` | Production lane (created E4) | None until reviewers assigned | Mirror from TF outputs when provisioned |
-| `copilot` | Agent / automation isolation | N/A | Minimal |
+| Environment | Purpose | Protection (target) | Secrets source | Owner |
+|-------------|---------|---------------------|----------------|-------|
+| `dev` | Primary platform lane (static FE + ACA API + TF apply; zip legacy) | None (solo-dev fast path) | Repo secrets + env-scoped OIDC / ACR | Platform maintainer |
+| `staging` | Promotion / soak before prod | Optional wait timer; deploy from `master` only when enabled | Mirror TF outputs when provisioned | Platform maintainer |
+| `prod` | Production | **Required:** deployment branches = protected/`master` only; optional reviewers + wait timer when team exists | Mirror TF outputs; never share dev keys | Platform maintainer |
+| `copilot` | Agent / automation isolation | N/A | Minimal | Platform maintainer |
+
+Configure / refresh protection with:
+
+```powershell
+pwsh -File scripts/configure-github-environments.ps1 -DryRun
+pwsh -File scripts/configure-github-environments.ps1   # applies branch policies
+# Optional when a reviewer login exists:
+# pwsh -File scripts/configure-github-environments.ps1 -ProdReviewerLogins @('your-gh-login') -ProdWaitMinutes 5
+```
 
 ## Target deploy composition (#541)
 
 | Component | Model | Workflows | Notes |
 |-----------|-------|-----------|-------|
 | Frontend | B static | `22-release-static-site` | No runtime node_modules |
-| API | C container | `30-build-container` → `32-release-aca-container` | ACA primary |
-| Mono zip | A legacy | `20-build-zip` → `21a-deploy-appservice-zip` | Keep until app split done |
-| Edge (AFD/WAF/DNS/Entra SPA) | Platform-edge shear | `14-edge-plan` → `15-edge-apply` | State key separate; see ADR-003 / #543 |
+| API | C container | `30-build-container` → `32-release-aca-container` | **ACA primary** (Front Door → ACA) |
+| Mono zip | A legacy | `20-build-zip` → `21a-deploy-appservice-zip` | Keep until app split done; **not** on FD |
+| Edge (AFD/WAF/DNS/Entra SPA) | Platform-edge shear | `14-edge-plan` → `15-edge-apply` | State key separate; ADR-003 / #543 |
+| Observability | Deploy events | `21a` / `32` + `.github/actions/deploy-observability` | Correlation id + optional App Insights (#438) |
 
-## Rules
+## Promotion policy
 
-1. Deploy workflows (`22`, `21a`, `32`, `11-infra-apply`, container build) bind `environment:` to the target lane.
-2. **No CI-generated tfvars.** Defaults in `iac/TF` and `iac/edge` variables; apply outputs → `set-github-secrets-from-terraform.ps1` / `iac/edge/scripts/set-github-secrets-from-edge.ps1` → GitHub secrets/vars.
-3. Empty secrets must not override TF defaults (see plan/apply workflows).
-4. DB deploy concurrency: `cancel-in-progress: false` (`database-cicd.yml`) — BaseCoat DB guardrail.
-5. Post-deploy health: ACA/App Service probe `/health`; static site probes `STATIC_SITE_URL`.
-6. Container images: SHA tags only; Trivy CRITICAL/HIGH gate on `30-build-container`.
-7. Storage/static CI firewall: temporary runner IP only, always cleaned up — never durable allowlist.
+```text
+feature branch → PR → master (CI green)
+       ↓
+   deploy dev     (default lane; auto OK for solo-dev)
+       ↓
+   deploy staging (optional soak; same image SHA as dev)
+       ↓
+   deploy prod    (same image SHA; protected environment)
+```
+
+### Rules
+
+1. **Same artifact:** promote by **git SHA / image tag**, never rebuild for prod from a different commit.
+2. **Lane binding:** deploy workflows (`22`, `21a`, `32`, `11-infra-apply`, `30`, seed, health, load) bind `environment:` to the target lane input.
+3. **No CI-generated tfvars.** Defaults in `iac/TF` and `iac/edge`; apply outputs → secrets scripts → GitHub secrets/vars.
+4. **Empty secrets** must not override TF defaults (plan/apply workflows).
+5. **DB deploy:** workflow concurrency `cancel-in-progress: false` (`database-cicd.yml`).
+6. **Post-deploy health:** ACA/App Service `/health`; static `STATIC_SITE_URL`; use `36-health-check` after promote.
+7. **Container images:** full git SHA only; floating tags rejected (#444); Trivy CRITICAL/HIGH on `30-build-container`.
+8. **CI firewall:** temporary runner IP only; always cleaned up.
+9. **OIDC subjects:** lowercase `environment:dev|staging|prod` + master + PR; enterprise issuer (#359).
+
+### SLA (operator targets)
+
+| Action | Target | Notes |
+|--------|--------|-------|
+| Dev deploy after merge | ≤ 30 min | Includes build + ACA/static |
+| Staging soak (when used) | ≥ 30 min or 1 health cycle | Before prod promote |
+| Prod deploy window | Business hours preferred | Document exception in issue/PR |
+| Rollback to previous SHA | ≤ 15 min | Re-run `32` / `22` with prior tag |
+| Sev1 acknowledge | ≤ 30 min | See PLATFORM_RUNBOOK |
+
+## Lane ownership (CODEOWNERS)
+
+| Path | Reviewer |
+|------|----------|
+| `/iac/` | `@ivegamsft` (platform) |
+| `/.github/workflows/` | `@ivegamsft` |
+| `/docs/guardrails/`, `/docs/operations/DEPLOYMENT_LANES.md` | `@ivegamsft` |
+| App product `/app/` | App owners (see root CODEOWNERS) |
+
+Deploy approvals (GitHub Environment reviewers) are **separate** from CODEOWNERS PR review.
+
+## Secrets by lane
+
+| Secret / var | dev | staging | prod | Notes |
+|--------------|-----|---------|------|-------|
+| `AZURE_CLIENT_ID` / `TENANT_ID` / `SUBSCRIPTION_ID` | required | required when used | required | Prefer env-scoped when identities split (#445) |
+| `ACR_NAME` | required for container | same | same | |
+| `AZURE_RESOURCE_GROUP` | required for deploy | lane RG when provisioned | lane RG | |
+| App Insights connection (observe) | optional | optional | recommended | Deploy observe only; not a client secret |
+
+Until staging/prod have dedicated Azure resources, they may remain **shell environments** (protection + docs only). Do not invent second subscriptions in docs.
 
 ## OIDC least privilege (#445 / E4.3) — tracked exception
 
-**Current:** Single GitHub OIDC app SP holds broad subscription rights (Contributor-class) used by plan/apply/deploy for the solo-dev `dev` lane.
+**Current:** Single GitHub OIDC app SP holds broad subscription rights (Contributor-class) for solo-dev `dev`.
 
 **Target:** Per-lane identities (or RG-scoped custom roles): TF plan read-only, apply narrower write, deploy AcrPush + website contributor only.
 
 **Exception owner:** platform maintainer  
-**Until:** Split when staging/prod get real resources (not empty env shells). Do **not** strip `dev` rights mid-rescue without a dual-identity cutover plan.
+**Until:** Split when staging/prod get real resources. Do **not** strip `dev` rights mid-rescue without dual-identity cutover.
 
 ## Branch protection (#E4.6)
 
@@ -46,13 +103,17 @@ Prefer repo **rulesets** or classic branch protection on `master`:
 
 - Require pull request before merge
 - Block force-push
-- Optional: required checks (`plan`, `Secret Scan`) once stable
+- Optional required checks once stable
 
-Solo-dev may keep `required_approving_review_count: 0` while still requiring a PR (no direct push).
+Solo-dev may keep `required_approving_review_count: 0` while still requiring a PR.
+
+**Prod environment** should still restrict **deployment branches** to protected branches / `master` so feature branches cannot target prod.
 
 ## Related
 
+- `scripts/configure-github-environments.ps1` — apply lane protection
 - `docs/operations/ENVIRONMENT_PLATFORM_PLAN.md` — E0–E5 waves
 - `docs/operations/PLATFORM_RUNBOOK.md` — ops / IR / residuals
+- `docs/guardrails/oidc-federation.md` — OIDC issuer / subjects
+- `docs/guardrails/container-image-tags.md` — SHA tags
 - `iac/TF/scripts/set-github-secrets-from-terraform.ps1`
-

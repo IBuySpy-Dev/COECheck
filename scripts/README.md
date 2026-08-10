@@ -28,6 +28,8 @@ pwsh -File scripts/tests/test-fix-aad.ps1
 | `bootstrap-permissions.sh` | Linux/macOS variant of above | env vars | Partial | Same behavior |
 | `setup-github-oidc.ps1` | Create Azure AD federated credentials for OIDC | `-SubscriptionId`, `-TenantId`, `-AppName`, `-GitHubRepo`, `-EnterpriseSlug`, `-GitHubOidcIssuer`, `-DryRun` | Yes | Idempotent; enterprise issuer auto-detect (#359) |
 | `setup-github-oidc.sh` | Linux/macOS variant of above | `--subscription-id`, `--tenant-id`, `--app-name`, `--github-repo`, `--enterprise-slug`, `--github-oidc-issuer`, `--dry-run` | Yes | Same behavior |
+| `configure-github-environments.ps1` | Create/update GitHub env lanes + prod branch policy | `-ProdReviewerLogins`, `-ProdWaitMinutes`, `-ProtectStagingBranches`, `-DryRun` | Yes | #442 deployment lanes |
+
 | `guard-public-ui-json.ps1` | CI guard for misplaced UI json | `-Quiet` | Yes | Fails build if legacy UI defs found |
 | `purge-gh-artifacts.ps1` | Delete GitHub Actions artifacts by pattern | `-NamePattern`, `-KeepLatest`, `-PerPage` | Yes (deletes artifacts) | Requires gh auth |
 | `check-workflow-status.ps1` | Quick local status & helpful links | (none) | Yes | Informational |

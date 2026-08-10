@@ -9,7 +9,7 @@
 |------|----------|
 | Env wave plan | `docs/operations/ENVIRONMENT_PLATFORM_PLAN.md` |
 | Platform vs edge design | `docs/architecture/PLATFORM_EDGE_LAYERS.md` (ADR-003) |
-| Deployment lanes | `docs/operations/DEPLOYMENT_LANES.md` |
+| Deployment lanes + promotion (#442) | `docs/operations/DEPLOYMENT_LANES.md` + `scripts/configure-github-environments.ps1` |
 | Rescue (CI merge lane) | `docs/operations/REPO_RESCUE_PLAN.md` |
 | Platform secrets sync | `iac/TF/scripts/set-github-secrets-from-terraform.ps1` |
 | Edge secrets sync | `iac/edge/scripts/set-github-secrets-from-edge.ps1` |
