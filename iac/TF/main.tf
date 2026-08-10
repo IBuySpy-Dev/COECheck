@@ -195,6 +195,8 @@ module "security" {
   # SPA redirect URIs moved to iac/edge (Front Door public URL lifecycle). ADR-003.
   # Keep var for backward-compat docs only; platform no longer attaches SPA block.
   spa_redirect_uris = []
+  # #604: admin/user Entra groups → app roles (Assessment.Admin / Assessment.Reader)
+  create_app_role_assignments = var.create_app_role_assignments
 }
 
 # Azure Container Registry (for containerized deployment pipelines)

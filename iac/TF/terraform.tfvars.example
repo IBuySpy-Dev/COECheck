@@ -64,6 +64,9 @@ deploy_azure_search = true
 #   "https://aca-nextrung-dev.YOUR_ACA_DOMAIN.azurecontainerapps.io/",
 # ]
 
+# Entra group → app roles (#604). Default true in variables.tf.
+# create_app_role_assignments = true
+
 # Note: AI Foundry is deployed separately via iac/TF-ai/
 
 # --- Login failure monitoring (#316) ---

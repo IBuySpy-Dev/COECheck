@@ -67,6 +67,16 @@ output "app_role_reader_id" {
   value       = local.app_role_reader_id
 }
 
+output "app_role_assignment_admin_id" {
+  description = "ID of the admin group → Assessment.Admin app role assignment (null if disabled)"
+  value       = try(azuread_app_role_assignment.assign_admin[0].id, null)
+}
+
+output "app_role_assignment_user_reader_id" {
+  description = "ID of the user group → Assessment.Reader app role assignment (null if disabled)"
+  value       = try(azuread_app_role_assignment.assign_user_reader[0].id, null)
+}
+
 # API exposure outputs for MSAL.js + OBO flow
 output "app_identifier_uri" {
   description = "The Application ID URI for API exposure (managed by azuread_application_identifier_uri.app_api)"
