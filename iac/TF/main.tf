@@ -307,6 +307,7 @@ module "app_service" {
     # Application Insights (prefer connection string; keep ikey for backward compat)
     "APPLICATIONINSIGHTS_CONNECTION_STRING" = module.app_insights.connection_string
     "APPINSIGHTS_INSTRUMENTATIONKEY"        = module.app_insights.instrumentation_key
+    "APPINSIGHTS_CLOUD_ROLE_NAME"           = var.app_service_name
 
     # Enhanced Logging and Performance Configuration
     "LOG_LEVEL"         = "info"
@@ -442,9 +443,19 @@ resource "azurerm_container_app" "coecheck_aca" {
         name  = "AAD_TENANT_ID"
         value = var.tenant_id
       }
+      # Application Insights — same component as App Service (module.app_insights).
+      # Prefer connection string; IK kept for SPA /api/v1/environment surface.
       env {
         name  = "APPLICATIONINSIGHTS_CONNECTION_STRING"
         value = module.app_insights.connection_string
+      }
+      env {
+        name  = "APPINSIGHTS_INSTRUMENTATIONKEY"
+        value = module.app_insights.instrumentation_key
+      }
+      env {
+        name  = "APPINSIGHTS_CLOUD_ROLE_NAME"
+        value = var.aca_app_name
       }
       env {
         name  = "AZURE_SEARCH_NAME"

@@ -1,4 +1,5 @@
 # Entra SPA redirect URIs — owned by edge (public FE URL lifecycle).
+# Includes: localhost (dev), AFD/custom domain, public ACA ingress, public App Service.
 # Platform azuread_application must NOT manage single_page_application block
 # when manage_entra_spa_redirects=true (see iac/TF/modules/security).
 

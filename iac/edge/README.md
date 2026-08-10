@@ -63,8 +63,8 @@ Chicken-egg is intentional and ordered — do not collapse into one root.
 
 | Layer | Owns | Does **not** own |
 |-------|------|------------------|
-| **Platform** `iac/TF` | App registration, roles, scopes, **Application ID URI** `api://{clientId}`, own-API + Graph api_access, pre-auth, admin consent | SPA redirect URIs / AFD host |
-| **Edge** `iac/edge` | **SPA redirect URIs** (localhost + AFD/custom domain) via `azuread_application_redirect_uris` | Identifier URI, api_access, consent |
+| **Platform** `iac/TF` | App registration, roles, scopes, **Application ID URI** `api://{clientId}`, own-API + Graph api_access, pre-auth, admin consent; **Application Insights** + App Service/ACA env wiring | SPA redirect URIs / AFD host |
+| **Edge** `iac/edge` | **SPA redirect URIs** (localhost + AFD/custom domain + **public ACA** + **public App Service**) via `azuread_application_redirect_uris` | Identifier URI, api_access, consent |
 
 ```text
 1. Platform apply  → internal identifiers (app may exist with empty SPA)

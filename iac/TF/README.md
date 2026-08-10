@@ -138,6 +138,22 @@ Grant deployment RBAC roles (requires admin privileges):
 | `aca_environment_name` | Container Apps Environment name | `acae-NextRung-dev` |
 | `aca_app_name` | Container App name | `aca-NextRung-dev` |
 
+## Application Insights (all app hosts)
+
+Platform owns **one** Application Insights component (`module.app_insights`). It is wired to every supported runtime host:
+
+| Host | Env vars (IaC) | Cloud role |
+|------|----------------|------------|
+| **App Service** | `APPLICATIONINSIGHTS_CONNECTION_STRING`, `APPINSIGHTS_INSTRUMENTATIONKEY`, `APPINSIGHTS_CLOUD_ROLE_NAME` | `var.app_service_name` |
+| **ACA** | same trio on container `env` | `var.aca_app_name` |
+| **Local `.env`** | via `scripts/generate-env-from-terraform.ps1` | `nextrung-local` |
+
+Outputs: `app_insights_name`, `app_insights_id`, `app_insights_connection_string` (sensitive), `app_insights_instrumentation_key` (sensitive), `app_insights_app_id`.
+
+App code (`app/config/appInsights.js`) also derives cloud role from `CONTAINER_APP_NAME` / `WEBSITE_SITE_NAME` when the explicit role env is missing, and can parse instrumentation key from the connection string (ACA historically had CS only).
+
+> ACA `lifecycle.ignore_changes` on `template` means new AI env keys land on greenfield or when the **release** pipeline updates the revision — not on PE/SC platform applies. App Service `app_settings` update on platform apply.
+
 ## GitHub Actions Integration
 
 GitHub Actions workflows use the `AZURE_RESOURCE_GROUP` secret to reference the resource group. Ensure this secret matches your `resource_group_name` value in `terraform.tfvars`.

@@ -63,9 +63,25 @@ output "cdn_endpoint_name" {
 }
 
 
+output "app_insights_name" {
+  description = "Application Insights component name (shared by App Service + ACA)"
+  value       = module.app_insights.name
+}
+
+output "app_insights_id" {
+  description = "Application Insights resource ID"
+  value       = module.app_insights.app_insights_id
+}
+
 output "app_insights_connection_string" {
-  description = "The connection string for Application Insights"
+  description = "Application Insights connection string (preferred SDK config for App Service + ACA)"
   value       = module.app_insights.connection_string
+  sensitive   = true
+}
+
+output "app_insights_instrumentation_key" {
+  description = "Application Insights instrumentation key (SPA env + legacy clients)"
+  value       = module.app_insights.instrumentation_key
   sensitive   = true
 }
 
@@ -271,13 +287,18 @@ output "aca_app_name" {
 }
 
 output "aca_app_hostname" {
-  description = "Default hostname of the Azure Container App"
-  value       = try(azurerm_container_app.coecheck_aca.latest_revision_fqdn, null)
+  description = "Stable ingress FQDN of the Azure Container App (not revision-scoped). Use for AFD origin and SPA redirects."
+  value       = try(azurerm_container_app.coecheck_aca.ingress[0].fqdn, null)
 }
 
 output "aca_app_url" {
-  description = "Full HTTPS URL of the Azure Container App"
-  value       = try("https://${azurerm_container_app.coecheck_aca.latest_revision_fqdn}", null)
+  description = "Full HTTPS URL of the Azure Container App using stable ingress FQDN"
+  value       = try(azurerm_container_app.coecheck_aca.ingress[0].fqdn, null) != null ? "https://${azurerm_container_app.coecheck_aca.ingress[0].fqdn}" : null
+}
+
+output "aca_app_latest_revision_fqdn" {
+  description = "Latest revision FQDN (ephemeral). Do not use for SPA redirects or AFD origins."
+  value       = try(azurerm_container_app.coecheck_aca.latest_revision_fqdn, null)
 }
 
 # Private networking / PE contract for edge W4 and diagnostics (#552)

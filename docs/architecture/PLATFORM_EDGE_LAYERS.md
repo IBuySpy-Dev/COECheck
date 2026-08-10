@@ -34,7 +34,8 @@
 | Identifier class | Layer | Example |
 |------------------|-------|---------|
 | Internal API | Platform | `api://{clientId}`, `access_as_user`, Graph api_access, admin consent |
-| Public SPA | Edge | `https://{afd-endpoint}/`, localhost SPA redirects |
+| Public SPA | Edge | `https://{afd-endpoint}/`, public ACA + App Service origins, localhost SPA redirects |
+| App Insights | Platform | Single `module.app_insights` connection string + IK wired to App Service and ACA |
 
 Platform never needs the public FE URL. Edge never sets Application ID URI.  
 Platform must ignore SPA on the app registration so apply order does not wipe edge redirects.

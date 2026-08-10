@@ -45,7 +45,8 @@ Contracts:
    | Concern | Root | Resources |
    |---------|------|-----------|
    | **Internal** API exposure | Platform `iac/TF` `module.security` | App registration, app roles, OAuth scopes, `azuread_application_identifier_uri` (`api://{clientId}`), `azuread_application_api_access` (own + Graph), pre-authorized, delegated permission grant |
-   | **Public** SPA redirects | Edge `iac/edge` `entra.tf` | `azuread_application_redirect_uris` (SPA) for localhost + AFD/custom domain |
+   | **Public** SPA redirects | Edge `iac/edge` `entra.tf` | `azuread_application_redirect_uris` (SPA) for localhost + AFD/custom domain + public ACA + App Service hosts |
+   | **App Insights** | Platform `iac/TF` `module.app_insights` | One component; `APPLICATIONINSIGHTS_CONNECTION_STRING` + `APPINSIGHTS_INSTRUMENTATIONKEY` + `APPINSIGHTS_CLOUD_ROLE_NAME` on App Service and ACA |
 
    - Platform creates the app **without** needing the AFD hostname.
    - Edge reads `app_application_id` from platform remote state and attaches SPA URIs after AFD exists.

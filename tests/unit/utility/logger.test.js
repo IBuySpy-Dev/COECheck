@@ -244,4 +244,39 @@ describe('logger utility', () => {
             expect(mockTrackException).not.toHaveBeenCalled();
         });
     });
+
+    describe('getAiClient', () => {
+        it('returns null when applicationinsights is unavailable', () => {
+            expect(loggerModule.getAiClient()).toBeNull();
+        });
+
+        it('lazily returns defaultClient when available after module load', () => {
+            jest.resetModules();
+            const mockClient = { trackTrace: jest.fn() };
+            jest.mock('winston', () => {
+                const mockLogger = {
+                    info: jest.fn(),
+                    warn: jest.fn(),
+                    error: jest.fn(),
+                    debug: jest.fn(),
+                };
+                return {
+                    createLogger: jest.fn(() => mockLogger),
+                    format: {
+                        combine: jest.fn(),
+                        timestamp: jest.fn(),
+                        errors: jest.fn(),
+                        splat: jest.fn(),
+                        json: jest.fn(),
+                    },
+                    transports: { Console: jest.fn() },
+                };
+            });
+            jest.mock('applicationinsights', () => ({ defaultClient: mockClient }));
+            const mod = require('../../../app/utility/logger');
+            expect(mod.getAiClient()).toBe(mockClient);
+            mod.logger.info('hello', { a: 1 });
+            expect(mockClient.trackTrace).toHaveBeenCalled();
+        });
+    });
 });
