@@ -85,5 +85,7 @@ locals {
     "Activity",
     "Teams",
     "SystemConfig",
+    # Seeded by ACA job (scripts/seed-database.js → cosmosManager.upsertDocument)
+    "UIDefinitions",
   ]
 }
