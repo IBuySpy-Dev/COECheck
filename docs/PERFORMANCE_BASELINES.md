@@ -74,10 +74,51 @@ Notable audits:
 ### Follow-up issues
 
 Filed from this audit (see issue comments on #235):
-- JS gzip over budget / code-splitting
-- LCP/FCP production path
-- Edge `/health` (and API) latency under FD
+- JS gzip over budget / code-splitting → #605 (done) + ADR-006
+- LCP/FCP production path → #606
+- Edge `/health` (and API) latency under FD → #607
 - Heading-order a11y polish
+
+### LCP / FCP path improvements (#606) — 2026-08-10
+
+**Code changes (client shell):**
+
+| Change | Rationale |
+|--------|-----------|
+| Static HTML shell inside `#root` | Provides an immediate LCP candidate (title + card) before React hydrates |
+| Non-blocking Google Fonts (`media=print` → `all`) + fewer weights | Removes render-blocking font CSS; drop unused 500/800 weights |
+| Remove Material Symbols stylesheet | Not referenced by React UI (MUI icons only) — pure network waste |
+| Eager `Home` + `Login` imports | Critical path no longer waits on a second async chunk after entry |
+
+**Remaining production bottlenecks (edge / platform — not fixed in SPA alone):**
+
+| Factor | Effect on LCP | Owner |
+|--------|---------------|--------|
+| ACA cold start / scale-to-zero | Multi-second TTFB before any HTML | #607 + min-replicas IaC |
+| Front Door → origin TTFB (~610 ms warm) | Delays FCP/LCP floor | CDN cache HTML/static assets; #607 |
+| Auth gate on `/` | Unauthenticated Lighthouse “home” may measure login + MSAL, not Home hero | Document; optional public marketing shell later |
+
+**Lab verification (this PR):**
+
+| Metric | Measured (local `vite build`) |
+|--------|-------------------------------|
+| Critical-path JS gzip (`index` + `client`) | **~212 KB** (still ≤ 250 KB ADR-006) |
+| All JS gzip (watch) | **~369 KB** |
+| `dist/index.html` | Contains `.nr-shell`; **no** Material Symbols URL |
+
+```powershell
+Set-Location app/client
+npm run build
+Select-String -Path dist/index.html -Pattern 'nr-shell|Material\+Symbols'
+```
+
+**Production re-measure (required to close LCP ≤ 2.5 s):**
+
+```text
+npx lighthouse https://<fd-host>/ --only-categories=performance --form-factor=desktop --quiet --chrome-flags="--headless"
+```
+
+Record LCP/FCP/TTFB here after warm-path deploy. If LCP remains > 2.5 s solely due to origin TTFB/cold start after shell work, treat as **platform exemption** linked to #607 (min replicas / cache) rather than further SPA cuts.
 
 ---
 
