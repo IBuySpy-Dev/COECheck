@@ -38,6 +38,27 @@ jobs:
       IMAGE_TAG: ${{ github.event.inputs.image_tag || github.sha }}
       IMAGE_NAME: ${{ vars.IMAGE_NAME || 'nextrung' }}
     steps:
+      - name: Validate image tag (no :latest) #444
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${IMAGE_TAG:-}"
+          echo "IMAGE_TAG=$TAG"
+          if [ -z "$TAG" ]; then
+            echo "::error::IMAGE_TAG is empty — refuse untagged push (container-image-tags guardrail #444)"
+            exit 1
+          fi
+          # Reject floating tags that break provenance / rollback
+          case "${TAG,,}" in
+            latest|stable|prod|production|dev|staging)
+              echo "::error::Floating tag '$TAG' is forbidden. Use full git SHA (container-image-tags / #444)."
+              exit 1
+              ;;
+          esac
+          if [[ "$TAG" == *:* ]]; then
+            echo "::error::IMAGE_TAG must not contain ':' (got '$TAG')"
+            exit 1
+          fi
       - name: Validate required secrets
         shell: bash
         run: |

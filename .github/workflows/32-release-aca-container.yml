@@ -37,6 +37,22 @@ jobs:
       # #438 structured deploy correlation (run-attempt-sha)
       DEPLOYMENT_CORRELATION_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
     steps:
+      - name: Validate image tag (no :latest) #444
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${IMAGE_TAG:-}"
+          echo "IMAGE_TAG=$TAG correlationId=${DEPLOYMENT_CORRELATION_ID:-}"
+          if [ -z "$TAG" ]; then
+            echo "::error::IMAGE_TAG empty — refuse deploy without immutable tag (#444)"
+            exit 1
+          fi
+          case "${TAG,,}" in
+            latest|stable|prod|production|dev|staging)
+              echo "::error::Floating tag '$TAG' forbidden. Use full git SHA (#444)."
+              exit 1
+              ;;
+          esac
       - name: Validate required secrets
         shell: bash
         run: |
