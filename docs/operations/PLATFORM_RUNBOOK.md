@@ -36,6 +36,16 @@
 4. **API container:** `30` → `32` → `/health`  
 5. **Zip legacy A:** `20` → `21a` → `/health`  
 
+### Empty-state guard (#547)
+
+`11-infra-apply` **refuses** create-only plans (`≥20` creates, 0 updates/deletes) unless `allow_greenfield_apply=true`.
+
+| Symptom | Meaning | Action |
+|---------|---------|--------|
+| Plan `N to add, 0 change, 0 destroy` + live RG exists | CI `TF_STATE_KEY` points at empty/wrong blob | Align secret to the populated state key used by local E1, or restore state — **do not** greenfield-apply |
+| Entra `403 Authorization_RequestDenied` on app/group | OIDC SP lacks Graph app/group write | Grant least-privilege Graph roles **or** import existing objects |
+| Edge apply before platform contract outputs | Edge `remote_state` missing platform outputs | Platform apply first |  
+
 ## Dependency ownership
 
 | Lane | Who installs prod deps | Who builds React | Artifact contains `node_modules`? |
