@@ -40,6 +40,18 @@ Contracts:
    temporary FW IP **only while** platform still has a transitional public path —
    durable IP allowlists remain forbidden.
 5. **Apply order:** platform apply → edge apply. Destroy order reverse.
+6. **Entra chicken-egg (internal vs public identifiers) — #569:**
+
+   | Concern | Root | Resources |
+   |---------|------|-----------|
+   | **Internal** API exposure | Platform `iac/TF` `module.security` | App registration, app roles, OAuth scopes, `azuread_application_identifier_uri` (`api://{clientId}`), `azuread_application_api_access` (own + Graph), pre-authorized, delegated permission grant |
+   | **Public** SPA redirects | Edge `iac/edge` `entra.tf` | `azuread_application_redirect_uris` (SPA) for localhost + AFD/custom domain |
+
+   - Platform creates the app **without** needing the AFD hostname.
+   - Edge reads `app_application_id` from platform remote state and attaches SPA URIs after AFD exists.
+   - Platform `azuread_application` **must** `ignore_changes` on `single_page_application` so platform apply never wipes edge SPA URIs.
+   - After any platform Entra change, re-run **edge apply** if SPA redirects drift.
+   - Do not set identifier URI or SPA redirects permanently via CLI.
 
 ## Consequences
 

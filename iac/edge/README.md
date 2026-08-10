@@ -57,11 +57,23 @@ Required platform outputs:
 - `app_application_id`, `app_client_id`
 - `aca_app_hostname` / `aca_app_url` (when W5)
 
-## Entra SPA
+## Entra: internal (platform) vs public SPA (edge)
 
-Platform **does not** manage `single_page_application` on `azuread_application`.  
-Edge attaches SPA redirect URIs (localhost defaults + AFD/custom FE URL) via `azuread_application_redirect_uris`.
+Chicken-egg is intentional and ordered — do not collapse into one root.
 
+| Layer | Owns | Does **not** own |
+|-------|------|------------------|
+| **Platform** `iac/TF` | App registration, roles, scopes, **Application ID URI** `api://{clientId}`, own-API + Graph api_access, pre-auth, admin consent | SPA redirect URIs / AFD host |
+| **Edge** `iac/edge` | **SPA redirect URIs** (localhost + AFD/custom domain) via `azuread_application_redirect_uris` | Identifier URI, api_access, consent |
+
+```text
+1. Platform apply  → internal identifiers (app may exist with empty SPA)
+2. Edge apply      → public SPA redirects once AFD host is known
+3. If platform apply touches Entra again → re-run edge apply (SPA must stay edge-owned)
+```
+
+Platform `azuread_application` ignores `single_page_application` so it cannot wipe edge SPA URIs (#569).  
+Edge requires platform remote state `app_application_id`.
 ## Security
 
 - No shared keys. OIDC/RBAC only.
