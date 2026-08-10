@@ -675,6 +675,7 @@ app/config/assessment-development-toolkit/AUDIT-REPORT.md
 
 # Build artifacts
 app/deploy-staging/
+app/.staging-artifact/
 
 
 # CI-generated terraform vars
