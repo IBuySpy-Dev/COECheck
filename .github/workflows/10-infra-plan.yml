@@ -79,7 +79,26 @@ jobs:
           if [ "$DEFAULT_ACTION" = "Deny" ]; then
             az storage account network-rule add -n "$SA" -g "$RG" --ip-address "$RUNNER_IP" --output none 2>/dev/null || true
             echo "Added $RUNNER_IP to storage firewall allowlist"
-            sleep 15
+            # Propagation can exceed 15s; probe with AAD blob list before terraform init (#547).
+            CONTAINER="${{ secrets.TF_STATE_CONTAINER }}"
+            REACHABLE=0
+            for i in $(seq 1 18); do
+              if [ -n "$CONTAINER" ] && az storage blob list \
+                --account-name "$SA" \
+                --container-name "$CONTAINER" \
+                --auth-mode login \
+                --num-results 1 \
+                --query "[0].name" -o tsv >/dev/null 2>&1; then
+                echo "State storage reachable after attempt $i"
+                REACHABLE=1
+                break
+              fi
+              echo "Waiting for storage firewall propagation ($i/18)..."
+              sleep 10
+            done
+            if [ "$REACHABLE" -ne 1 ]; then
+              echo "::warning::State storage still not reachable after firewall wait; terraform init may 403"
+            fi
           else
             echo "Network default is not Deny; skipping IP allowlist (AAD public access path)"
           fi
