@@ -26,22 +26,34 @@ jobs:
 
       - name: Get PR diff
         id: diff
+        continue-on-error: true
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
-            const pr = context.payload.pull_request;
-            const { data: diff } = await github.rest.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: pr.number,
-              mediaType: { format: 'diff' }
-            });
-            
-            core.setOutput('pr-number', pr.number);
-            core.setOutput('pr-title', pr.title);
-            core.setOutput('pr-author', pr.user.login);
-            core.setOutput('pr-url', pr.html_url);
-            console.log('📋 PR #' + pr.number + ': ' + pr.title);
+            const pr = context.payload.pull_request || {};
+            const pullNumber = pr.number || context.issue.number;
+            core.setOutput('pr-number', String(pullNumber || ''));
+            core.setOutput('pr-title', pr.title || '');
+            core.setOutput('pr-author', (pr.user && pr.user.login) || '');
+            core.setOutput('pr-url', pr.html_url || '');
+
+            if (!pullNumber) {
+              core.warning('No pull request number in event payload');
+              return;
+            }
+
+            try {
+              await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pullNumber,
+                mediaType: { format: 'diff' }
+              });
+              console.log('📋 PR #' + pullNumber + ': ' + (pr.title || ''));
+            } catch (error) {
+              // Transient GitHub API errors must not fail the PR check suite
+              core.warning('Could not fetch PR diff: ' + (error && error.message ? error.message : error));
+            }
 
       - name: Log review dispatch
         run: |
@@ -57,18 +69,24 @@ jobs:
           echo "      with PR diff, files changed, and context"
 
       - name: Add pending label
+        continue-on-error: true
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
+            const issueNumber = context.issue.number || (context.payload.pull_request && context.payload.pull_request.number);
+            if (!issueNumber) {
+              core.warning('No issue/PR number available for labeling');
+              return;
+            }
             try {
-              github.rest.issues.addLabels({
+              await github.rest.issues.addLabels({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                issue_number: context.issue.number,
+                issue_number: issueNumber,
                 labels: ['code-review-pending']
               });
               console.log('✅ Added code-review-pending label');
             } catch (error) {
-              console.log('⚠️  Could not add label: ' + error.message);
+              core.warning('Could not add label: ' + (error && error.message ? error.message : error));
             }
 
