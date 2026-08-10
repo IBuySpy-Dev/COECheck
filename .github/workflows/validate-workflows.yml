@@ -90,6 +90,9 @@ jobs:
             | grep -vE 'github\.(event|token)' \
             | grep -vE '=[[:space:]]*\$[A-Za-z_{]' \
             | grep -vE '\$\{[A-Za-z0-9_]*TOKEN' \
+            | grep -vE '\$\{?GH_TOKEN' \
+            | grep -vE '\$\{?GITHUB_TOKEN' \
+            | grep -vE 'env\.GH_TOKEN|env\.GITHUB_TOKEN' \
             | grep -vE ':[^:]*#.*example' \
             | grep -vE ':[[:space:]]*#'; then
             echo "Potential hardcoded secrets found - use GitHub Secrets instead"

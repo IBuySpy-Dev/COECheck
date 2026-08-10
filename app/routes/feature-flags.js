@@ -2,31 +2,23 @@ const express = require('express');
 const router = express.Router();
 const path = require('path');
 const fs = require('fs');
+const {
+  DEFAULT_FLAGS,
+  DEGRADE_MODES,
+  mergeWithDefaults,
+  denyAllFlags,
+  flagsToPublicArray,
+  normalizeDegradeMode,
+} = require('../config/feature-flag-catalog');
 
 const FLAGS_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'feature-flags.json');
 
-const DEFAULT_FLAGS = {
-  'view-modes': { enabled: true, status: 'ga', label: 'Assessment View Modes' },
-  'system-config': { enabled: true, status: 'ga', label: 'System Configuration' },
-  'system-setup': { enabled: true, status: 'ga', label: 'System Setup' },
-  'assessment-editor': { enabled: true, status: 'ga', label: 'Assessment Editor' },
-  'assessment-detail': { enabled: true, status: 'ga', label: 'Assessment Detail View' },
-  'type-editor': { enabled: true, status: 'preview', label: 'Assessment Type Editor' },
-  'authoring-toolkit': { enabled: true, status: 'preview', label: 'Authoring Toolkit' },
-  'user-management': { enabled: true, status: 'experimental', label: 'User Management' },
-  'activity-log': { enabled: true, status: 'preview', label: 'Activity Log' },
-  'excel-import': { enabled: false, status: 'hidden', label: 'Excel/CSV Import' },
-  'ai-assistant': { enabled: false, status: 'hidden', label: 'AI Assistant' },
-};
-
-// ── Helpers ────────────────────────────────────────────────────────────────
-
-function readDevFlags() {
+function readDevFlagsRaw() {
   try {
     const data = JSON.parse(fs.readFileSync(FLAGS_FILE, 'utf8'));
-    return data.flags || DEFAULT_FLAGS;
+    return mergeWithDefaults(data.flags || {});
   } catch {
-    return { ...DEFAULT_FLAGS };
+    return mergeWithDefaults(null);
   }
 }
 
@@ -34,44 +26,45 @@ function writeDevFlags(flags) {
   fs.writeFileSync(FLAGS_FILE, JSON.stringify({ flags }, null, 2) + '\n', 'utf8');
 }
 
-async function readFlags() {
+/**
+ * Read flags for API responses.
+ * Production store errors → deny-all public surface (fail closed) rather than enabling defaults.
+ */
+async function readFlags({ failClosedOnError = true } = {}) {
   const isDevMode = (process.env.NODE_ENV || 'development') === 'development';
 
   if (isDevMode) {
-    return readDevFlags();
+    return readDevFlagsRaw();
   }
 
-  // Production: read from Cosmos DB
-  const CosmosConnectionManager = require('../config/cosmos-connection-manager');
-  const cosmosManager = new CosmosConnectionManager();
-  await cosmosManager.getClient();
-
   try {
+    const CosmosConnectionManager = require('../config/cosmos-connection-manager');
+    const cosmosManager = new CosmosConnectionManager();
+    await cosmosManager.getClient();
+
     const results = await cosmosManager.queryDocuments('SystemConfig', {
       query: 'SELECT * FROM c WHERE c.id = @id',
       parameters: [{ name: '@id', value: 'feature-flags' }],
     });
-    return results[0]?.flags || DEFAULT_FLAGS;
-  } catch {
-    return { ...DEFAULT_FLAGS };
-  }
-}
 
-function flagsToArray(flags) {
-  return Object.entries(flags).map(([name, config]) => ({
-    name,
-    enabled: config.enabled,
-    status: config.status,
-    label: config.label,
-  }));
+    if (!results || results.length === 0 || !results[0]?.flags) {
+      return mergeWithDefaults(null);
+    }
+    return mergeWithDefaults(results[0].flags);
+  } catch (err) {
+    if (failClosedOnError) {
+      return denyAllFlags();
+    }
+    throw err;
+  }
 }
 
 // ── GET /flags — public, returns evaluated flags ───────────────────────────
 
 router.get('/', async (_req, res) => {
   try {
-    const flags = await readFlags();
-    return res.json(flagsToArray(flags));
+    const flags = await readFlags({ failClosedOnError: true });
+    return res.json(flagsToPublicArray(flags));
   } catch (err) {
     return res.status(500).json({ error: 'Failed to get feature flags', details: err.message });
   }
@@ -81,7 +74,7 @@ router.get('/', async (_req, res) => {
 
 router.get('/admin', async (_req, res) => {
   try {
-    const flags = await readFlags();
+    const flags = await readFlags({ failClosedOnError: true });
     return res.json({ flags });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to get feature flags', details: err.message });
@@ -100,27 +93,29 @@ router.put('/admin/:flagId', async (req, res) => {
     }
 
     const isDevMode = (process.env.NODE_ENV || 'development') === 'development';
-    let flags;
-
-    if (isDevMode) {
-      flags = readDevFlags();
-    } else {
-      flags = await readFlags();
-    }
+    let flags = isDevMode ? readDevFlagsRaw() : await readFlags({ failClosedOnError: false });
 
     if (!flags[flagId]) {
       return res.status(404).json({ error: `Flag "${flagId}" not found` });
     }
 
-    // Merge update into existing flag
     const validStatuses = ['ga', 'preview', 'experimental', 'hidden'];
     if (update.status !== undefined && !validStatuses.includes(update.status)) {
       return res.status(400).json({ error: `Invalid status. Must be one of: ${validStatuses.join(', ')}` });
     }
 
+    if (update.degradeMode !== undefined && !DEGRADE_MODES.includes(update.degradeMode)) {
+      return res.status(400).json({
+        error: `Invalid degradeMode. Must be one of: ${DEGRADE_MODES.join(', ')}`,
+      });
+    }
+
     if (update.enabled !== undefined) flags[flagId].enabled = Boolean(update.enabled);
     if (update.status !== undefined) flags[flagId].status = update.status;
     if (update.label !== undefined) flags[flagId].label = String(update.label);
+    if (update.degradeMode !== undefined) {
+      flags[flagId].degradeMode = normalizeDegradeMode(update.degradeMode);
+    }
     flags[flagId].updatedAt = new Date().toISOString();
 
     if (isDevMode) {
@@ -128,12 +123,12 @@ router.put('/admin/:flagId', async (req, res) => {
       return res.json({ message: `Flag "${flagId}" updated`, flag: { name: flagId, ...flags[flagId] } });
     }
 
-    // Production: upsert to Cosmos DB
     const CosmosConnectionManager = require('../config/cosmos-connection-manager');
     const cosmosManager = new CosmosConnectionManager();
     await cosmosManager.getClient();
 
     await cosmosManager.upsertDocument('SystemConfig', 'feature-flags', {
+      id: 'feature-flags',
       flags,
       updatedAt: new Date().toISOString(),
     });
@@ -144,7 +139,7 @@ router.put('/admin/:flagId', async (req, res) => {
   }
 });
 
-// Export readFlags for use by requireFlag middleware
 router._readFlags = readFlags;
+router.DEFAULT_FLAGS = DEFAULT_FLAGS;
 
 module.exports = router;

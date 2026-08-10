@@ -1,9 +1,7 @@
 /**
- * Tests for require-flag middleware
- * Validates feature flag gating, fallback behavior, and edge cases.
+ * Tests for require-flag middleware — fail-closed gating (#583 / ADR-005).
  */
 
-// Mutable mock data — prefixed with 'mock' so jest.mock() factories can reference it
 let mockFlagFileContent = {};
 let mockCosmosQueryResult = [];
 let mockCosmosGetClientError = null;
@@ -48,8 +46,8 @@ describe('require-flag middleware', () => {
         flags: {
             'view-modes': { enabled: true, status: 'ga' },
             'system-config': { enabled: true, status: 'ga' },
-            'excel-import': { enabled: false, status: 'hidden' },
-            'ai-assistant': { enabled: false, status: 'hidden' },
+            'excel-import': { enabled: false, status: 'hidden', degradeMode: 'hide' },
+            'ai-assistant': { enabled: false, status: 'hidden', degradeMode: 'hard-block' },
         },
     };
 
@@ -92,19 +90,26 @@ describe('require-flag middleware', () => {
             await middleware(req, res, next);
 
             expect(res.status).toHaveBeenCalledWith(404);
-            expect(res.json).toHaveBeenCalledWith({ error: 'Not found' });
+            expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+                error: 'Not found',
+                code: 'FEATURE_FLAG_DENIED',
+                reason: 'flag_disabled',
+            }));
             expect(next).not.toHaveBeenCalled();
         });
 
-        it('should return 404 when flag does not exist', async () => {
+        it('should return 404 when flag does not exist (fail closed)', async () => {
             const middleware = requireFlag('nonexistent-flag');
             await middleware(req, res, next);
 
             expect(res.status).toHaveBeenCalledWith(404);
+            expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+                reason: 'flag_missing',
+            }));
             expect(next).not.toHaveBeenCalled();
         });
 
-        it('should fall back to DEFAULT_FLAGS when flags file is unreadable', async () => {
+        it('should allow core catalog defaults when flags file is unreadable', async () => {
             const fsMock = require('fs');
             fsMock.readFileSync.mockImplementation((filePath) => {
                 if (filePath.includes('feature-flags.json')) {
@@ -113,19 +118,17 @@ describe('require-flag middleware', () => {
                 return jest.requireActual('fs').readFileSync(filePath);
             });
 
-            // Re-require to get fresh module with throwing fs mock
             jest.resetModules();
             process.env.NODE_ENV = 'development';
             const freshRequireFlag = require('../../../app/middleware/require-flag');
 
-            // 'system-config' is enabled in DEFAULT_FLAGS
             const middleware = freshRequireFlag('system-config');
             await middleware(req, res, next);
 
             expect(next).toHaveBeenCalled();
         });
 
-        it('should return 404 for flags disabled in defaults when file is unreadable', async () => {
+        it('should deny commercial catalog defaults when file is unreadable', async () => {
             const fsMock = require('fs');
             fsMock.readFileSync.mockImplementation((filePath) => {
                 if (filePath.includes('feature-flags.json')) {
@@ -138,11 +141,11 @@ describe('require-flag middleware', () => {
             process.env.NODE_ENV = 'development';
             const freshRequireFlag = require('../../../app/middleware/require-flag');
 
-            // 'excel-import' is disabled in DEFAULT_FLAGS
             const middleware = freshRequireFlag('excel-import');
             await middleware(req, res, next);
 
             expect(res.status).toHaveBeenCalledWith(404);
+            expect(next).not.toHaveBeenCalled();
         });
     });
 
@@ -177,21 +180,20 @@ describe('require-flag middleware', () => {
             expect(res.status).toHaveBeenCalledWith(404);
         });
 
-        it('should fall back to defaults when Cosmos query returns empty', async () => {
+        it('should use catalog defaults when Cosmos query returns empty', async () => {
             mockCosmosQueryResult = [];
 
             jest.resetModules();
             process.env.NODE_ENV = 'production';
             const prodRequireFlag = require('../../../app/middleware/require-flag');
 
-            // 'system-config' is enabled in DEFAULT_FLAGS
             const middleware = prodRequireFlag('system-config');
             await middleware(req, res, next);
 
             expect(next).toHaveBeenCalled();
         });
 
-        it('should fall back to defaults when Cosmos query throws', async () => {
+        it('should fail closed when Cosmos query throws', async () => {
             mockCosmosQueryError = new Error('Cosmos error');
 
             jest.resetModules();
@@ -201,32 +203,14 @@ describe('require-flag middleware', () => {
             const middleware = prodRequireFlag('system-config');
             await middleware(req, res, next);
 
-            expect(next).toHaveBeenCalled();
-        });
-    });
-
-    describe('edge cases', () => {
-        it('should be a factory function returning middleware', () => {
-            const middleware = requireFlag('view-modes');
-            expect(typeof middleware).toBe('function');
-        });
-
-        it('should handle flag with enabled=false explicitly', async () => {
-            mockFlagFileContent = {
-                flags: { 'test-flag': { enabled: false, status: 'hidden' } },
-            };
-
-            jest.resetModules();
-            process.env.NODE_ENV = 'development';
-            const freshRequireFlag = require('../../../app/middleware/require-flag');
-
-            const middleware = freshRequireFlag('test-flag');
-            await middleware(req, res, next);
-
             expect(res.status).toHaveBeenCalledWith(404);
+            expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+                reason: 'flag_store_error',
+            }));
+            expect(next).not.toHaveBeenCalled();
         });
 
-        it('should call next() if outer try/catch catches an unexpected error', async () => {
+        it('should fail closed when Cosmos client connection fails', async () => {
             mockCosmosGetClientError = new Error('Connection failed');
 
             jest.resetModules();
@@ -236,7 +220,35 @@ describe('require-flag middleware', () => {
             const middleware = prodRequireFlag('view-modes');
             await middleware(req, res, next);
 
-            expect(next).toHaveBeenCalled();
+            expect(res.status).toHaveBeenCalledWith(404);
+            expect(next).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('edge cases', () => {
+        it('should be a factory function returning middleware', () => {
+            const middleware = requireFlag('view-modes');
+            expect(typeof middleware).toBe('function');
+        });
+
+        it('should attach featureFlag metadata on req when allowing', async () => {
+            const middleware = requireFlag('view-modes');
+            await middleware(req, res, next);
+
+            expect(req.featureFlag).toEqual(expect.objectContaining({
+                name: 'view-modes',
+                enabled: true,
+                source: 'dev-file',
+            }));
+        });
+
+        it('should include degradeMode on deny payload', async () => {
+            const middleware = requireFlag('ai-assistant');
+            await middleware(req, res, next);
+
+            expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+                degradeMode: 'hard-block',
+            }));
         });
     });
 });
