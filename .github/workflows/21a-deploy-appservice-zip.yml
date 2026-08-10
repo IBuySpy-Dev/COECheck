@@ -136,4 +136,30 @@ jobs:
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           package: ${{ env.PACKAGE }}
+      - name: Post-deploy health probe
+        shell: bash
+        env:
+          APP_SERVICE_URL: ${{ secrets.APP_SERVICE_URL }}
+        run: |
+          set -euo pipefail
+          BASE="${APP_SERVICE_URL:-}"
+          if [ -z "$BASE" ]; then
+            BASE="https://${{ env.AZURE_WEBAPP_NAME }}.azurewebsites.net"
+            echo "APP_SERVICE_URL secret empty; using $BASE"
+          fi
+          BASE="${BASE%/}"
+          echo "Probing $BASE/health"
+          # Warm-up after zip swap
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 20 "$BASE/health" || echo "000")
+            echo "attempt=$i http=$code"
+            if [ "$code" = "200" ]; then
+              head -c 200 /tmp/health.json || true
+              echo
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Health probe failed for $BASE/health"
+          exit 1
 

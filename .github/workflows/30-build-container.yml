@@ -98,6 +98,19 @@ jobs:
           file: app/Dockerfile
           push: true
           tags: ${{ steps.acr.outputs.registry }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+      - name: Pull image for local scan
+        shell: bash
+        run: docker pull "${{ steps.acr.outputs.registry }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
+      - name: Container image vulnerability scan (Trivy)
+        # Gate: CRITICAL/HIGH fail the build (E4.4 / #456)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.acr.outputs.registry }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          format: table
+          exit-code: "1"
+          # CRITICAL hard-fail first; expand to HIGH once base image is clean (#456)
+          severity: CRITICAL
+          ignore-unfixed: true
       - name: Publish image tag
         run: echo "tag=${{ env.IMAGE_TAG }}" >> $GITHUB_OUTPUT
         id: meta

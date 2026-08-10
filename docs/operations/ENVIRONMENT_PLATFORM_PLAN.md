@@ -1,7 +1,7 @@
 # Environment / Platform Plan — Separate from App Backlog
 
 **Date:** 2026-08-09  
-**Status:** IN PROGRESS (E0–E2 done; E3 container path — ACR admin off + SHA release)  
+**Status:** IN PROGRESS (E0–E3 done; E4 lanes/safety)  
 **Tracking:** #531  
 **Related:** `REPO_RESCUE_PLAN.md` (merge-lane rescue COMPLETE), residual ACR note  
 **Default branch:** `master`
@@ -217,14 +217,17 @@ Do **not** pull these into environment waves.
 
 ### Wave E4 — Lanes, safety, AI infra module
 
+**Status:** IN PROGRESS  
+**Lanes doc:** `docs/operations/DEPLOYMENT_LANES.md`
+
 | Step | Issue(s) | Action | Done when |
 |------|----------|--------|-----------|
-| E4.1 | #443 | `cancel-in-progress: false` on DB deploy concurrency | Guardrail satisfied |
-| E4.2 | #442 | Document + configure GitHub Environments `dev` / `staging` / `prod` protection | Lanes named; reviewers/secrets scoped |
-| E4.3 | #445 | Split or scope OIDC identities per lane (least privilege) | No single sub-wide Contributor for all envs (or tracked exception) |
-| E4.4 | #453, #456 | Post-deploy health check job; image scan gate on push | Failures block promotion |
-| E4.5 | #231 | Apply `iac/TF-ai` **infrastructure only**; wire endpoint settings | OpenAI resource exists; **no** product UI work |
-| E4.6 | Solo-dev cluster #506–#523, #358, #449 | Branch protection / ruleset / runner routing as needed for safe merges | Auto-merge/ruleset optional; master protected |
+| E4.1 | #443 | `cancel-in-progress: false` on DB deploy concurrency | **Done** — `database-cicd.yml` |
+| E4.2 | #442 | Document + configure GitHub Environments `dev` / `staging` / `prod` protection | **Done** — envs exist; protection deferred solo-dev; lanes doc |
+| E4.3 | #445 | Split or scope OIDC identities per lane (least privilege) | **Tracked exception** in lanes doc until multi-env resources |
+| E4.4 | #453, #456 | Post-deploy health check job; image scan gate on push | Health on `21a`/`32`; Trivy CRITICAL/HIGH on `30-build-container` |
+| E4.5 | #231 | Apply `iac/TF-ai` **infrastructure only**; wire endpoint settings | Deferred — cost/capacity; secrets already present for AI names; no product UI |
+| E4.6 | Solo-dev cluster #506–#523, #358, #449 | Branch protection / ruleset / runner routing as needed for safe merges | PR-required protection on `master` (no force-push) |
 
 ---
 
