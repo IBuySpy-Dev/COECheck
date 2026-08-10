@@ -43,6 +43,11 @@ output "api_origin_host" {
   value       = var.enable_api_route ? local.aca_hostname_clean : ""
 }
 
+output "spa_origin_backend" {
+  description = "AFD default /* backend: aca (single-origin fallback) or storage (Model B)"
+  value       = var.spa_origin_backend
+}
+
 output "dns_validation_records" {
   description = "TXT validation for custom domain (external DNS operators)"
   value = var.enable_front_door && var.custom_domain_host != "" ? {
