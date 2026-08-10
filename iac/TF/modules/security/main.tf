@@ -50,13 +50,16 @@ resource "random_uuid" "oauth2_permission_scope_access_as_user" {}
 resource "azuread_application" "app_registration" {
   display_name = "app-${var.app_name}"
 
-  # Application ID URI is managed by azuread_application_identifier_uri below
-  # (cannot self-reference client_id in the same resource on first create).
-  # Empty here + ignore_changes prevents platform apply from wiping the URI.
+  # Application ID URI + API permissions are split resources below so we can
+  # reference client_id after create. Keep empty/bootstrap values here and
+  # ignore drift from the dedicated resources (IaC source of truth — #567).
   identifier_uris = []
 
   lifecycle {
-    ignore_changes = [identifier_uris]
+    ignore_changes = [
+      identifier_uris,
+      required_resource_access,
+    ]
   }
 
   web {
@@ -88,7 +91,8 @@ resource "azuread_application" "app_registration" {
     }
   }
 
-  # Required resource access for Microsoft Graph (for OBO flow)
+  # Bootstrap Graph scopes on first create. Ongoing Graph + own-API permissions
+  # are owned by azuread_application_api_access.* (required_resource_access ignored).
   required_resource_access {
     resource_app_id = "00000003-0000-0000-c000-000000000000" # Microsoft Graph
 
@@ -169,14 +173,64 @@ resource "azuread_service_principal" "app_sp" {
   client_id = azuread_application.app_registration.client_id
 }
 
-# Application ID URI required for MSAL scope api://{clientId}/access_as_user.
-# Without this, Entra has no resource principal and loginRedirect fails
-# (redirect-without-login). See #567.
+# --- MSAL API exposure (permanent IaC; do not set via CLI) — #567 ---
+
+# Application ID URI required for scope api://{clientId}/access_as_user.
+# Empty identifier_uris on the parent app left Entra without a resource principal.
 resource "azuread_application_identifier_uri" "app_api" {
   application_id = azuread_application.app_registration.id
   identifier_uri = "api://${azuread_application.app_registration.client_id}"
 
   depends_on = [azuread_service_principal.app_sp]
+}
+
+# SPA must declare delegated permission on its own exposed API (same client).
+resource "azuread_application_api_access" "own_api" {
+  application_id = azuread_application.app_registration.id
+  api_client_id  = azuread_application.app_registration.client_id
+
+  scope_ids = [
+    random_uuid.oauth2_permission_scope_access_as_user.result,
+  ]
+
+  depends_on = [azuread_application_identifier_uri.app_api]
+}
+
+# Microsoft Graph delegated scopes (managed resource; pairs with ignore_changes above).
+resource "azuread_application_api_access" "msgraph" {
+  application_id = azuread_application.app_registration.id
+  api_client_id  = "00000003-0000-0000-c000-000000000000"
+
+  scope_ids = [
+    "e1fe6dd8-ba31-4d61-89e7-88639da4683d", # User.Read
+    "64a6cdd6-aab1-4aaf-94b8-3cc8405e90d0", # User.Read.All
+    "37f7f235-527c-4136-accd-4a02d197296e", # openid
+    "14dad69e-099b-42c9-810b-d002981feec1", # profile
+  ]
+}
+
+# Skip interactive consent for the SPA calling its own API.
+resource "azuread_application_pre_authorized" "spa_self" {
+  application_id       = azuread_application.app_registration.id
+  authorized_client_id = azuread_application.app_registration.client_id
+
+  permission_ids = [
+    random_uuid.oauth2_permission_scope_access_as_user.result,
+  ]
+
+  depends_on = [azuread_application_api_access.own_api]
+}
+
+# Tenant-wide admin consent for access_as_user (AllPrincipals).
+resource "azuread_service_principal_delegated_permission_grant" "own_api" {
+  service_principal_object_id          = azuread_service_principal.app_sp.object_id
+  resource_service_principal_object_id = azuread_service_principal.app_sp.object_id
+  claim_values                         = ["access_as_user"]
+
+  depends_on = [
+    azuread_application_api_access.own_api,
+    azuread_application_identifier_uri.app_api,
+  ]
 }
 
 # Create a client secret for the application
