@@ -127,9 +127,42 @@ module "cosmos_db" {
   app_managed_identity_principal_id = module.security.user_assigned_identity_principal_id
   current_user_principal_id         = data.azurerm_client_config.current.object_id
   allowed_ip_ranges                 = var.cosmos_allowed_ip_ranges
-  create_custom_role                = true # <-- create the Cosmos DB SQL role definition
-  create_role_assignments           = true
-  existing_custom_role_id           = ""
+  # Close public data plane when PE + ACA VNet are on (#552)
+  public_network_access_enabled = !var.enable_private_networking
+  create_custom_role            = true # <-- create the Cosmos DB SQL role definition
+  create_role_assignments       = true
+  existing_custom_role_id       = ""
+}
+
+# -------------------------
+# Private networking (PE + DNS + ACA subnet) — #552 / ADR-003
+# PE owns connectivity; Service Connector owns auth/env (service_connector.tf).
+# -------------------------
+module "network" {
+  count  = var.enable_private_networking ? 1 : 0
+  source = "./modules/network"
+
+  name_suffix         = "${var.application_name}-${var.environment}"
+  location            = var.location
+  resource_group_name = module.resource_group.resource_group_name
+  vnet_name           = var.vnet_name
+  vnet_address_space  = var.vnet_address_space
+  pe_subnet_prefix    = var.pe_subnet_prefix
+  aca_subnet_prefix   = var.aca_subnet_prefix
+
+  cosmos_account_id  = module.cosmos_db.cosmos_db_id
+  storage_account_id = azurerm_storage_account.managed_storage.id
+  acr_id             = azurerm_container_registry.acr.id
+  # ACR PE requires Premium SKU
+  enable_acr_private_endpoint = lower(var.acr_sku) == "premium"
+
+  tags = merge(local.common_tags, { Purpose = "Private-Networking" })
+
+  depends_on = [
+    module.cosmos_db,
+    azurerm_storage_account.managed_storage,
+    azurerm_container_registry.acr,
+  ]
 }
 
 # Add security module
@@ -349,7 +382,13 @@ resource "azurerm_container_app_environment" "coecheck_acae" {
   logs_destination           = "log-analytics"
   log_analytics_workspace_id = azurerm_log_analytics_workspace.aca_logs.id
 
+  # VNet-integrate ACA so PE-backed Cosmos/Storage resolve via Private DNS (#552).
+  # Enabling this on an existing env typically forces replacement — plan carefully.
+  infrastructure_subnet_id = try(module.network[0].aca_infrastructure_subnet_id, null)
+
   tags = merge(local.common_tags, { Purpose = "Container-Apps-Env" })
+
+  depends_on = [module.network]
 }
 
 resource "azurerm_container_app" "coecheck_aca" {

@@ -10,10 +10,15 @@ resource "azurerm_cosmosdb_account" "cosmos_db" {
   # azurerm 5.x renamed local_authentication_disabled -> local_authentication_enabled
   local_authentication_enabled = false
 
+  # When Private Endpoints are live (#552), disable public network access.
+  # Data plane then reaches Cosmos only via PE + Private DNS (ACA VNet).
+  public_network_access_enabled = var.public_network_access_enabled
+
   # IP firewall configuration - allow specific IPs and Azure Portal access
+  # Ignored for data plane when public_network_access_enabled = false.
   ip_range_filter = var.allowed_ip_ranges
 
-  # Enable virtual network filtering for additional security
+  # VNet service endpoints not used — PE path only (BaseCoat RBAC + Private Link).
   is_virtual_network_filter_enabled = false
 
   consistency_policy {

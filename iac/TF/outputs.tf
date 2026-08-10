@@ -280,6 +280,57 @@ output "aca_app_url" {
   value       = try("https://${azurerm_container_app.coecheck_aca.latest_revision_fqdn}", null)
 }
 
+# Private networking / PE contract for edge W4 and diagnostics (#552)
+output "enable_private_networking" {
+  description = "Whether platform PE + ACA VNet integration is enabled"
+  value       = var.enable_private_networking
+}
+
+output "vnet_id" {
+  description = "Platform VNet id (empty when private networking off)"
+  value       = try(module.network[0].vnet_id, "")
+}
+
+output "private_endpoint_subnet_id" {
+  description = "Subnet id hosting Private Endpoints"
+  value       = try(module.network[0].private_endpoint_subnet_id, "")
+}
+
+output "aca_infrastructure_subnet_id" {
+  description = "ACA environment infrastructure subnet id"
+  value       = try(module.network[0].aca_infrastructure_subnet_id, "")
+}
+
+output "pe_cosmos_id" {
+  description = "Cosmos Private Endpoint resource id"
+  value       = try(module.network[0].pe_cosmos_id, "")
+}
+
+output "pe_storage_blob_id" {
+  description = "Storage blob Private Endpoint resource id"
+  value       = try(module.network[0].pe_storage_blob_id, "")
+}
+
+output "pe_storage_web_id" {
+  description = "Storage static website (web) Private Endpoint id — edge Premium private origin target"
+  value       = try(module.network[0].pe_storage_web_id, "")
+}
+
+output "pe_acr_id" {
+  description = "ACR Private Endpoint id (Premium only)"
+  value       = try(module.network[0].pe_acr_id, "")
+}
+
+output "service_connector_cosmos_id" {
+  description = "ServiceLinker id ACA→Cosmos (empty if disabled)"
+  value       = try(azapi_resource.sc_aca_cosmos[0].id, "")
+}
+
+output "service_connector_storage_id" {
+  description = "ServiceLinker id ACA→Storage (empty if disabled)"
+  value       = try(azapi_resource.sc_aca_storage[0].id, "")
+}
+
 # Principal ID used by ACA (user-assigned MI) for role assignments
 output "aca_identity_principal_id" {
   description = "Principal ID of the user-assigned managed identity used by ACA"

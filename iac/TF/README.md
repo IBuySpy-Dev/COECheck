@@ -2,6 +2,18 @@
 
 This directory contains Terraform configuration for deploying NextRung infrastructure to Azure.
 
+## Private networking + Service Connector (#552)
+
+| Flag | Default | Role |
+|------|---------|------|
+| `enable_private_networking` | `true` | VNet, PE subnet, ACA infra subnet, Private DNS, PE (Cosmos Sql, Storage blob+web, ACR if Premium) |
+| `enable_service_connector` | `true` | `Microsoft.ServiceLinker` ACA→Cosmos and ACA→Storage with **user-assigned MI** (auth/env only; no double PE) |
+
+- Storage origin stays private (`public_network_access_enabled = false`). Cosmos public access is disabled when PE is on.
+- **Do not** add durable storage/Cosmos firewall IP allowlists for app traffic — PE + ACA VNet only.
+- Edge Front Door private origin (Premium) consumes platform PE outputs after platform apply (ADR-003/004).
+- Outputs → GitHub secrets/vars via `scripts/set-github-secrets-from-terraform.ps1` (no hand-authored CI tfvars).
+
 ## Quick Start (Recommended)
 
 The bootstrap script handles remote state storage, configuration files, and Terraform initialization in a single command.
