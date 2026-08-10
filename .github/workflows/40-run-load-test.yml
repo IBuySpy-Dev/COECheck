@@ -1,6 +1,21 @@
 name: 40 - Run Azure Load Test
 
 on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub Environment
+        required: true
+        type: string
+      profile:
+        description: smoke|load|stress|soak
+        required: false
+        type: string
+        default: smoke
+      target_url:
+        required: false
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       environment:
@@ -37,10 +52,10 @@ jobs:
     continue-on-error: true
     runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     # Manual execution only: run after successful deployment in target environment
-    environment: ${{ inputs.environment }}
+    environment: ${{ inputs.environment || github.event.inputs.environment }}
     env:
       LOADTEST_ARTIFACT_DIR: ./.loadtest
-      PROFILE: ${{ inputs.profile }}
+      PROFILE: ${{ inputs.profile || github.event.inputs.profile || 'smoke' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
 

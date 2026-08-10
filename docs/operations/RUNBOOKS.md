@@ -62,3 +62,13 @@ Formal on-call rotation is tracked separately (#463). Until then: repo admins ow
 
 - `docs/architecture/PLATFORM_EDGE_LAYERS.md`
 - Guardrails under `docs/guardrails/`
+
+## Governance / audit docs
+
+| Doc | Issue |
+|-----|-------|
+| [CI_QUALITY_WORKFLOWS.md](./CI_QUALITY_WORKFLOWS.md) | #461 |
+| [LOAD_TEST_PROMOTION.md](./LOAD_TEST_PROMOTION.md) | #462 |
+| [ON_CALL.md](./ON_CALL.md) | #463 |
+| [INCIDENT_RESPONSE.md](./INCIDENT_RESPONSE.md) | #464 |
+| [NIST_CICD_CONTROL_MAPPING.md](./NIST_CICD_CONTROL_MAPPING.md) | #465 |
