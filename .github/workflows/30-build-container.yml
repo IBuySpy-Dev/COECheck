@@ -22,8 +22,11 @@ permissions:
   contents: read
   id-token: write
 
+# #439 — serialize builds per environment (queue; do not cancel in-flight).
+# workflow_run has no inputs → 'dev'. Manual dispatch uses selected environment.
+# Distinct image tags still share the env lock so ACR push order stays deterministic.
 concurrency:
-  group: "build-container-${{ github.event.inputs.environment || 'dev' }}"
+  group: "build-container-${{ github.workflow }}-${{ github.event.inputs.environment || 'dev' }}"
   cancel-in-progress: false
 
 jobs:

@@ -22,6 +22,11 @@ permissions:
   id-token: write
   deployments: write
 
+# #439 — serialize ACA releases per environment (no cancel of in-flight deploy)
+concurrency:
+  group: "release-aca-${{ github.workflow }}-${{ github.event.inputs.environment }}"
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

@@ -27,6 +27,11 @@ permissions:
   id-token: write
   contents: read
 
+# #439 — one load test per environment at a time (Azure Load Testing resource race)
+concurrency:
+  group: "load-test-${{ github.workflow }}-${{ inputs.environment }}"
+  cancel-in-progress: false
+
 jobs:
   loadtest:
     continue-on-error: true

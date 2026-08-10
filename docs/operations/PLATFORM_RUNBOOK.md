@@ -16,6 +16,7 @@
 | Health workflow | `.github/workflows/36-health-check.yml` |
 | Login failure alerts / runbook (#316) | `docs/operations/LOGIN_FAILURE_RUNBOOK.md` + `iac/TF/modules/app_insights` |
 | Deploy workflow observability (#438) | `.github/actions/deploy-observability` + `scripts/ci/emit-deploy-event.sh` (wired in `21a`, `32`) |
+| Manual workflow concurrency (#439) | Env-scoped groups on `30`/`40` with `cancel-in-progress: false` (queue, don’t cancel) |
 
 ## Target architecture (#541 + #543)
 
