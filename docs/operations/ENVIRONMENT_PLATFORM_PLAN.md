@@ -156,7 +156,7 @@ Do **not** pull these into environment waves.
 
 | Step | Issue(s) | Action | Done when |
 |------|----------|--------|-----------|
-| E0.1 | #359, rescue residual | Verify FICs use enterprise issuer `…/ibuyspy`; env subjects for `dev` (and later staging/prod) | `azure/login` green on container + zip deploy |
+| E0.1 | #359, rescue residual | Verify FICs use enterprise issuer `…/ibuyspy`; env subjects for `dev`/`staging`/`prod`; bootstrap scripts auto-detect issuer | `azure/login` green on container + zip deploy; scripts + TF defaults aligned |
 | E0.2 | #222 | Ensure `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `ACR_NAME` set at repo or `dev` environment; fail-fast message already present — make values real | `30-build-container` past secret gate |
 | E0.3 | #248, ACR residual | Confirm ACR exists in subscription (or provision via TF); set `ACR_NAME`; grant push identity `AcrPush` | Registry resolvable; no “registry not found” |
 | E0.4 | #435 | After login, assert `az account show` / ACR login success before push | No silent OIDC continue |

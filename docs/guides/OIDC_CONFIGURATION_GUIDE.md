@@ -12,19 +12,24 @@ This document describes how the Terraform configuration creates and configures t
 - **Federated Credentials**: OIDC trust relationships for GitHub Actions
 
 ### 2. GitHub OIDC Federated Identity Credentials
-The configuration creates federated credentials for:
+The configuration creates federated credentials for (example — use real org/repo and **lowercase** environment names):
 ```terraform
+github_oidc_issuer = "https://token.actions.githubusercontent.com/<enterprise-slug>" # or public default
 github_oidc_subjects = [
-  "repo:ivegamsft/COECheck:environment:Production",
-  "repo:ivegamsft/COECheck:ref:refs/heads/master", 
-  "repo:ivegamsft/COECheck:pull_request"
+  "repo:YOUR_ORG/YOUR_REPO:environment:dev",
+  "repo:YOUR_ORG/YOUR_REPO:environment:staging",
+  "repo:YOUR_ORG/YOUR_REPO:environment:prod",
+  "repo:YOUR_ORG/YOUR_REPO:ref:refs/heads/master",
+  "repo:YOUR_ORG/YOUR_REPO:pull_request"
 ]
 ```
 
 This allows GitHub Actions to authenticate as the service principal when:
-- Running in the Production environment
+- Running in the `dev` / `staging` / `prod` GitHub Environments
 - Running on the master branch
 - Running in pull request workflows
+
+**AADSTS700211:** issuer on the FIC must equal the workflow token `iss` claim. GHEC custom issuer policy uses `https://token.actions.githubusercontent.com/<enterprise-slug>`. Bootstrap: `scripts/setup-github-oidc.ps1` / `.sh` (see #359).
 
 ## 🔑 **Permissions Assigned by Terraform**
 
@@ -97,14 +102,16 @@ resource "azuread_service_principal" "app_sp" {
 enable_github_oidc = true  # Default: true
 
 github_oidc_subjects = [
-  "repo:ivegamsft/COECheck:environment:Production",
-  "repo:ivegamsft/COECheck:ref:refs/heads/master",
-  "repo:ivegamsft/COECheck:pull_request"
+  "repo:YOUR_ORG/YOUR_REPO:environment:dev",
+  "repo:YOUR_ORG/YOUR_REPO:environment:staging",
+  "repo:YOUR_ORG/YOUR_REPO:environment:prod",
+  "repo:YOUR_ORG/YOUR_REPO:ref:refs/heads/master",
+  "repo:YOUR_ORG/YOUR_REPO:pull_request"
 ]
 
-# Standard OIDC configuration (usually defaults work)
-github_oidc_issuer     = "https://token.actions.githubusercontent.com"
-github_oidc_audiences  = ["api://AzureADTokenExchange"]
+# Match enterprise custom issuer when enabled (default in this repo uses enterprise slug)
+github_oidc_issuer    = "https://token.actions.githubusercontent.com/<enterprise-slug>"
+github_oidc_audiences = ["api://AzureADTokenExchange"]
 ```
 
 ## 📊 **Verification Commands**
