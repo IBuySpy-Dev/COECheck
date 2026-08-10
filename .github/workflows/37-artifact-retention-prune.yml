@@ -1,0 +1,82 @@
+# Weekly prune of stale GitHub Actions artifacts (#455)
+name: 37-artifact-retention-prune
+
+on:
+  schedule:
+    - cron: '0 6 * * 0'
+  workflow_dispatch:
+    inputs:
+      max_age_days:
+        description: Delete artifacts older than this many days
+        required: false
+        default: '90'
+      dry_run:
+        description: 'true = list only, false = delete'
+        required: false
+        default: 'false'
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: artifact-retention-prune
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    name: Prune old Actions artifacts
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - name: List and prune artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_AGE_DAYS: ${{ github.event.inputs.max_age_days || '90' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          set -euo pipefail
+          REPO="${{ github.repository }}"
+          CUTOFF=$(date -u -d "${MAX_AGE_DAYS} days ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-${MAX_AGE_DAYS}d +%Y-%m-%dT%H:%M:%SZ)
+          echo "Cutoff (UTC): $CUTOFF  dry_run=$DRY_RUN"
+          deleted=0
+          kept=0
+          page=1
+          while true; do
+            resp=$(gh api "repos/${REPO}/actions/artifacts?per_page=100&page=${page}")
+            count=$(echo "$resp" | jq '.artifacts | length')
+            if [ "$count" -eq 0 ]; then
+              break
+            fi
+            while IFS= read -r row; do
+              id=$(echo "$row" | jq -r '.id')
+              name=$(echo "$row" | jq -r '.name')
+              created=$(echo "$row" | jq -r '.created_at')
+              size=$(echo "$row" | jq -r '.size_in_bytes')
+              if [[ "$created" < "$CUTOFF" ]]; then
+                echo "DELETE id=$id name=$name created=$created size=$size"
+                if [ "$DRY_RUN" != "true" ]; then
+                  gh api -X DELETE "repos/${REPO}/actions/artifacts/${id}" || true
+                fi
+                deleted=$((deleted + 1))
+              else
+                kept=$((kept + 1))
+              fi
+            done < <(echo "$resp" | jq -c '.artifacts[]')
+            page=$((page + 1))
+            if [ "$page" -gt 50 ]; then
+              echo "page cap reached"
+              break
+            fi
+          done
+          {
+            echo "### Artifact retention prune"
+            echo ""
+            echo "| Metric | Value |"
+            echo "|--------|-------|"
+            echo "| cutoff | \`$CUTOFF\` |"
+            echo "| deleted | $deleted |"
+            echo "| kept (scanned young) | $kept |"
+            echo "| dry_run | $DRY_RUN |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "deleted=$deleted kept=$kept"

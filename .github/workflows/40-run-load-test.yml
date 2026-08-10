@@ -115,4 +115,5 @@ jobs:
         with:
           name: loadtest-results-${{ env.PROFILE }}
           path: ${{ github.workspace }}/results/**
+          retention-days: 14
 

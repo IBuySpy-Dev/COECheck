@@ -156,6 +156,7 @@ jobs:
         with:
           name: edge-tfplan
           path: ${{ env.TF_WORKING_DIR }}/tfplan
+          retention-days: 14
       - name: Restore state storage network (temporary open)
         if: always() && (steps.firewall.outputs.runner_ip != '' || steps.firewall.outputs.opened_default_allow == 'true')
         continue-on-error: true
