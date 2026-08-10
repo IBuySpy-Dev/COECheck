@@ -26,9 +26,9 @@ variable "ai_model_name" {
 }
 
 variable "ai_model_version" {
-  description = "Version of the OpenAI model to deploy"
+  description = "Version of the OpenAI model to deploy (non-deprecated; eastus2 gpt-4o default 2024-11-20)"
   type        = string
-  default     = "2024-08-06"
+  default     = "2024-11-20"
 }
 
 variable "ai_model_sku" {

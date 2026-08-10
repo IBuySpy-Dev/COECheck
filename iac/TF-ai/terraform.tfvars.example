@@ -17,7 +17,7 @@ ai_foundry_name = "ai-nextrung-YOUR_ENV_ID"
 
 # Model configuration
 ai_model_name     = "gpt-4o"
-ai_model_version  = "2024-08-06"
+ai_model_version  = "2024-11-20"
 ai_model_sku      = "GlobalStandard"
 ai_model_capacity = 10
 
