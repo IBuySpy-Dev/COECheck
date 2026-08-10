@@ -15,6 +15,10 @@ on:
         description: 'Terraform version'
         required: false
         default: '1.15.1'
+      allow_greenfield_apply:
+        description: 'Allow create-only plan (empty state). Default false — refuse empty-state apply when live resources may exist (#547).'
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -123,6 +127,29 @@ jobs:
             exit 1
           fi
           terraform plan -input=false -out=tfplan
+      # Empty remote state + live RG causes "already exists" thrash (#547). Fail closed unless override.
+      - name: Guard empty-state greenfield apply
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        env:
+          ALLOW_GREENFIELD_APPLY: ${{ github.event.inputs.allow_greenfield_apply || 'false' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          plan = json.loads(subprocess.check_output(["terraform", "show", "-json", "tfplan"], text=True))
+          rc = (plan.get("resource_changes") or [])
+          def count(actions):
+              return sum(1 for c in rc if set(c.get("change", {}).get("actions") or []) == set(actions))
+          adds = count(["create"])
+          changes = sum(1 for c in rc if "update" in (c.get("change", {}).get("actions") or []))
+          destroys = sum(1 for c in rc if "delete" in (c.get("change", {}).get("actions") or []))
+          print(f"plan_summary creates={adds} updates={changes} deletes={destroys} total_rc={len(rc)}")
+          allow = os.environ.get("ALLOW_GREENFIELD_APPLY", "false").lower() in ("1", "true", "yes")
+          # Heuristic: large create-only plan usually means wrong/empty TF_STATE_KEY
+          if adds >= 20 and changes == 0 and destroys == 0 and not allow:
+              print("::error::Refusing apply: create-only plan looks like empty state against existing Azure (#547). Align TF_STATE_KEY or set allow_greenfield_apply=true for true greenfield.")
+              sys.exit(1)
+          PY
       - name: Terraform Apply
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform apply -input=false tfplan

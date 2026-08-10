@@ -4,8 +4,12 @@
 # Stage 1: Build React frontend
 FROM node:22-alpine AS react-build
 
-# Upgrade npm to pick up tar >= 7.5.19 (fixes CVE-2026-59873)
-RUN npm install -g npm@12.0.2
+# Upgrade npm to pick up tar >= 7.5.19 (fixes CVE-2026-59873).
+# npm 12 defaults block remote tarball URLs (EALLOWREMOTE). Lockfiles still
+# resolve some packages via Azure Artifacts public feed hosts — allow remote
+# installs in-image only. Prefer normalizing lockfile resolved → registry.npmjs.org later (#547).
+RUN npm install -g npm@12.0.2 \
+ && npm config set allow-remote all
 
 WORKDIR /app/client
 COPY client/package*.json ./
@@ -17,7 +21,8 @@ RUN npm run build
 FROM node:22-alpine AS production
 
 # Upgrade npm to pick up tar >= 7.5.19 (fixes CVE-2026-59873)
-RUN npm install -g npm@12.0.2
+RUN npm install -g npm@12.0.2 \
+ && npm config set allow-remote all
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
