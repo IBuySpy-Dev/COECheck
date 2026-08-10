@@ -52,3 +52,22 @@ environments:
     deployment_branch_policy: null
 
 codeowners: .github/CODEOWNERS
+rulesets:
+  - name: master-merge-queue
+    id: 20669829
+    target: branch
+    enforcement: active
+    conditions:
+      ref_name:
+        include:
+          - refs/heads/master
+    rules:
+      - type: merge_queue
+        parameters:
+          merge_method: SQUASH
+          grouping_strategy: ALLGREEN
+          max_entries_to_build: 5
+          min_entries_to_merge: 1
+          max_entries_to_merge: 5
+          min_entries_to_merge_wait_minutes: 5
+          check_response_timeout_minutes: 60
