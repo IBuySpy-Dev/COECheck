@@ -44,7 +44,7 @@ This root is **separate** from `iac/TF` (platform). It must not recreate Cosmos,
 | `aca` | `og-api-aca` (stable ACA FQDN) | **Default** while storage `$web` is private/empty or workflow 22 cannot upload |
 | `storage` | `og-static-web` (platform storage web host) | Model B after `$web` is populated and origin is reachable (PE or allowlist) |
 
-`spa_origin_backend=aca` requires `enable_api_route=true`. Uses platform `aca_app_hostname` / `aca_app_url` (never a revision-scoped host).
+`spa_origin_backend=aca` requires `enable_api_route=true` (both default **true** so edge apply does not plan-destroy the ACA origin group). Uses platform `aca_app_hostname` / `aca_app_url` (never a revision-scoped host).
 
 After outage recovery (#562/#564), leave `spa_origin_backend=aca` until static release path is fixed. Manual emergency routes (`route-spa-aca`, `route-health`, `route-index`, endpoint `*-ep2`) should be removed once TF owns `route-static-default`.
 
