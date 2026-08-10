@@ -378,6 +378,16 @@ output "container_app_environment_id" {
   value       = try(azurerm_container_app_environment.coecheck_acae.id, null)
 }
 
+output "aca_seed_job_name" {
+  description = "ACA Job name that seeds Cosmos via app UAMI inside the VNet (#230/#272)"
+  value       = try(azurerm_container_app_job.cosmos_seed.name, null)
+}
+
+output "aca_seed_job_id" {
+  description = "Resource ID of the Cosmos seed ACA Job"
+  value       = try(azurerm_container_app_job.cosmos_seed.id, null)
+}
+
 # Note: AI Foundry outputs have been moved to iac/TF-ai/ (separate deployment)
 
 # Informational only — authoritative SPA redirect URIs are managed by iac/edge (ADR-003).

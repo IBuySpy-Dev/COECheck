@@ -502,6 +502,87 @@ resource "azurerm_container_app" "coecheck_aca" {
   }
 }
 
+# -------------------------
+# Cosmos seed job (ACA Job)
+# -------------------------
+# Runs `node scripts/seed-database.js` inside the ACA environment using the same
+# user-assigned MI that holds Cosmos data-plane RBAC. Private Cosmos (public
+# network disabled) is reachable via PE/Private DNS — not from public GitHub
+# runners or operator laptops. Trigger only via workflow OIDC (#230/#272).
+resource "azurerm_container_app_job" "cosmos_seed" {
+  name                         = local.names.aca_seed_job
+  location                     = var.location
+  resource_group_name          = module.resource_group.resource_group_name
+  container_app_environment_id = azurerm_container_app_environment.coecheck_acae.id
+
+  replica_timeout_in_seconds = 900
+  replica_retry_limit        = 1
+
+  manual_trigger_config {
+    parallelism              = 1
+    replica_completion_count = 1
+  }
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [module.security.user_assigned_identity_id]
+  }
+
+  registry {
+    server   = azurerm_container_registry.acr.login_server
+    identity = module.security.user_assigned_identity_id
+  }
+
+  template {
+    container {
+      name    = "seed"
+      image   = "${azurerm_container_registry.acr.login_server}/${var.aca_image_repository}:${var.aca_image_tag}"
+      cpu     = 0.5
+      memory  = "1Gi"
+      command = ["node", "scripts/seed-database.js"]
+
+      env {
+        name  = "AZURE_CLIENT_ID"
+        value = module.security.user_assigned_identity_client_id
+      }
+      env {
+        name  = "COSMOS_DB_ENDPOINT"
+        value = module.cosmos_db.cosmos_db_endpoint
+      }
+      env {
+        name  = "COSMOS_DB_DATABASE"
+        value = module.cosmos_db.cosmos_database_name
+      }
+      env {
+        name  = "USE_MANAGED_IDENTITY"
+        value = "true"
+      }
+      env {
+        name  = "NODE_ENV"
+        value = "production"
+      }
+      env {
+        name  = "LOG_LEVEL"
+        value = "info"
+      }
+    }
+  }
+
+  tags = merge(local.common_tags, { Purpose = "Cosmos-Seed-Job" })
+
+  depends_on = [
+    azurerm_container_registry.acr,
+    module.cosmos_db,
+  ]
+
+  # Image tags updated by seed/release workflow (same pattern as ACA app).
+  lifecycle {
+    ignore_changes = [
+      template,
+    ]
+  }
+}
+
 # Note: Azure AI Foundry is deployed separately via iac/TF-ai/ (see TF-ai/README.md)
 # This avoids chicken-egg dependencies and allows AI models to target a different region.
 
