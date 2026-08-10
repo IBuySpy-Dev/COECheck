@@ -108,13 +108,9 @@ resource "azurerm_storage_account_static_website" "static_website" {
   error_404_document = "index.html"
 }
 
-# GitHub OIDC SP uploads to $web via --auth-mode login (workflow 22)
-resource "azurerm_role_assignment" "storage_blob_data_contributor_github_sp" {
-  count                = var.enable_github_oidc ? 1 : 0
-  scope                = azurerm_storage_account.managed_storage.id
-  role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = module.security.service_principal_id
-}
+# Storage Blob Data Contributor for the app/OIDC SP: single assignment only
+# (see azurerm_role_assignment.storage_blob_contributor_oidc below).
+# Do not add a second identical principal/role/scope — Azure returns 409 RoleAssignmentExists (#547).
 
 # Classic azurerm_cdn_* removed from platform (ADR-003 / #543).
 # Public ingress: iac/edge (Azure Front Door). If state still has CDN resources,
@@ -183,7 +179,8 @@ resource "azurerm_role_assignment" "acr_push_app_sp" {
   principal_id         = module.security.service_principal_id
 }
 
-# Allow the GitHub OIDC service principal to upload static assets to Storage (for static site deploy)
+# App SP / GitHub OIDC path: upload to $web and static assets (--auth-mode login, workflow 22).
+# One assignment only for this principal+role+scope (duplicate resource removed in #547).
 resource "azurerm_role_assignment" "storage_blob_contributor_oidc" {
   count                = var.enable_github_oidc ? 1 : 0
   scope                = azurerm_storage_account.managed_storage.id
