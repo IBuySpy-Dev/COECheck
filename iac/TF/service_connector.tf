@@ -1,17 +1,19 @@
 # Azure Service Connector (Microsoft.ServiceLinker) for ACA → data plane.
-# Auth + env injection only. Private Endpoints live in modules/network (#552).
+# Auth + env injection only. Does NOT deploy a Docker image or ACA revision.
+# Private Endpoints live in modules/network (#552).
 # Do not set vNetSolution=privateLink here — that would double-create PEs.
 # BaseCoat: user-assigned MI, no connection-string secrets.
 #
-# scope MUST match the ACA template container name (main.tf → "app").
-# ServiceLinker defaults scope to "default", which fails with:
+# properties.scope = name of an *existing* ACA template slot for env injection
+# (live shell uses "app"). ServiceLinker defaults to "default" and fails with:
 #   SourceResourceNotFound: Target container does not exist: 'default'.
-# Do not provision app/blob containers here — app data layout is later.
+# That is a linker property, not a request to build/push/run a container.
+# Image deploys stay in the container release pipeline (not platform apply).
 
 locals {
   service_connector_enabled = var.enable_service_connector
-  # ACA template container name (azurerm_container_app.coecheck_aca)
-  aca_container_name = "app"
+  # Existing ACA template slot name (env injection target only)
+  aca_template_slot_name = "app"
 }
 
 # ACA → Cosmos DB (SQL API) via user-assigned managed identity
@@ -25,11 +27,11 @@ resource "azapi_resource" "sc_aca_cosmos" {
   body = {
     properties = {
       clientType = "nodejs"
-      # Source-side ACA container (not Cosmos container / not blob container)
-      scope = local.aca_container_name
+      # Env-injection slot on existing ACA (not a Docker deploy)
+      scope = local.aca_template_slot_name
       targetService = {
         type = "AzureResource"
-        # Database resource — account-level target made SC assume container "default"
+        # Prefer SQL database resource id (account-only is weaker for SC)
         id   = "${module.cosmos_db.cosmos_db_id}/sqlDatabases/${module.cosmos_db.cosmos_database_name}"
       }
       authInfo = {
@@ -63,7 +65,7 @@ resource "azapi_resource" "sc_aca_storage" {
   body = {
     properties = {
       clientType = "nodejs"
-      scope      = local.aca_container_name
+      scope      = local.aca_template_slot_name
       targetService = {
         type = "AzureResource"
         id   = azurerm_storage_account.managed_storage.id
