@@ -6,6 +6,10 @@ All project documentation is organized here by category.
 
 ```
 docs/
+├── architecture/                    # Canonical system architecture (#597)
+│   ├── OVERVIEW.md                  # System context, auth, RBAC, deploy topology
+│   └── PLATFORM_EDGE_LAYERS.md      # Platform vs edge (AFD) design debate
+├── adr/                             # Architecture decision records
 ├── GOALS.md                         # Platform mission, vision, strategic goals
 ├── JOURNEY.md                       # Repository history and evolution narrative
 ├── ROADMAP.md                       # Phased roadmap with dependency mapping
@@ -37,6 +41,7 @@ docs/
 
 | Topic | Document |
 |---|---|
+| **Architecture overview** | [architecture/OVERVIEW.md](architecture/OVERVIEW.md) |
 | **Platform Goals** | [GOALS.md](GOALS.md) |
 | **Repository Journey** | [JOURNEY.md](JOURNEY.md) |
 | **Platform Roadmap** | [ROADMAP.md](ROADMAP.md) |
