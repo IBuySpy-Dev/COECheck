@@ -29,6 +29,16 @@
 
 **Rule:** Stuff/Skin must not force Structure to expose private Services on the public internet.
 
+### Entra identifiers (chicken-egg) — #569
+
+| Identifier class | Layer | Example |
+|------------------|-------|---------|
+| Internal API | Platform | `api://{clientId}`, `access_as_user`, Graph api_access, admin consent |
+| Public SPA | Edge | `https://{afd-endpoint}/`, localhost SPA redirects |
+
+Platform never needs the public FE URL. Edge never sets Application ID URI.  
+Platform must ignore SPA on the app registration so apply order does not wipe edge redirects.
+
 ---
 
 ## Options debated

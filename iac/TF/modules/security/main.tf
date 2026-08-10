@@ -55,10 +55,15 @@ resource "azuread_application" "app_registration" {
   # ignore drift from the dedicated resources (IaC source of truth — #567).
   identifier_uris = []
 
+  # Layer split (ADR-003 / #569):
+  # - Platform owns internal identifiers (URI, api_access, scopes) via split resources.
+  # - Edge owns public SPA redirect URIs (azuread_application_redirect_uris in iac/edge).
+  # ignore single_page_application so platform apply never wipes AFD/localhost SPA URIs.
   lifecycle {
     ignore_changes = [
       identifier_uris,
       required_resource_access,
+      single_page_application,
     ]
   }
 
