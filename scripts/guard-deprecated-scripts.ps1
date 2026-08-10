@@ -14,7 +14,11 @@ $banned = @(
   'scripts/fix-aad-app-registration.ps1',
   'scripts/fix-azure-ad-app.ps1',
   'scripts/fix-aad-spa-graph.ps1',
-  'scripts/test-zip-exclusions.sh'
+  'scripts/test-zip-exclusions.sh',
+  # Retired by #624 — use scripts/repo-cleanup.ps1
+  'scripts/quick-cleanup.ps1',
+  'scripts/cleanup-codebase.ps1',
+  'scripts/cleanup-additional.ps1'
 )
 $found = @()
 foreach($rel in $banned){ if(Test-Path (Join-Path $root $rel)){ $found += $rel } }
