@@ -96,13 +96,20 @@ jobs:
               --resource-group "$RG" \
               --image "$IMAGE" \
               --revision-suffix "$SUFFIX"
-      - name: Route traffic to latest revision
+      - name: Route traffic to latest revision (multiple mode only)
         uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
         with:
           inlineScript: |
             set -euo pipefail
             APP_NAME="${{ steps.resolve.outputs.app_name }}"
             RG="${{ secrets.AZURE_RESOURCE_GROUP }}"
+            MODE=$(az containerapp show -n "$APP_NAME" -g "$RG" --query "properties.configuration.activeRevisionsMode" -o tsv)
+            echo "activeRevisionsMode=$MODE"
+            # Single revision mode already sends 100% traffic to the active revision.
+            if [ "${MODE,,}" = "single" ]; then
+              echo "Single revision mode — skip ingress traffic set"
+              exit 0
+            fi
             LATEST=$(az containerapp revision list \
               --name "$APP_NAME" \
               --resource-group "$RG" \
