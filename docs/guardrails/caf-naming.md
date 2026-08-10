@@ -13,24 +13,45 @@ Non-compliant resource names will be rejected during code review and should be c
 
 ---
 
-## Naming Table
+## NextRung implementation
 
-| Resource | Pattern | Example |
-|----------|---------|---------|
-| Resource Group | `rg-{workload}-{env}` | `rg-myapp-prod` |
-| Container App | `ca-{workload}-{env}-{location}-{instance}` | `ca-myapp-prod-eastus-001` |
-| Container Registry | `cr{workload}{env}{location}{instance}` | `crmyappprodeastus001` |
-| Storage Account | `st{workload}{env}{location}{instance}` | `stmyappprodeastus001` |
-| Key Vault | `kv-{workload}-{env}` | `kv-myapp-prod` |
+- **Generator:** `iac/TF/naming.tf` → `local.generated` / `local.names`
+- **Base tokens only:** `application_name` (workload), `environment`, `location`, optional `name_instance`
+- **Do not** hardcode env-specific resource names as Terraform variable defaults
+- **Brownfield lock-in:** optional overrides (`default = null`) + CI secrets/vars from `set-github-secrets-from-terraform.ps1`
+- **App Cosmos container IDs** (Assessments, Users, …) are data-plane schema names in `local.app_cosmos_containers` — not Azure CAF resource names
+
+### Repo naming table (platform `iac/TF`)
+
+| Resource | Pattern | Example (`nextrung` / `dev`) |
+|----------|---------|------------------------------|
+| Resource Group | `rg-{workload}-{env}` | `rg-nextrung-dev` |
+| App Insights | `appi-{workload}-{env}` | `appi-nextrung-dev` |
+| App Service | `app-{workload}-{env}` | `app-nextrung-dev` |
+| App Service Plan | `asp-{workload}-{env}` | `asp-nextrung-dev` |
+| Cosmos account | `cosmos-{workload}-{env}` | `cosmos-nextrung-dev` |
+| Cosmos database | `{workload}` | `nextrung` |
+| Container Apps env | `acae-{workload}-{env}` | `acae-nextrung-dev` |
+| Container App | `aca-{workload}-{env}` | `aca-nextrung-dev` |
+| Log Analytics | `log-{workload}-{env}` | `log-nextrung-dev` |
+| VNet | `vnet-{workload}-{env}` | `vnet-nextrung-dev` |
+| PE / network suffix | `{workload}-{env}` | `pe-cosmos-nextrung-dev` |
+| Load Test | `alt-{workload}-{env}` | `alt-nextrung-dev` |
+| Search | `srch-{workload}-{env}` | `srch-nextrung-dev` |
+| APIM | `apim-{workload}-{env}` | `apim-nextrung-dev` |
+| Storage (static origin) | `st{workload}{env}{instance}` ≤24 | `stnextrungdev` + 4-char instance |
+| ACR | `acr{workload}{env}{instance}` ≤50 | `acrnextrungdev` + 4-char instance |
+
+`{instance}` defaults to `md5(subscription_id\|workload\|env)[:4]` for stable uniqueness. Override only to preserve legacy global names (e.g. ACR suffix).
 
 ### Placeholder Definitions
 
 | Placeholder | Description | Example values |
 |-------------|-------------|----------------|
-| `{workload}` | Short name for the workload or application | `myapp`, `api`, `web` |
-| `{env}` | Environment identifier | `dev`, `staging`, `prod` |
-| `{location}` | Azure region short name | `eastus`, `westus2`, `swedencentral` |
-| `{instance}` | Zero-padded instance number | `001`, `002` |
+| `{workload}` | `var.application_name` (lowercase) | `nextrung` |
+| `{env}` | `var.environment` | `dev`, `test`, `stage`, `prod` |
+| `{location}` | Azure region (normalized) | `eastus2` |
+| `{instance}` | Stable uniqueness token | md5-derived 4 chars |
 
 ---
 

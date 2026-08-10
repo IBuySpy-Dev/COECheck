@@ -1,25 +1,26 @@
 # Get current client configuration
 data "azurerm_client_config" "current" {}
 
-# Local values for computed/derived names, URLs, and tags
+# Local values for computed/derived names, URLs, and tags.
+# Azure resource names: local.names from naming.tf (CAF generation + optional overrides).
 locals {
   # Prefer live primary web endpoint (region suffix e.g. z20) over hard-coded z1.
   storage_web_endpoint = trimsuffix(replace(azurerm_storage_account.managed_storage.primary_web_endpoint, "https://", ""), "/")
   # Public FE URL is edge-owned (iac/edge). Platform only knows origin storage host.
-  cdn_endpoint_url  = var.cdn_endpoint_name != "" ? "${var.cdn_endpoint_name}.azureedge.net" : ""
+  cdn_endpoint_url  = local.names.cdn_endpoint != "" ? "${local.names.cdn_endpoint}.azureedge.net" : ""
   storage_https_url = "https://${local.storage_web_endpoint}"
   # Optional legacy/override URL for App Service CORS until edge STATIC_SITE_URL is wired as input.
   cdn_https_url = local.cdn_endpoint_url != "" ? "https://${local.cdn_endpoint_url}" : local.storage_https_url
-  # Derived names
-  derived_load_test_name = coalesce(var.load_test_name, "alt-${var.application_name}-${var.environment}")
+
+  derived_load_test_name = local.names.load_test
 
   # Global deployment identifier for consistent resource naming
-  deployment_id = substr(replace(lower(var.resource_group_name), "/[^a-z0-9]/", ""), 0, 8)
+  deployment_id = substr(replace(lower(local.names.resource_group), "/[^a-z0-9]/", ""), 0, 8)
 
   # Consistent tagging strategy across all resources
   common_tags = merge(var.common_tags, {
-    Environment = var.environment
-    Application = var.application_name
+    Environment = local.env
+    Application = local.workload
   })
 
   # Resource-specific tag overrides
@@ -47,7 +48,7 @@ locals {
 module "resource_group" {
   source = "./modules/resource_group"
 
-  resource_group_name = var.resource_group_name
+  resource_group_name = local.names.resource_group
   location            = var.location
   tags                = local.common_tags
 }
@@ -55,7 +56,7 @@ module "resource_group" {
 module "app_insights" {
   source = "./modules/app_insights"
 
-  app_insights_name   = var.app_insights_name
+  app_insights_name   = local.names.app_insights
   location            = var.location
   resource_group_name = module.resource_group.resource_group_name
   tags = merge(local.common_tags, {
@@ -67,7 +68,7 @@ module "azure_search" {
   count  = var.deploy_azure_search ? 1 : 0
   source = "./modules/azure_search"
 
-  search_name         = var.search_name
+  search_name         = local.names.search
   location            = coalesce(var.azure_search_location, var.location)
   resource_group_name = module.resource_group.resource_group_name
   sku                 = var.azure_search_sku
@@ -80,7 +81,7 @@ module "azure_search" {
 # Public browser entry is Azure Front Door in iac/edge (ADR-003 / #543), not this account.
 # RBAC-only data plane (no shared keys). No durable IP allowlists.
 resource "azurerm_storage_account" "managed_storage" {
-  name                     = var.managed_storage_account_name
+  name                     = local.names.managed_storage_account
   resource_group_name      = module.resource_group.resource_group_name
   location                 = var.location
   account_tier             = "Standard"
@@ -119,11 +120,11 @@ resource "azurerm_storage_account_static_website" "static_website" {
 module "cosmos_db" {
   source = "./modules/cosmos_db"
 
-  cosmos_db_account_name            = var.cosmos_db_account_name
+  cosmos_db_account_name            = local.names.cosmos_account
   location                          = var.location
   resource_group_name               = module.resource_group.resource_group_name
-  database_name                     = var.cosmos_db_database_name
-  containers                        = var.cosmos_containers
+  database_name                     = local.names.cosmos_database
+  containers                        = coalesce(var.cosmos_containers, local.app_cosmos_containers)
   app_managed_identity_principal_id = module.security.user_assigned_identity_principal_id
   current_user_principal_id         = data.azurerm_client_config.current.object_id
   allowed_ip_ranges                 = var.cosmos_allowed_ip_ranges
@@ -142,10 +143,10 @@ module "network" {
   count  = var.enable_private_networking ? 1 : 0
   source = "./modules/network"
 
-  name_suffix         = "${var.application_name}-${var.environment}"
+  name_suffix         = local.names.name_suffix
   location            = var.location
   resource_group_name = module.resource_group.resource_group_name
-  vnet_name           = var.vnet_name
+  vnet_name           = local.names.vnet
   vnet_address_space  = var.vnet_address_space
   pe_subnet_prefix    = var.pe_subnet_prefix
   aca_subnet_prefix   = var.aca_subnet_prefix
@@ -171,10 +172,10 @@ module "security" {
 
   resource_group_name = module.resource_group.resource_group_name
   location            = var.location
-  app_name            = var.app_service_name
+  app_name            = local.names.app_service
   deployment_id       = local.deployment_id
   # MSAL.js redirect URI: app root, NOT App Service Easy Auth callback
-  app_service_callback_url = "https://${var.app_service_name}.azurewebsites.net"
+  app_service_callback_url = "https://${local.names.app_service}.azurewebsites.net"
   storage_account_id       = azurerm_storage_account.managed_storage.id
   search_service_id        = var.deploy_azure_search ? module.azure_search[0].id : ""
   enable_search_rbac       = var.deploy_azure_search
@@ -187,7 +188,7 @@ module "security" {
 
 # Azure Container Registry (for containerized deployment pipelines)
 resource "azurerm_container_registry" "acr" {
-  name                = var.acr_name
+  name                = local.names.acr
   resource_group_name = module.resource_group.resource_group_name
   location            = var.location
   sku                 = var.acr_sku
@@ -259,7 +260,7 @@ resource "azuread_application_federated_identity_credential" "github" {
 module "app_service_plan" {
   source = "./modules/app_service_plan"
 
-  app_service_plan_name = var.app_service_plan_name
+  app_service_plan_name = local.names.app_service_plan
   location              = var.location
   resource_group_name   = module.resource_group.resource_group_name
   sku_name              = var.app_service_plan_sku
@@ -269,7 +270,7 @@ module "app_service_plan" {
 module "app_service" {
   source = "./modules/app_service"
 
-  app_service_name    = var.app_service_name
+  app_service_name    = local.names.app_service
   location            = var.location
   resource_group_name = module.resource_group.resource_group_name
   app_service_plan_id = module.app_service_plan.app_service_plan_id
@@ -307,7 +308,7 @@ module "app_service" {
     # Application Insights (prefer connection string; keep ikey for backward compat)
     "APPLICATIONINSIGHTS_CONNECTION_STRING" = module.app_insights.connection_string
     "APPINSIGHTS_INSTRUMENTATIONKEY"        = module.app_insights.instrumentation_key
-    "APPINSIGHTS_CLOUD_ROLE_NAME"           = var.app_service_name
+    "APPINSIGHTS_CLOUD_ROLE_NAME"           = local.names.app_service
 
     # Enhanced Logging and Performance Configuration
     "LOG_LEVEL"         = "info"
@@ -343,14 +344,14 @@ module "apim" {
   count  = var.deploy_apim ? 1 : 0
   source = "./modules/apim"
 
-  apim_name           = var.apim_name
+  apim_name           = local.names.apim
   location            = var.location
   resource_group_name = module.resource_group.resource_group_name
   publisher_email     = var.apim_publisher_email
   sku_name            = var.apim_sku_name
 
   backend_url      = "https://${module.app_service.app_service_default_hostname}"
-  apim_gateway_url = "${var.apim_name}.azure-api.net"
+  apim_gateway_url = "${local.names.apim}.azure-api.net"
   frontend_domain  = local.storage_web_endpoint
   cdn_domain       = "" # public FE host is iac/edge; do not invent classic CDN FQDN here
 
@@ -365,7 +366,7 @@ module "apim" {
 
 # Create Log Analytics workspace for Container App Environment monitoring
 resource "azurerm_log_analytics_workspace" "aca_logs" {
-  name                = "log-${var.application_name}-${var.environment}"
+  name                = local.names.log_analytics
   location            = var.location
   resource_group_name = module.resource_group.resource_group_name
   sku                 = "PerGB2018"
@@ -375,7 +376,7 @@ resource "azurerm_log_analytics_workspace" "aca_logs" {
 }
 
 resource "azurerm_container_app_environment" "coecheck_acae" {
-  name                = var.aca_environment_name
+  name                = local.names.aca_environment
   location            = var.location
   resource_group_name = module.resource_group.resource_group_name
 
@@ -393,7 +394,7 @@ resource "azurerm_container_app_environment" "coecheck_acae" {
 }
 
 resource "azurerm_container_app" "coecheck_aca" {
-  name                         = var.aca_app_name
+  name                         = local.names.aca_app
   container_app_environment_id = azurerm_container_app_environment.coecheck_acae.id
   resource_group_name          = module.resource_group.resource_group_name
   revision_mode                = "Single"
@@ -455,7 +456,7 @@ resource "azurerm_container_app" "coecheck_aca" {
       }
       env {
         name  = "APPINSIGHTS_CLOUD_ROLE_NAME"
-        value = var.aca_app_name
+        value = local.names.aca_app
       }
       env {
         name  = "AZURE_SEARCH_NAME"

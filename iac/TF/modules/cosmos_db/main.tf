@@ -42,8 +42,9 @@ resource "azurerm_cosmosdb_sql_database" "database" {
 }
 
 resource "azurerm_cosmosdb_sql_container" "containers" {
-  count               = length(var.containers)
-  name                = var.containers[count.index]
+  # for_each by container name — stable keys; append-only in local.app_cosmos_containers
+  for_each            = toset(var.containers)
+  name                = each.value
   resource_group_name = var.resource_group_name
   account_name        = azurerm_cosmosdb_account.cosmos_db.name
   database_name       = azurerm_cosmosdb_sql_database.database.name

@@ -27,16 +27,53 @@ env:
   ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
   ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
   ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-  # Only IDs from GH secrets (set by set-github-secrets-from-terraform.ps1).
-  # Resource names use variables.tf defaults — do not inject empty secrets as TF_VAR (empty overrides default).
+  # IDs from GH secrets. Names: CAF generation in naming.tf + non-empty secret overrides (step).
   TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
   TF_VAR_tenant_id: ${{ secrets.AZURE_TENANT_ID }}
+  TF_VAR_application_name: nextrung
+  TF_VAR_environment: dev
 
 jobs:
   plan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Export brownfield name overrides (non-empty secrets only)
+        shell: bash
+        env:
+          AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          APP_SERVICE_NAME: ${{ secrets.APP_SERVICE_NAME }}
+          ACR_NAME: ${{ secrets.ACR_NAME }}
+          ACA_APP_NAME: ${{ secrets.ACA_APP_NAME }}
+          ACA_ENVIRONMENT_NAME: ${{ secrets.ACA_ENVIRONMENT_NAME }}
+          COSMOS_DB_ACCOUNT_NAME: ${{ secrets.COSMOS_DB_ACCOUNT_NAME }}
+          COSMOS_DB_DATABASE: ${{ secrets.COSMOS_DB_DATABASE }}
+          MANAGED_STORAGE_ACCOUNT_NAME: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
+          LOAD_TEST_RESOURCE_NAME: ${{ secrets.LOAD_TEST_RESOURCE_NAME }}
+        run: |
+          set -euo pipefail
+          export_tf() {
+            local tfvar="$1" val="${2:-}"
+            if [ -n "$val" ]; then
+              echo "TF_VAR_${tfvar}=${val}" >> "$GITHUB_ENV"
+              echo "Set TF_VAR_${tfvar} (from secret)"
+            fi
+          }
+          export_tf resource_group_name "$AZURE_RESOURCE_GROUP"
+          export_tf app_service_name "$APP_SERVICE_NAME"
+          export_tf acr_name "$ACR_NAME"
+          export_tf aca_app_name "$ACA_APP_NAME"
+          export_tf aca_environment_name "$ACA_ENVIRONMENT_NAME"
+          export_tf cosmos_db_account_name "$COSMOS_DB_ACCOUNT_NAME"
+          export_tf cosmos_db_database_name "$COSMOS_DB_DATABASE"
+          export_tf managed_storage_account_name "$MANAGED_STORAGE_ACCOUNT_NAME"
+          export_tf load_test_name "$LOAD_TEST_RESOURCE_NAME"
+          export_tf network_name_suffix "${{ vars.NETWORK_NAME_SUFFIX }}"
+          export_tf log_analytics_workspace_name "${{ vars.LOG_ANALYTICS_WORKSPACE_NAME }}"
+          export_tf name_instance "${{ vars.NAME_INSTANCE }}"
+          export_tf app_insights_name "${{ vars.APP_INSIGHTS_NAME }}"
+          export_tf app_service_plan_name "${{ vars.APP_SERVICE_PLAN_NAME }}"
+          export_tf vnet_name "${{ vars.VNET_NAME }}"
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
         with:
