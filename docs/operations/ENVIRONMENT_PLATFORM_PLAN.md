@@ -1,7 +1,7 @@
 # Environment / Platform Plan — Separate from App Backlog
 
 **Date:** 2026-08-09  
-**Status:** IN PROGRESS (E0–E3 done; E4 lanes/safety)  
+**Status:** E0–E4 DONE; E5 ops closeout (tag deferred until runtime healthy)  
 **Tracking:** #531  
 **Related:** `REPO_RESCUE_PLAN.md` (merge-lane rescue COMPLETE), residual ACR note  
 **Default branch:** `master`
@@ -233,14 +233,17 @@ Do **not** pull these into environment waves.
 
 ### Wave E5 — Observability & operator readiness
 
+**Status:** CLOSEOUT  
+**Runbook:** `docs/operations/PLATFORM_RUNBOOK.md`
+
 | Step | Issue(s) | Action | Done when |
 |------|----------|--------|-----------|
-| E5.1 | #438, #454 | Structured deploy logs + App Insights connection on all lanes | Queries/dashboards baseline |
-| E5.2 | #458, #457, #463–#465 | Runbooks, rotation notes, IR stubs | Ops docs linked from README/ops |
-| E5.3 | #459, #460 | CAF naming checks; remove TF secret injection patterns | Plan/apply hygiene |
-| E5.4 | #236 | Tag v1.0.0 **after** E2/E3 green | Release only on healthy env |
-| E5.5 | #274 | Remove or automate `deploy-staging` legacy artifact | No stale deploy tree in CI confusion |
-| E5.6 | #482 | Close or retarget RCA issue to this plan + completed rescue | Single source of truth |
+| E5.1 | #438, #454 | Structured deploy logs + App Insights connection on all lanes | Secrets/App Insights wired; health probes log HTTP codes; deeper dashboards backlog |
+| E5.2 | #458, #457, #463–#465 | Runbooks, rotation notes, IR stubs | **Done** — PLATFORM_RUNBOOK.md |
+| E5.3 | #459, #460 | CAF naming checks; remove TF secret injection patterns | **Done path** — no CI tfvars gen; secrets from TF outputs |
+| E5.4 | #236 | Tag v1.0.0 **after** E2/E3 green | **Deferred** — ACA app crash + Cosmos PE residual; App Service process health OK earlier |
+| E5.5 | #274 | Remove or automate `deploy-staging` legacy artifact | **Parked** — tree under `app/deploy-staging` is app-lane hygiene, not env PR |
+| E5.6 | #482 | Close or retarget RCA issue to this plan + completed rescue | Link rescue + this plan; close when accepted |
 
 ---
 
