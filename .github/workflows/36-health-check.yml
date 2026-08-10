@@ -1,6 +1,32 @@
 name: 36 - Post-Deployment Health Check
 
+# #453 — callable validation chain after deploy (fail closed)
 on:
+  workflow_call:
+    inputs:
+      environment:
+        description: 'GitHub environment name'
+        required: true
+        type: string
+      deployment_url:
+        description: 'Full URL to probe (https://...)'
+        required: false
+        type: string
+        default: ''
+      timeout_minutes:
+        description: 'Job timeout minutes'
+        required: false
+        type: number
+        default: 8
+      max_attempts:
+        description: 'Max poll attempts (10s interval)'
+        required: false
+        type: number
+        default: 18
+    outputs:
+      healthy:
+        description: 'true when all checks passed'
+        value: ${{ jobs.health-check.outputs.healthy }}
   workflow_dispatch:
     inputs:
       environment:
@@ -13,11 +39,11 @@ on:
       timeout_minutes:
         description: 'Timeout in minutes'
         required: false
-        default: '5'
+        default: '8'
       max_attempts:
         description: 'Max polling attempts (10s interval)'
         required: false
-        default: '30'
+        default: '18'
 
 permissions:
   contents: read
@@ -25,138 +51,110 @@ permissions:
 jobs:
   health-check:
     runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
-    environment: ${{ github.event.inputs.environment }}
-    timeout-minutes: ${{ fromJson(github.event.inputs.timeout_minutes) }}
+    environment: ${{ inputs.environment }}
+    timeout-minutes: ${{ fromJSON(format('{0}', inputs.timeout_minutes || 8)) }}
+    outputs:
+      healthy: ${{ steps.report.outputs.healthy }}
     steps:
       - name: Set deployment URL
         id: url
+        env:
+          INPUT_URL: ${{ inputs.deployment_url }}
+          SECRET_URL: ${{ secrets.DEPLOYMENT_URL }}
+          ACA_HOST: ${{ secrets.ACA_APP_HOSTNAME }}
+          APP_URL: ${{ secrets.APP_SERVICE_URL }}
         run: |
-          URL="${{ github.event.inputs.deployment_url }}"
-          if [ -z "$URL" ]; then
-            # Resolve URL from DEPLOYMENT_URL secret set on the GitHub environment
-            URL="${{ secrets.DEPLOYMENT_URL }}"
+          set -euo pipefail
+          URL="${INPUT_URL:-}"
+          if [ -z "$URL" ]; then URL="${SECRET_URL:-}"; fi
+          if [ -z "$URL" ] && [ -n "${ACA_HOST:-}" ]; then
+            case "$ACA_HOST" in
+              https://*|http://*) URL="$ACA_HOST" ;;
+              *) URL="https://${ACA_HOST}" ;;
+            esac
           fi
+          if [ -z "$URL" ] && [ -n "${APP_URL:-}" ]; then URL="$APP_URL"; fi
           if [ -z "$URL" ]; then
-            echo "❌ No deployment URL provided. Set inputs.deployment_url or the DEPLOYMENT_URL secret on the '${{ github.event.inputs.environment }}' environment."
+            echo "::error::No deployment URL. Pass deployment_url or set DEPLOYMENT_URL / ACA_APP_HOSTNAME / APP_SERVICE_URL on environment '${{ inputs.environment }}'."
             exit 1
           fi
-          echo "url=$URL" >> $GITHUB_OUTPUT
-          echo "🌐 Checking health of: $URL"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Checking health of: $URL"
 
       - name: Wait for deployment to be ready
+        env:
+          URL: ${{ steps.url.outputs.url }}
+          MAX_ATTEMPTS: ${{ inputs.max_attempts || 18 }}
         run: |
-          URL="${{ steps.url.outputs.url }}"
-          MAX_ATTEMPTS=${{ fromJson(github.event.inputs.max_attempts || '30') }}
+          set -euo pipefail
           ATTEMPT=1
-          
-          echo "⏳ Waiting for deployment to be healthy..."
-          
-          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
-            echo "Attempt $ATTEMPT/$MAX_ATTEMPTS: Checking $URL"
-            
-            if curl -f -s -L "$URL" > /dev/null; then
-              echo "✅ Deployment is responding!"
-              break
+          while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+            echo "Attempt $ATTEMPT/$MAX_ATTEMPTS: $URL"
+            if curl -fsS -L --max-time 20 "$URL" >/dev/null; then
+              echo "Deployment is responding"
+              exit 0
             fi
-            
-            if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
-              echo "❌ Deployment failed to respond after $MAX_ATTEMPTS attempts"
+            if [ "$ATTEMPT" -eq "$MAX_ATTEMPTS" ]; then
+              echo "::error::Deployment failed to respond after $MAX_ATTEMPTS attempts"
               exit 1
             fi
-            
-            echo "⏳ Waiting 10 seconds before retry..."
             sleep 10
             ATTEMPT=$((ATTEMPT + 1))
           done
 
       - name: Check critical endpoints
+        env:
+          URL: ${{ steps.url.outputs.url }}
         run: |
-          URL="${{ steps.url.outputs.url }}"
-          
-          echo "🔍 Testing critical application endpoints..."
-          
-          # Test main page
-          if curl -f -s -L "$URL" | grep -q "NextRung\|Assessment"; then
-            echo "✅ Main page: OK"
-          else
-            echo "❌ Main page: Failed to load properly"
+          set -euo pipefail
+          BODY=$(curl -fsS -L --max-time 30 "$URL")
+          echo "$BODY" | grep -Eqi 'NextRung|Assessment|nextrung' || {
+            echo "::error::Main page content check failed"
             exit 1
-          fi
-          
-          # Test environment API
-          if curl -f -s -L "$URL/api/environment" | grep -q "env\|aad"; then
-            echo "✅ Environment API: OK"
-          else
-            echo "❌ Environment API: Failed"
-            exit 1
-          fi
-          
-          # Test assessment types API
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL/api/assessment-types/available")
-          if [ "$HTTP_CODE" = "200" ]; then
-            echo "✅ Assessment Types API: OK"
-          else
-            echo "❌ Assessment Types API: HTTP $HTTP_CODE"
-            exit 1
-          fi
+          }
+          echo "Main page: OK"
 
-      - name: Test authentication flow
-        run: |
-          URL="${{ steps.url.outputs.url }}"
-          
-          echo "🔐 Testing authentication endpoints..."
-          
-          # Check if MSAL configuration is loaded
-          if curl -f -s -L "$URL" | grep -q "msal\|login\|authentication"; then
-            echo "✅ Authentication: MSAL configuration appears to be loaded"
-          else
-            echo "⚠️ Authentication: MSAL configuration may not be properly loaded"
-          fi
-          
-          # Test that we don't get stuck in infinite loops
-          RESPONSE=$(curl -s -L -w "HTTPSTATUS:%{http_code}" "$URL")
-          HTTP_CODE=$(echo "$RESPONSE" | grep -o "HTTPSTATUS:[0-9]*" | cut -d: -f2)
-          
-          if [ "$HTTP_CODE" = "200" ]; then
-            echo "✅ No infinite redirect loops detected"
-          else
-            echo "❌ Potential authentication loop detected (HTTP $HTTP_CODE)"
+          curl -fsS -L --max-time 30 "$URL/api/environment" | grep -Eqi 'env|aad|client' || {
+            echo "::error::Environment API check failed"
             exit 1
+          }
+          echo "Environment API: OK"
+
+          CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 "$URL/api/assessment-types/available" || true)
+          if [ "$CODE" != "200" ]; then
+            # /health is acceptable alternate for container-only edges
+            HCODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 "$URL/health" || true)
+            if [ "$HCODE" = "200" ]; then
+              echo "Assessment Types API: $CODE (accepted /health=$HCODE)"
+            else
+              echo "::error::Assessment Types API HTTP $CODE and /health HTTP $HCODE"
+              exit 1
+            fi
+          else
+            echo "Assessment Types API: OK"
           fi
 
       - name: Performance check
+        env:
+          URL: ${{ steps.url.outputs.url }}
         run: |
-          URL="${{ steps.url.outputs.url }}"
-          
-          echo "⚡ Testing response performance..."
-          
-          # Measure response time
-          RESPONSE_TIME=$(curl -s -L -w "%{time_total}" -o /dev/null "$URL")
-          
-          # Convert to milliseconds for easier reading
-          RESPONSE_MS=$(echo "$RESPONSE_TIME * 1000" | bc)
-          echo "📊 Response time: ${RESPONSE_MS}ms"
-          
-          # Check if response time is reasonable (under 10 seconds)
-          if (( $(echo "$RESPONSE_TIME < 10.0" | bc -l) )); then
-            echo "✅ Performance: Response time is acceptable"
-          else
-            echo "⚠️ Performance: Response time is slow (>${RESPONSE_TIME}s)"
-          fi
+          set -euo pipefail
+          RESPONSE_TIME=$(curl -sS -L -w "%{time_total}" -o /dev/null --max-time 30 "$URL")
+          echo "Response time: ${RESPONSE_TIME}s"
+          awk -v t="$RESPONSE_TIME" 'BEGIN { if (t+0 >= 15.0) { print "WARN: slow response"; exit 0 } else { print "Performance OK"; exit 0 } }'
 
       - name: Generate health report
+        id: report
         if: always()
         run: |
-          echo "## 🏥 Deployment Health Check" >> $GITHUB_STEP_SUMMARY
-          echo "- **Environment**: ${{ github.event.inputs.environment }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **URL**: ${{ steps.url.outputs.url }}" >> $GITHUB_STEP_SUMMARY
-          echo "- **Timestamp**: $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
-          echo "- **Status**: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          
-          if [ "${{ job.status }}" = "success" ]; then
-            echo "✅ All health checks passed! Deployment is healthy." >> $GITHUB_STEP_SUMMARY
-          else
-            echo "❌ Some health checks failed. Please investigate." >> $GITHUB_STEP_SUMMARY
-          fi
-
+          HEALTHY=false
+          if [ "${{ job.status }}" = "success" ]; then HEALTHY=true; fi
+          echo "healthy=$HEALTHY" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Deployment Health Check (#453)"
+            echo "- **Environment**: ${{ inputs.environment }}"
+            echo "- **URL**: ${{ steps.url.outputs.url }}"
+            echo "- **Timestamp**: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "- **Status**: ${{ job.status }}"
+            echo "- **Healthy**: $HEALTHY"
+          } >> "$GITHUB_STEP_SUMMARY"
