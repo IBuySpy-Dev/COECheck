@@ -66,3 +66,14 @@ deploy_azure_search = true
 
 # Note: AI Foundry is deployed separately via iac/TF-ai/
 # github_oidc_issuer = "https://token.actions.githubusercontent.com/<enterprise-slug>"
+
+# --- Login failure monitoring (#316) ---
+# enable_login_failure_alerts = true
+# alert_email_receivers       = ["ops@example.com"]
+# Public Front Door homepage (required for synthetic availability test)
+# availability_test_url       = "https://YOUR_FRONT_DOOR_HOST/"
+# failed_request_threshold_5m = 10
+# http_401_threshold_5m       = 20
+# http_403_threshold_5m       = 20
+# exception_threshold_5m      = 5
+# availability_percentage_threshold = 90

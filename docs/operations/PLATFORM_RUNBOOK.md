@@ -14,6 +14,7 @@
 | Platform secrets sync | `iac/TF/scripts/set-github-secrets-from-terraform.ps1` |
 | Edge secrets sync | `iac/edge/scripts/set-github-secrets-from-edge.ps1` |
 | Health workflow | `.github/workflows/36-health-check.yml` |
+| Login failure alerts / runbook (#316) | `docs/operations/LOGIN_FAILURE_RUNBOOK.md` + `iac/TF/modules/app_insights` |
 
 ## Target architecture (#541 + #543)
 

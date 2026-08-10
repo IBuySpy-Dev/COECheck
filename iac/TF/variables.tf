@@ -410,3 +410,65 @@ variable "aca_subnet_prefix" {
 }
 
 # Note: Azure AI Foundry variables have been moved to iac/TF-ai/ (separate deployment)
+
+# ---------------------------------------------------------------------------
+# Production login failure monitoring (#316) — App Insights alerts + synthetic
+# ---------------------------------------------------------------------------
+
+variable "enable_login_failure_alerts" {
+  description = "Provision App Insights metric alerts and action group for login/auth failures"
+  type        = bool
+  default     = true
+}
+
+variable "alert_email_receivers" {
+  description = "Ops email receivers for login/auth action group (do not commit production addresses if sensitive)"
+  type        = list(string)
+  default     = []
+}
+
+variable "availability_test_url" {
+  description = "Public Front Door homepage URL for 5-minute synthetic test. Empty skips the web test."
+  type        = string
+  default     = ""
+}
+
+variable "availability_geo_locations" {
+  description = "Geo location IDs for Application Insights standard web tests"
+  type        = list(string)
+  default = [
+    "us-va-ash-azr",
+    "us-fl-mia-edge",
+    "emea-nl-ams-azr",
+  ]
+}
+
+variable "failed_request_threshold_5m" {
+  description = "Failed request count threshold over 5 minutes"
+  type        = number
+  default     = 10
+}
+
+variable "exception_threshold_5m" {
+  description = "Exception count threshold over 5 minutes"
+  type        = number
+  default     = 5
+}
+
+variable "http_401_threshold_5m" {
+  description = "HTTP 401 count threshold over 5 minutes"
+  type        = number
+  default     = 20
+}
+
+variable "http_403_threshold_5m" {
+  description = "HTTP 403 count threshold over 5 minutes"
+  type        = number
+  default     = 20
+}
+
+variable "availability_percentage_threshold" {
+  description = "Availability percentage floor for synthetic alert"
+  type        = number
+  default     = 90
+}

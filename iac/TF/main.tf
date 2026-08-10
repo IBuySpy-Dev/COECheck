@@ -62,6 +62,17 @@ module "app_insights" {
   tags = merge(local.common_tags, {
     Purpose = "Application-Insights"
   })
+
+  # Login failure monitoring (#316) — receivers + public URL via tfvars / TF_VAR
+  enable_login_failure_alerts       = var.enable_login_failure_alerts
+  alert_email_receivers             = var.alert_email_receivers
+  availability_test_url             = var.availability_test_url
+  availability_geo_locations        = var.availability_geo_locations
+  failed_request_threshold_5m       = var.failed_request_threshold_5m
+  exception_threshold_5m            = var.exception_threshold_5m
+  http_401_threshold_5m             = var.http_401_threshold_5m
+  http_403_threshold_5m             = var.http_403_threshold_5m
+  availability_percentage_threshold = var.availability_percentage_threshold
 }
 
 module "azure_search" {

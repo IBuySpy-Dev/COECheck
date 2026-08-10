@@ -29,3 +29,13 @@ output "workspace_id" {
   description = "Linked Log Analytics workspace ID when present"
   value       = try(azurerm_application_insights.coecheck_ai.workspace_id, null)
 }
+
+output "ops_action_group_id" {
+  description = "Ops action group for login/auth alerts (#316); null when alerts disabled"
+  value       = try(azurerm_monitor_action_group.ops[0].id, null)
+}
+
+output "availability_web_test_id" {
+  description = "Standard homepage web test ID when configured"
+  value       = try(azurerm_application_insights_standard_web_test.homepage[0].id, null)
+}
