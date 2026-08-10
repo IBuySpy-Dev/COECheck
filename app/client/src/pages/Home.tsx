@@ -68,7 +68,7 @@ export default function Home() {
           background: pageHeaderGradient(),
         }}
       >
-        <Typography variant="h4" fontWeight={700} gutterBottom>
+        <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
           {greeting()}, {userInfo?.profile?.name?.split(' ')[0] || 'there'}!
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ mb: 3, maxWidth: 600 }}>
@@ -120,7 +120,7 @@ export default function Home() {
                   >
                     <Icon sx={{ color, fontSize: 28 }} />
                   </Box>
-                  <Typography variant="h6" fontWeight={600} gutterBottom>
+                  <Typography variant="h6" component="h2" fontWeight={600} gutterBottom>
                     {title}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
@@ -151,7 +151,7 @@ export default function Home() {
                   >
                     <SettingsIcon sx={{ color: tokens.colors.error, fontSize: 28 }} />
                   </Box>
-                  <Typography variant="h6" fontWeight={600} gutterBottom>
+                  <Typography variant="h6" component="h2" fontWeight={600} gutterBottom>
                     Admin Panel
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
@@ -165,7 +165,7 @@ export default function Home() {
       </Grid>
 
       {/* Highlights */}
-      <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
+      <Typography variant="h6" component="h2" fontWeight={600} sx={{ mb: 2 }}>
         What NextRung Offers
       </Typography>
       <Grid container spacing={2}>
@@ -174,7 +174,7 @@ export default function Home() {
             <Box sx={{ display: 'flex', gap: 2, p: 2 }}>
               <Icon sx={{ color: tokens.colors.primary, fontSize: 24, mt: 0.5 }} />
               <Box>
-                <Typography variant="subtitle2" fontWeight={600}>{label}</Typography>
+                <Typography variant="subtitle2" component="h3" fontWeight={600}>{label}</Typography>
                 <Typography variant="body2" color="text.secondary">{description}</Typography>
               </Box>
             </Box>
