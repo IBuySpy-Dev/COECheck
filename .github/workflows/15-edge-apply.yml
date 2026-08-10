@@ -1,0 +1,186 @@
+name: 15 - Edge Apply
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'GitHub environment (e.g., dev, prod)'
+        required: false
+        default: 'dev'
+      terraform_version:
+        description: 'Terraform version'
+        required: false
+        default: '1.15.1'
+      enable_front_door:
+        description: 'Set TF_VAR_enable_front_door (true/false)'
+        required: false
+        default: 'true'
+      private_origin:
+        description: 'W4 Premium PE origin (true requires Premium SKU)'
+        required: false
+        default: 'false'
+      enable_api_route:
+        description: 'W5 route /api to ACA'
+        required: false
+        default: 'false'
+      custom_domain_host:
+        description: 'Optional custom domain host (W3); empty skips'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  id-token: write
+  deployments: write
+
+concurrency:
+  group: "edge-apply-${{ github.event.inputs.environment || 'dev' }}"
+  cancel-in-progress: false
+
+env:
+  TF_WORKING_DIR: iac/edge
+  TERRAFORM_VERSION: ${{ github.event.inputs.terraform_version || '1.15.1' }}
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'dev' }}
+    env:
+      ARM_USE_OIDC: 'true'
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_tenant_id: ${{ secrets.AZURE_TENANT_ID }}
+      TF_VAR_platform_state_resource_group_name: ${{ secrets.TF_STATE_RESOURCE_GROUP }}
+      TF_VAR_platform_state_storage_account_name: ${{ secrets.TF_STATE_STORAGE_ACCOUNT }}
+      TF_VAR_platform_state_container_name: ${{ secrets.TF_STATE_CONTAINER }}
+      TF_VAR_platform_state_key: ${{ secrets.TF_STATE_KEY }}
+      TF_VAR_enable_front_door: ${{ github.event.inputs.enable_front_door || 'true' }}
+      TF_VAR_private_origin: ${{ github.event.inputs.private_origin || 'false' }}
+      TF_VAR_enable_api_route: ${{ github.event.inputs.enable_api_route || 'false' }}
+      TF_VAR_custom_domain_host: ${{ github.event.inputs.custom_domain_host || '' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - name: Azure login (OIDC)
+        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          allow-no-subscriptions: true
+      - name: Allow runner IP on state storage firewall
+        id: firewall
+        run: |
+          set -euo pipefail
+          SA="${{ secrets.TF_STATE_STORAGE_ACCOUNT }}"
+          RG="${{ secrets.TF_STATE_RESOURCE_GROUP }}"
+          SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          if [ -z "$SA" ] || [ -z "$RG" ]; then
+            echo "::warning::TF_STATE_STORAGE_ACCOUNT or TF_STATE_RESOURCE_GROUP not set; skipping firewall config"
+            echo "runner_ip=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$SUB" ]; then
+            az account set --subscription "$SUB"
+          fi
+          RUNNER_IP=$(curl -fsS https://api.ipify.org)
+          echo "runner_ip=$RUNNER_IP" >> "$GITHUB_OUTPUT"
+          if ! az group show -n "$RG" --query name -o tsv >/dev/null 2>&1; then
+            echo "::warning::RG not visible; skipping firewall"
+            exit 0
+          fi
+          DEFAULT_ACTION=$(az storage account show -n "$SA" -g "$RG" --query "networkRuleSet.defaultAction" -o tsv 2>/dev/null || echo "Unknown")
+          if [ "$DEFAULT_ACTION" = "Deny" ]; then
+            az storage account network-rule add -n "$SA" -g "$RG" --ip-address "$RUNNER_IP" --output none 2>/dev/null || true
+            sleep 15
+          fi
+      - name: Terraform Init (edge state key)
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          set -euo pipefail
+          EDGE_KEY="${{ secrets.TF_EDGE_STATE_KEY }}"
+          if [ -z "$EDGE_KEY" ]; then
+            EDGE_KEY="nextrung-edge.tfstate"
+          fi
+          terraform init -reconfigure \
+            -backend-config="use_azuread_auth=true" \
+            -backend-config="use_oidc=true" \
+            -backend-config="resource_group_name=${{ secrets.TF_STATE_RESOURCE_GROUP }}" \
+            -backend-config="storage_account_name=${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=${{ secrets.TF_STATE_CONTAINER }}" \
+            -backend-config="key=${EDGE_KEY}" \
+            -backend-config="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}" \
+            -backend-config="tenant_id=${{ secrets.AZURE_TENANT_ID }}" \
+            -backend-config="client_id=${{ secrets.AZURE_CLIENT_ID }}" \
+            -input=false
+      - name: Terraform Plan
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          set -euo pipefail
+          if [ "${TF_VAR_private_origin}" = "true" ]; then
+            export TF_VAR_front_door_sku_name="Premium_AzureFrontDoor"
+          fi
+          terraform plan -input=false -out=tfplan
+      - name: Terraform Apply
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform apply -input=false tfplan
+      - name: Sync GitHub secrets/vars from edge outputs
+        if: success()
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          out = json.loads(subprocess.check_output(["terraform", "output", "-json"], text=True))
+          def v(k):
+              n = out.get(k) or {}
+              return n.get("value")
+          repo = os.environ["GITHUB_REPOSITORY"]
+          secrets_map = {
+              "STATIC_SITE_URL": v("static_site_url"),
+              "AAD_CLIENT_ID": v("app_client_id"),
+              "AZURE_CLIENT_ID_APP": v("app_client_id"),
+          }
+          vars_map = {
+              "FRONT_DOOR_ENDPOINT_HOST": v("front_door_endpoint_host"),
+              "FRONT_DOOR_CUSTOM_DOMAIN": v("custom_domain_host"),
+          }
+          spa = v("spa_redirect_uris") or []
+          if spa:
+              vars_map["ENTRA_SPA_REDIRECT_URIS"] = ",".join(spa)
+          dns = v("dns_validation_records") or {}
+          if dns:
+              vars_map["FRONT_DOOR_DNS_VALIDATION_JSON"] = json.dumps(dns, separators=(",", ":"))
+          for key, val in secrets_map.items():
+              if not val:
+                  print(f"skip secret {key} (empty)")
+                  continue
+              subprocess.check_call(["gh", "secret", "set", key, "-R", repo, "-b", str(val)])
+              print(f"set secret {key}")
+          for key, val in vars_map.items():
+              if not val:
+                  print(f"skip var {key} (empty)")
+                  continue
+              subprocess.check_call(["gh", "variable", "set", key, "-R", repo, "-b", str(val)])
+              print(f"set variable {key}")
+          PY
+      - name: Remove runner IP from state storage firewall
+        if: always() && steps.firewall.outputs.runner_ip != ''
+        continue-on-error: true
+        run: |
+          set +e
+          SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          [ -n "$SUB" ] && az account set --subscription "$SUB"
+          az storage account network-rule remove \
+            -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
+            -g "${{ secrets.TF_STATE_RESOURCE_GROUP }}" \
+            --ip-address "${{ steps.firewall.outputs.runner_ip }}" \
+            --output none 2>/dev/null || true

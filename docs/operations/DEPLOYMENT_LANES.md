@@ -19,11 +19,12 @@
 | Frontend | B static | `22-release-static-site` | No runtime node_modules |
 | API | C container | `30-build-container` → `32-release-aca-container` | ACA primary |
 | Mono zip | A legacy | `20-build-zip` → `21a-deploy-appservice-zip` | Keep until app split done |
+| Edge (AFD/WAF/DNS/Entra SPA) | Platform-edge shear | `14-edge-plan` → `15-edge-apply` | State key separate; see ADR-003 / #543 |
 
 ## Rules
 
 1. Deploy workflows (`22`, `21a`, `32`, `11-infra-apply`, container build) bind `environment:` to the target lane.
-2. **No CI-generated tfvars.** Terraform names/defaults live in `iac/TF/variables.tf`; apply outputs → `set-github-secrets-from-terraform.ps1` → GitHub secrets/vars.
+2. **No CI-generated tfvars.** Defaults in `iac/TF` and `iac/edge` variables; apply outputs → `set-github-secrets-from-terraform.ps1` / `iac/edge/scripts/set-github-secrets-from-edge.ps1` → GitHub secrets/vars.
 3. Empty secrets must not override TF defaults (see plan/apply workflows).
 4. DB deploy concurrency: `cancel-in-progress: false` (`database-cicd.yml`) — BaseCoat DB guardrail.
 5. Post-deploy health: ACA/App Service probe `/health`; static site probes `STATIC_SITE_URL`.
@@ -54,3 +55,4 @@ Solo-dev may keep `required_approving_review_count: 0` while still requiring a P
 - `docs/operations/ENVIRONMENT_PLATFORM_PLAN.md` — E0–E5 waves
 - `docs/operations/PLATFORM_RUNBOOK.md` — ops / IR / residuals
 - `iac/TF/scripts/set-github-secrets-from-terraform.ps1`
+

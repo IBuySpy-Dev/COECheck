@@ -219,13 +219,19 @@ Azure Front Door (+ WAF, custom domain)     ← iac/edge
 | Wave | Work | Issue |
 |------|------|-------|
 | W0 | ADR + this debate + `iac/edge` scaffold + platform CDN deprecation | #543 |
-| W1 | Edge module: AFD origin group + route to storage web host | #543 |
-| W2 | Workflows 14/15 + edge secret sync | #543 |
-| W3 | Custom domain + DNS outputs | #543 |
-| W4 | Premium + Private Link origin; platform PNA stays false | follow-up |
-| W5 | Optional AFD route `/api` → ACA | follow-up |
+| W1 | Edge module: AFD origin group + route to storage web host | #543 **code** |
+| W2 | Workflows 14/15 + edge secret sync | #543 **code** |
+| W3 | Custom domain + DNS outputs | #543 **code** |
+| W4 | Premium + Private Link origin (`private_origin`) | #543 **code** |
+| W5 | Optional AFD route `/api` → ACA (`enable_api_route`) | #543 **code** |
 
 ---
+
+## Entra SPA redirects (edge-owned)
+
+Platform zuread_application **does not** manage `single_page_application`.  
+Edge attaches SPA redirect URIs (localhost defaults + AFD/custom FE URL) via `azuread_application_redirect_uris` when `manage_entra_spa_redirects=true` (default).  
+Secret sync re-publishes `AAD_CLIENT_ID` and `ENTRA_SPA_REDIRECT_URIS` from edge outputs.
 
 ## Decision summary
 
@@ -236,3 +242,4 @@ Azure Front Door (+ WAF, custom domain)     ← iac/edge
 | Separate edge root? | **Yes** — `iac/edge` |
 | Keep storage public forever? | **No** — private platform; edge is public door |
 | Front Door vs CDN? | **Front Door** (Standard now, Premium for PE) |
+

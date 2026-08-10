@@ -6,10 +6,10 @@ locals {
   # Prefer live primary web endpoint (region suffix e.g. z20) over hard-coded z1.
   storage_web_endpoint = trimsuffix(replace(azurerm_storage_account.managed_storage.primary_web_endpoint, "https://", ""), "/")
   # Public FE URL is edge-owned (iac/edge). Platform only knows origin storage host.
-  cdn_endpoint_url     = var.cdn_endpoint_name != "" ? "${var.cdn_endpoint_name}.azureedge.net" : ""
-  storage_https_url    = "https://${local.storage_web_endpoint}"
+  cdn_endpoint_url  = var.cdn_endpoint_name != "" ? "${var.cdn_endpoint_name}.azureedge.net" : ""
+  storage_https_url = "https://${local.storage_web_endpoint}"
   # Optional legacy/override URL for App Service CORS until edge STATIC_SITE_URL is wired as input.
-  cdn_https_url        = local.cdn_endpoint_url != "" ? "https://${local.cdn_endpoint_url}" : local.storage_https_url
+  cdn_https_url = local.cdn_endpoint_url != "" ? "https://${local.cdn_endpoint_url}" : local.storage_https_url
   # Derived names
   derived_load_test_name = coalesce(var.load_test_name, "alt-${var.application_name}-${var.environment}")
 
@@ -88,8 +88,8 @@ resource "azurerm_storage_account" "managed_storage" {
   account_kind             = "StorageV2"
   min_tls_version          = "TLS1_2"
   # Enforce MI/RBAC only: disallow shared key access
-  shared_access_key_enabled     = false
-  public_network_access_enabled = false
+  shared_access_key_enabled       = false
+  public_network_access_enabled   = false
   allow_nested_items_to_be_public = false
 
   network_rules {
@@ -146,21 +146,14 @@ module "security" {
   deployment_id       = local.deployment_id
   # MSAL.js redirect URI: app root, NOT App Service Easy Auth callback
   app_service_callback_url = "https://${var.app_service_name}.azurewebsites.net"
-  storage_account_id = azurerm_storage_account.managed_storage.id
-  search_service_id  = var.deploy_azure_search ? module.azure_search[0].id : ""
-  enable_search_rbac = var.deploy_azure_search
-  tags               = local.common_tags
+  storage_account_id       = azurerm_storage_account.managed_storage.id
+  search_service_id        = var.deploy_azure_search ? module.azure_search[0].id : ""
+  enable_search_rbac       = var.deploy_azure_search
+  tags                     = local.common_tags
   additional_redirect_uris = var.additional_redirect_uris
-  # Include both localhost ports and App Service URL in SPA redirect URIs
-  # MSAL.js uses these for cross-origin token redemption
-  # Container App URL will be added dynamically after deployment
-  spa_redirect_uris = concat(
-    var.spa_redirect_uris,
-    [
-      "http://localhost:3001",
-      "https://${var.app_service_name}.azurewebsites.net"
-    ]
-  )
+  # SPA redirect URIs moved to iac/edge (Front Door public URL lifecycle). ADR-003.
+  # Keep var for backward-compat docs only; platform no longer attaches SPA block.
+  spa_redirect_uris = []
 }
 
 # Azure Container Registry (for containerized deployment pipelines)
@@ -453,3 +446,4 @@ resource "azurerm_container_app" "coecheck_aca" {
 # Note: AcrPull for the user-assigned identity is handled by azurerm_role_assignment.acr_pull_mi (conditional)
 # Note: SPA redirect URIs include both localhost and App Service URLs at deployment time
 # Container App revision URLs are updated manually after deployment due to their dynamic nature
+

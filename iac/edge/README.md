@@ -1,57 +1,64 @@
-# Edge stack (Front Door / DNS)
+# Edge stack (Front Door / DNS / Entra SPA)
 
 **Layer:** Skin + edge Services (see `docs/architecture/PLATFORM_EDGE_LAYERS.md`, ADR-003)  
 **Tracking:** #543  
 
-This root is **separate** from `iac/TF` (platform). It must not recreate Cosmos, ACA, identity, or storage accounts. It **references platform remote state** and publishes the only intended public HTTPS surface for the static frontend (and optional API routes later).
+This root is **separate** from `iac/TF` (platform). It must not recreate Cosmos, ACA, identity, or storage accounts. It **references platform remote state** and publishes the only intended public HTTPS surface for the static frontend (and optional API routes).
 
 ## Layout
 
 | File | Purpose |
 |------|---------|
-| `provider.tf` | azurerm + remote backend (distinct state key) |
-| `variables.tf` | SKU, domains, feature flags |
-| `main.tf` | Remote state data + Front Door resources |
-| `outputs.tf` | `static_site_url`, AFD hosts, DNS validation |
-| `backend.hcl.example` | State key `edge.tfstate` (example only) |
+| `provider.tf` | azurerm + azuread + remote backend (distinct state key) |
+| `variables.tf` | SKU, domains, WAF, API route, Entra SPA flags |
+| `main.tf` | Remote state + AFD profile/endpoint/origin/route/WAF/custom domain/API |
+| `entra.tf` | `azuread_application_redirect_uris` (SPA) for public FE URL |
+| `outputs.tf` | `static_site_url`, AFD hosts, DNS validation, SPA URIs, app client id |
+| `backend.hcl.example` | State key `nextrung-edge.tfstate` (example only) |
 | `scripts/set-github-secrets-from-edge.ps1` | Push edge outputs → GH secrets/vars |
 
 ## Apply order
 
 ```text
-1. iac/TF     terraform apply   # platform
-2. iac/edge   terraform apply   # edge (needs platform state)
+1. iac/TF     terraform apply   # platform (exports storage + app_application_id)
+2. iac/edge   terraform apply   # edge (AFD + Entra SPA redirects)
+3. scripts/set-github-secrets-from-edge.ps1
 ```
 
-## Backend
+## Waves
 
-Use the **same storage account** as platform state if desired, **different key**:
-
-```hcl
-# backend.hcl (gitignored) — placeholders only
-resource_group_name  = "<tfstate-rg>"
-storage_account_name = "<tfstate-sa>"
-container_name       = "tfstate"
-key                  = "nextrung-edge.tfstate"
-use_azuread_auth     = true
-```
+| Wave | Flag / resource |
+|------|-----------------|
+| W1 | `enable_front_door=true` — origin group + route → storage web host |
+| W2 | Workflows `14-edge-plan` / `15-edge-apply` |
+| W3 | `custom_domain_host` — managed cert + `dns_validation_records` |
+| W4 | `private_origin=true` + `Premium_AzureFrontDoor` — PE to storage |
+| W5 | `enable_api_route=true` — `/api/*` → ACA hostname |
+| Entra | `manage_entra_spa_redirects=true` (default) — SPA URIs on app registration |
 
 ## Platform remote state contract
 
 Required platform outputs:
 
-- `managed_storage_account_name`
-- `managed_storage_url` (web endpoint; may be private)
-- `resource_group_name`
-- `location` (optional)
-- Later: ACA FQDN for `/api` origin
+- `managed_storage_account_name`, `managed_storage_url`, `managed_storage_account_id`
+- `resource_group_name`, `location`
+- `app_application_id`, `app_client_id`
+- `aca_app_hostname` / `aca_app_url` (when W5)
+
+## Entra SPA
+
+Platform **does not** manage `single_page_application` on `azuread_application`.  
+Edge attaches SPA redirect URIs (localhost defaults + AFD/custom FE URL) via `azuread_application_redirect_uris`.
 
 ## Security
 
 - No shared keys. OIDC/RBAC only.
-- No durable public IP allowlists on origin storage.
+- No durable public IP allowlists on origin storage (use W4 PE).
 - Secrets only via GitHub Secrets; sync scripts push TF outputs.
 
-## Status
+## CI
 
-Scaffold / contract only until W1 (`var.enable_front_door = true` + origin/route resources).
+- Plan: `.github/workflows/14-edge-plan.yml` (paths: `iac/edge/**`)
+- Apply: `.github/workflows/15-edge-apply.yml` (workflow_dispatch + environment)
+- Edge state key secret: `TF_EDGE_STATE_KEY` (default `nextrung-edge.tfstate`)
+- Platform state key for remote_state data: `TF_STATE_KEY` + same storage account
