@@ -691,3 +691,17 @@ app/config/assessment-development-toolkit/AUDIT-REPORT.md
 # Build staging
 app/deploy-staging/
 
+# Generated local evidence (prefer .temp/artifacts/ or Actions artifacts — #623 / #455)
+git-cleanup-report.txt
+iac/TF/plan-output.txt
+iac/TF/*.tfplan
+app/app.zip
+app/app-zip.zip
+app/e2e-results.txt
+app/eslint-report.json
+app/npm-audit-full.json
+app/test_output.txt
+app/server-test-err.txt
+app/server-test-out.txt
+app/eslint-report*.json
+app/npm-audit*.json
