@@ -29,12 +29,14 @@ docs/
 │   └── SECURITY_MIGRATION_GUIDE.md
 ├── azure-ad/                        # Azure AD configuration and troubleshooting
 │   └── AZURE_AD_API_FIX_INSTRUCTIONS.md
-└── deployment/                      # CI/CD, branch protection, and deployment guides
-    ├── CI_TESTING_GUIDE.md
-    ├── BRANCH_PROTECTION.md
-    ├── DEPLOYMENT_PREVENTION.md
-    ├── DISABLED_WORKFLOWS.md
-    └── WORKFLOW_MAP.md
+├── deployment/                      # CI/CD, branch protection, and deployment guides
+│   ├── CI_TESTING_GUIDE.md
+│   ├── BRANCH_PROTECTION.md
+│   ├── DEPLOYMENT_PREVENTION.md
+│   ├── DISABLED_WORKFLOWS.md
+│   └── WORKFLOW_MAP.md
+└── operations/                      # Ops disposition notes
+    └── SENSITIVE_ARTIFACT_DISPOSITION.md
 ```
 
 ## Quick Links
@@ -51,6 +53,7 @@ docs/
 | **Scoring Configuration** | [guides/CONFIGURABLE_SCORING_GUIDE.md](guides/CONFIGURABLE_SCORING_GUIDE.md) |
 | **Azure AD Setup** | [azure-ad/AZURE_AD_API_FIX_INSTRUCTIONS.md](azure-ad/AZURE_AD_API_FIX_INSTRUCTIONS.md) |
 | **CI/CD Workflows** | [deployment/WORKFLOW_MAP.md](deployment/WORKFLOW_MAP.md) |
+| **Sensitive artifact disposition** | [operations/SENSITIVE_ARTIFACT_DISPOSITION.md](operations/SENSITIVE_ARTIFACT_DISPOSITION.md) |
 | **Terraform (IaC)** | [../iac/TF/README.md](../iac/TF/README.md) |
 | **GitHub Secrets** | [guides/GITHUB_SECRETS_UPDATE_GUIDE.md](guides/GITHUB_SECRETS_UPDATE_GUIDE.md) |
 | **OIDC Federation** | [guardrails/oidc-federation.md](guardrails/oidc-federation.md) |

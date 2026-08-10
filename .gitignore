@@ -606,11 +606,14 @@ deploy/terraform-output.log
 app-service-*.zip
 deployment-packages/
 
-# Azure logs and diagnostics
+# Azure logs and diagnostics (never commit live dumps — see docs/operations/SENSITIVE_ARTIFACT_DISPOSITION.md)
+app-logs/
+app-logs.zip
 app-service-logs/
 app-service-logs.zip
 *-logs.zip
 kudu-logs/
+**/LogFiles/
 
 # Test artifacts and temporary files
 test-artifacts/
