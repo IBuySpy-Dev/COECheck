@@ -478,11 +478,14 @@ resource "azurerm_container_app" "coecheck_aca" {
   # Platform TF owns identity/registry wiring and the ACA shell only.
   # Image tags + revision deploys are release/container pipeline work (layer Stuff),
   # not platform apply — ignore template drift so PE/SC applies never push a Docker revision.
+  # Service Connector injects app-level secrets + secretRef env outside TF; ignoring
+  # `secret` prevents PUT wipe → ContainerAppSecretRefNotFound on later applies.
   lifecycle {
     ignore_changes = [
       template,
       # Ingress traffic/revision weights are managed by release workflows
       ingress,
+      secret,
     ]
   }
 }

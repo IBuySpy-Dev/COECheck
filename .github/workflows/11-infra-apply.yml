@@ -24,6 +24,9 @@ permissions:
   contents: read
   id-token: write
   deployments: write
+  # BaseCoat: non-secret identifiers are Actions *variables* (not secrets).
+  # GITHUB_TOKEN can write variables; it cannot write repository secrets.
+  variables: write
 
 concurrency:
   group: "infra-apply-${{ github.event.inputs.environment || 'dev' }}"
@@ -185,26 +188,24 @@ jobs:
       - name: Terraform Apply
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform apply -input=false tfplan
-      # GITHUB_TOKEN cannot write repository secrets (API 403 public-key).
-      # Do not fail a green terraform apply on that — full sync is local:
+      # BaseCoat bootstrap-github-secrets: non-secret identifiers → gh variable set.
+      # GITHUB_TOKEN + permissions.variables:write can write variables.
+      # True secrets (AAD_CLIENT_SECRET, etc.) stay on local:
       #   iac/TF/scripts/set-github-secrets-from-terraform.ps1
-      # Do not invent GH vars here (auto-generated / operator-owned).
-      - name: Sync GitHub secrets from Terraform outputs
+      - name: Sync GitHub variables from Terraform outputs
         if: success()
-        continue-on-error: true
         working-directory: ${{ env.TF_WORKING_DIR }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           python3 - <<'PY'
           import json, os, subprocess, sys
           out = json.loads(subprocess.check_output(["terraform", "output", "-json"], text=True))
           def v(k):
               n = out.get(k) or {}
               return n.get("value")
-          # Non-secret resource names only (still stored as secrets historically).
-          # Best-effort: GITHUB_TOKEN usually 403s; local PAT/script is authoritative.
+          # Non-secret resource names / endpoints only (BaseCoat: variables, not secrets).
           mapping = {
               "AZURE_RESOURCE_GROUP": v("resource_group_name"),
               "APP_SERVICE_NAME": v("app_service_name"),
@@ -228,23 +229,22 @@ jobs:
                   print(f"skip {key} (empty)")
                   continue
               r = subprocess.run(
-                  ["gh", "secret", "set", key, "-R", repo, "-b", str(val)],
+                  ["gh", "variable", "set", key, "-R", repo, "-b", str(val)],
                   capture_output=True,
                   text=True,
               )
               if r.returncode == 0:
-                  print(f"set secret {key}")
+                  print(f"set variable {key}")
               else:
                   failures += 1
                   err = (r.stderr or r.stdout or "").strip()
-                  print(f"::warning::Could not set secret {key}: {err}")
+                  print(f"::error::Could not set variable {key}: {err}")
           if failures:
               print(
-                  f"::warning::Skipped {failures} secret(s). "
-                  "GITHUB_TOKEN cannot write Actions secrets (HTTP 403). "
-                  "Run iac/TF/scripts/set-github-secrets-from-terraform.ps1 locally with a secrets:write token."
+                  f"::error::{failures} variable(s) failed. "
+                  "Ensure workflow permissions include variables: write "
+                  "(BaseCoat: identifiers are variables; GITHUB_TOKEN cannot write secrets)."
               )
-              # continue-on-error: true — do not mark apply red after successful terraform
               sys.exit(1)
           PY
       - name: Restore state storage network (temporary open)
