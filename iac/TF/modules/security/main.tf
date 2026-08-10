@@ -50,8 +50,9 @@ resource "random_uuid" "oauth2_permission_scope_access_as_user" {}
 resource "azuread_application" "app_registration" {
   display_name = "app-${var.app_name}"
 
-  # Set Application ID URI for API exposure (required for OBO flow)
-  # Note: Uses lifecycle to avoid self-reference - will be set after creation
+  # Application ID URI is managed by azuread_application_identifier_uri below
+  # (cannot self-reference client_id in the same resource on first create).
+  # Empty here + ignore_changes prevents platform apply from wiping the URI.
   identifier_uris = []
 
   lifecycle {
@@ -72,6 +73,9 @@ resource "azuread_application" "app_registration" {
 
   # Expose API for MSAL.js + OBO flow
   api {
+    # v2 access tokens align with MSAL browser + jwt middleware issuer validation
+    requested_access_token_version = 2
+
     oauth2_permission_scope {
       admin_consent_description  = "Allow the application to access NextRung on behalf of the signed-in user"
       admin_consent_display_name = "Access NextRung as user"
@@ -163,6 +167,16 @@ resource "azuread_app_role_assignment" "assign_user_reader" {
 # Create service principal for the application
 resource "azuread_service_principal" "app_sp" {
   client_id = azuread_application.app_registration.client_id
+}
+
+# Application ID URI required for MSAL scope api://{clientId}/access_as_user.
+# Without this, Entra has no resource principal and loginRedirect fails
+# (redirect-without-login). See #567.
+resource "azuread_application_identifier_uri" "app_api" {
+  application_id = azuread_application.app_registration.id
+  identifier_uri = "api://${azuread_application.app_registration.client_id}"
+
+  depends_on = [azuread_service_principal.app_sp]
 }
 
 # Create a client secret for the application

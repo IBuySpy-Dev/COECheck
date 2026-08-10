@@ -69,8 +69,8 @@ output "app_role_reader_id" {
 
 # API exposure outputs for MSAL.js + OBO flow
 output "app_identifier_uri" {
-  description = "The Application ID URI for API exposure"
-  value       = "api://${azuread_application.app_registration.client_id}"
+  description = "The Application ID URI for API exposure (managed by azuread_application_identifier_uri.app_api)"
+  value       = azuread_application_identifier_uri.app_api.identifier_uri
 }
 
 output "oauth2_permission_scope_access_as_user_id" {
