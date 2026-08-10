@@ -12,9 +12,10 @@ locals {
 
   # Stable uniqueness for globally unique names (storage, ACR). Same inputs → same token.
   # Override via var.name_instance only when a legacy suffix must be preserved.
+  # nonsensitive: md5 hash of sub id is not a secret; keeps generated names usable in outputs.
   name_instance = coalesce(
     var.name_instance,
-    substr(md5("${var.subscription_id}|${local.workload}|${local.env}"), 0, 4)
+    substr(md5("${nonsensitive(var.subscription_id)}|${local.workload}|${local.env}"), 0, 4)
   )
 
   # Alphanumeric-only slug (storage/ACR character rules)
