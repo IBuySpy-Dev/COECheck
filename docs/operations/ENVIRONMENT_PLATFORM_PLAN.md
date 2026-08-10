@@ -1,8 +1,8 @@
 # Environment / Platform Plan — Separate from App Backlog
 
 **Date:** 2026-08-09  
-**Status:** E0–E4 DONE; E5 ops closeout (tag deferred until runtime healthy)  
-**Tracking:** #531 (parent), #539 (zip RFP/Oryx model)  
+**Status:** E0–E5 DONE; **#541** B+C skeleton; **#543** platform vs edge (Front Door) split  
+**Tracking:** #531 (parent), #539 (zip A), #541 (B+C), #543 (edge layer)  
 **Related:** `REPO_RESCUE_PLAN.md` (merge-lane rescue COMPLETE), residual ACR note  
 **Default branch:** `master`
 
@@ -214,6 +214,8 @@ Do **not** pull these into environment waves.
 **E3 residual:** Cosmos private path (PE/VNet) for ACA/App Service — same as E2; no durable public IP allowlist.
 
 **Zip dependency model (#539):** Run-From-Package only — `WEBSITE_RUN_FROM_PACKAGE=1`, `SCM_DO_BUILD_DURING_DEPLOYMENT=false`. CI bakes production `node_modules` into the zip (`20-build-zip`). Container lane still owns deps in the Dockerfile. Do not rely on Oryx under RFP.
+
+**Target composition (#541):** Frontend **Model B** (static `$web` via `22-release-static-site`) + API **Model C** (ACA via `30`/`32`). Zip mono path remains **legacy** until app-lane CORS/base-URL/MSAL work lands. Platform skeleton: TF public network path for static host (Deny + temp CI IP), OIDC Blob Data Contributor, `STATIC_SITE_URL` secret, hardened workflow 22.
 
 ---
 

@@ -134,7 +134,7 @@ variable "cdn_location" {
 }
 
 variable "deploy_cdn" {
-  description = "Whether to deploy Azure CDN resources (deprecated after Oct 2025)"
+  description = "DEPRECATED no-op (ADR-003). Classic CDN removed from platform; use iac/edge Front Door. Keep false."
   type        = bool
   default     = false
 }

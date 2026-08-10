@@ -1,47 +1,70 @@
 # Platform Runbook (Environment / Ops)
 
-**Tracks:** #531 E5, #539 zip model, #458, #457, #463  
-**Scope:** Azure platform + CI only — not product UX.
+**Tracks:** #531 E5, #539 zip, #541 FE/API, #543 platform/edge split, #458, #457, #463  
+**Scope:** Azure platform + edge + CI only — not product UX.
 
 ## Quick links
 
 | Item | Location |
 |------|----------|
 | Env wave plan | `docs/operations/ENVIRONMENT_PLATFORM_PLAN.md` |
+| Platform vs edge design | `docs/architecture/PLATFORM_EDGE_LAYERS.md` (ADR-003) |
 | Deployment lanes | `docs/operations/DEPLOYMENT_LANES.md` |
 | Rescue (CI merge lane) | `docs/operations/REPO_RESCUE_PLAN.md` |
-| TF secrets sync | `iac/TF/scripts/set-github-secrets-from-terraform.ps1` |
+| Platform secrets sync | `iac/TF/scripts/set-github-secrets-from-terraform.ps1` |
+| Edge secrets sync | `iac/edge/scripts/set-github-secrets-from-edge.ps1` |
 | Health workflow | `.github/workflows/36-health-check.yml` |
+
+## Target architecture (#541 + #543)
+
+| Tier | Model | Host | Layer | Who builds deps |
+|------|-------|------|-------|-----------------|
+| **Frontend origin** | **B** static `$web` | Storage (private) | **platform** `iac/TF` | CI client `dist` only |
+| **Frontend public** | Front Door | AFD ± custom DNS | **edge** `iac/edge` | N/A |
+| **API** | **C** container | **ACA** | **platform** | Image (`30` → `32`) |
+| Zip mono | **A** legacy | App Service RFP | platform | CI zip (`20` → `21a`) |
+
+**Shearing:** platform owns private app infra; edge owns public FE URL (`STATIC_SITE_URL`). Classic CDN is **removed** from platform.
+
+**App-lane residual:** FE API base URL, MSAL redirects, Express CORS (not env PRs).
 
 ## Deploy paths
 
-1. **Zip / App Service:** `20-build-zip` → `21a-deploy-appservice-zip` → `/health` probe  
-2. **Container / ACA:** `30-build-container` (SHA + Trivy CRITICAL) → `32-release-aca-container` → `/health`  
-3. **Infra:** `10-infra-plan` → `11-infra-apply` (OIDC; no CI tfvars)
+1. **Platform apply:** `10-infra-plan` → `11-infra-apply`  
+2. **Edge apply (after platform):** `iac/edge` (workflows 14/15 planned on #543) → edge secret sync  
+3. **Frontend static upload:** `22-release-static-site` → `$web` (OIDC RBAC; network via PE/VNet or explicit interim) → probe **edge** URL  
+4. **API container:** `30` → `32` → `/health`  
+5. **Zip legacy A:** `20` → `21a` → `/health`  
 
-## Dependency ownership (zip vs container) — #539
+## Dependency ownership
 
 | Lane | Who installs prod deps | Who builds React | Artifact contains `node_modules`? |
 |------|------------------------|------------------|-----------------------------------|
-| **Zip / App Service** | **CI** (`npm ci --omit=dev` in `20-build-zip`) | CI (`client` build → `client/dist`) | **Yes (production only)** |
-| **Container / ACA** | **Image build** (`Dockerfile` `npm install --omit=dev`) | Dockerfile multi-stage | In **image**, not a zip |
+| **Static FE (B)** | N/A (static files only) | CI `app/client` → `dist` | **No** |
+| **ACA API (C)** | **Image build** | Optional in image until app split | In **image** |
+| **Zip mono (A)** | **CI** (`npm ci --omit=dev` in `20-build-zip`) | CI client build | **Yes (production only)** |
 
-### Zip model A (canonical) — Run-From-Package
+### Frontend Model B — private origin + edge
+
+- **Platform TF:** static website on storage, `public_network_access_enabled=false`, Deny, **no shared keys**, OIDC `Storage Blob Data Contributor`
+- **Edge TF:** Azure Front Door (+ DNS/custom domain); outputs `STATIC_SITE_URL`
+- **CI upload:** OIDC RBAC; no durable storage IP allowlists (BaseCoat FW rules)
+- **Secrets:** platform → account names; edge → `STATIC_SITE_URL` / AFD host
+
+### Zip model A (legacy mono) — Run-From-Package
 
 App Service settings (Terraform `modules/app_service`):
 
 | Setting | Value | Why |
 |---------|-------|-----|
 | `WEBSITE_RUN_FROM_PACKAGE` | `1` | Zip mounted read-only as wwwroot (atomic swap) |
-| `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` | Oryx **cannot** durable-install into an RFP mount; do not pretend it does |
+| `SCM_DO_BUILD_DURING_DEPLOYMENT` | `false` | Oryx **cannot** durable-install into an RFP mount |
 
-**Do not** set both RFP=1 and Oryx build=true expecting Oryx to supply `node_modules`. Live symptom of that mistake: no `oryx-manifest.toml`, startup runs bare `node server.js`, missing modules if CI omitted them.
+**Do not** set both RFP=1 and Oryx build=true. Live symptom: no `oryx-manifest.toml`, bare `node server.js`.
 
-**Alternative (not used):** Oryx-on-deploy would need RFP off/unset, `SCM_DO_BUILD_DURING_DEPLOYMENT=true`, and a zip **without** `node_modules`. Switching requires an explicit design change — not a one-line flip in prod.
+### Container / ACA Model C
 
-### Container lane
-
-Unchanged: Dockerfile owns install + frontend build. ACA pulls SHA-tagged image via UAMI AcrPull. No Oryx involvement.
+Dockerfile owns install (+ FE until product split). ACA pulls SHA-tagged image via UAMI AcrPull. No Oryx.
 
 ## Health & observability
 

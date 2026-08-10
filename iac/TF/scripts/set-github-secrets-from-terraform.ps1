@@ -231,11 +231,8 @@ $map = [ordered]@{
   'USER_ASSIGNED_IDENTITY_CLIENT_ID' = (Get-OutVal $outs 'user_assigned_identity_client_id')
   'USER_ASSIGNED_IDENTITY_PRINCIPAL_ID' = (Get-OutVal $outs 'user_assigned_identity_principal_id')
   'MANAGED_STORAGE_ACCOUNT_NAME' = (Get-OutVal $outs 'managed_storage_account_name')
-
-  # CDN Configuration
-  'CDN_PROFILE_NAME'      = (Get-OutVal $outs 'cdn_profile_name')
-  'CDN_ENDPOINT_NAME'     = (Get-OutVal $outs 'cdn_endpoint_name')
-  'CDN_ENDPOINT_URL'      = (Get-OutVal $outs 'cdn_endpoint_url')
+  # Origin URL only (may be private). Public STATIC_SITE_URL comes from iac/edge sync script (ADR-003).
+  'MANAGED_STORAGE_URL'          = (Get-OutVal $outs 'managed_storage_url')
 
   # Load Testing
   'LOAD_TEST_RESOURCE_NAME' = (Get-OutVal $outs 'load_test_name')

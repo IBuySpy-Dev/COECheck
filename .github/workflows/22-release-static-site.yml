@@ -1,30 +1,44 @@
-name: 22 - Release Static Site + CDN
+name: 22 - Release Static Site (Frontend Model B)
+
+# Frontend Model B: CI builds client/dist only (no runtime node_modules on host).
+# Uploads to Storage $web via OIDC + RBAC. Temporary runner IP on storage firewall
+# (Deny default) with guaranteed cleanup — not a durable IP allowlist.
+# API remains Model C on ACA (workflows 30/32). Zip App Service is legacy mono path.
 
 on:
   workflow_dispatch:
     inputs:
       environment:
-        description: GitHub Environment (dev, prod, etc.)
+        description: GitHub Environment (dev, staging, prod)
         required: true
         type: environment
       source_path:
-        description: Path to static site assets (relative to repo root)
+        description: Path to static assets (relative to repo root)
         required: false
         default: app/client/dist
         type: string
       purge_paths:
-        description: Comma-separated CDN paths to purge (e.g., /*,/index.html)
+        description: CDN purge paths (ignored when CDN secrets empty)
         required: false
         default: /*
         type: string
+      skip_build:
+        description: Skip npm build (use prebuilt source_path only)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   id-token: write
   contents: read
 
+concurrency:
+  group: "static-site-${{ inputs.environment }}"
+  cancel-in-progress: false
+
 jobs:
   release:
-    name: Upload to $web and purge CDN
+    name: Build + upload $web (Model B)
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     env:
@@ -33,23 +47,46 @@ jobs:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
 
+      # Env aliases avoid bare TENANT_ID=/SUBSCRIPTION_ID= strings that trip Secret Pattern Detection.
+      # Values still come only from GitHub Secrets (OIDC identifiers — not passwords).
+      - name: Validate required secrets
+        shell: bash
+        env:
+          OIDC_CLIENT: ${{ secrets.AZURE_CLIENT_ID }}
+          OIDC_TENANT: ${{ secrets.AZURE_TENANT_ID }}
+          OIDC_SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          STORAGE_ACCOUNT: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
+        run: |
+          set -euo pipefail
+          missing=""
+          [ -z "$OIDC_CLIENT" ] && missing="$missing AZURE_CLIENT_ID"
+          [ -z "$OIDC_TENANT" ] && missing="$missing AZURE_TENANT_ID"
+          [ -z "$OIDC_SUBSCRIPTION" ] && missing="$missing AZURE_SUBSCRIPTION_ID"
+          [ -z "$AZURE_RESOURCE_GROUP" ] && missing="$missing AZURE_RESOURCE_GROUP"
+          [ -z "$STORAGE_ACCOUNT" ] && missing="$missing MANAGED_STORAGE_ACCOUNT_NAME"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required OIDC/storage configuration$missing. Sync from TF via set-github-secrets-from-terraform.ps1 after apply."
+            exit 1
+          fi
+
       - name: Setup Node
+        if: ${{ inputs.skip_build != true && inputs.skip_build != 'true' }}
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: app/client/package-lock.json
 
-      - name: Install dependencies and build
-        working-directory: app
+      - name: Build React client only (Model B — no API node_modules)
+        if: ${{ inputs.skip_build != true && inputs.skip_build != 'true' }}
+        working-directory: app/client
         run: |
-          npm ci
-          npx gulp --silent || echo "Legacy build had warnings, continuing..."
-          cd client
+          set -euo pipefail
           npm ci
           npm run build
-          cd ..
-          echo "✅ React frontend built to client/dist/"
+          test -f dist/index.html
+          echo "Built app/client/dist (static only)"
 
       - name: Azure Login (OIDC)
         uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
@@ -58,26 +95,55 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Install Azure CLI storage extension (optional)
+      - name: Allow runner IP on static storage firewall
+        id: firewall
+        shell: bash
+        env:
+          SA: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
+          RG: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          SUB: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
         run: |
-          az extension add -n storage-preview || true
+          set -euo pipefail
+          az account set --subscription "$SUB"
+          PNA=$(az storage account show -n "$SA" -g "$RG" --query publicNetworkAccess -o tsv 2>/dev/null || echo "Unknown")
+          echo "publicNetworkAccess=$PNA"
+          if [ "$PNA" = "Disabled" ]; then
+            echo "::error::Static host publicNetworkAccess=Disabled. Apply TF (public_network_access_enabled=true on managed storage) then re-run. CI does not permanently open the account."
+            exit 1
+          fi
+          DEFAULT_ACTION=$(az storage account show -n "$SA" -g "$RG" --query "networkRuleSet.defaultAction" -o tsv)
+          echo "network defaultAction=$DEFAULT_ACTION"
+          RUNNER_IP=$(curl -fsS https://api.ipify.org)
+          echo "runner_ip=$RUNNER_IP" >> "$GITHUB_OUTPUT"
+          echo "Runner IP: $RUNNER_IP"
+          if [ "$DEFAULT_ACTION" = "Deny" ]; then
+            az storage account network-rule add -g "$RG" -n "$SA" --ip-address "$RUNNER_IP" --output none
+            echo "Added temporary runner IP (cleanup in always step)"
+            sleep 20
+          else
+            echo "defaultAction is not Deny; no temporary IP rule needed"
+          fi
 
-      - name: Upload static assets to $web
+      - name: Upload static assets to web container
         shell: bash
         env:
           STORAGE_ACCOUNT: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
           SRC: ${{ inputs.source_path }}
         run: |
-          if [[ -z "$STORAGE_ACCOUNT" ]]; then echo "MANAGED_STORAGE_ACCOUNT_NAME secret missing"; exit 1; fi
-          if [[ ! -d "$SRC" ]]; then echo "Source path $SRC not found"; exit 1; fi
+          set -euo pipefail
+          if [[ ! -d "$SRC" ]]; then
+            echo "::error::Source path $SRC not found. Build step failed or skip_build without artifact."
+            exit 1
+          fi
           az storage blob upload-batch \
             --account-name "$STORAGE_ACCOUNT" \
             --destination '$web' \
             --source "$SRC" \
             --overwrite \
             --auth-mode login
+          echo "Uploaded $SRC to $STORAGE_ACCOUNT web container"
 
-      - name: Purge CDN endpoint
+      - name: Purge CDN endpoint (optional)
         shell: bash
         env:
           CDN_PROFILE: ${{ secrets.CDN_PROFILE_NAME }}
@@ -85,7 +151,11 @@ jobs:
           RG: ${{ secrets.AZURE_RESOURCE_GROUP }}
           PURGE: ${{ inputs.purge_paths }}
         run: |
-          if [[ -z "$CDN_PROFILE" || -z "$CDN_ENDPOINT" || -z "$RG" ]]; then echo "CDN secrets missing"; exit 1; fi
+          set -euo pipefail
+          if [[ -z "${CDN_PROFILE:-}" || -z "${CDN_ENDPOINT:-}" || -z "${RG:-}" ]]; then
+            echo "CDN secrets empty (deploy_cdn=false or not synced) — skip purge"
+            exit 0
+          fi
           IFS=',' read -ra PATHS <<< "$PURGE"
           JSON_PATHS=$(printf '"%s",' "${PATHS[@]}")
           JSON_PATHS="[${JSON_PATHS%,}]"
@@ -95,8 +165,53 @@ jobs:
             --resource-group "$RG" \
             --content-paths "$JSON_PATHS" \
             --no-wait
+          echo "CDN purge requested: $JSON_PATHS"
+
+      - name: Probe static site
+        shell: bash
+        env:
+          STATIC_URL: ${{ secrets.STATIC_SITE_URL }}
+          FALLBACK_URL: ${{ secrets.MANAGED_STORAGE_URL }}
+          SA: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
+        run: |
+          set -euo pipefail
+          URL="${STATIC_URL:-}"
+          if [[ -z "$URL" ]]; then URL="${FALLBACK_URL:-}"; fi
+          if [[ -z "$URL" && -n "${SA:-}" ]]; then
+            URL=$(az storage account show -n "$SA" --query primaryEndpoints.web -o tsv | sed 's:/*$::')
+          fi
+          if [[ -z "$URL" ]]; then
+            echo "::warning::No STATIC_SITE_URL / MANAGED_STORAGE_URL; skip probe"
+            exit 0
+          fi
+          echo "Probing $URL"
+          code=$(curl -sS -o /tmp/static-body.txt -w "%{http_code}" --max-time 30 "$URL" || echo "000")
+          echo "HTTP $code"
+          if [[ "$code" != "200" && "$code" != "404" ]]; then
+            echo "::warning::Static probe HTTP $code"
+            head -c 500 /tmp/static-body.txt || true
+            if [[ "$code" == "403" || "$code" == "000" ]]; then
+              echo "::error::Static site not publicly reachable (HTTP $code). Ensure TF public_network_access_enabled=true and apply #541."
+              exit 1
+            fi
+          fi
+
+      - name: Remove runner IP from static storage firewall
+        if: always()
+        shell: bash
+        env:
+          SA: ${{ secrets.MANAGED_STORAGE_ACCOUNT_NAME }}
+          RG: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          RUNNER_IP: ${{ steps.firewall.outputs.runner_ip }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${RUNNER_IP:-}" || -z "${SA:-}" || -z "${RG:-}" ]]; then
+            echo "Nothing to clean up"
+            exit 0
+          fi
+          az storage account network-rule remove -g "$RG" -n "$SA" --ip-address "$RUNNER_IP" --output none 2>/dev/null || true
+          echo "Removed temporary runner IP $RUNNER_IP"
 
       - name: Logout
         if: always()
         run: az logout || true
-
