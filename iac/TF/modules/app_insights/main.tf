@@ -5,7 +5,6 @@ resource "azurerm_application_insights" "coecheck_ai" {
   application_type    = "web"
   retention_in_days   = var.retention_in_days
   sampling_percentage = var.sampling_percentage
-  disable_ip_masking  = var.disable_ip_masking
 
   # workspace_id intentionally omitted: live components may already use an
   # Azure-managed workspace. Linking a different workspace forces replacement.

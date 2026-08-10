@@ -25,12 +25,6 @@ variable "sampling_percentage" {
   default     = 100
 }
 
-variable "disable_ip_masking" {
-  description = "When true, client IP is not masked in telemetry"
-  type        = bool
-  default     = false
-}
-
 variable "tags" {
   description = "Tags for Application Insights"
   type        = map(string)
