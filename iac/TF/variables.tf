@@ -270,9 +270,15 @@ variable "assign_acr_pull_to_webapp" {
 
 # GitHub OIDC Federated Identity for CI/CD
 variable "enable_github_oidc" {
-  description = "Enable GitHub OIDC federated credentials on the Azure AD application"
+  description = "Enable dedicated per-lane GitHub Actions OIDC deploy identity (gha-{workload}-{env}) with FICs + RG-scoped RBAC (#445)"
   type        = bool
   default     = true
+}
+
+variable "github_repository" {
+  description = "GitHub owner/repo used to build default OIDC subjects (repo:ORG/REPO:...)"
+  type        = string
+  default     = "IBuySpy-Dev/COECheck"
 }
 
 variable "github_oidc_issuer" {
@@ -288,18 +294,26 @@ variable "github_oidc_audiences" {
 }
 
 variable "github_oidc_subjects" {
-  description = "List of GitHub OIDC subjects to trust. Environment names must match GitHub Environments exactly (lowercase dev/staging/prod)."
+  description = "OIDC subjects on this lane deploy app. Empty = lane-scoped defaults for github_repository (environment:{env}, master, pull_request). Do not attach all lanes to one app (#445)."
   type        = list(string)
-  default = [
-    "repo:IBuySpy-Dev/COECheck:environment:dev",
-    "repo:IBuySpy-Dev/COECheck:environment:staging",
-    "repo:IBuySpy-Dev/COECheck:environment:prod",
-    "repo:IBuySpy-Dev/COECheck:ref:refs/heads/master",
-    "repo:IBuySpy-Dev/COECheck:pull_request"
-  ]
+  default     = []
 }
 
-# Azure Load Testing
+variable "github_oidc_subscription_contributor" {
+  description = "Legacy: grant subscription Contributor to the deploy SP. Default false — RG Owner only (#445)."
+  type        = bool
+  default     = false
+}
+
+variable "github_oidc_directory_role" {
+  description = "Entra directory role for the deploy SP: none | application_developer (default) | application_administrator (break-glass)."
+  type        = string
+  default     = "application_developer"
+  validation {
+    condition     = contains(["none", "application_developer", "application_administrator"], var.github_oidc_directory_role)
+    error_message = "github_oidc_directory_role must be one of: none, application_developer, application_administrator."
+  }
+}
 variable "load_test_name" {
   description = "Name of the Azure Load Testing resource"
   type        = string

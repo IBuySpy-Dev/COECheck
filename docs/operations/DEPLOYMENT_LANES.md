@@ -81,7 +81,8 @@ Deploy approvals (GitHub Environment reviewers) are **separate** from CODEOWNERS
 
 | Secret / var | dev | staging | prod | Notes |
 |--------------|-----|---------|------|-------|
-| `AZURE_CLIENT_ID` / `TENANT_ID` / `SUBSCRIPTION_ID` | required | required when used | required | Prefer env-scoped when identities split (#445) |
+| `AZURE_CLIENT_ID` (deploy OIDC) | **env secret** `gha-*-dev` | **env secret** `gha-*-staging` | **env secret** `gha-*-prod` | Per-lane deploy app from TF `#445` — not the MSAL app |
+| `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID` | repo or env | repo or env | repo or env | Non-secret identifiers only |
 | `ACR_NAME` | required for container | same | same | |
 | `AZURE_RESOURCE_GROUP` | required for deploy | lane RG when provisioned | lane RG | |
 | App Insights connection (observe) | optional | optional | recommended | Deploy observe only; not a client secret |

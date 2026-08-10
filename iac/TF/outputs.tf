@@ -259,20 +259,39 @@ output "acr_admin_password" {
   sensitive   = true
 }
 
+output "github_oidc_client_id" {
+  description = "Client ID of the per-lane GitHub Actions deploy app (set as AZURE_CLIENT_ID on the matching GitHub Environment) (#445)"
+  value       = var.enable_github_oidc ? azuread_application.github_actions[0].client_id : null
+}
+
+output "github_oidc_principal_id" {
+  description = "Object ID of the per-lane GitHub Actions deploy service principal"
+  value       = var.enable_github_oidc ? azuread_service_principal.github_actions[0].object_id : null
+}
+
+output "github_oidc_application_object_id" {
+  description = "Object ID of the per-lane GitHub Actions deploy app registration"
+  value       = var.enable_github_oidc ? azuread_application.github_actions[0].object_id : null
+}
+
 output "github_oidc_federated_credential_ids" {
-  description = "IDs of the created GitHub OIDC federated identity credentials"
+  description = "IDs of the created GitHub OIDC federated identity credentials on the deploy app"
   value       = var.enable_github_oidc ? [for c in azuread_application_federated_identity_credential.github : c.id] : []
 }
 
-# GitHub OIDC Permissions - Critical for CI/CD workflows
-output "github_oidc_subscription_contributor_assignment_id" {
-  description = "ID of the subscription-level Contributor role assignment for GitHub OIDC"
-  value       = var.enable_github_oidc ? try(azurerm_role_assignment.subscription_contributor_oidc[0].id, null) : null
+output "github_oidc_rg_owner_assignment_id" {
+  description = "ID of the RG-scoped Owner role assignment for the deploy SP (#445)"
+  value       = var.enable_github_oidc ? try(azurerm_role_assignment.rg_owner_oidc[0].id, null) : null
 }
 
-output "github_oidc_app_admin_assignment_id" {
-  description = "ID of the Azure AD Application Administrator role assignment for GitHub OIDC"
-  value       = var.enable_github_oidc ? try(azuread_directory_role_assignment.app_admin_oidc[0].id, null) : null
+output "github_oidc_subscription_contributor_assignment_id" {
+  description = "ID of optional subscription Contributor (only when github_oidc_subscription_contributor=true)"
+  value       = var.enable_github_oidc && var.github_oidc_subscription_contributor ? try(azurerm_role_assignment.subscription_contributor_oidc[0].id, null) : null
+}
+
+output "github_oidc_directory_role_assignment_id" {
+  description = "ID of optional Entra directory role assignment on the deploy SP"
+  value       = var.enable_github_oidc && local.github_oidc_directory_role_id != null ? try(azuread_directory_role_assignment.github_oidc[0].id, null) : null
 }
 
 output "load_test_name" {

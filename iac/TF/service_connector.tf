@@ -18,8 +18,8 @@ locals {
 
 # ACA → Cosmos DB (SQL API) via user-assigned managed identity
 resource "azapi_resource" "sc_aca_cosmos" {
-  count     = local.service_connector_enabled ? 1 : 0
-  type      = "Microsoft.ServiceLinker/linkers@2022-11-01-preview"
+  count = local.service_connector_enabled ? 1 : 0
+  type  = "Microsoft.ServiceLinker/linkers@2022-11-01-preview"
   # ServiceLinker names: letters, digits, '.', '_' only (no hyphens) — Azure InvalidResourceName
   name      = "cosmos_uami"
   parent_id = azurerm_container_app.coecheck_aca.id
@@ -32,7 +32,7 @@ resource "azapi_resource" "sc_aca_cosmos" {
       targetService = {
         type = "AzureResource"
         # Prefer SQL database resource id (account-only is weaker for SC)
-        id   = "${module.cosmos_db.cosmos_db_id}/sqlDatabases/${module.cosmos_db.cosmos_database_name}"
+        id = "${module.cosmos_db.cosmos_db_id}/sqlDatabases/${module.cosmos_db.cosmos_database_name}"
       }
       authInfo = {
         authType       = "userAssignedIdentity"
@@ -56,8 +56,8 @@ resource "azapi_resource" "sc_aca_cosmos" {
 # ACA → Storage account (static origin / blob plane) via user-assigned managed identity.
 # No blob container is created here — account-level target + ACA scope only.
 resource "azapi_resource" "sc_aca_storage" {
-  count     = local.service_connector_enabled ? 1 : 0
-  type      = "Microsoft.ServiceLinker/linkers@2022-11-01-preview"
+  count = local.service_connector_enabled ? 1 : 0
+  type  = "Microsoft.ServiceLinker/linkers@2022-11-01-preview"
   # ServiceLinker names: letters, digits, '.', '_' only (no hyphens) — Azure InvalidResourceName
   name      = "storage_blob_uami"
   parent_id = azurerm_container_app.coecheck_aca.id
