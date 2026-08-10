@@ -29,7 +29,7 @@ env:
 
 jobs:
   build-zip:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     defaults:
       run:
         working-directory: app

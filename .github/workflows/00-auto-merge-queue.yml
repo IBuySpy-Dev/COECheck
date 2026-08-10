@@ -13,7 +13,7 @@ permissions:
 jobs:
   auto-merge-when-ready:
     name: Auto-Merge After CI
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     if: |
       github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false &&

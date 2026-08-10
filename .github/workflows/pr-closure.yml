@@ -11,7 +11,7 @@ permissions:
 jobs:
   auto-close-on-pr-merge:
     name: Auto-Close on PR Merge
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     if: github.event.pull_request.merged
     steps:
       - name: Find and close linked issues

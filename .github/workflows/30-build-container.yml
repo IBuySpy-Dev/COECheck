@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   build-and-push:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     # workflow_run has no inputs — default to dev so env-scoped secrets apply
     environment: ${{ github.event.inputs.environment || 'dev' }}
     env:

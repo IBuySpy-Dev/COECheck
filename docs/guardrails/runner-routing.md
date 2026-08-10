@@ -169,3 +169,21 @@ External contributor PRs must run on GitHub-hosted runners or an isolated, unpri
 - [CI/CD Concurrency Settings](ci-concurrency.md) — prevent duplicate runs and stuck queues
 - [OIDC Federation](oidc-federation.md) — prefer OIDC over long-lived secrets on self-hosted runners
 - [Secrets in Workflows](secrets-in-workflows.md) — handle secrets safely regardless of runner type
+
+## NextRung repository default (#358)
+
+Workflows use a **fallback-safe** selector so the repo builds on GitHub-hosted runners until the shared fleet is authorized:
+
+```yaml
+runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
+```
+
+### Operator cutover
+
+1. Authorize this repository in the org runner group **shared-build-agents**.
+2. Set repository variable: `gh variable set RUNNER_DEPLOY --body "shared-build-agents"`  
+   (or the label/group name your fleet expects).
+3. Run a smoke workflow (e.g. `04-lint`) and confirm the job lands on a shared runner without long queueing.
+4. To roll back: delete or clear `RUNNER_DEPLOY` — jobs return to `ubuntu-latest`.
+
+Do **not** set `RUNNER_DEPLOY` before step 1 or jobs will queue indefinitely.

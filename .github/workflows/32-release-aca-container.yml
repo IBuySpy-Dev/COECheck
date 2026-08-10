@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     environment: ${{ github.event.inputs.environment }}
     env:
       IMAGE_NAME: ${{ github.event.inputs.image_name || 'nextrung' }}
