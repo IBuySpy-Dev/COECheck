@@ -26,8 +26,8 @@ pwsh -File scripts/tests/test-fix-aad.ps1
 | `cleanup-codebase.ps1` | Full cleanup of test/debug/temp files + .gitignore update | `-WhatIf`, `-Force`, `-Verbose` | Yes (destructive if forced) | Adds ignore patterns |
 | `bootstrap-permissions.ps1` | Assign RBAC roles for deployment | `-SubscriptionId`, `-ServicePrincipalId` | Partial | Directory roles still manual |
 | `bootstrap-permissions.sh` | Linux/macOS variant of above | env vars | Partial | Same behavior |
-| `setup-github-oidc.ps1` | Create Azure AD federated credentials for OIDC | `-SubscriptionId`, `-TenantId`, `-AppName`, `-GitHubRepo`, `-DryRun` | Yes | Idempotent; creates app + federated creds |
-| `setup-github-oidc.sh` | Linux/macOS variant of above | `--subscription-id`, `--tenant-id`, `--app-name`, `--github-repo`, `--dry-run` | Yes | Same behavior |
+| `setup-github-oidc.ps1` | Create Azure AD federated credentials for OIDC | `-SubscriptionId`, `-TenantId`, `-AppName`, `-GitHubRepo`, `-EnterpriseSlug`, `-GitHubOidcIssuer`, `-DryRun` | Yes | Idempotent; enterprise issuer auto-detect (#359) |
+| `setup-github-oidc.sh` | Linux/macOS variant of above | `--subscription-id`, `--tenant-id`, `--app-name`, `--github-repo`, `--enterprise-slug`, `--github-oidc-issuer`, `--dry-run` | Yes | Same behavior |
 | `guard-public-ui-json.ps1` | CI guard for misplaced UI json | `-Quiet` | Yes | Fails build if legacy UI defs found |
 | `purge-gh-artifacts.ps1` | Delete GitHub Actions artifacts by pattern | `-NamePattern`, `-KeepLatest`, `-PerPage` | Yes (deletes artifacts) | Requires gh auth |
 | `check-workflow-status.ps1` | Quick local status & helpful links | (none) | Yes | Informational |
@@ -200,29 +200,34 @@ can authenticate to Azure without long-lived secrets.
 
 1. Creates (or reuses) an Azure AD app registration
 2. Ensures a service principal exists
-3. Configures federated identity credentials for:
-   - **Environments**: `prod`, `dev`
+3. Resolves OIDC **issuer** (public vs GHEC `…/<enterprise-slug>`) — mismatch causes `AADSTS700211`
+4. Configures federated identity credentials for:
+   - **Environments**: `dev`, `staging`, `prod` (lowercase; match GitHub Environments)
    - **Branches**: `master`
    - **Pull requests**
-4. Outputs the `AZURE_CLIENT_ID` needed for workflows
+5. Audience always `api://AzureADTokenExchange`
+6. Outputs the `AZURE_CLIENT_ID` needed for workflows
+
+Issuer resolution: `-GitHubOidcIssuer` / `GITHUB_OIDC_ISSUER` → `-EnterpriseSlug` / `GITHUB_ENTERPRISE_SLUG` → owner heuristic (`IBuySpy-Dev` → `ibuyspy`) → `gh` org enterprise field → public default (warn).
 
 ### PowerShell
 
 ```powershell
-# Dry run first
+# Dry run first (enterprise slug when GHEC custom issuer is enabled)
 pwsh -File scripts/setup-github-oidc.ps1 `
   -SubscriptionId "<YOUR_SUBSCRIPTION_ID>" `
   -TenantId "<YOUR_TENANT_ID>" `
   -AppName "COECheck" `
   -GitHubRepo "your-org/COECheck" `
+  -EnterpriseSlug "<enterprise-slug>" `
   -DryRun
 
-# Apply
+# Apply (IBuySpy-Dev auto-resolves issuer …/ibuyspy)
 pwsh -File scripts/setup-github-oidc.ps1 `
   -SubscriptionId "<YOUR_SUBSCRIPTION_ID>" `
   -TenantId "<YOUR_TENANT_ID>" `
   -AppName "COECheck" `
-  -GitHubRepo "your-org/COECheck"
+  -GitHubRepo "IBuySpy-Dev/COECheck"
 ```
 
 ### Bash
@@ -234,6 +239,7 @@ pwsh -File scripts/setup-github-oidc.ps1 `
   --tenant-id "<YOUR_TENANT_ID>" \
   --app-name "COECheck" \
   --github-repo "your-org/COECheck" \
+  --enterprise-slug "<enterprise-slug>" \
   --dry-run
 
 # Apply
@@ -241,7 +247,7 @@ pwsh -File scripts/setup-github-oidc.ps1 `
   --subscription-id "<YOUR_SUBSCRIPTION_ID>" \
   --tenant-id "<YOUR_TENANT_ID>" \
   --app-name "COECheck" \
-  --github-repo "your-org/COECheck"
+  --github-repo "IBuySpy-Dev/COECheck"
 ```
 
 ### After OIDC setup

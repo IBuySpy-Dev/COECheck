@@ -28,12 +28,26 @@ steps:
 ## Bootstrap
 
 1. Create an Azure AD App Registration (or use existing)
-2. Add a federated credential:
-   - Issuer: `https://token.actions.githubusercontent.com`
-   - Subject: `repo:<org>/<repo>:ref:refs/heads/master` (or environment/branch pattern)
-   - Audience: `api://AzureADTokenExchange`
+2. Add federated credentials with **matching issuer** (see Enterprise issuer below):
+   - Issuer (public): `https://token.actions.githubusercontent.com`
+   - Issuer (GHEC custom policy): `https://token.actions.githubusercontent.com/<enterprise-slug>`
+   - Subject: `repo:<org>/<repo>:environment:<lane>` (lowercase `dev`/`staging`/`prod`) or `ref:refs/heads/master` / `pull_request`
+   - Audience: `api://AzureADTokenExchange` (no exceptions in this repo)
 3. Grant the app registration appropriate Azure RBAC roles
 4. Store only `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` as GitHub Secrets
+5. Prefer scripts: `scripts/setup-github-oidc.ps1` / `.sh` (auto-detect enterprise issuer) or Terraform `var.github_oidc_issuer`
+
+## Enterprise issuer (#359 / AADSTS700211)
+
+GitHub Enterprise Cloud can customize the Actions OIDC issuer to include the enterprise slug.
+Entra federated identity credentials must use the **exact** `iss` claim from the workflow token.
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| `AADSTS700211` / issuer invalid | FIC issuer is public default but tokens use `…/<slug>` (or reverse) | Re-run bootstrap with `-EnterpriseSlug` / `--enterprise-slug`, or set `github_oidc_issuer` in tfvars |
+| Subject mismatch | Wrong case (`Production` vs `prod`) or wrong repo path | Subjects are case-sensitive; use lowercase GitHub Environment names |
+
+**This repo:** Terraform default is `https://token.actions.githubusercontent.com/ibuyspy`. Bootstrap scripts resolve the same for `IBuySpy-Dev/*` owners.
 
 ## Violations
 

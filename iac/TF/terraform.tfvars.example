@@ -38,9 +38,12 @@ location         = "eastus2"
 # load_test_name                 = null
 # vnet_name                      = null
 
-# GitHub OIDC subjects trusted for federated credentials
+# GitHub OIDC — issuer must match JWT iss (GHEC custom issuer → …/<enterprise-slug>)
+# github_oidc_issuer = "https://token.actions.githubusercontent.com/<enterprise-slug>"
+# Subjects: lowercase environment names matching GitHub Environments (dev/staging/prod)
 github_oidc_subjects = [
   "repo:YOUR_ORG/YOUR_REPO:environment:dev",
+  "repo:YOUR_ORG/YOUR_REPO:environment:staging",
   "repo:YOUR_ORG/YOUR_REPO:environment:prod",
   "repo:YOUR_ORG/YOUR_REPO:ref:refs/heads/master",
   "repo:YOUR_ORG/YOUR_REPO:pull_request"
@@ -65,7 +68,6 @@ deploy_azure_search = true
 # ]
 
 # Note: AI Foundry is deployed separately via iac/TF-ai/
-# github_oidc_issuer = "https://token.actions.githubusercontent.com/<enterprise-slug>"
 
 # --- Login failure monitoring (#316) ---
 # enable_login_failure_alerts = true

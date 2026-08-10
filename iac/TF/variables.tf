@@ -288,11 +288,12 @@ variable "github_oidc_audiences" {
 }
 
 variable "github_oidc_subjects" {
-  description = "List of GitHub OIDC subjects to trust (e.g., repo:ORG/REPO:ref:refs/heads/main)"
+  description = "List of GitHub OIDC subjects to trust. Environment names must match GitHub Environments exactly (lowercase dev/staging/prod)."
   type        = list(string)
   default = [
-    "repo:IBuySpy-Dev/COECheck:environment:prod",
     "repo:IBuySpy-Dev/COECheck:environment:dev",
+    "repo:IBuySpy-Dev/COECheck:environment:staging",
+    "repo:IBuySpy-Dev/COECheck:environment:prod",
     "repo:IBuySpy-Dev/COECheck:ref:refs/heads/master",
     "repo:IBuySpy-Dev/COECheck:pull_request"
   ]
