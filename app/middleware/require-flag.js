@@ -7,6 +7,7 @@ const {
   denyAllFlags,
   normalizeDegradeMode,
 } = require('../config/feature-flag-catalog');
+const { evaluateLegacyFlag } = require('../config/capability-catalog');
 
 const FLAGS_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'feature-flags.json');
 
@@ -70,13 +71,19 @@ function requireFlag(flagName) {
     try {
       const { flags, source } = await loadFlagsForGate();
       const flag = flags[flagName];
+      const flagOn = isFlagEnabled(flag);
+      // Dual-read: legacy release flag + capability plane (packages all-granted until #585)
+      const capability = evaluateLegacyFlag(flagName, flagOn);
 
       req.featureFlag = {
         name: flagName,
-        enabled: isFlagEnabled(flag),
+        enabled: flagOn,
         status: flag?.status || 'hidden',
-        degradeMode: normalizeDegradeMode(flag?.degradeMode),
+        degradeMode: normalizeDegradeMode(flag?.degradeMode || capability.degradeMode),
         source,
+        capabilityId: capability.capabilityId || null,
+        capabilityAllowed: capability.allowed === true,
+        capabilityReason: capability.reason,
       };
 
       if (source === 'deny-all-on-error') {
@@ -87,8 +94,17 @@ function requireFlag(flagName) {
         return deny(res, flagName, 'flag_missing', 'hard-block');
       }
 
-      if (!isFlagEnabled(flag)) {
+      if (!flagOn) {
         return deny(res, flagName, 'flag_disabled', flag.degradeMode);
+      }
+
+      if (capability.allowed !== true) {
+        return deny(
+          res,
+          flagName,
+          capability.reason || 'capability_denied',
+          capability.degradeMode || flag.degradeMode
+        );
       }
 
       return next();
