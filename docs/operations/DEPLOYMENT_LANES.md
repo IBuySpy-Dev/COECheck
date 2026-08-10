@@ -43,4 +43,5 @@ Solo-dev may keep `required_approving_review_count: 0` while still requiring a P
 ## Related
 
 - `docs/operations/ENVIRONMENT_PLATFORM_PLAN.md` — E0–E5 waves
+- `docs/operations/PLATFORM_RUNBOOK.md` — ops / IR / residuals
 - `iac/TF/scripts/set-github-secrets-from-terraform.ps1`
