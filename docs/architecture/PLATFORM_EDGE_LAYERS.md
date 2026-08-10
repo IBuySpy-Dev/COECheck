@@ -40,6 +40,8 @@
 Platform never needs the public FE URL. Edge never sets Application ID URI.  
 Platform must ignore SPA on the app registration so apply order does not wipe edge redirects.
 
+**Single deploy app registration:** Platform `azuread_application` uses `prevent_duplicate_names = true` and display name `app-${var.app_name}` (e.g. `app-app-nextrung-dev`). Hosts and secrets must point at that one `client_id` (Application ID URI `api://{clientId}`). Orphan apps with the same display name from lost-state greenfield runs should be deleted (#577) — do not create a second registration.
+
 ---
 
 ## Options debated
