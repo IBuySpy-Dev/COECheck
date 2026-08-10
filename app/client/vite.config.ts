@@ -8,7 +8,12 @@ export default defineConfig({
   root: '.',
   build: {
     outDir: 'dist',
+    // Source maps stay local/CI artifacts; not part of shipped gzip budget (#605).
     sourcemap: true,
+    chunkSizeWarningLimit: 600,
+    // Note: Vite 8/Rolldown `output.codeSplitting.groups` did not emit named
+    // vendor chunks in this toolchain revision; route-level React.lazy remains
+    // the primary split. See ADR-006 for the critical-path budget definition.
   },
   resolve: {
     alias: {

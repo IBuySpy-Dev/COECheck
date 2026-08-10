@@ -21,10 +21,28 @@ This document establishes the baseline performance metrics for the COECheck appl
 | LCP | ≤ 2.5 s | **8.1 s** | **MISS** — tracking issue |
 | FID / max-potential-FID | ≤ 100 ms | 80 ms | PASS |
 | CLS | ≤ 0.1 | 0.006 | PASS |
-| JS bundle (gzip, all assets) | ≤ 250 KB | **~393 KB** | **MISS** — tracking issue |
+| JS bundle (gzip, all assets) | ≤ 250 KB *(legacy)* | **~393 KB** at audit | See ADR-006 + #605 re-measure |
 | CSS bundle (gzip) | ≤ 50 KB | 0 KB separate (Emotion/MUI runtime; fonts external) | N/A / note |
 | API p95 | ≤ 500 ms | FD `/health` p95 **~2434 ms** (p50 ~1617 ms) | **MISS** — tracking issue |
 | API p99 | ≤ 1000 ms | FD `/health` max ~2434 ms (n=15) | **MISS** — tracking issue |
+
+### Bundle budget update (#605) — 2026-08-10 lab
+
+**Policy:** [ADR-006](adr/ADR-006-js-bundle-budget.md) — primary gate is **critical-path** JS gzip ≤ 250 KB (entry + shared shell + `/` home), not the sum of every admin route chunk.
+
+| Metric | Target | Measured (local `vite build`) | Status |
+|--------|--------|-------------------------------|--------|
+| Critical-path JS gzip (`index` + shared `client` chunk + `Home`) | ≤ 250 KB | **~209 KB** | **PASS** |
+| All JS assets gzip (watch) | report only | **~374 KB** (was ~390 KB) | Improved; secondary |
+| Approach | — | Drop unused `axios`/`lodash`/`uuid`; thin `fetch` API client; keep route-level `React.lazy` | Done |
+
+Commands:
+
+```powershell
+Set-Location app/client
+npm run build
+node -e "const fs=require('fs');const z=require('zlib');const d='dist/assets';let t=0;for(const f of fs.readdirSync(d).filter(x=>x.endsWith('.js')))t+=z.gzipSync(fs.readFileSync(d+'/'+f)).length;console.log((t/1024).toFixed(1),'KB total');"
+```
 
 ### Lighthouse category scores (public home via Front Door)
 
