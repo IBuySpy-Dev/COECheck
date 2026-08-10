@@ -32,6 +32,8 @@ permissions:
   contents: read
   id-token: write
   deployments: write
+  # GITHUB_TOKEN cannot write repo secrets/variables (no valid permissions.* key).
+  # Post-apply sync uses secrets.GH_SECRETS_WRITE_TOKEN (same as 11-infra-apply).
 
 concurrency:
   group: "edge-apply-${{ github.event.inputs.environment || 'dev' }}"
@@ -169,15 +171,22 @@ jobs:
       - name: Terraform Apply
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform apply -input=false tfplan
+      # GITHUB_TOKEN cannot write secrets/variables (HTTP 403 public-key).
+      # Use operator PAT GH_SECRETS_WRITE_TOKEN (BaseCoat bootstrap-github-secrets).
       - name: Sync GitHub secrets/vars from edge outputs
         if: success()
         working-directory: ${{ env.TF_WORKING_DIR }}
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GH_SECRETS_WRITE_TOKEN }}
         run: |
           set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::GH_SECRETS_WRITE_TOKEN is not set. GITHUB_TOKEN cannot write repo secrets/variables."
+            echo "  gh secret set GH_SECRETS_WRITE_TOKEN --repo ${GITHUB_REPOSITORY}"
+            exit 1
+          fi
           python3 - <<'PY'
-          import json, os, subprocess
+          import json, os, subprocess, sys
           out = json.loads(subprocess.check_output(["terraform", "output", "-json"], text=True))
           def v(k):
               n = out.get(k) or {}
@@ -198,18 +207,36 @@ jobs:
           dns = v("dns_validation_records") or {}
           if dns:
               vars_map["FRONT_DOOR_DNS_VALIDATION_JSON"] = json.dumps(dns, separators=(",", ":"))
+          failures = 0
           for key, val in secrets_map.items():
               if not val:
                   print(f"skip secret {key} (empty)")
                   continue
-              subprocess.check_call(["gh", "secret", "set", key, "-R", repo, "-b", str(val)])
-              print(f"set secret {key}")
+              r = subprocess.run(
+                  ["gh", "secret", "set", key, "-R", repo, "-b", str(val)],
+                  capture_output=True, text=True,
+              )
+              if r.returncode == 0:
+                  print(f"set secret {key}")
+              else:
+                  failures += 1
+                  print(f"::error::Could not set secret {key}: {(r.stderr or r.stdout or '').strip()}")
           for key, val in vars_map.items():
               if not val:
                   print(f"skip var {key} (empty)")
                   continue
-              subprocess.check_call(["gh", "variable", "set", key, "-R", repo, "-b", str(val)])
-              print(f"set variable {key}")
+              r = subprocess.run(
+                  ["gh", "variable", "set", key, "-R", repo, "-b", str(val)],
+                  capture_output=True, text=True,
+              )
+              if r.returncode == 0:
+                  print(f"set variable {key}")
+              else:
+                  failures += 1
+                  print(f"::error::Could not set variable {key}: {(r.stderr or r.stdout or '').strip()}")
+          if failures:
+              print(f"::error::{failures} edge sync operation(s) failed.")
+              sys.exit(1)
           PY
       - name: Restore state storage network (temporary open)
         if: always() && (steps.firewall.outputs.runner_ip != '' || steps.firewall.outputs.opened_default_allow == 'true')
