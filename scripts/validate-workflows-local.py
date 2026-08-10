@@ -79,7 +79,11 @@ class WorkflowValidator:
         
         # Check 6: Job Names (for framework integration)
         if not self._check_job_names(filepath, content):
-            pass  # Warnings don't fail validation
+            return False
+
+        # Check 7: Embedded escape sequences (fleet generation bug #481)
+        if not self._check_embedded_escapes(filepath, content):
+            return False
         
         return True
     
@@ -181,6 +185,11 @@ class WorkflowValidator:
             r'mock-',
             r'\$\{\{',  # Template expressions
             r'\$[A-Z_]',  # Environment variables
+            r'\$\{[A-Za-z0-9_]*TOKEN',  # ${GH_TOKEN:-} / ${GITHUB_TOKEN}
+            r'\$\{?GH_TOKEN',
+            r'\$\{?GITHUB_TOKEN',
+            r'env\.GH_TOKEN|env\.GITHUB_TOKEN',
+            r'=[[:space:]]*\$',  # shell assigns token=$VAR
         ]
         
         issues = []
@@ -249,27 +258,55 @@ class WorkflowValidator:
             self.errors += 1
             return False
     
+    def _check_embedded_escapes(self, filepath: str, content: str) -> bool:
+        """Fail if content contains literal \\r\\n escape text (fleet gen bug #481)."""
+        # Four-character sequence: backslash, r, backslash, n (not real CRLF)
+        if "\\r\\n" in content:
+            print_error(
+                f"{filepath}: embedded literal \\r\\n escape sequences — "
+                "regenerate with real newlines (docs/BASECOAT-GENERATION-LEARNINGS.md)"
+            )
+            self.errors += 1
+            return False
+
+        print_success(f"{filepath}: No embedded escape-sequence corruption")
+        return True
+
     def _check_job_names(self, filepath: str, content: str) -> bool:
-        """Warn about framework-specific job naming requirements."""
+        """Enforce framework-specific job naming requirements (#484)."""
         try:
             data = yaml.safe_load(content)
-            jobs = data.get('jobs', {})
-            
-            # Check for framework-specific job names
+            jobs = data.get('jobs', {}) or {}
+            basename = os.path.basename(filepath)
+
+            # copilot-setup-steps.yml MUST define job id copilot-setup-steps
+            if basename == 'copilot-setup-steps.yml':
+                if 'copilot-setup-steps' not in jobs:
+                    print_error(
+                        f"{filepath}: GitHub Copilot Actions requires a job named "
+                        f"'copilot-setup-steps' (found: {', '.join(jobs.keys()) or 'none'})"
+                    )
+                    self.errors += 1
+                    return False
+                print_success(f"{filepath}: Framework job 'copilot-setup-steps' present")
+                return True
+
             framework_checks = {
                 'copilot-setup-steps': 'Required for GitHub Copilot Actions framework',
                 'copilot-security-review': 'Used by Copilot security dispatch',
                 'copilot-code-review': 'Used by Copilot code review dispatch',
             }
-            
+
             for job_name in jobs.keys():
                 if job_name in framework_checks:
                     print_info(f"{filepath}: Found framework-integrated job '{job_name}' ({framework_checks[job_name]})")
-            
+
             return True
-        
-        except Exception:
-            return True  # Don't fail on this check
+
+        except Exception as e:
+            print_warning(f"{filepath}: job name check skipped ({e})")
+            self.warnings += 1
+            return True
     
     def validate_all(self, workflows_dir: str = '.github/workflows') -> int:
         """Validate all workflow files in a directory."""

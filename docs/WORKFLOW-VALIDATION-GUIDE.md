@@ -333,3 +333,30 @@ If you encounter validation issues not covered here:
    - Workflow file content
    - Validator output
    - Expected vs actual behavior
+
+## Framework job naming — Copilot Setup Steps (#484)
+
+**File:** `.github/workflows/copilot-setup-steps.yml`  
+**Origin:** GitHub Copilot Actions framework (manual restore May 2026, commit `0b30204f`; not BaseCoat-generated).  
+**Requirement:** The **job id** must be exactly `copilot-setup-steps`. A display `name:` can differ.
+
+```yaml
+jobs:
+  copilot-setup-steps:   # required id
+    name: Initialize Copilot Setup
+    runs-on: ubuntu-latest
+```
+
+If the job is named `setup` (or anything else), Copilot reports:
+
+```text
+no supported setup-steps job found in your workflow file.
+Please ensure you have a job named copilot-setup-steps.
+```
+
+**Enforcement:**
+
+- CI: `validate-workflows.yml` → job **Generation Integrity & Framework Jobs**
+- Local: `scripts/validate-workflows-local.py` → `_check_job_names` fails when the file is present without that job id
+
+This workflow is `workflow_dispatch` only; it is not part of the fleet `\r\n` corruption set (PRs #469/#470).

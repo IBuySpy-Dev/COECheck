@@ -64,6 +64,23 @@ When fleet agents generated the BaseCoat Phase 1-4 workflows (40 files across PR
 4. ✅ Fixed CI workflow (Node 22 hardcoding) to allow new workflows to be tested
 5. ✅ Documented root cause in this file
 
+### Verification gate (implemented — issue #481)
+
+| Gate | Location | Behavior |
+|------|----------|----------|
+| YAML `safe_load` | `validate-workflows.yml` → YAML Syntax | Fail on unparseable workflow |
+| Literal `\r\n` text | `validate-workflows.yml` → Generation Integrity | Fail if four-char `\r\n` appears in YAML |
+| Local parity | `scripts/validate-workflows-local.py` → `_check_embedded_escapes` | Same check before push |
+| Actionlint / pin / secrets | existing validate-workflows jobs | Defense in depth |
+
+**Author rule:** After any fleet/agent generates workflows, run:
+
+```bash
+python3 scripts/validate-workflows-local.py
+```
+
+Do not open a PR until exit code is 0.
+
 ### Long-Term (For BaseCoat Framework)
 
 #### A. Pre-Generation Validation
