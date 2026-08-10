@@ -1,7 +1,7 @@
 # Environment / Platform Plan — Separate from App Backlog
 
 **Date:** 2026-08-09  
-**Status:** IN PROGRESS (E0–E1 done; E2 runtime — zip must include prod node_modules; CI uses secrets→TF_VAR only)  
+**Status:** IN PROGRESS (E0–E2 done; E3 container path — ACR admin off + SHA release)  
 **Tracking:** #531  
 **Related:** `REPO_RESCUE_PLAN.md` (merge-lane rescue COMPLETE), residual ACR note  
 **Default branch:** `master`
@@ -201,14 +201,17 @@ Do **not** pull these into environment waves.
 
 ### Wave E3 — Container path (#222, #248, #444, #446)
 
-**Goal:** Build → push (SHA tag) → ACA/App Service container pull works.
+**Goal:** Build → push (SHA tag) → ACA/App Service container pull works.  
+**Status:** IN PROGRESS (E3.1–E3.2 green; E3.3 admin default false + apply; E3.4 SHA release)
 
 | Step | Issue(s) | Action | Done when |
 |------|----------|--------|-----------|
-| E3.1 | #222, #248 | Green `30-build-container` push to ACR | Image digest in ACR |
-| E3.2 | #444 | Enforce SHA tags; stop unconditional `:latest` on protected branches | Policy + workflow match guardrail |
-| E3.3 | #446 | Disable ACR admin; AcrPush (CI) + AcrPull (runtime MI) | Admin disabled; pull/push via RBAC |
+| E3.1 | #222, #248 | Green `30-build-container` push to ACR | Image digest in ACR — recent runs success |
+| E3.2 | #444 | Enforce SHA tags; stop unconditional `:latest` on protected branches | `30-build-container` tags only SHA/`image_tag`; no `:latest` |
+| E3.3 | #446 | Disable ACR admin; AcrPush (CI) + AcrPull (runtime MI) | `acr_admin_enabled` default **false**; AcrPush OIDC SP + AcrPull UAMI; ACA registry uses MI |
 | E3.4 | #248 | Re-run ACA/container release against SHA tag | Deploy no longer `MANIFEST_UNKNOWN` |
+
+**E3 residual:** Cosmos private path (PE/VNet) for ACA/App Service — same as E2; no durable public IP allowlist.
 
 ---
 

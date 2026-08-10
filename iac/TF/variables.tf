@@ -212,9 +212,9 @@ variable "acr_sku" {
 }
 
 variable "acr_admin_enabled" {
-  description = "Enable admin user for Azure Container Registry (needed for some deployment tools)"
+  description = "Enable ACR admin user. Must stay false — AcrPush (OIDC SP) and AcrPull (app MI) only (BaseCoat RBAC-only)."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "assign_acr_pull_to_webapp" {
