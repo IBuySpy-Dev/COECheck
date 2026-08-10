@@ -69,16 +69,18 @@ jobs:
           ACR_NAME: ${{ secrets.ACR_NAME }}
         run: |
           set -euo pipefail
-          missing=""
-          [ -z "${AZURE_CLIENT_ID:-}" ] && missing="$missing AZURE_CLIENT_ID"
-          [ -z "${AZURE_TENANT_ID:-}" ] && missing="$missing AZURE_TENANT_ID"
-          [ -z "${AZURE_SUBSCRIPTION_ID:-}" ] && missing="$missing AZURE_SUBSCRIPTION_ID"
-          [ -z "${AZURE_RESOURCE_GROUP:-}" ] && missing="$missing AZURE_RESOURCE_GROUP"
-          [ -z "${ACR_NAME:-}" ] && missing="$missing ACR_NAME"
-          if [ -n "$missing" ]; then
-            echo "::error::Missing required secrets:$missing. Run set-github-secrets-from-terraform.ps1 after platform apply."
-            exit 1
-          fi
+                    # Keep checks aligned with 32-release-aca-container.yml (no ${VAR:-} —
+                    # secret-pattern scan treats TENANT_ID:- / SUBSCRIPTION_ID:- as hits).
+                    missing=""
+                    [ -z "$AZURE_CLIENT_ID" ] && missing="$missing AZURE_CLIENT_ID"
+                    [ -z "$AZURE_TENANT_ID" ] && missing="$missing AZURE_TENANT_ID"
+                    [ -z "$AZURE_SUBSCRIPTION_ID" ] && missing="$missing AZURE_SUBSCRIPTION_ID"
+                    [ -z "$AZURE_RESOURCE_GROUP" ] && missing="$missing AZURE_RESOURCE_GROUP"
+                    [ -z "$ACR_NAME" ] && missing="$missing ACR_NAME"
+                    if [ -n "$missing" ]; then
+                      echo "::error::Missing required secrets:$missing. Run set-github-secrets-from-terraform.ps1 after platform apply."
+                      exit 1
+                    fi
 
       - name: Azure login (OIDC)
         uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
