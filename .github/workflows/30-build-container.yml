@@ -21,6 +21,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  security-events: write
 
 # #439 — serialize builds per environment (queue; do not cancel in-flight).
 # workflow_run has no inputs → 'dev'. Manual dispatch uses selected environment.
@@ -125,16 +126,44 @@ jobs:
       - name: Pull image for local scan
         shell: bash
         run: docker pull "${{ steps.acr.outputs.registry }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
-      - name: Container image vulnerability scan (Trivy)
-        # Gate: CRITICAL/HIGH fail the build (E4.4 / #456)
+      - name: Container image vulnerability scan (Trivy CRITICAL gate)
+        # Gate: CRITICAL fails the build (#456 / AUDIT-014)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.acr.outputs.registry }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
           format: table
           exit-code: "1"
-          # CRITICAL hard-fail first; expand to HIGH once base image is clean (#456)
           severity: CRITICAL
           ignore-unfixed: true
+      - name: Container image vulnerability report (Trivy HIGH advisory)
+        # Advisory only until base image is HIGH-clean; does not fail build
+        if: always() && steps.acr.outputs.registry != ''
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.acr.outputs.registry }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          format: table
+          exit-code: "0"
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+      - name: Container image SARIF (Trivy)
+        if: always() && steps.acr.outputs.registry != ''
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.acr.outputs.registry }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          format: sarif
+          output: trivy-image.sarif
+          exit-code: "0"
+          severity: CRITICAL,HIGH,MEDIUM
+          ignore-unfixed: true
+      - name: Upload Trivy SARIF
+        if: always() && hashFiles('trivy-image.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@c4dd10e44af883a891fe31ced449bcb4a6728b9b # v3
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-container-image
       - name: Publish image tag
         run: echo "tag=${{ env.IMAGE_TAG }}" >> $GITHUB_OUTPUT
         id: meta
