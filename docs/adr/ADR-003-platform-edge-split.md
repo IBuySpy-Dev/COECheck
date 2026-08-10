@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
@@ -35,7 +35,7 @@ Contracts:
    resources in `iac/TF` are removed or left `count = 0` deprecated).
 3. **GitHub secrets/vars for public URLs** come from **edge outputs**
    (`STATIC_SITE_URL`, custom domain) via `set-github-secrets-from-terraform.ps1`
-   edge counterpart — not hand-authored CI tfvars.
+   edge counterpart (`set-github-secrets-from-edge.ps1`) — not hand-authored CI tfvars. Edge also owns Entra SPA redirect URI updates for the public FE URL.
 4. **CI upload to `$web`** uses OIDC + RBAC; network path is PE/VNet runner or
    temporary FW IP **only while** platform still has a transitional public path —
    durable IP allowlists remain forbidden.
@@ -74,3 +74,4 @@ See `docs/architecture/PLATFORM_EDGE_LAYERS.md`.
 - Issue #543 (implementation tracking)
 - Issue #541 (FE B + ACA C target; platform skeleton)
 - Parent #531 environment platform plan
+

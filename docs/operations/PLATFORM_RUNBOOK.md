@@ -26,12 +26,12 @@
 
 **Shearing:** platform owns private app infra; edge owns public FE URL (`STATIC_SITE_URL`). Classic CDN is **removed** from platform.
 
-**App-lane residual:** FE API base URL, MSAL redirects, Express CORS (not env PRs).
+**App-lane residual:** FE API base URL wiring in React, Express CORS (not env PRs). **Entra SPA redirect URIs** for public FE are edge-owned (not app PR).
 
 ## Deploy paths
 
 1. **Platform apply:** `10-infra-plan` → `11-infra-apply`  
-2. **Edge apply (after platform):** `iac/edge` (workflows 14/15 planned on #543) → edge secret sync  
+2. **Edge apply (after platform):** `workflows `14-edge-plan` / `15-edge-apply` (`iac/edge`) → edge secret sync  
 3. **Frontend static upload:** `22-release-static-site` → `$web` (OIDC RBAC; network via PE/VNet or explicit interim) → probe **edge** URL  
 4. **API container:** `30` → `32` → `/health`  
 5. **Zip legacy A:** `20` → `21a` → `/health`  
@@ -100,3 +100,4 @@ Dockerfile owns install (+ FE until product split). ACA pulls SHA-tagged image v
 ## Release tagging
 
 Tag `v1.0.0` only when **platform** smoke is green **and** product accepts App Service or ACA runtime (Express/Cosmos residuals resolved on their lanes). See E5.4 in the env plan.
+

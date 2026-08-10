@@ -66,10 +66,9 @@ resource "azuread_application" "app_registration" {
     }
   }
 
-  # Add SPA configuration for MSAL.js cross-origin token redemption
-  single_page_application {
-    redirect_uris = local.spa_redirect_uris_normalized
-  }
+  # SPA redirect URIs are owned by iac/edge (azuread_application_redirect_uris)
+  # so Front Door / custom-domain URL changes do not require a platform apply.
+  # See ADR-003 + manage_entra_spa_redirects on edge root.
 
   # Expose API for MSAL.js + OBO flow
   api {

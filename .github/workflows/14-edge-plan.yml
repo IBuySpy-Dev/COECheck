@@ -1,0 +1,136 @@
+name: 14 - Edge Plan
+
+on:
+  pull_request:
+    branches: [ "**" ]
+    paths:
+      - 'iac/edge/**'
+  workflow_dispatch:
+    inputs:
+      terraform_version:
+        description: 'Terraform version'
+        required: false
+        default: '1.15.1'
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TF_WORKING_DIR: iac/edge
+  TERRAFORM_VERSION: ${{ github.event.inputs.terraform_version || '1.15.1' }}
+  ARM_USE_OIDC: 'true'
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_tenant_id: ${{ secrets.AZURE_TENANT_ID }}
+  # Platform remote-state data source (same storage as platform; different key for edge backend)
+  TF_VAR_platform_state_resource_group_name: ${{ secrets.TF_STATE_RESOURCE_GROUP }}
+  TF_VAR_platform_state_storage_account_name: ${{ secrets.TF_STATE_STORAGE_ACCOUNT }}
+  TF_VAR_platform_state_container_name: ${{ secrets.TF_STATE_CONTAINER }}
+  TF_VAR_platform_state_key: ${{ secrets.TF_STATE_KEY }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - name: Azure login (OIDC)
+        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          allow-no-subscriptions: true
+      - name: Allow runner IP on state storage firewall
+        id: firewall
+        run: |
+          set -euo pipefail
+          SA="${{ secrets.TF_STATE_STORAGE_ACCOUNT }}"
+          RG="${{ secrets.TF_STATE_RESOURCE_GROUP }}"
+          SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          if [ -z "$SA" ] || [ -z "$RG" ]; then
+            echo "::warning::TF_STATE_STORAGE_ACCOUNT or TF_STATE_RESOURCE_GROUP not set; skipping firewall config"
+            echo "runner_ip=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$SUB" ]; then
+            az account set --subscription "$SUB"
+          fi
+          RUNNER_IP=$(curl -fsS https://api.ipify.org)
+          echo "Runner IP: $RUNNER_IP"
+          echo "runner_ip=$RUNNER_IP" >> "$GITHUB_OUTPUT"
+          if ! az group show -n "$RG" --query name -o tsv >/dev/null 2>&1; then
+            echo "::warning::Resource group '$RG' not visible to OIDC identity; skipping firewall"
+            exit 0
+          fi
+          DEFAULT_ACTION=$(az storage account show -n "$SA" -g "$RG" --query "networkRuleSet.defaultAction" -o tsv 2>/dev/null || echo "Unknown")
+          echo "Storage network defaultAction=$DEFAULT_ACTION"
+          if [ "$DEFAULT_ACTION" = "Deny" ]; then
+            az storage account network-rule add -n "$SA" -g "$RG" --ip-address "$RUNNER_IP" --output none 2>/dev/null || true
+            echo "Added $RUNNER_IP to storage firewall allowlist (temporary)"
+            sleep 15
+          else
+            echo "Network default is not Deny; skipping IP allowlist (AAD public access path)"
+          fi
+      - name: Terraform Init (edge state key)
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          set -euo pipefail
+          EDGE_KEY="${{ secrets.TF_EDGE_STATE_KEY }}"
+          if [ -z "$EDGE_KEY" ]; then
+            EDGE_KEY="nextrung-edge.tfstate"
+            echo "TF_EDGE_STATE_KEY unset; using default $EDGE_KEY"
+          fi
+          if [ -z "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" ] || [ -z "${{ secrets.TF_STATE_CONTAINER }}" ]; then
+            echo "::error::TF_STATE_* secrets required for edge backend (same account as platform, different key)."
+            exit 1
+          fi
+          terraform init -reconfigure \
+            -backend-config="use_azuread_auth=true" \
+            -backend-config="use_oidc=true" \
+            -backend-config="resource_group_name=${{ secrets.TF_STATE_RESOURCE_GROUP }}" \
+            -backend-config="storage_account_name=${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=${{ secrets.TF_STATE_CONTAINER }}" \
+            -backend-config="key=${EDGE_KEY}" \
+            -backend-config="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}" \
+            -backend-config="tenant_id=${{ secrets.AZURE_TENANT_ID }}" \
+            -backend-config="client_id=${{ secrets.AZURE_CLIENT_ID }}" \
+            -input=false
+      - name: Terraform Validate
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform validate
+      - name: Terraform Plan
+        id: plan
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TF_VAR_subscription_id" ] || [ -z "${TF_VAR_platform_state_key:-}" ]; then
+            echo "::error::Missing AZURE_SUBSCRIPTION_ID or TF_STATE_KEY (platform state key for remote_state data)."
+            exit 1
+          fi
+          # Defaults keep plan safe: FD off until operators enable via TF_VAR / tfvars (never hand-generate secrets).
+          terraform plan -input=false -no-color -out=tfplan
+      - name: Upload Plan Artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: edge-tfplan
+          path: ${{ env.TF_WORKING_DIR }}/tfplan
+      - name: Remove runner IP from state storage firewall
+        if: always() && steps.firewall.outputs.runner_ip != ''
+        continue-on-error: true
+        run: |
+          set +e
+          SUB="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          [ -n "$SUB" ] && az account set --subscription "$SUB"
+          az storage account network-rule remove \
+            -n "${{ secrets.TF_STATE_STORAGE_ACCOUNT }}" \
+            -g "${{ secrets.TF_STATE_RESOURCE_GROUP }}" \
+            --ip-address "${{ steps.firewall.outputs.runner_ip }}" \
+            --output none 2>/dev/null || true

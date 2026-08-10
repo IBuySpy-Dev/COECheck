@@ -80,6 +80,16 @@ output "managed_storage_account_name" {
   value       = azurerm_storage_account.managed_storage.name
 }
 
+output "managed_storage_account_id" {
+  description = "Resource ID of managed storage (edge W4 Private Link origin target)"
+  value       = azurerm_storage_account.managed_storage.id
+}
+
+output "location" {
+  description = "Primary Azure region for platform resources (edge PE origin location)"
+  value       = var.location
+}
+
 output "resource_group_name" {
   description = "The name of the resource group"
   value       = module.resource_group.resource_group_name
@@ -119,6 +129,11 @@ output "app_client_id" {
 output "app_object_id" {
   description = "The object ID of the app registration"
   value       = module.security.app_object_id
+}
+
+output "app_application_id" {
+  description = "Entra application resource id (applications/{id}) for edge SPA redirect management"
+  value       = module.security.app_application_id
 }
 
 output "service_principal_id" {
@@ -293,12 +308,11 @@ output "container_app_environment_id" {
 
 # Note: AI Foundry outputs have been moved to iac/TF-ai/ (separate deployment)
 
-# SPA Redirect URIsfor reference (actual values used by Azure AD app)
+# Informational only — authoritative SPA redirect URIs are managed by iac/edge (ADR-003).
 output "spa_redirect_uris" {
-  description = "SPA redirect URIs configured for MSAL.js authentication"
+  description = "DEPRECATED reference list. Edge (azuread_application_redirect_uris) owns SPA URIs; see edge output entra_spa_redirect_uris / GH var ENTRA_SPA_REDIRECT_URIS."
   value = [
     "http://localhost:3004/",
-    "https://${var.app_service_name}.azurewebsites.net/",
-    try("https://${azurerm_container_app.coecheck_aca.latest_revision_fqdn}/", "")
+    "http://localhost:5173/",
   ]
 }
