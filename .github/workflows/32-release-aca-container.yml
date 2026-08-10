@@ -201,3 +201,13 @@ jobs:
           correlation_id: ${{ env.DEPLOYMENT_CORRELATION_ID }}
           app_insights_connection_string: ${{ secrets.APPINSIGHTS_CONNECTION_STRING }}
 
+  # #453 — functional validation gate (promotion readiness)
+  validate:
+    needs: deploy
+    uses: ./.github/workflows/36-health-check.yml
+    with:
+      environment: ${{ github.event.inputs.environment }}
+      timeout_minutes: 8
+      max_attempts: 18
+    secrets: inherit
+
