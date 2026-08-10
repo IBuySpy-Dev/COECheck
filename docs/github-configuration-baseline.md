@@ -67,6 +67,11 @@ pwsh -File scripts/verify-github-configuration.ps1
 2. **Settings → Environments** for `dev` / `staging` / `prod` / `copilot`
 3. **Settings → Code security** (Dependabot, secret scanning) — org policy; not fully expressed in this baseline yet
 
+## Merge queue (#507)
+
+- Ruleset `master-merge-queue` active on `master` (squash, ALLGREEN).
+- Details: [MERGE_QUEUE.md](operations/MERGE_QUEUE.md)
+
 ## Gaps still outside this baseline
 
 - Org-level runner group authorization (`shared-build-agents`, #358)
