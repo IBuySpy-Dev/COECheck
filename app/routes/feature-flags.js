@@ -10,6 +10,12 @@ const {
   flagsToPublicArray,
   normalizeDegradeMode,
 } = require('../config/feature-flag-catalog');
+const {
+  publicCatalogPayload,
+  evaluateCapability,
+  assertLegacyMapComplete,
+  LEGACY_FLAG_TO_CAPABILITY,
+} = require('../config/capability-catalog');
 
 const FLAGS_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'feature-flags.json');
 
@@ -67,6 +73,46 @@ router.get('/', async (_req, res) => {
     return res.json(flagsToPublicArray(flags));
   } catch (err) {
     return res.status(500).json({ error: 'Failed to get feature flags', details: err.message });
+  }
+});
+
+// ── GET /flags/catalog — capability catalog + legacy map (#584 / ADR-005) ──
+
+router.get('/catalog', (_req, res) => {
+  try {
+    const missing = assertLegacyMapComplete();
+    if (missing.length > 0) {
+      return res.status(500).json({
+        error: 'Legacy flag map incomplete',
+        missing,
+      });
+    }
+    return res.json(publicCatalogPayload());
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to get capability catalog', details: err.message });
+  }
+});
+
+// ── GET /flags/capabilities/:id — evaluate one capability (packages all-granted) ─
+
+router.get('/capabilities/:id', async (req, res) => {
+  try {
+    const capabilityId = req.params.id;
+    const flags = await readFlags({ failClosedOnError: true });
+
+    // If a legacy flag maps to this capability, fold in release bit
+    let releaseAllows = true;
+    for (const [flagName, capId] of Object.entries(LEGACY_FLAG_TO_CAPABILITY)) {
+      if (capId === capabilityId) {
+        releaseAllows = flags[flagName]?.enabled === true;
+        break;
+      }
+    }
+
+    const result = evaluateCapability(capabilityId, { releaseAllows });
+    return res.json(result);
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to evaluate capability', details: err.message });
   }
 });
 

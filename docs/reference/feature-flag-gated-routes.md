@@ -25,7 +25,9 @@
 
 ## Catalog source
 
-`app/config/feature-flag-catalog.js`
+`app/config/feature-flag-catalog.js` (release flags)  
+`app/config/capability-catalog.js` (capabilities + groups + legacy map — #584)  
+See [capability-catalog.md](./capability-catalog.md).
 
 | ID | Default enabled | Core | Default degrade |
 |----|-----------------|------|-----------------|

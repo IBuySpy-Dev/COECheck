@@ -55,6 +55,8 @@ effective(capability) =
 - **Groups** (feature sets) for admin UX and package composition — groups are
   labels over capabilities, not a second authorization engine.
 - Metadata: default degrade mode, core vs commercial, owner, docs link.
+- **Implemented seed (#584):** `app/config/capability-catalog.js` and
+  [capability-catalog reference](../reference/capability-catalog.md).
 
 ### 2. Release flags (ship / safety)
 

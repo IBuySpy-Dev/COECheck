@@ -92,7 +92,8 @@ describe('feature-flags routes', () => {
             const result = await callRoute('get', '/');
             expect(res.json).toHaveBeenCalled();
             expect(Array.isArray(result.body)).toBe(true);
-            expect(result.body).toHaveLength(3);
+            // Full catalog is merged into public list (#583+)
+            expect(result.body.length).toBeGreaterThanOrEqual(11);
         });
 
         it('should include name, enabled, status, label for each flag', async () => {
