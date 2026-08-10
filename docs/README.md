@@ -2,7 +2,7 @@
 
 All project documentation is organized here by category.
 
-## 📁 Structure
+## Structure
 
 ```
 docs/
@@ -35,9 +35,14 @@ docs/
 │   ├── DEPLOYMENT_PREVENTION.md
 │   ├── DISABLED_WORKFLOWS.md
 │   └── WORKFLOW_MAP.md
-└── operations/                      # Ops disposition notes
-    ├── SENSITIVE_ARTIFACT_DISPOSITION.md
-    └── GENERATED_ARTIFACTS.md
+├── operations/                      # Incidents, RCAs, disposition notes
+│   ├── SENSITIVE_ARTIFACT_DISPOSITION.md
+│   ├── ROOT_DOC_DISPOSITION.md
+│   └── GENERATED_ARTIFACTS.md
+├── reference/                       # Stable audit baselines and profile audits
+├── security/                        # CVE / security remediation plans
+├── planning/                        # Wave and dependency planning
+└── archive/                         # Retired point-in-time reports
 ```
 
 ## Quick Links
@@ -54,6 +59,8 @@ docs/
 | **Scoring Configuration** | [guides/CONFIGURABLE_SCORING_GUIDE.md](guides/CONFIGURABLE_SCORING_GUIDE.md) |
 | **Azure AD Setup** | [azure-ad/AZURE_AD_API_FIX_INSTRUCTIONS.md](azure-ad/AZURE_AD_API_FIX_INSTRUCTIONS.md) |
 | **CI/CD Workflows** | [deployment/WORKFLOW_MAP.md](deployment/WORKFLOW_MAP.md) |
+| **CI/CD audit baseline** | [reference/CICD_AUDIT_BASELINE.md](reference/CICD_AUDIT_BASELINE.md) |
+| **Root doc disposition** | [operations/ROOT_DOC_DISPOSITION.md](operations/ROOT_DOC_DISPOSITION.md) |
 | **Sensitive artifact disposition** | [operations/SENSITIVE_ARTIFACT_DISPOSITION.md](operations/SENSITIVE_ARTIFACT_DISPOSITION.md) |
 | **Generated artifact locations** | [operations/GENERATED_ARTIFACTS.md](operations/GENERATED_ARTIFACTS.md) |
 | **Terraform (IaC)** | [../iac/TF/README.md](../iac/TF/README.md) |

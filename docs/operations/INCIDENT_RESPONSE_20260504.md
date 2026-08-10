@@ -8,9 +8,9 @@
 ## Situation Report
 
 ### Affected Services
-- ❌ **App Service**: `app-nextrung-dev.azurewebsites.net` → HTTP 503 Application Error
-- ❌ **Container App**: `aca-nextrung-dev.*.azurecontainerapps.io` → Unresponsive
-- ❌ **Overall**: Site down for all users
+- âŒ **App Service**: `<app-service-host>` â†’ HTTP 503 Application Error
+- âŒ **Container App**: `aca-nextrung-dev.*.azurecontainerapps.io` â†’ Unresponsive
+- âŒ **Overall**: Site down for all users
 
 ### Last Known Working State
 - Commit: `bc0f126` (May 3)
@@ -39,17 +39,17 @@
 ### Failure Chain
 ```
 App starts
-  ↓
+  â†“
 Tries DefaultAzureCredential (AAD)
-  ↓
+  â†“
 AAD fails (no managed identity OR misconfigured)
-  ↓
+  â†“
 Checks if COSMOS_DB_KEY exists
-  ↓
-If key not set → throws error
-  ↓
+  â†“
+If key not set â†’ throws error
+  â†“
 App crashes on startup
-  ↓
+  â†“
 HTTP 503 to users
 ```
 
@@ -57,7 +57,7 @@ HTTP 503 to users
 
 ## Recovery Options
 
-### ⭐ OPTION 1: Quick Rollback (RECOMMENDED - Fastest)
+### â­ OPTION 1: Quick Rollback (RECOMMENDED - Fastest)
 **Time to Recovery:** ~5-10 minutes  
 **Risk:** Low
 
@@ -75,7 +75,7 @@ gh workflow run 20-build-zip.yml -f environment=dev
 gh workflow run 21a-deploy-appservice-zip.yml -f environment=dev -f webapp_name=app-nextrung-dev
 
 # Verify health
-gh workflow run 36-health-check.yml -f environment=dev -f deployment_url=https://app-nextrung-dev.azurewebsites.net/
+gh workflow run 36-health-check.yml -f environment=dev -f deployment_url=https://<app-service-host>/
 ```
 
 **After Rollback:**
@@ -86,7 +86,7 @@ gh workflow run 36-health-check.yml -f environment=dev -f deployment_url=https:/
 
 ---
 
-### 🔧 OPTION 2: Fix Configuration (Surgical - Better long-term)
+### ðŸ”§ OPTION 2: Fix Configuration (Surgical - Better long-term)
 **Time to Recovery:** ~10-15 minutes  
 **Risk:** Medium (requires Azure CLI access)
 
@@ -101,7 +101,7 @@ az webapp config appsettings list -g rg-nextrung-dev -n app-nextrung-dev \
 # 2. Get Cosmos DB credentials (if available)
 # From Terraform or Key Vault or infrastructure docs
 $cosmosKey = "<paste-cosmos-db-primary-key>"
-$cosmosEndpoint = "https://cosmos-nextrung-dev.documents.azure.com:443/"
+$cosmosEndpoint = "https://<cosmos-account>.documents.azure.com/
 
 # 3. Update App Service settings
 az webapp config appsettings set -g rg-nextrung-dev -n app-nextrung-dev \
@@ -117,14 +117,14 @@ az webapp restart -g rg-nextrung-dev -n app-nextrung-dev
 
 # 5. Wait 30 seconds and check health
 Start-Sleep -Seconds 30
-curl -s -w "Status: %{http_code}\n" https://app-nextrung-dev.azurewebsites.net/ | head -20
+curl -s -w "Status: %{http_code}\n" https://<app-service-host>/ | head -20
 
 # 6. If still failing, try Option 1 (rollback)
 ```
 
 ---
 
-### 📋 OPTION 3: Code Fix (Long-term - Requires testing)
+### ðŸ“‹ OPTION 3: Code Fix (Long-term - Requires testing)
 **Time to Recovery:** ~20-30 minutes  
 **Risk:** Higher (requires code change + redeployment)
 
@@ -193,9 +193,9 @@ az webapp log download -n app-nextrung-dev -g rg-nextrung-dev -d ./appservice-lo
 
 ### Check Application Insights
 Access: https://portal.azure.com  
-→ Resource Group: `rg-nextrung-dev`  
-→ Application Insights: `appi-nextrung-dev`  
-→ Failures / Exceptions / Performance
+â†’ Resource Group: `rg-nextrung-dev`  
+â†’ Application Insights: `appi-nextrung-dev`  
+â†’ Failures / Exceptions / Performance
 
 Look for:
 - Cosmos DB connection errors
@@ -208,25 +208,25 @@ Look for:
 
 ```
 Is the site down?
-├─ YES: HTTP 503 on App Service
-│  ├─ Check COSMOS_DB_KEY set on App Service
-│  │  ├─ NO: Set it (Option 2) → Restart → Check health
-│  │  ├─ YES: Still failing → Continue below
-│  │  └─ Else: Rollback (Option 1) ← FASTEST
-│  │
-│  ├─ Check logs for AAD/Managed Identity errors
-│  ├─ If errors mention "DefaultAzureCredential failed"
-│  │  → Either fix config or rollback
-│  │
-│  └─ If no clear auth errors
-│     → Investigate database connectivity
-│
-└─ YES: Container App unreachable
-   ├─ Check Container App revision and logs
-   ├─ If latest revision unhealthy
-   │  → Rollback to previous revision
-   └─ If all revisions down
-      → Restart Container App or rollback commit
+â”œâ”€ YES: HTTP 503 on App Service
+â”‚  â”œâ”€ Check COSMOS_DB_KEY set on App Service
+â”‚  â”‚  â”œâ”€ NO: Set it (Option 2) â†’ Restart â†’ Check health
+â”‚  â”‚  â”œâ”€ YES: Still failing â†’ Continue below
+â”‚  â”‚  â””â”€ Else: Rollback (Option 1) â† FASTEST
+â”‚  â”‚
+â”‚  â”œâ”€ Check logs for AAD/Managed Identity errors
+â”‚  â”œâ”€ If errors mention "DefaultAzureCredential failed"
+â”‚  â”‚  â†’ Either fix config or rollback
+â”‚  â”‚
+â”‚  â””â”€ If no clear auth errors
+â”‚     â†’ Investigate database connectivity
+â”‚
+â””â”€ YES: Container App unreachable
+   â”œâ”€ Check Container App revision and logs
+   â”œâ”€ If latest revision unhealthy
+   â”‚  â†’ Rollback to previous revision
+   â””â”€ If all revisions down
+      â†’ Restart Container App or rollback commit
 ```
 
 ---
