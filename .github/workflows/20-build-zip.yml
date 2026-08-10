@@ -104,4 +104,5 @@ jobs:
         with:
           name: ${{ env.ARTIFACT_NAME }}
           path: app/${{ env.ARTIFACT_NAME }}.zip
+          retention-days: 30
 

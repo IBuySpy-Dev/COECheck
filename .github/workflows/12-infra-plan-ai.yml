@@ -115,6 +115,7 @@ jobs:
         with:
           name: tfplan-ai
           path: ${{ env.TF_WORKING_DIR }}/tfplan-ai
+          retention-days: 14
 
       - name: Remove runner IP from state storage firewall
         if: always() && steps.firewall.outputs.runner_ip != ''
