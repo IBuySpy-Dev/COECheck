@@ -80,7 +80,8 @@ resource "azurerm_cosmosdb_sql_role_assignment" "app_data_contributor" {
   }
 }
 
-# Assign Cosmos DB Data Contributor role to the current user (for development)
+# Assign Cosmos DB Data Contributor role to the current user (for development).
+# No prevent_destroy: principal rotates between local operator and CI OIDC identity (#547).
 resource "azurerm_cosmosdb_sql_role_assignment" "user_data_contributor" {
   count               = var.create_role_assignments ? 1 : 0
   resource_group_name = var.resource_group_name
@@ -88,10 +89,6 @@ resource "azurerm_cosmosdb_sql_role_assignment" "user_data_contributor" {
   role_definition_id  = coalesce(try(azurerm_cosmosdb_sql_role_definition.cosmos_data_contributor[0].id, null), var.existing_custom_role_id)
   principal_id        = var.current_user_principal_id
   scope               = azurerm_cosmosdb_account.cosmos_db.id
-
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 # Also assign the built-in Cosmos DB Account Reader Role for account-level operations
@@ -106,13 +103,10 @@ resource "azurerm_role_assignment" "app_account_reader" {
   }
 }
 
+# User principal rotates (local vs CI). Keep prevent_destroy only on durable data plane resources.
 resource "azurerm_role_assignment" "user_account_reader" {
   count                = var.create_role_assignments ? 1 : 0
   scope                = azurerm_cosmosdb_account.cosmos_db.id
   role_definition_name = "Cosmos DB Account Reader Role"
   principal_id         = var.current_user_principal_id
-
-  lifecycle {
-    prevent_destroy = true
-  }
 }
