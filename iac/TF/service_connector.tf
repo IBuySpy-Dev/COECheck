@@ -11,7 +11,8 @@ locals {
 resource "azapi_resource" "sc_aca_cosmos" {
   count     = local.service_connector_enabled ? 1 : 0
   type      = "Microsoft.ServiceLinker/linkers@2022-11-01-preview"
-  name      = "cosmos-uami"
+  # ServiceLinker names: letters, digits, '.', '_' only (no hyphens) — Azure InvalidResourceName
+  name      = "cosmos_uami"
   parent_id = azurerm_container_app.coecheck_aca.id
 
   body = {
@@ -44,7 +45,8 @@ resource "azapi_resource" "sc_aca_cosmos" {
 resource "azapi_resource" "sc_aca_storage" {
   count     = local.service_connector_enabled ? 1 : 0
   type      = "Microsoft.ServiceLinker/linkers@2022-11-01-preview"
-  name      = "storage-blob-uami"
+  # ServiceLinker names: letters, digits, '.', '_' only (no hyphens) — Azure InvalidResourceName
+  name      = "storage_blob_uami"
   parent_id = azurerm_container_app.coecheck_aca.id
 
   body = {
