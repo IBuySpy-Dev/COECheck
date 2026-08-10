@@ -149,10 +149,12 @@ require('./config/routes')(app);
 // Set up routes, each using Azure AD bearer auth
 app.use(express.Router());
 
-// SPA fallback — send React index.html for any non-API route
+// SPA fallback — send React index.html for any non-API route.
+// Express 5 / path-to-regexp v8 reject bare '*' (Missing parameter name).
+// Use a named wildcard path group instead.
 const reactBuildPath = path.join(__dirname, 'client', 'dist');
 if (fs.existsSync(reactBuildPath)) {
-  app.get('*', (req, res, next) => {
+  app.get('/{*path}', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/health')) {
       return next();
     }
