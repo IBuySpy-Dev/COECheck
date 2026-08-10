@@ -216,21 +216,21 @@ resource "azurerm_role_assignment" "acr_pull_mi" {
   principal_id         = module.security.user_assigned_identity_principal_id
 }
 
-# Assign AcrPush to the Azure AD application service principal used by GitHub OIDC
+# Assign AcrPush to the dedicated GitHub Actions OIDC deploy SP (#445)
 resource "azurerm_role_assignment" "acr_push_app_sp" {
   count                = var.enable_github_oidc ? 1 : 0
   scope                = azurerm_container_registry.acr.id
   role_definition_name = "AcrPush"
-  principal_id         = module.security.service_principal_id
+  principal_id         = azuread_service_principal.github_actions[0].object_id
 }
 
-# App SP / GitHub OIDC path: upload to $web and static assets (--auth-mode login, workflow 22).
+# Deploy SP: upload to $web and static assets (--auth-mode login, workflow 22).
 # One assignment only for this principal+role+scope (duplicate resource removed in #547).
 resource "azurerm_role_assignment" "storage_blob_contributor_oidc" {
   count                = var.enable_github_oidc ? 1 : 0
   scope                = azurerm_storage_account.managed_storage.id
   role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = module.security.service_principal_id
+  principal_id         = azuread_service_principal.github_actions[0].object_id
 }
 
 # Allow the current user to upload static assets to Storage (for manual deployment)
@@ -240,32 +240,7 @@ resource "azurerm_role_assignment" "storage_blob_contributor_user" {
   principal_id         = data.azurerm_client_config.current.object_id
 }
 
-# CRITICAL: Grant GitHub OIDC service principal Contributor access at subscription level
-# This enables Infrastructure Apply workflows to read/modify all resources
-resource "azurerm_role_assignment" "subscription_contributor_oidc" {
-  count                = var.enable_github_oidc ? 1 : 0
-  scope                = "/subscriptions/${var.subscription_id}"
-  role_definition_name = "Contributor"
-  principal_id         = module.security.service_principal_id
-}
-
-# CRITICAL: Grant GitHub OIDC service principal Azure AD Application Administrator role
-# This enables Infrastructure Apply workflows to manage Azure AD app registrations
-resource "azuread_directory_role_assignment" "app_admin_oidc" {
-  count               = var.enable_github_oidc ? 1 : 0
-  role_id             = "9b895d92-2cd3-44c7-9d02-a6ac2d5ea5c3" # Application Administrator role ID
-  principal_object_id = module.security.service_principal_id
-}
-
-# Create GitHub OIDC federated credentials at the root using the app registration from the security module
-resource "azuread_application_federated_identity_credential" "github" {
-  count          = var.enable_github_oidc ? length(var.github_oidc_subjects) : 0
-  application_id = module.security.app_application_id
-  display_name   = "github-oidc-${count.index}"
-  audiences      = var.github_oidc_audiences
-  issuer         = var.github_oidc_issuer
-  subject        = var.github_oidc_subjects[count.index]
-}
+# OIDC deploy identity, FICs, RG Owner, optional sub Contributor + directory role: github_oidc.tf (#445)
 
 # App Service Plan module
 module "app_service_plan" {
@@ -332,13 +307,13 @@ module "app_service" {
   ]
 }
 
-# Grant the GitHub OIDC service principal permissions to manage the Web App
-# This unblocks the release workflow which needs Microsoft.Web/sites config actions
+# Grant the GitHub OIDC deploy SP permissions to manage the Web App
+# (RG Owner already covers this; keep explicit assignment for clarity / least surprise)
 resource "azurerm_role_assignment" "webapp_contributor_app_sp" {
   count                = var.enable_github_oidc ? 1 : 0
   scope                = module.app_service.app_service_id
   role_definition_name = "Contributor"
-  principal_id         = module.security.service_principal_id
+  principal_id         = azuread_service_principal.github_actions[0].object_id
 }
 
 # Azure Load Testing resource for frontend performance tests

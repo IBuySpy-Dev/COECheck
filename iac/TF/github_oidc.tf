@@ -1,0 +1,89 @@
+# GitHub Actions OIDC deploy identity — per environment stack (#445 / AUDIT-003)
+# Separate from the user-facing MSAL app registration (module.security).
+# Each env apply creates gha-{workload}-{env} with RG-scoped RBAC only.
+
+locals {
+  github_oidc_enabled = var.enable_github_oidc
+
+  # Prefer lane-scoped subjects when callers leave the list unset/empty.
+  github_oidc_subjects_effective = length(var.github_oidc_subjects) > 0 ? var.github_oidc_subjects : [
+    "repo:${var.github_repository}:environment:${local.env}",
+    "repo:${var.github_repository}:ref:refs/heads/master",
+    "repo:${var.github_repository}:pull_request",
+  ]
+
+  github_oidc_display_name = "gha-${local.workload}-${local.env}"
+
+  github_oidc_directory_role_template_ids = {
+    none                      = null
+    application_developer     = "cf1c38e5-3621-4004-a7cb-879624dced7c"
+    application_administrator = "9b895d92-2cd3-44c7-9d02-a6ac2d5ea5c3"
+  }
+
+  github_oidc_directory_role_id = lookup(
+    local.github_oidc_directory_role_template_ids,
+    var.github_oidc_directory_role,
+    null
+  )
+}
+
+resource "azuread_application" "github_actions" {
+  count        = local.github_oidc_enabled ? 1 : 0
+  display_name = local.github_oidc_display_name
+
+  # Deploy identity only — no public client / SPA surface.
+  sign_in_audience = "AzureADMyOrg"
+
+  tags = [
+    "github-actions",
+    "oidc",
+    "environment:${local.env}",
+    "workload:${local.workload}",
+  ]
+}
+
+resource "azuread_service_principal" "github_actions" {
+  count     = local.github_oidc_enabled ? 1 : 0
+  client_id = azuread_application.github_actions[0].client_id
+
+  tags = [
+    "github-actions",
+    "oidc",
+    "environment:${local.env}",
+  ]
+}
+
+resource "azuread_application_federated_identity_credential" "github" {
+  count          = local.github_oidc_enabled ? length(local.github_oidc_subjects_effective) : 0
+  application_id = azuread_application.github_actions[0].id
+  display_name   = "github-oidc-${count.index}"
+  audiences      = var.github_oidc_audiences
+  issuer         = var.github_oidc_issuer
+  subject        = local.github_oidc_subjects_effective[count.index]
+}
+
+# RG-scoped Owner: Contributor cannot create roleAssignments used elsewhere in this stack.
+# Scope is the env resource group only — not the subscription (#445).
+resource "azurerm_role_assignment" "rg_owner_oidc" {
+  count                = local.github_oidc_enabled ? 1 : 0
+  scope                = module.resource_group.resource_group_id
+  role_definition_name = "Owner"
+  principal_id         = azuread_service_principal.github_actions[0].object_id
+}
+
+# Optional legacy subscription Contributor (default off).
+resource "azurerm_role_assignment" "subscription_contributor_oidc" {
+  count                = local.github_oidc_enabled && var.github_oidc_subscription_contributor ? 1 : 0
+  scope                = "/subscriptions/${var.subscription_id}"
+  role_definition_name = "Contributor"
+  principal_id         = azuread_service_principal.github_actions[0].object_id
+}
+
+# Directory role for Entra app registration management during terraform apply.
+# Default: Application Developer (create/own apps only). App Admin is opt-in.
+# role_id uses the built-in role template ID (same pattern as pre-#445 App Admin).
+resource "azuread_directory_role_assignment" "github_oidc" {
+  count               = local.github_oidc_enabled && local.github_oidc_directory_role_id != null ? 1 : 0
+  role_id             = local.github_oidc_directory_role_id
+  principal_object_id = azuread_service_principal.github_actions[0].object_id
+}

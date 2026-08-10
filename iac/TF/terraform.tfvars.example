@@ -38,16 +38,13 @@ location         = "eastus2"
 # load_test_name                 = null
 # vnet_name                      = null
 
-# GitHub OIDC — issuer must match JWT iss (GHEC custom issuer → …/<enterprise-slug>)
+# GitHub OIDC (#445) — dedicated per-lane deploy app gha-{workload}-{env}
+# github_repository = "YOUR_ORG/YOUR_REPO"
 # github_oidc_issuer = "https://token.actions.githubusercontent.com/<enterprise-slug>"
-# Subjects: lowercase environment names matching GitHub Environments (dev/staging/prod)
-github_oidc_subjects = [
-  "repo:YOUR_ORG/YOUR_REPO:environment:dev",
-  "repo:YOUR_ORG/YOUR_REPO:environment:staging",
-  "repo:YOUR_ORG/YOUR_REPO:environment:prod",
-  "repo:YOUR_ORG/YOUR_REPO:ref:refs/heads/master",
-  "repo:YOUR_ORG/YOUR_REPO:pull_request"
-]
+# Leave github_oidc_subjects empty for lane-scoped defaults (environment:{environment}, master, PR).
+# github_oidc_subjects = []
+# github_oidc_subscription_contributor = false
+# github_oidc_directory_role = "application_developer"
 
 # Private Link + Service Connector (#552 / ADR-004). Defaults true in variables.tf.
 # enable_private_networking = true

@@ -10,7 +10,7 @@
   Optional. owner/repo slug. If omitted, auto-detected from `git remote origin`.
 
 .PARAMETER Environment
-  Deprecated. Secrets are set at the repository level for this private repo. If provided, it will be ignored with a warning.
+  Optional GitHub Environment (dev/staging/prod). AZURE_CLIENT_ID is written as an environment secret for that lane (#445). Other secrets stay repository-level.
 
 .PARAMETER DryRun
   Optional. If set, prints the would-be secret values but does not set them in GitHub.
@@ -134,9 +134,13 @@ function Set-RepoSecret {
     Write-Host "[DryRun] $Key=$Value" -ForegroundColor Yellow
     return
   }
-  # Enforce repository-level secrets regardless of Environment
-  $null = & $GhExe secret set $Key -R $Slug -b $Value
-  Write-Host "Set secret: $Key" -ForegroundColor Green
+  if ($Environment) {
+    $null = & $GhExe secret set $Key -R $Slug -b $Value --env $Environment
+    Write-Host "Set env secret ($Environment): $Key" -ForegroundColor Green
+  } else {
+    $null = & $GhExe secret set $Key -R $Slug -b $Value
+    Write-Host "Set secret: $Key" -ForegroundColor Green
+  }
 }
 
 # 1) Preconditions
@@ -167,10 +171,10 @@ try {
   else { throw }
 }
 
-# Warn and ignore Environment to ensure repo-level secrets
+# Environment selects lane for AZURE_CLIENT_ID env secret (#445).
 if ($Environment) {
-  Write-Warning "-Environment parameter is ignored. Setting repository-level secrets as this repo is private."
-  $Environment = $null
+  $Environment = $Environment.Trim().ToLowerInvariant()
+  Write-Host "Lane environment secret target: $Environment" -ForegroundColor Cyan
 }
 
 # 2) Gather data
@@ -202,7 +206,7 @@ if (-not $resolvedStateAccount) {
 
 $map = [ordered]@{
   # Core Azure Authentication (for OIDC + TF_VAR_subscription_id / TF_VAR_tenant_id in CI)
-  'AZURE_CLIENT_ID'       = (Get-OutVal $outs 'app_client_id')
+  'AZURE_CLIENT_ID'       = (Get-OutVal $outs 'github_oidc_client_id')
   'AZURE_TENANT_ID'       = $tenantId
   'AZURE_SUBSCRIPTION_ID' = $subscriptionId
   'AZURE_RESOURCE_GROUP'  = (Get-OutVal $outs 'resource_group_name')
@@ -249,10 +253,17 @@ $map = [ordered]@{
   }
 
 Write-Host "Repo: $repoSlug" -ForegroundColor Cyan
-Write-Host "Setting GitHub repository-level secrets:" -ForegroundColor Cyan
+Write-Host "Setting GitHub secrets (AZURE_CLIENT_ID = deploy OIDC app #445):" -ForegroundColor Cyan
 
+# Prefer environment-scoped AZURE_CLIENT_ID when -Environment is set; other keys stay repo-level.
 $map.GetEnumerator() | ForEach-Object {
-  Set-RepoSecret -Slug $repoSlug -Key $_.Key -Value $_.Value -Environment $Environment -DryRun:$DryRun -GhExe $script:GhExe
+  $envTarget = $null
+  if ($_.Key -eq 'AZURE_CLIENT_ID' -and $Environment) { $envTarget = $Environment }
+  Set-RepoSecret -Slug $repoSlug -Key $_.Key -Value $_.Value -Environment $envTarget -DryRun:$DryRun -GhExe $script:GhExe
+}
+
+if (-not (Get-OutVal $outs 'github_oidc_client_id')) {
+  Write-Warning "github_oidc_client_id output missing — apply with enable_github_oidc=true (#445)."
 }
 
 # ── AI Foundry secrets (from separate TF-ai deployment) ─────────────────────
