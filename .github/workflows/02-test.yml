@@ -31,7 +31,7 @@ jobs:
   app-tests:
     name: App Backend Tests
     if: github.event.inputs.include_app_tests != 'false' || github.event_name == 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     timeout-minutes: 10
     defaults:
       run:
@@ -61,7 +61,7 @@ jobs:
   client-tests:
     name: React Frontend Tests
     if: github.event.inputs.include_client_tests != 'false' || github.event_name == 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     timeout-minutes: 10
     defaults:
       run:

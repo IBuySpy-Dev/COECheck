@@ -35,7 +35,7 @@ concurrency:
 jobs:
   loadtest:
     continue-on-error: true
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     # Manual execution only: run after successful deployment in target environment
     environment: ${{ inputs.environment }}
     env:

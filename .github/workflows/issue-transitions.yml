@@ -10,7 +10,7 @@ permissions:
 jobs:
   auto-transition-on-backlog:
     name: Auto-Transition Backlog → Ready
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     if: github.event.label.name == 'sprint-ready'
     steps:
       - name: Log sprint-ready transition
@@ -22,7 +22,7 @@ jobs:
 
   validate-backlog-items:
     name: Validate Backlog Items
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     if: github.event.label.name == 'in-progress'
     steps:
       - name: Check acceptance criteria

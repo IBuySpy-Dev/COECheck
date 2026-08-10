@@ -27,7 +27,7 @@ env:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     env:
       # Pass tfvars via environment — no manual config files needed
       TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}

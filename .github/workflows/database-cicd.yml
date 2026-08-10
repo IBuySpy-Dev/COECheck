@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   validate-database-artifacts:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Validate SQL schema manifests (if script exists)
@@ -41,7 +41,7 @@ jobs:
     needs: validate-database-artifacts
     # Default branch is master (not main)
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     concurrency:
       group: db-deploy-${{ github.ref }}
       cancel-in-progress: false

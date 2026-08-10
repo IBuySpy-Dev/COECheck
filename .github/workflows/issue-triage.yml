@@ -10,7 +10,7 @@ permissions:
 jobs:
   auto-triage-new-issues:
     name: Auto-Triage New Issues
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     steps:
       - name: Add triage label
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
@@ -26,7 +26,7 @@ jobs:
 
   auto-label-by-type:
     name: Auto-Label by Issue Type
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     steps:
       - name: Detect issue type from title
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b

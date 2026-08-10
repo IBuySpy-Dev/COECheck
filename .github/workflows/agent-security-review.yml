@@ -20,7 +20,7 @@ concurrency:
 jobs:
   check-security-label:
     name: Check Security Review Label
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     outputs:
       needs-security-review: ${{ steps.security-label.outputs.needs-security-review }}
     steps:
@@ -45,7 +45,7 @@ jobs:
 
   dispatch-security-review:
     name: Dispatch Security Analyst Agent
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     needs: check-security-label
     if: needs.check-security-label.outputs['needs-security-review'] == 'true'
     timeout-minutes: 30

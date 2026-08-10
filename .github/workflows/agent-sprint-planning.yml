@@ -18,7 +18,7 @@ permissions:
 jobs:
   dispatch-sprint-planner:
     name: Dispatch Sprint Planner Agent
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
