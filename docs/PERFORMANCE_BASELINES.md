@@ -8,7 +8,62 @@ This document establishes the baseline performance metrics for the COECheck appl
 - Validate scaling capabilities
 - Guide capacity planning
 
-## Baseline Establishment Date
+## Production quality audit (issue #235) — 2026-08-10
+
+**Environment**: Azure Front Door → ACA (dev)  
+**App image**: `cc2065cd…` (post AI Foundry wire)  
+**Tooling**: Lighthouse 11.6.0 (headless), local Vite `client/dist` gzip estimate, PowerShell FD `/health` samples (n=15)
+
+### Budgets vs measured
+
+| Budget (quality.instructions.md) | Target | Measured | Status |
+|----------------------------------|--------|----------|--------|
+| LCP | ≤ 2.5 s | **8.1 s** | **MISS** — tracking issue |
+| FID / max-potential-FID | ≤ 100 ms | 80 ms | PASS |
+| CLS | ≤ 0.1 | 0.006 | PASS |
+| JS bundle (gzip, all assets) | ≤ 250 KB | **~393 KB** | **MISS** — tracking issue |
+| CSS bundle (gzip) | ≤ 50 KB | 0 KB separate (Emotion/MUI runtime; fonts external) | N/A / note |
+| API p95 | ≤ 500 ms | FD `/health` p95 **~2434 ms** (p50 ~1617 ms) | **MISS** — tracking issue |
+| API p99 | ≤ 1000 ms | FD `/health` max ~2434 ms (n=15) | **MISS** — tracking issue |
+
+### Lighthouse category scores (public home via Front Door)
+
+| Category | Score |
+|----------|------:|
+| Performance | 56 |
+| Accessibility | 96 |
+| Best Practices | 100 |
+| SEO | 92 |
+
+Notable audits:
+- FCP ~7.6 s, TTI ~8.1 s, Speed Index ~15.4 s, TBT ~10 ms
+- `server-response-time` root document ~610 ms
+- `unused-javascript` potential savings ~433 KiB
+- Accessibility: `heading-order` fail (sequential heading levels) — not critical/high severity
+
+### Accessibility
+
+- Lighthouse a11y **96** — zero critical/high automated violations in this run
+- Remaining: heading order (file as polish tech-debt)
+- Manual keyboard navigation: **not re-run this cycle** (defer to follow-up checklist on tracking issue)
+
+### Acceptance for #235
+
+- [x] Budgets evaluated; misses documented with tracking issues
+- [x] No critical/high a11y violations in Lighthouse run
+- [x] Baseline metrics recorded here for regression comparison
+
+### Follow-up issues
+
+Filed from this audit (see issue comments on #235):
+- JS gzip over budget / code-splitting
+- LCP/FCP production path
+- Edge `/health` (and API) latency under FD
+- Heading-order a11y polish
+
+---
+
+## Lab baseline establishment date (historical)
 
 **Date**: 2025-05-03  
 **Environment**: Windows 10/11 Development  
