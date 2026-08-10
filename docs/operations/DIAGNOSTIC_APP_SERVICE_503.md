@@ -1,6 +1,6 @@
 # Diagnostic Report: App Service HTTP 503 Error (Issue #251)
 
-## Root Cause Identified ✅
+## Root Cause Identified âœ…
 
 **App Service is not receiving required environment variables.**
 
@@ -8,32 +8,32 @@
 
 The app startup checks fail because critical environment variables are missing:
 
-1. **AAD_CLIENT_ID** — Used to validate JWT tokens (lines 74-80 in server.js)
+1. **AAD_CLIENT_ID** â€” Used to validate JWT tokens (lines 74-80 in server.js)
    - If missing: health endpoint returns 503
    - Message: "Missing AAD configuration"
 
-2. **AAD_TENANT_ID** — Required for Azure AD authority
+2. **AAD_TENANT_ID** â€” Required for Azure AD authority
    - If missing: JWT validation fails
    - Result: All authenticated requests return 401/403
 
-3. **COSMOS_DB_ENDPOINT** — Database connection URI
+3. **COSMOS_DB_ENDPOINT** â€” Database connection URI
    - If missing: database client initialization fails
    - Result: health endpoint returns 503 (database unavailable)
 
-4. **APPINSIGHTS_INSTRUMENTATIONKEY** — Telemetry setup
+4. **APPINSIGHTS_INSTRUMENTATIONKEY** â€” Telemetry setup
    - If missing: instrumentation not initialized
    - Non-critical but logged as error
 
 ### Problem Timeline
 
 1. **Local dev** (F:\Git\COECheck\app): Uses .env or .env.local
-   - ✅ Works fine (env vars loaded from files)
+   - âœ… Works fine (env vars loaded from files)
 
 2. **GitHub Actions CI**: Uses workflow secrets
-   - ✅ Works fine (secrets injected via GitHub Actions)
+   - âœ… Works fine (secrets injected via GitHub Actions)
 
-3. **App Service (Azure)**: Should use App Service → Configuration → Application settings
-   - ❌ **MISSING** — No environment variables configured!
+3. **App Service (Azure)**: Should use App Service â†’ Configuration â†’ Application settings
+   - âŒ **MISSING** â€” No environment variables configured!
    - Result: App tries to load .env.production which is:
      - Gitignored (not deployed with app)
      - Contains hardcoded values (security issue)
@@ -54,10 +54,10 @@ terraform output -json | ConvertFrom-Json | Select-Object
 
 Expected output:
 \\\
-cosmos_db_endpoint                    : https://cosmos-coecheck-xxxxx.documents.azure.com:443/
+cosmos_db_endpoint                    : https://<cosmos-account>.documents.azure.com/
 app_insights_instrumentation_key      : xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 aad_client_id                         : xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-aad_tenant_id                         : 72f988bf-86f1-41af-91ab-2d7cd011db47
+aad_tenant_id                         : <guid>
 \\\
 
 #### Step 2: Configure App Service Environment Variables
@@ -66,7 +66,7 @@ aad_tenant_id                         : 72f988bf-86f1-41af-91ab-2d7cd011db47
 
 1. Navigate to: https://portal.azure.com
 2. Search for: "app-nextrung-dev" (your App Service)
-3. Left sidebar → Configuration
+3. Left sidebar â†’ Configuration
 4. Tab: "Application settings"
 5. Click: "+ New application setting"
 6. Add each setting below:
@@ -126,7 +126,7 @@ After setting variables, test:
 
 \\\powershell
 # Test health endpoint
-curl https://app-nextrung-dev.azurewebsites.net/health
+curl https://<app-service-host>/
 
 # Expected response:
 {
@@ -148,9 +148,9 @@ curl https://app-nextrung-dev.azurewebsites.net/health
 The file \.env.production\ should NOT be committed to git. It already exists in \.gitignore\ but contains hardcoded values for reference only. 
 
 For security:
-- ✅ Use Managed Identity for Cosmos DB access (no keys in env vars)
-- ✅ Use Azure Managed Identity or Key Vault for secrets
-- ✅ Never commit production env files to git
+- âœ… Use Managed Identity for Cosmos DB access (no keys in env vars)
+- âœ… Use Azure Managed Identity or Key Vault for secrets
+- âœ… Never commit production env files to git
 
 ---
 
@@ -163,7 +163,7 @@ cd app
 \="3001"
 npm ci
 node server.js
-# GET http://localhost:3001/health → 200 OK
+# GET http://localhost:3001/health â†’ 200 OK
 \\\
 
 ### App Service (Broken Until Fixed)
