@@ -33,7 +33,7 @@ const FEATURES = [
     title: 'Help Center',
     description: 'Documentation, guides, and best practices.',
     icon: HelpOutlineIcon,
-    path: '/help',
+    path: '/help-center',
     color: tokens.colors.tertiary,
   },
 ];

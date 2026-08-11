@@ -40,7 +40,7 @@ const NAV_ITEMS: NavItem[] = [
   { path: '/', label: 'Home', icon: HomeIcon },
   { path: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
   { path: '/assessment/new', label: 'New Assessment', icon: AddCircleOutlineIcon },
-  { path: '/help', label: 'Help', icon: HelpOutlineIcon },
+  // Single help entry (#663) — /help redirects to Help Center
   { path: '/help-center', label: 'Help Center', icon: HelpOutlineIcon },
   { path: '/groups', label: 'Groups', icon: WorkspacesIcon },
   { path: '/supplier-history', label: 'Performance History', icon: TrendingUpIcon },

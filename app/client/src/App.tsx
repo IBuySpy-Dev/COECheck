@@ -16,7 +16,6 @@ import Home from './pages/Home';
 
 // Lazy-loaded page components for route-level code splitting
 const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Help = lazy(() => import('./pages/Help'));
 const NewAssessment = lazy(() => import('./pages/NewAssessment'));
 const AssessmentReview = lazy(() => import('./pages/AssessmentReview'));
 const AssessmentPrint = lazy(() => import('./pages/AssessmentPrint'));
@@ -244,20 +243,9 @@ function App() {
                   </AppLayout>
                 </ProtectedRoute>
               } />
-              <Route path="/help" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <Help />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
-              <Route path="/faqs" element={
-                <ProtectedRoute>
-                  <AppLayout>
-                    <HelpCenter />
-                  </AppLayout>
-                </ProtectedRoute>
-              } />
+              {/* #663 — single Help Center destination; keep /help and /faqs as aliases */}
+              <Route path="/help" element={<Navigate to="/help-center" replace />} />
+              <Route path="/faqs" element={<Navigate to="/help-center" replace />} />
               <Route path="/help-center" element={
                 <ProtectedRoute>
                   <AppLayout>
