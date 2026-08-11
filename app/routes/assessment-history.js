@@ -280,13 +280,17 @@ function loadDevFallbackHistory() {
 
 router.get('/', async function (req, res) {
     const { type, supplierName, groupBy } = req.query;
-    const reqLogger = withReq ? withReq(req) : logger;
 
     if (!type) {
         return res.status(400).json({ error: 'Missing required query parameter: type' });
     }
 
-    reqLogger.info('Assessment history requested for type=%s, supplier=%s, groupBy=%s', type, supplierName, groupBy || 'period');
+    // withReq returns meta object, not a logger — always call logger.*(msg, withReq(...))
+    logger.info('Assessment history requested', withReq(req, {
+        type,
+        supplierName,
+        groupBy: groupBy || 'period',
+    }));
 
     // In development mode, return mock data
     if (process.env.NODE_ENV === 'development') {
@@ -332,7 +336,9 @@ router.get('/', async function (req, res) {
             parameters
         }).fetchAll();
 
-        reqLogger.info('Found %d completed assessments for history', assessments.length);
+        logger.info('Found completed assessments for history', withReq(req, {
+            count: assessments.length,
+        }));
 
         // Load assessment type definition to get sections/questionKeys
         const typeContainer = await cosmosManager.getContainer('AssessmentTypes');
@@ -355,7 +361,10 @@ router.get('/', async function (req, res) {
         const response = buildHistoryResponse(assessments, categoryDefs, type, supplierName);
         res.json(response);
     } catch (err) {
-        reqLogger.error('Error fetching assessment history: %s', err.message);
+        logger.error('Error fetching assessment history', withReq(req, {
+            error: err.message,
+            stack: err.stack,
+        }));
         res.status(500).json({ error: 'Failed to fetch assessment history' });
     }
 });
