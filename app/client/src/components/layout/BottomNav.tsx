@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { path: '/', label: 'Home', icon: <HomeIcon /> },
   { path: '/dashboard', label: 'Dashboard', icon: <DashboardIcon /> },
   { path: '/assessment/new', label: 'New', icon: <AddCircleOutlineIcon /> },
-  { path: '/help', label: 'Help', icon: <HelpOutlineIcon /> },
+  { path: '/help-center', label: 'Help', icon: <HelpOutlineIcon /> },
 ];
 
 export default function BottomNav() {

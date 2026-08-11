@@ -55,6 +55,7 @@ feature branch → PR → master (CI green)
 7. **Container images:** full git SHA only; floating tags rejected (#444); Trivy CRITICAL/HIGH on `30-build-container`.
 8. **CI firewall:** temporary runner IP only; always cleaned up.
 9. **OIDC subjects:** lowercase `environment:dev|staging|prod` + master + PR; enterprise issuer (#359).
+10. **Zip release admission (#669 slice):** `21a-deploy-appservice-zip` resolves the package commit SHA (workflow_run head_sha or `build_run_id`) and **fail-closes** unless both `01-ci.yml` and `02-test.yml` have `conclusion=success` for that exact SHA (waits up to 15 minutes if tests are still running). Manual dispatch cannot skip this check.
 
 ### SLA (operator targets)
 
