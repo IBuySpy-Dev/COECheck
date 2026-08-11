@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   id-token: write
   deployments: write
 
@@ -50,6 +51,17 @@ jobs:
               ;;
           esac
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      # #669 — refuse App Service container mutation unless required checks passed for image_tag SHA
+      - name: Release admission (CI + unit tests for image SHA)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ env.IMAGE_TAG }}
+          DEPLOYMENT_CORRELATION_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/ci/require-release-admission.sh
+          bash scripts/ci/require-release-admission.sh
       - name: Azure login (OIDC)
         uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
         with:

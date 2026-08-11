@@ -46,8 +46,8 @@ jobs:
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      # #669 slice — fail closed: unit tests + CI must succeed for the exact package SHA
-      # before Azure mutation. Waits up to 15m if tests are still running after Build App.
+      # #669 — fail closed: required checks must succeed for the exact package SHA
+      # before Azure mutation. Shared helper waits up to 15m if checks still running.
       - name: Release admission (CI + unit tests for package SHA)
         shell: bash
         env:
@@ -65,47 +65,8 @@ jobs:
             fi
             BUILD_SHA="$(gh run view "$BUILD_RUN_ID" --repo "$GITHUB_REPOSITORY" --json headSha -q .headSha)"
           fi
-          if [[ -z "${BUILD_SHA:-}" || ${#BUILD_SHA} -lt 40 ]]; then
-            echo "::error::#669 admission: refused empty/short package SHA ('${BUILD_SHA:-}')"
-            exit 1
-          fi
-          echo "Admission package SHA=$BUILD_SHA correlationId=${DEPLOYMENT_CORRELATION_ID:-}"
-
-          require_success() {
-            local workflow_file="$1"
-            local label="$2"
-            local deadline=$((SECONDS + 900))
-            local status conclusion run_id
-            while (( SECONDS < deadline )); do
-              # Latest run for this workflow on the exact commit
-              mapfile -t row < <(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow_file" --commit "$BUILD_SHA" --limit 1 --json databaseId,status,conclusion --jq '.[0] | [.databaseId // "", .status // "", .conclusion // ""] | .[]')
-              run_id="${row[0]:-}"
-              status="${row[1]:-}"
-              conclusion="${row[2]:-}"
-              echo "check $label run=${run_id:-none} status=${status:-missing} conclusion=${conclusion:-none}"
-              if [[ -z "$run_id" ]]; then
-                echo "No $label run yet for $BUILD_SHA — waiting..."
-                sleep 20
-                continue
-              fi
-              if [[ "$status" != "completed" ]]; then
-                sleep 20
-                continue
-              fi
-              if [[ "$conclusion" == "success" ]]; then
-                echo "OK $label succeeded (run $run_id)"
-                return 0
-              fi
-              echo "::error::#669 admission fail-closed: $label conclusion=$conclusion for SHA $BUILD_SHA (run $run_id). Refusing Azure mutation."
-              exit 1
-            done
-            echo "::error::#669 admission timeout waiting for $label success on $BUILD_SHA"
-            exit 1
-          }
-
-          require_success "01-ci.yml" "01 - CI"
-          require_success "02-test.yml" "02 - Unit Tests"
-          echo "Release admission PASSED for $BUILD_SHA"
+          chmod +x scripts/ci/require-release-admission.sh
+          COMMIT_SHA="$BUILD_SHA" bash scripts/ci/require-release-admission.sh
       - name: Observe deploy start
         uses: ./.github/actions/deploy-observability
         with:

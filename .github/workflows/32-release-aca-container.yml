@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   id-token: write
   deployments: write
 
@@ -73,6 +74,16 @@ jobs:
           AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
           ACR_NAME: ${{ secrets.ACR_NAME }}
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      # #669 — refuse ACA mutation unless required checks succeeded for image_tag SHA
+      - name: Release admission (CI + unit tests for image SHA)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ env.IMAGE_TAG }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/ci/require-release-admission.sh
+          bash scripts/ci/require-release-admission.sh
       - name: Observe deploy start
         uses: ./.github/actions/deploy-observability
         with:
