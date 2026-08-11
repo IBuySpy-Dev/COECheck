@@ -39,7 +39,8 @@ docs/
 │   ├── SENSITIVE_ARTIFACT_DISPOSITION.md
 │   ├── ROOT_DOC_DISPOSITION.md
 │   ├── GENERATED_ARTIFACTS.md
-│   └── REPO_CLEANUP.md
+│   ├── REPO_CLEANUP.md
+│   └── ACA_SCALE_AND_LATENCY.md     # FD→ACA warm path / min replicas (#607)
 ├── reference/                       # Stable audit baselines and profile audits
 ├── security/                        # CVE / security remediation plans
 ├── planning/                        # Wave and dependency planning
@@ -65,6 +66,8 @@ docs/
 | **Sensitive artifact disposition** | [operations/SENSITIVE_ARTIFACT_DISPOSITION.md](operations/SENSITIVE_ARTIFACT_DISPOSITION.md) |
 | **Generated artifact locations** | [operations/GENERATED_ARTIFACTS.md](operations/GENERATED_ARTIFACTS.md) |
 | **Repo cleanup tool** | [operations/REPO_CLEANUP.md](operations/REPO_CLEANUP.md) |
+| **ACA scale / edge latency** | [operations/ACA_SCALE_AND_LATENCY.md](operations/ACA_SCALE_AND_LATENCY.md) |
+| **Performance baselines** | [PERFORMANCE_BASELINES.md](PERFORMANCE_BASELINES.md) |
 | **Terraform (IaC)** | [../iac/TF/README.md](../iac/TF/README.md) |
 | **GitHub Secrets** | [guides/GITHUB_SECRETS_UPDATE_GUIDE.md](guides/GITHUB_SECRETS_UPDATE_GUIDE.md) |
 | **OIDC Federation** | [guardrails/oidc-federation.md](guardrails/oidc-federation.md) |

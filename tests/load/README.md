@@ -39,6 +39,27 @@ k6 run health-check.js
 k6 run health-check.js
 ```
 
+### 1b. Front Door warm-path health (`fd-health-warm.js`) — #607
+**Purpose**: Edge SLI against **public Front Door** with cold probe vs steady warm window
+
+**Load profile**:
+- Setup: single cold probe (informational)
+- Warm-up: 15s → 5 VUs
+- Steady: 45s → 10 VUs (thresholds apply here)
+- Ramp-down: 10s
+
+**Thresholds** (steady custom metric `health_warm_duration`):
+- p95 < 500 ms
+- p99 < 1000 ms
+- Error rate < 1%
+
+```powershell
+$env:BASE_URL = "https://<front-door-host>"
+k6 run tests/load/fd-health-warm.js
+```
+
+See [docs/operations/ACA_SCALE_AND_LATENCY.md](../../docs/operations/ACA_SCALE_AND_LATENCY.md) for ACA `min_replicas` IaC and cold vs warm interpretation.
+
 ### 2. Reader Workflow (`reader-workflow.js`)
 **Purpose**: Simulate typical read-heavy user operations
 
