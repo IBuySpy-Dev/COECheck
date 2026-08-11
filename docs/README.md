@@ -13,6 +13,7 @@ docs/
 ├── GOALS.md                         # Platform mission, vision, strategic goals
 ├── JOURNEY.md                       # Repository history and evolution narrative
 ├── ROADMAP.md                       # Phased roadmap with dependency mapping
+├── CHANGELOG.md                     # NextRung product changelog (nextrung-v* tags)
 ├── ROUTES_AND_ROLES.md              # API routes and RBAC permission matrix
 ├── API_REFERENCE.md                 # API endpoint reference
 ├── guardrails/                      # Security and operational guardrails
