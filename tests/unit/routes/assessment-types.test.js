@@ -77,6 +77,7 @@ describe('assessment-types routes', () => {
         res = {
             status: jest.fn(function (code) { this.statusCode = code; return this; }),
             json: jest.fn(function (data) { this.body = data; return this; }),
+            setHeader: jest.fn(),
             statusCode: 200,
             body: null
         };
@@ -144,11 +145,13 @@ describe('assessment-types routes', () => {
             expect(querySpec.parameters).toContainEqual({ name: '@category', value: 'technical' });
         });
 
-        it('should return 500 on database error', async () => {
+        it('should fall back to filesystem catalog on database error (#673)', async () => {
             mockQueryDocuments.mockRejectedValue(new Error('DB error'));
             const result = await callRoute('get', '/');
-            expect(res.statusCode).toBe(500);
-            expect(result.body.error).toBe('Failed to fetch assessment types');
+            expect(res.statusCode).toBe(200);
+            expect(Array.isArray(result.body)).toBe(true);
+            expect(result.body.length).toBeGreaterThan(0);
+            expect(res.setHeader).toHaveBeenCalledWith('X-NextRung-AssessmentTypes-Degraded', '1');
         });
     });
 

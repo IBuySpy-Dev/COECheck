@@ -52,6 +52,7 @@ describe('documentation routes', () => {
       status: jest.fn(function (code) { this.statusCode = code; return this; }),
       json: jest.fn(function (data) { this.body = data; return this; }),
       send: jest.fn(function (data) { this.body = data; return this; }),
+      setHeader: jest.fn(),
       statusCode: 200,
       body: null,
     };
@@ -95,7 +96,7 @@ describe('documentation routes', () => {
       expect(typeof handler).toBe('function');
     });
 
-    it('should return 500 when no documentation sources are configured', async () => {
+    it('should return 200 built-in help when no documentation sources are configured (#674)', async () => {
       jest.resetModules();
 
       jest.mock('fs', () => {
@@ -103,6 +104,7 @@ describe('documentation routes', () => {
         return {
           ...actual,
           existsSync: jest.fn(() => false),
+          readdirSync: jest.fn(() => []),
           readFileSync: actual.readFileSync,
         };
       });
@@ -120,6 +122,7 @@ describe('documentation routes', () => {
         status: jest.fn(function (code) { this.statusCode = code; return this; }),
         json: jest.fn(function (data) { this.body = data; return this; }),
         send: jest.fn(),
+        setHeader: jest.fn(),
         statusCode: 200,
         body: null,
       };
@@ -129,8 +132,22 @@ describe('documentation routes', () => {
       await handler.route.stack[handler.route.stack.length - 1].handle(
         { params: {}, body: {}, query: {} }, freshRes, jest.fn()
       );
-      expect(freshRes.statusCode).toBe(500);
-      expect(freshRes.body.error).toContain('not configured');
+      expect(freshRes.statusCode).toBe(200);
+      expect(freshRes.json).toHaveBeenCalled();
+      expect(String(freshRes.body.content || '')).toMatch(/NextRung|Help|assessment/i);
+      expect(freshRes.body.source).toBe('built-in help');
+    });
+
+    it('should return local help.md content as JSON when present', async () => {
+      const result = await callRoute('get', '/help');
+      expect(res.json).toHaveBeenCalled();
+      expect(result.body).toEqual(
+        expect.objectContaining({
+          content: expect.any(String),
+          source: expect.any(String),
+        })
+      );
+      expect(String(result.body.content)).toMatch(/Help|NextRung/i);
     });
   });
 
