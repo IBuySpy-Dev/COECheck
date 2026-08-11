@@ -71,6 +71,9 @@ router.get('/', authenticate, function (req, res) {
         })
         .fail(function (error) {
             logger.error('Error querying assessments', withReq(req, { error: error.message, stack: error.stack }));
+            if (!res.headersSent) {
+                res.status(500).json({ error: 'Failed to query assessments', message: error.message });
+            }
         });
 
 });
@@ -92,6 +95,10 @@ router.get('/:id', authenticate, function (req, res) {
         })
         .fail(function (error) {
             logger.error('Error reading assessment', withReq(req, { assessmentId: req.params.id, error: error.message, stack: error.stack }));
+            if (!res.headersSent) {
+                const status = error.code === 404 ? 404 : 500;
+                res.status(status).json({ error: status === 404 ? 'Assessment not found' : 'Failed to read assessment' });
+            }
         });
 
 });
@@ -108,15 +115,26 @@ router.post('/my', authenticate, validate(schemas.listMyAssessments), function (
         });
     }
     
-    const userUpn = req.body.upn || req.user._json?.upn || req.user.emails?.[0]?.value;
-    logger.info('Querying assessments by UPN', withReq(req, { userUpn }));
+    const userUpn = req.body.upn
+        || req.user._json?.upn
+        || req.user._json?.preferred_username
+        || req.user.emails?.[0]?.value;
+    logger.info('Querying assessments by UPN', withReq(req, { userUpnPresent: !!userUpn }));
+
+    if (!userUpn) {
+        return res.status(400).json({
+            error: 'Missing user identity',
+            message: 'Unable to resolve user UPN for assessment query',
+        });
+    }
 
     // Define a link to the collection
     var collLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
 
-    // Create a query
+    // Parameterized query (avoid string-concat injection)
     var docsQuerySpec = {
-        query: 'SELECT * FROM r  WHERE r.deleted=false AND r.author.upn = "' + userUpn + '"'
+        query: 'SELECT * FROM r WHERE r.deleted=false AND r.author.upn = @upn',
+        parameters: [{ name: '@upn', value: userUpn }],
     };
 
     // Query for all documents in the collection matching the given user name
@@ -131,6 +149,9 @@ router.post('/my', authenticate, validate(schemas.listMyAssessments), function (
         })
         .fail(function (error) {
             logger.error('Error querying my assessments', withReq(req, { error: error.message, stack: error.stack }));
+            if (!res.headersSent) {
+                res.status(500).json({ error: 'Failed to query assessments', message: error.message });
+            }
         });
 
 });

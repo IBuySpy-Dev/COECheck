@@ -2,6 +2,7 @@ const fs = require('fs');
 const CosmosConnectionManager = require('./cosmos-connection-manager');
 const { logger } = require('../utility/logger');
 const { discoverAssessmentTypes, discoverSchemaFiles } = require('../scripts/seed-database');
+const { createLegacyDocDbClient, createEmptyLegacyClient, asQ } = require('./legacy-docdb-client');
 
 // Initialize the connection manager
 const connectionManager = new CosmosConnectionManager();
@@ -9,47 +10,113 @@ const connectionManager = new CosmosConnectionManager();
 // Seed data paths discovered dynamically from assessment-types
 const DEV_FALLBACK_DATA = __dirname + '/dev-fallback/coecheck/data';
 
-module.exports = {
+// Core containers used by production routes (ensure exist on first connect)
+const CORE_CONTAINERS = [
+    'Assessments',
+    'AssessmentInstances',
+    'AssessmentTypes',
+    'AssessmentVersions',
+    'AssessmentAnalytics',
+    'Groups',
+    'Users',
+    'Activity',
+    'Schema',
+    'SystemConfig',
+    'FeatureFlags',
+];
 
-    docDbSetup: false,
+let legacyClientPromise = null;
 
-    docDbClient: async function () {
-        try {
-            logger.info('Getting Cosmos DB client');
-            const client = await connectionManager.getClient();
-            
-            if (!this.docDbSetup) {
-                logger.info('Setting up Cosmos DB database and collections');
-                this.docDbSetup = true;
-                await setupDocDb(client, connectionManager.database);
-            }
-            
-            return client;
-        } catch (error) {
-            logger.error('Failed to get Cosmos DB client', { error: error.message });
-            
-            // Return a mock client for development/testing when Cosmos is not available
-            logger.warn('Using mock Cosmos DB client as fallback');
-            return createMockClient();
+async function resolveLegacyClient() {
+    try {
+        logger.info('Getting Cosmos DB client');
+        const sdkClient = await connectionManager.getClient();
+
+        if (!module.exports.docDbSetup) {
+            logger.info('Setting up Cosmos DB database and collections');
+            module.exports.docDbSetup = true;
+            await setupDocDb(sdkClient, connectionManager.database);
+            await ensureCoreContainers(sdkClient, connectionManager.database);
         }
-    },
 
-    db: process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'nextrung'
-
-};
-
-function createMockClient() {
-    return {
-        databases: {
-            query: () => ({ fetchAll: async () => ({ resources: [] }) }),
-            createIfNotExists: async () => ({ database: { 
-                containers: { 
-                    createIfNotExists: async () => ({ container: { items: { create: async () => {} } } }) 
-                } 
-            } })
-        }
-    };
+        return createLegacyDocDbClient(async () => sdkClient);
+    } catch (error) {
+        logger.error('Failed to get Cosmos DB client', { error: error.message });
+        logger.warn('Using empty legacy DocDB client as fallback');
+        return createEmptyLegacyClient();
+    }
 }
+
+/**
+ * Returns a DocumentDB-compatible client facade backed by @azure/cosmos + MI/RBAC.
+ * Safe to call with or without await; methods themselves are async/Q-style.
+ */
+function docDbClient() {
+    if (!legacyClientPromise) {
+        legacyClientPromise = resolveLegacyClient();
+    }
+
+    // Synchronous facade so module-level `var client = docDbClient()` still works.
+    // Each method awaits the resolved legacy client first and returns Q-style promises (.fail).
+    const facade = {
+        queryDocuments(collLink, querySpec) {
+            return {
+                toArrayAsync: () => asQ(
+                    legacyClientPromise.then((c) => c.queryDocuments(collLink, querySpec).toArrayAsync())
+                ),
+            };
+        },
+        readDocumentAsync(docLink) {
+            return asQ(legacyClientPromise.then((c) => c.readDocumentAsync(docLink)));
+        },
+        createDocumentAsync(collLink, document) {
+            return asQ(legacyClientPromise.then((c) => c.createDocumentAsync(collLink, document)));
+        },
+        upsertDocumentAsync(collLink, document) {
+            return asQ(legacyClientPromise.then((c) => c.upsertDocumentAsync(collLink, document)));
+        },
+        replaceDocumentAsync(docLink, document) {
+            return asQ(legacyClientPromise.then((c) => c.replaceDocumentAsync(docLink, document)));
+        },
+        deleteDocumentAsync(docLink) {
+            return asQ(legacyClientPromise.then((c) => c.deleteDocumentAsync(docLink)));
+        },
+        then(onFulfilled, onRejected) {
+            return asQ(legacyClientPromise).then(onFulfilled, onRejected);
+        },
+        catch(onRejected) {
+            return asQ(legacyClientPromise).catch(onRejected);
+        },
+        fail(handler) {
+            return asQ(legacyClientPromise).catch(handler);
+        },
+    };
+
+    return facade;
+}
+
+async function ensureCoreContainers(client, databaseId) {
+    try {
+        const { database } = await client.databases.createIfNotExists({ id: databaseId });
+        for (const id of CORE_CONTAINERS) {
+            await database.containers.createIfNotExists({ id });
+        }
+        logger.info('Ensured core Cosmos containers', { count: CORE_CONTAINERS.length });
+    } catch (error) {
+        logger.warn('Could not ensure core containers', { error: error.message });
+    }
+}
+
+module.exports = {
+    docDbSetup: false,
+    docDbClient,
+    db: process.env.COSMOS_DB_DATABASE || process.env.DOCUMENTDB_DATABASE || 'nextrung',
+    // test helper
+    _resetClientCache: function resetClientCache() {
+        legacyClientPromise = null;
+        module.exports.docDbSetup = false;
+    },
+};
 
 async function setupDocDb(client, databaseId) {
     try {

@@ -173,6 +173,17 @@ class CosmosConnectionManager {
             throw error;
         }
     }
+
+    /**
+     * Return a Cosmos container, creating it if missing.
+     * Used by routes that work directly with the modern SDK.
+     */
+    async getContainer(collection) {
+        const client = await this.getClient();
+        const { database } = await client.databases.createIfNotExists({ id: this.database });
+        const { container } = await database.containers.createIfNotExists({ id: collection });
+        return container;
+    }
 }
 
 module.exports = CosmosConnectionManager;
