@@ -66,3 +66,33 @@ resource "azurerm_linux_web_app" "coecheck_app" {
     }
   }
 }
+
+# #670 — isolated staging slot for zip deploys; production swap only after slot health
+resource "azurerm_linux_web_app_slot" "staging" {
+  name           = "staging"
+  app_service_id = azurerm_linux_web_app.coecheck_app.id
+
+  # Inherit app settings from production so env/config parity holds for candidates
+  app_settings = azurerm_linux_web_app.coecheck_app.app_settings
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [var.user_assigned_identity_id]
+  }
+
+  site_config {
+    always_on          = true
+    http2_enabled      = true
+    ftps_state         = "Disabled"
+    websockets_enabled = true
+
+    application_stack {
+      node_version = "22-lts"
+    }
+
+    cors {
+      allowed_origins     = var.cors_allowed_origins
+      support_credentials = true
+    }
+  }
+}

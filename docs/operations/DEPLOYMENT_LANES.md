@@ -61,6 +61,7 @@ feature branch → PR → master (CI green)
     - `31` App Service container — `image_tag`
     - `22` static — `github.sha`
     Manual dispatch cannot bypass admission. Self-test: `bash scripts/tests/require-release-admission.selftest.sh`.
+11. **App Service zip slot + retain-on-fail (#670):** `21a` deploys the package to the **staging** slot only, probes `/health` on the slot host, and **swaps into production only when slot health is HTTP 200**. Unhealthy candidates never receive production traffic; last known-good production is retained. A `mutation-evidence` job always records when staging was mutated without a successful swap. Terraform provisions `azurerm_linux_web_app_slot.staging` for parity.
 
 ### SLA (operator targets)
 
