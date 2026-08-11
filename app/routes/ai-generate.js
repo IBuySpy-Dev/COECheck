@@ -9,13 +9,14 @@ const express = require('express');
 const router = express.Router();
 const { logger, withReq } = require('../utility/logger');
 const { generateAssessment } = require('../utility/ai-assessment-generator');
+const { consumeMeterMiddleware } = require('../middleware/require-meter');
 
 // ── POST /generate-assessment ───────────────────────────────────────────────
 // New endpoint matching task specification
 // Input: { assessmentType, context, customPrompt }
 // Output: { schema, metadata, generatedAt }
 
-router.post('/generate-assessment', async (req, res) => {
+router.post('/generate-assessment', consumeMeterMiddleware('meter.ai.calls.day', { capabilityId: 'ai.assistant' }), async (req, res) => {
   try {
     const { assessmentType, context, customPrompt } = req.body;
     const startTime = Date.now();
@@ -104,7 +105,7 @@ router.post('/generate-assessment', async (req, res) => {
 // ── POST /generate ──────────────────────────────────────────────────────
 // Legacy endpoint for backward compatibility
 
-router.post('/generate', async (req, res) => {
+router.post('/generate', consumeMeterMiddleware('meter.ai.calls.day', { capabilityId: 'ai.assistant' }), async (req, res) => {
   try {
     const { prompt, options = {} } = req.body;
 

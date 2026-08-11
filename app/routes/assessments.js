@@ -5,6 +5,8 @@ const { logger, withReq } = require('../utility/logger');
 const { checkEditLock } = require('../utility/system-config');
 const { validate, schemas } = require('../middleware/schema-validator');
 const { apiLimiter } = require('../middleware/rate-limiter');
+const { requireMeter, tenantFromReq, principalFromReq } = require('../middleware/require-meter');
+const { recordUsageEvent } = require('../services/usage-meter-service');
 
 // Router-scoped limiter so CodeQL can associate rate limiting with auth handlers
 // (global /api limiter in config/routes.js still applies as defense in depth).
@@ -157,7 +159,7 @@ router.post('/my', authenticate, validate(schemas.listMyAssessments), function (
 });
 
 /* POST assessment */
-router.post('/', authenticate, validate(schemas.createAssessment), function (req, res) {
+router.post('/', authenticate, validate(schemas.createAssessment), requireMeter('meter.assessments.month'), function (req, res) {
     logger.info('Creating new assessment', withReq(req));
     
     if (!req.user) {
@@ -203,9 +205,24 @@ router.post('/', authenticate, validate(schemas.createAssessment), function (req
     // Create a new document
     client
         .createDocumentAsync(collLink, documentData)
-        .then(function (result) {
+        .then(async function (result) {
             logger.info('Assessment created successfully', withReq(req, { assessmentId: result.resource.id }));
-            
+            try {
+                await recordUsageEvent({
+                    tenantId: tenantFromReq(req),
+                    principalId: principalFromReq(req),
+                    meterId: 'meter.assessments.month',
+                    capabilityId: 'assessments.edit',
+                    quantity: 1,
+                    correlationId: req.correlationId || null,
+                    metadata: { assessmentId: result.resource.id },
+                });
+            } catch (meterErr) {
+                logger.warn('Assessment created but usage event failed', withReq(req, {
+                    assessmentId: result.resource.id,
+                    error: meterErr && meterErr.message ? meterErr.message : 'unknown',
+                }));
+            }
             // return the document back to the client 
             res.json(result.resource);
 
