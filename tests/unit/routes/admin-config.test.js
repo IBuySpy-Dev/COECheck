@@ -338,4 +338,70 @@ describe('admin-config routes', () => {
             expect(mockNext).not.toHaveBeenCalled();
         });
     });
+
+    // ── Production Cosmos section upsert (#678) ─────────────────────────────
+
+    describe('PUT /config/:section — production Cosmos upsert contract', () => {
+        it('should call upsertDocument(collection, id, document) when no prior config', async () => {
+            process.env.NODE_ENV = 'production';
+            jest.resetModules();
+
+            const mockUpsertDocument = jest.fn(async (_coll, _id, doc) => doc);
+            const mockQueryDocuments = jest.fn(async () => []);
+            const mockGetClient = jest.fn(async () => ({}));
+
+            jest.mock('../../../app/config/cosmos-connection-manager', () => {
+                return jest.fn().mockImplementation(() => ({
+                    getClient: mockGetClient,
+                    queryDocuments: mockQueryDocuments,
+                    upsertDocument: mockUpsertDocument,
+                }));
+            });
+
+            jest.mock('../../../app/middleware/schema-validator', () => ({
+                validate: () => (req, res, next) => next(),
+                schemas: { updateSystemConfigSection: {} },
+            }));
+
+            const prodRouter = require('../../../app/routes/admin-config');
+            const handlers = [];
+            for (const layer of prodRouter.stack) {
+                if (layer.route && layer.route.path === '/config/:section' && layer.route.methods.put) {
+                    handlers.push(...layer.route.stack.map((s) => s.handle));
+                }
+            }
+            expect(handlers.length).toBeGreaterThan(0);
+
+            const localRes = {
+                status: jest.fn(function (code) { this.statusCode = code; return this; }),
+                json: jest.fn(function (data) { this.body = data; return this; }),
+                statusCode: 200,
+                body: null,
+            };
+            const req = {
+                params: { section: 'assessment' },
+                body: { allowEditCompleted: true },
+                user: { roles: ['Assessment.Admin'] },
+            };
+
+            for (const h of handlers) {
+                let moved = false;
+                await h(req, localRes, () => { moved = true; });
+                if (!moved && localRes.json.mock.calls.length) break;
+            }
+
+            expect(localRes.statusCode).toBe(200);
+            expect(mockUpsertDocument).toHaveBeenCalledTimes(1);
+            const args = mockUpsertDocument.mock.calls[0];
+            expect(args[0]).toBe('SystemConfig');
+            expect(args[1]).toBe('system-config');
+            expect(args[2]).toEqual(expect.objectContaining({
+                id: 'system-config',
+                config: expect.objectContaining({
+                    assessment: expect.objectContaining({ allowEditCompleted: true }),
+                }),
+            }));
+            expect(args[2]).not.toBeUndefined();
+        });
+    });
 });

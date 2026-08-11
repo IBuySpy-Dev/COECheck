@@ -214,10 +214,14 @@ router.put('/config/:section', validate(schemas.updateSystemConfigSection), asyn
       parameters: [{ name: '@id', value: 'system-config' }],
     }).catch(() => []);
 
-    const config = results[0]?.config || { ...DEFAULT_CONFIG };
-    config[section] = { ...(config[section] || DEFAULT_CONFIG[section]), ...sectionData };
+    // Deep-clone defaults so nested sections are never undefined (#678)
+    const config = results[0]?.config
+      ? { ...DEFAULT_CONFIG, ...results[0].config }
+      : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    config[section] = { ...(config[section] || DEFAULT_CONFIG[section] || {}), ...sectionData };
 
-    await cosmosManager.upsertDocument('SystemConfig', {
+    // upsertDocument(collection, id, document) — id is required before document (#678)
+    await cosmosManager.upsertDocument('SystemConfig', 'system-config', {
       id: 'system-config',
       config,
       updatedAt: new Date().toISOString(),
