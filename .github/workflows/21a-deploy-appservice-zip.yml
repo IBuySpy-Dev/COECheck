@@ -104,7 +104,8 @@ jobs:
             exit 1
           fi
           echo "Resolved CI package: $TARGET (${FILE_SIZE} bytes)"
-          echo "PACKAGE=$TARGET" >> "$GITHUB_ENV"      - name: Azure login (OIDC)
+          echo "PACKAGE=$TARGET" >> "$GITHUB_ENV"
+      - name: Azure login (OIDC)
         uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
