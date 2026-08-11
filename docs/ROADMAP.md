@@ -6,13 +6,14 @@
 ## Current Status
 
 - **28 / 28 roadmap issues complete** (100%)
+- **Product release**: `nextrung-v1.0.0` (#236) — see [CHANGELOG.md](./CHANGELOG.md)
 - The four previously deferred entries are complete under their original issue numbers:
   - #48 AI Foundry endpoint (M2)
   - #46 AI-powered assessment creation (M5)
   - #45 Load testing (M6)
   - #40 Static publishing (M6)
-- **925 unit tests**, all passing
-- **Last updated**: May 2026
+- **Unit tests** green on `master` CI
+- **Last updated**: 2026-08-11
 
 ---
 
