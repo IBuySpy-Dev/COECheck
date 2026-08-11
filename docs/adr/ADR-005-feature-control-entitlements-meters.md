@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted (P0–P3 delivered; P4 App Config and P5 billing remain optional/parked)
 
 ## Context
 
