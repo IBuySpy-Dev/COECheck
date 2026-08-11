@@ -21,4 +21,13 @@ describe('express CSP style-src', () => {
         expect(src).toMatch(/cdn\.jsdelivr\.net/);
         expect(src).toMatch(/fonts\.googleapis\.com/);
     });
+
+    it('given_security_headers_when_configured_then_run_before_static_serve', () => {
+        const src = fs.readFileSync(expressConfigPath, 'utf8');
+        const cspIdx = src.indexOf("Content-Security-Policy");
+        const staticIdx = src.indexOf('express.static(reactBuildPath)');
+        expect(cspIdx).toBeGreaterThan(-1);
+        expect(staticIdx).toBeGreaterThan(-1);
+        expect(cspIdx).toBeLessThan(staticIdx);
+    });
 });
