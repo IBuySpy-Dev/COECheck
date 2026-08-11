@@ -141,6 +141,7 @@ jobs:
             echo "expected_image=$IMAGE" >> "$GITHUB_OUTPUT"
       # #661 — Single mode can leave latestReady on the previous SHA while health
       # probes still pass against old traffic. Fail closed until ready matches.
+      # #665 — On ActivationFailed dump system/console logs (no secret values).
       - name: Wait for latestReady revision (#661)
         uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
         with:
@@ -153,6 +154,29 @@ jobs:
             TAG_PREFIX="$(echo "${{ env.IMAGE_TAG }}" | head -c 8)"
             MAX_ATTEMPTS=36
             SLEEP_SEC=10
+
+            dump_activation_diagnostics() {
+              local rev="${1:-}"
+              echo "::group::ACA activation diagnostics (#665)"
+              echo "revision=$rev"
+              az containerapp revision list -n "$APP_NAME" -g "$RG" -o table || true
+              if [ -n "$rev" ]; then
+                az containerapp revision show -n "$APP_NAME" -g "$RG" --revision "$rev" \
+                  --query "{name:name,active:properties.active,running:properties.runningState,health:properties.healthState,replicas:properties.replicas,trafficWeight:properties.trafficWeight,image:properties.template.containers[0].image,cpu:properties.template.containers[0].resources.cpu,memory:properties.template.containers[0].resources.memory,envNames:properties.template.containers[0].env[].name,command:properties.template.containers[0].command,args:properties.template.containers[0].args}" -o json || true
+              fi
+              az containerapp show -n "$APP_NAME" -g "$RG" \
+                --query "{ready:properties.latestReadyRevisionName,latest:properties.latestRevisionName,prov:properties.provisioningState,mode:properties.configuration.activeRevisionsMode,targetPort:properties.configuration.ingress.targetPort,fqdn:properties.configuration.ingress.fqdn,minReplicas:properties.template.scale.minReplicas,maxReplicas:properties.template.scale.maxReplicas}" -o json || true
+              echo "--- system logs (tail) ---"
+              az containerapp logs show -n "$APP_NAME" -g "$RG" --type system --tail 80 2>&1 || true
+              if [ -n "$rev" ]; then
+                echo "--- console logs revision=$rev (tail) ---"
+                az containerapp logs show -n "$APP_NAME" -g "$RG" --revision "$rev" --type console --tail 120 2>&1 || true
+              fi
+              echo "--- console logs (latest replica tail) ---"
+              az containerapp logs show -n "$APP_NAME" -g "$RG" --type console --tail 80 2>&1 || true
+              echo "::endgroup::"
+            }
+
             attempt=1
             while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
               READY=$(az containerapp show -n "$APP_NAME" -g "$RG" --query "properties.latestReadyRevisionName" -o tsv)
@@ -167,6 +191,7 @@ jobs:
                 echo "latestReady matched: $READY image=$IMG"
                 if [ -n "$IMG" ] && [ -n "$EXPECT_IMAGE" ] && [ "$IMG" != "$EXPECT_IMAGE" ]; then
                   echo "::error::Ready revision image '$IMG' != expected '$EXPECT_IMAGE'"
+                  dump_activation_diagnostics "$READY"
                   exit 1
                 fi
                 exit 0
@@ -175,15 +200,15 @@ jobs:
               RUN=$(az containerapp revision show -n "$APP_NAME" -g "$RG" --revision "$LATEST" \
                 --query "properties.runningState" -o tsv 2>/dev/null || echo "unknown")
               if echo "$RUN" | grep -Eiq 'failed|stopped|deactivated'; then
-                echo "::error::Latest revision '$LATEST' runningState=$RUN — not activating (image/start failure)"
-                az containerapp revision list -n "$APP_NAME" -g "$RG" -o table || true
+                echo "::error::Latest revision '$LATEST' runningState=$RUN — not activating (image/start failure) (#665)"
+                dump_activation_diagnostics "$LATEST"
                 exit 1
               fi
               sleep "$SLEEP_SEC"
               attempt=$((attempt + 1))
             done
-            echo "::error::Timed out waiting for latestReady to include suffix $EXPECT_SUFFIX (tag prefix sha-$TAG_PREFIX)"
-            az containerapp show -n "$APP_NAME" -g "$RG" --query "{ready:properties.latestReadyRevisionName,latest:properties.latestRevisionName,prov:properties.provisioningState}" -o json
+            echo "::error::Timed out waiting for latestReady to include suffix $EXPECT_SUFFIX (tag prefix sha-$TAG_PREFIX) (#665)"
+            dump_activation_diagnostics "$(az containerapp show -n "$APP_NAME" -g "$RG" --query "properties.latestRevisionName" -o tsv)"
             exit 1
       - name: Route traffic to latest revision (multiple mode only)
         uses: azure/cli@9eb25b8360668fb0ecbafa808d40e2197b2f5f52
