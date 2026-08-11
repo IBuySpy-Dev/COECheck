@@ -3,13 +3,17 @@
  * Validates CRUD operations, status updates, and response saving.
  */
 
-// Q-promise-like helpers for mocking the DocDB client
+// Q-promise-like helpers for mocking the DocDB client.
+// Always preserve .fail after .then — including when the fulfillment handler
+// returns a native Promise/thenable (async callbacks). See #668.
 function qResolve(value) {
     return {
         then: function (fn) {
             try {
                 const result = fn(value);
-                if (result && typeof result.then === 'function') return result;
+                if (result && typeof result.then === 'function') {
+                    return qFromThenable(result);
+                }
                 return qResolve(result);
             } catch (e) {
                 return qReject(e);
@@ -17,6 +21,20 @@ function qResolve(value) {
         },
         fail: function () { return this; }
     };
+}
+
+function qFromThenable(thenable) {
+    const p = Promise.resolve(thenable);
+    const api = {
+        then: function (fn) {
+            return qFromThenable(p.then(fn));
+        },
+        fail: function (fn) {
+            p.catch(fn);
+            return api;
+        }
+    };
+    return api;
 }
 
 function qReject(error) {
@@ -91,6 +109,22 @@ describe('assessments routes', () => {
         jest.mock('../../../app/middleware/rate-limiter', () => ({
             apiLimiter: jest.fn((req, res, next) => next()),
             authLimiter: jest.fn((req, res, next) => next()),
+        }));
+
+        jest.mock('../../../app/middleware/require-meter', () => {
+            const passthrough = () => (req, res, next) => next();
+            const mw = passthrough;
+            mw.requireMeter = passthrough;
+            mw.consumeMeterMiddleware = passthrough;
+            mw.tenantFromReq = () => 'test-tenant';
+            mw.principalFromReq = () => 'test-principal';
+            return mw;
+        });
+
+        jest.mock('../../../app/services/usage-meter-service', () => ({
+            recordUsageEvent: jest.fn(async () => ({ ok: true })),
+            consumeMeter: jest.fn(async () => ({ ok: true, decision: { allowed: true } })),
+            checkQuota: jest.fn(async () => ({ allowed: true })),
         }));
 
         // Mock system-config to return allowEditCompleted: false (default locked behavior)

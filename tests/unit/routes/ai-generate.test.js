@@ -54,6 +54,26 @@ jest.mock('../../../app/utility/ai-assessment-generator', () => ({
   }))
 }));
 
+// Meter middleware hits live quota paths and returns 429/503 without mocks (#667)
+jest.mock('../../../app/middleware/require-meter', () => {
+  const passthrough = () => (req, res, next) => next();
+  const mw = passthrough;
+  mw.requireMeter = passthrough;
+  mw.consumeMeterMiddleware = passthrough;
+  mw.tenantFromReq = () => 'test-tenant';
+  mw.principalFromReq = () => 'test-principal';
+  return mw;
+});
+
+jest.mock('../../../app/services/usage-meter-service', () => ({
+  recordUsageEvent: jest.fn(async () => ({ ok: true })),
+  consumeMeter: jest.fn(async () => ({
+    ok: true,
+    decision: { allowed: true, softExceeded: false },
+    event: { id: 'evt-test' },
+  })),
+  checkQuota: jest.fn(async () => ({ allowed: true, softExceeded: false })),
+}));
 describe('AI Generate Route — POST /generate-assessment', () => {
   let app;
   let generateAssessment;

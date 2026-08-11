@@ -159,7 +159,7 @@ router.post('/my', authenticate, validate(schemas.listMyAssessments), function (
 });
 
 /* POST assessment */
-router.post('/', authenticate, validate(schemas.createAssessment), requireMeter('meter.assessments.month'), function (req, res) {
+router.post('/', authenticate, validate(schemas.createAssessment), requireMeter('meter.assessments.month'), async function (req, res) {
     logger.info('Creating new assessment', withReq(req));
     
     if (!req.user) {
@@ -202,38 +202,34 @@ router.post('/', authenticate, validate(schemas.createAssessment), requireMeter(
     // Define a link to the collection
     var collLink = 'dbs/' + config.database + '/colls/' + 'Assessments';
 
-    // Create a new document
-    client
-        .createDocumentAsync(collLink, documentData)
-        .then(async function (result) {
-            logger.info('Assessment created successfully', withReq(req, { assessmentId: result.resource.id }));
-            try {
-                await recordUsageEvent({
-                    tenantId: tenantFromReq(req),
-                    principalId: principalFromReq(req),
-                    meterId: 'meter.assessments.month',
-                    capabilityId: 'assessments.edit',
-                    quantity: 1,
-                    correlationId: req.correlationId || null,
-                    metadata: { assessmentId: result.resource.id },
-                });
-            } catch (meterErr) {
-                logger.warn('Assessment created but usage event failed', withReq(req, {
-                    assessmentId: result.resource.id,
-                    error: meterErr && meterErr.message ? meterErr.message : 'unknown',
-                }));
-            }
-            // return the document back to the client 
-            res.json(result.resource);
-
-        })
-        .fail(function (error) {
-            logger.error('Error creating assessment', withReq(req, { error: error.message, stack: error.stack }));
-            res.status(500).json({
-                error: 'Failed to create assessment',
-                message: error.message
+    // Create via toPromise so Q .then/.fail is not chained after an async callback (#668)
+    try {
+        var result = await toPromise(client.createDocumentAsync(collLink, documentData));
+        logger.info('Assessment created successfully', withReq(req, { assessmentId: result.resource.id }));
+        try {
+            await recordUsageEvent({
+                tenantId: tenantFromReq(req),
+                principalId: principalFromReq(req),
+                meterId: 'meter.assessments.month',
+                capabilityId: 'assessments.edit',
+                quantity: 1,
+                correlationId: req.correlationId || null,
+                metadata: { assessmentId: result.resource.id },
             });
+        } catch (meterErr) {
+            logger.warn('Assessment created but usage event failed', withReq(req, {
+                assessmentId: result.resource.id,
+                error: meterErr && meterErr.message ? meterErr.message : 'unknown',
+            }));
+        }
+        return res.json(result.resource);
+    } catch (error) {
+        logger.error('Error creating assessment', withReq(req, { error: error.message, stack: error.stack }));
+        return res.status(500).json({
+            error: 'Failed to create assessment',
+            message: error.message
         });
+    }
 
 });
 
