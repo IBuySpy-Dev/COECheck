@@ -119,7 +119,18 @@ router.get('/', async (req, res) => {
         query += ' ORDER BY c.name ASC';
         
         const querySpec = { query, parameters };
-        const assessmentTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, querySpec);
+        let assessmentTypes;
+        try {
+            assessmentTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, querySpec);
+        } catch (cosmosError) {
+            // Filesystem fallback when Cosmos is empty/RBAC-denied (#673)
+            logger.warn('Cosmos assessment-types query failed; using filesystem fallback', withReq(req, {
+                error: cosmosError.message,
+            }));
+            assessmentTypes = readAssessmentTypesFromFile();
+            res.setHeader('X-NextRung-AssessmentTypes-Degraded', '1');
+            return res.json(assessmentTypes);
+        }
         
         // Include analytics data if requested
         if (includeAnalytics === 'true') {
@@ -128,15 +139,25 @@ router.get('/', async (req, res) => {
                     query: 'SELECT * FROM c WHERE c.assessmentTypeKey = @typeKey ORDER BY c.period DESC OFFSET 0 LIMIT 1',
                     parameters: [{ name: '@typeKey', value: type.typeKey }]
                 };
-                const analytics = await cosmosManager.queryDocuments(ASSESSMENT_ANALYTICS_COLLECTION, analyticsQuery);
-                type.analytics = analytics[0] || null;
+                try {
+                    const analytics = await cosmosManager.queryDocuments(ASSESSMENT_ANALYTICS_COLLECTION, analyticsQuery);
+                    type.analytics = analytics[0] || null;
+                } catch (_analyticsErr) {
+                    type.analytics = null;
+                }
             }
         }
         
         res.json(assessmentTypes);
     } catch (error) {
         logger.error('Error fetching assessment types', withReq(req, { error: error.message, stack: error.stack }));
-        res.status(500).json({ error: 'Failed to fetch assessment types' });
+        try {
+            const fallback = readAssessmentTypesFromFile();
+            res.setHeader('X-NextRung-AssessmentTypes-Degraded', '1');
+            return res.json(fallback);
+        } catch (_fb) {
+            res.status(500).json({ error: 'Failed to fetch assessment types' });
+        }
     }
 });
 
@@ -152,14 +173,35 @@ router.get('/available', async (req, res) => {
 
         // Production mode - use Cosmos DB
         const querySpec = {
-            query: 'SELECT * FROM c WHERE c.status = @status ORDER BY c.name ASC',
+            query: 'SELECT * FROM c WHERE c.status = @status OR c.isActive = true ORDER BY c.name ASC',
             parameters: [{ name: '@status', value: 'active' }]
         };
-        const availableTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, querySpec);
-        res.json(availableTypes);
+        try {
+            const availableTypes = await cosmosManager.queryDocuments(ASSESSMENT_TYPES_COLLECTION, querySpec);
+            // If Cosmos has no seeded types, fall back to filesystem catalog (#673)
+            if (!availableTypes || availableTypes.length === 0) {
+                const fileTypes = readAssessmentTypesFromFile().filter((t) => t.isActive !== false);
+                res.setHeader('X-NextRung-AssessmentTypes-Degraded', '1');
+                return res.json(fileTypes);
+            }
+            return res.json(availableTypes);
+        } catch (cosmosError) {
+            logger.warn('Cosmos available types failed; filesystem fallback', withReq(req, {
+                error: cosmosError.message,
+            }));
+            const fileTypes = readAssessmentTypesFromFile().filter((t) => t.isActive !== false);
+            res.setHeader('X-NextRung-AssessmentTypes-Degraded', '1');
+            return res.json(fileTypes);
+        }
     } catch (error) {
         logger.error('Error getting available assessment types', withReq(req, { error: error.message, stack: error.stack }));
-        res.status(500).json({ error: 'Failed to retrieve available assessment types' });
+        try {
+            const fileTypes = readAssessmentTypesFromFile().filter((t) => t.isActive !== false);
+            res.setHeader('X-NextRung-AssessmentTypes-Degraded', '1');
+            return res.json(fileTypes);
+        } catch (_fb) {
+            res.status(500).json({ error: 'Failed to retrieve available assessment types' });
+        }
     }
 });
 

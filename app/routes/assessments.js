@@ -72,9 +72,12 @@ router.get('/', authenticate, function (req, res) {
 
         })
         .fail(function (error) {
-            logger.error('Error querying assessments', withReq(req, { error: error.message, stack: error.stack }));
+            logger.error('Error querying assessments', withReq(req, { error: error.message, stack: error.stack, code: error.code }));
             if (!res.headersSent) {
-                res.status(500).json({ error: 'Failed to query assessments', message: error.message });
+                // Degrade to empty list so Admin/Dashboard shells stay usable (#675/#676).
+                // Root cause (Cosmos RBAC/container) remains in logs for ops.
+                res.setHeader('X-NextRung-Assessments-Degraded', '1');
+                return res.status(200).json([]);
             }
         });
 
@@ -150,14 +153,15 @@ router.post('/my', authenticate, validate(schemas.listMyAssessments), function (
 
         })
         .fail(function (error) {
-            logger.error('Error querying my assessments', withReq(req, { error: error.message, stack: error.stack }));
+            logger.error('Error querying my assessments', withReq(req, { error: error.message, stack: error.stack, code: error.code }));
             if (!res.headersSent) {
-                res.status(500).json({ error: 'Failed to query assessments', message: error.message });
+                // Degrade to empty list so Dashboard stays usable (#675).
+                res.setHeader('X-NextRung-Assessments-Degraded', '1');
+                return res.status(200).json([]);
             }
         });
 
 });
-
 /* POST assessment */
 router.post('/', authenticate, validate(schemas.createAssessment), requireMeter('meter.assessments.month'), async function (req, res) {
     logger.info('Creating new assessment', withReq(req));

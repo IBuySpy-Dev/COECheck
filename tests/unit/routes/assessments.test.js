@@ -149,6 +149,7 @@ describe('assessments routes', () => {
             status: jest.fn(function (code) { this.statusCode = code; return this; }),
             json: jest.fn(function (data) { this.body = data; return this; }),
             send: jest.fn(function (data) { this.body = data; return this; }),
+            setHeader: jest.fn(),
             statusCode: 200,
             body: null
         };
@@ -233,6 +234,16 @@ describe('assessments routes', () => {
             const querySpec = mockClient.queryDocuments.mock.calls[0][1];
             expect(querySpec.query).toContain("r.status='draft'");
             expect(querySpec.query).toContain("r.category='general'");
+        });
+
+        it('should degrade to empty list on query failure (#676)', async () => {
+            mockClient.queryDocuments.mockReturnValue({
+                toArrayAsync: jest.fn(() => qReject(Object.assign(new Error('Forbidden'), { code: 403 }))),
+            });
+            const result = await callRoute('get', '/');
+            expect(res.statusCode).toBe(200);
+            expect(result.body).toEqual([]);
+            expect(res.setHeader).toHaveBeenCalledWith('X-NextRung-Assessments-Degraded', '1');
         });
     });
 
