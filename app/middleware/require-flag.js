@@ -7,7 +7,12 @@ const {
   denyAllFlags,
   normalizeDegradeMode,
 } = require('../config/feature-flag-catalog');
-const { evaluateLegacyFlag } = require('../config/capability-catalog');
+const { evaluateLegacyFlag, capabilityFromLegacyFlag } = require('../config/capability-catalog');
+const {
+  packageGrantsCapability,
+  resolvePackageId,
+} = require('../config/package-catalog');
+const { loadTenantBinding } = require('../services/entitlements-service');
 
 const FLAGS_FILE = path.join(__dirname, '..', 'config', 'dev-fallback', 'coecheck', 'data', 'feature-flags.json');
 
@@ -72,8 +77,25 @@ function requireFlag(flagName) {
       const { flags, source } = await loadFlagsForGate();
       const flag = flags[flagName];
       const flagOn = isFlagEnabled(flag);
-      // Dual-read: legacy release flag + capability plane (packages all-granted until #585)
+
+      const tenantId =
+        req.headers?.['x-tenant-id'] ||
+        req.user?.tenantId ||
+        process.env.DEFAULT_TENANT_ID ||
+        'default';
+      const binding = await loadTenantBinding(tenantId);
+      const packageId = resolvePackageId(binding);
+      const capMeta = capabilityFromLegacyFlag(flagName);
+      const grantedByPackage = capMeta
+        ? packageGrantsCapability(packageId, capMeta.id)
+        : false;
+
+      // Dual-read: release flag ∧ package grant (#585)
       const capability = evaluateLegacyFlag(flagName, flagOn);
+      if (capability.allowed && !grantedByPackage) {
+        capability.allowed = false;
+        capability.reason = 'package_denied';
+      }
 
       req.featureFlag = {
         name: flagName,
@@ -81,9 +103,10 @@ function requireFlag(flagName) {
         status: flag?.status || 'hidden',
         degradeMode: normalizeDegradeMode(flag?.degradeMode || capability.degradeMode),
         source,
-        capabilityId: capability.capabilityId || null,
+        capabilityId: capability.capabilityId || capMeta?.id || null,
         capabilityAllowed: capability.allowed === true,
         capabilityReason: capability.reason,
+        packageId,
       };
 
       if (source === 'deny-all-on-error') {

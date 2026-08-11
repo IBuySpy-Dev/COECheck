@@ -99,6 +99,9 @@ module.exports = function (app) {
     // Feature flags (public — no auth required)
     v1.use("/flags", require("../routes/feature-flags"));
 
+    // Entitlements / packages (#585) — public read in development
+    v1.use("/entitlements", require("../routes/entitlements"));
+
     // Client telemetry (no auth required — accepts batched events from frontend)
     v1.use("/telemetry", require("../routes/telemetry"));
 
@@ -167,6 +170,9 @@ module.exports = function (app) {
 
     // Feature flags (public — no auth required)
     v1.use("/flags", require("../routes/feature-flags"));
+
+    // Entitlements: /me and /packages require auth; rate-limit for CodeQL js/missing-rate-limiting
+    v1.use("/entitlements", apiLimiter, authenticate, enrichRoles, require("../routes/entitlements"));
 
     // Client telemetry (no auth required — accepts batched events from frontend)
     v1.use("/telemetry", require("../routes/telemetry"));
