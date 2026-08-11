@@ -17,25 +17,30 @@ Application-level 503 body may include readiness reasons (config/DB). Do not log
 ## Target flow
 
 ```text
-admission (#669) → ensure staging slot → deploy zip to staging
-       → probe staging /health
+admission (#669) → ensure staging slot (or detect no-slot SKU)
+  [slot mode] deploy zip to staging → probe staging /health
        → HTTP 200? swap staging→production → probe production
        → else refuse swap; production stays last known-good
        → mutation-evidence job if staging mutated without success
+  [production mode / #684] deploy zip directly to production → probe production
+       (used when plan tier is Basic/Free/Shared — zero deployment slots)
 ```
 
 ## Workflow
 
 `21a-deploy-appservice-zip.yml`
 
-- Slot name: `staging`
+- Slot name: `staging` when SKU allows slots
 - Swap only when `slot_health.healthy=true`
-- `validate` (36-health-check) runs only after successful production swap
-- `mutation-evidence` runs when `azure_mutated=true` and deploy did not succeed
+- `#684`: if slot create fails with “number of slots allowed” (Basic and below), fall back to **production mode** with a warning — no swap gate (secondary lane; ACA remains primary)
+- `validate` (36-health-check) runs after successful production swap **or** production-mode deploy
+- `mutation-evidence` runs when `azure_mutated=true`, `deploy_mode=slot`, and deploy did not succeed
 
 ## Infrastructure
 
 `iac/TF/modules/app_service`: `azurerm_linux_web_app_slot.staging` with production app_settings and user-assigned identity.
+
+Requires **Standard** (or higher) App Service plan for real slots. Basic SKU cannot create slots; workflow degrades to direct production zip (#684).
 
 Workflow also creates the slot on-demand (`az webapp deployment slot create --configuration-source`) if Terraform has not yet applied the slot, so CI remains safe during IaC lag.
 

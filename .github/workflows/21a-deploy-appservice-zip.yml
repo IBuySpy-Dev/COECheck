@@ -45,9 +45,10 @@ jobs:
     runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     environment: ${{ github.event.inputs.environment || 'dev' }}
     outputs:
-      azure_mutated: ${{ steps.mark_mutated.outputs.mutated }}
+      azure_mutated: ${{ steps.mark_mutated.outputs.mutated || steps.mark_mutated_prod.outputs.mutated }}
       slot_health_code: ${{ steps.slot_health.outputs.http_code }}
       production_swapped: ${{ steps.swap.outputs.swapped }}
+      deploy_mode: ${{ steps.ensure_slot.outputs.mode }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       # #669 — fail closed: required checks must succeed for the exact package SHA
@@ -136,8 +137,8 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      # #670 — mutate isolated staging slot only; production traffic stays on last known-good until swap
-      - name: Ensure staging deployment slot
+      # #670 / #684 — prefer staging slot + swap; fall back to production when SKU has no slots (Basic)
+      - name: Ensure staging deployment slot (or production mode)
         id: ensure_slot
         shell: bash
         env:
@@ -146,41 +147,89 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "${AZURE_RESOURCE_GROUP:-}" ]]; then
-            echo "::error::#670 AZURE_RESOURCE_GROUP secret required for slot deploy"
+            echo "::error::#670 AZURE_RESOURCE_GROUP secret required for App Service zip deploy"
             exit 1
           fi
-          if ! az webapp deployment slot list \
+          SKU="$(az webapp show \
+            --name "${AZURE_WEBAPP_NAME}" \
+            --resource-group "${AZURE_RESOURCE_GROUP}" \
+            --query "appServicePlanId" -o tsv 2>/dev/null || true)"
+          PLAN_SKU="$(az appservice plan show --ids "$SKU" --query "sku.tier" -o tsv 2>/dev/null || echo unknown)"
+          echo "App Service plan tier=${PLAN_SKU}"
+
+          slot_ready=false
+          if az webapp deployment slot list \
               --name "${AZURE_WEBAPP_NAME}" \
               --resource-group "${AZURE_RESOURCE_GROUP}" \
-              --query "[?name=='${SLOT_NAME}'].name" -o tsv | grep -qx "${SLOT_NAME}"; then
+              --query "[?name=='${SLOT_NAME}'].name" -o tsv 2>/dev/null | grep -qx "${SLOT_NAME}"; then
+            echo "Slot '${SLOT_NAME}' already exists"
+            slot_ready=true
+          else
             echo "Creating slot '${SLOT_NAME}' from production configuration (copies app settings)"
-            az webapp deployment slot create \
+            if az webapp deployment slot create \
+                --name "${AZURE_WEBAPP_NAME}" \
+                --resource-group "${AZURE_RESOURCE_GROUP}" \
+                --slot "${SLOT_NAME}" \
+                --configuration-source "${AZURE_WEBAPP_NAME}" 2>/tmp/slot-create.err; then
+              slot_ready=true
+            else
+              err="$(cat /tmp/slot-create.err 2>/dev/null || true)"
+              echo "$err"
+              if echo "$err" | grep -qiE 'number of slots allowed|Basic|Free|Shared|not.*support.*slot'; then
+                echo "::warning::#684 SKU does not allow deployment slots (tier=${PLAN_SKU}). Falling back to direct production zip deploy (no swap gate)."
+                slot_ready=false
+              else
+                echo "::error::#670 slot create failed unexpectedly"
+                exit 1
+              fi
+            fi
+          fi
+
+          if [[ "$slot_ready" == "true" ]]; then
+            HOST="$(az webapp show \
               --name "${AZURE_WEBAPP_NAME}" \
               --resource-group "${AZURE_RESOURCE_GROUP}" \
               --slot "${SLOT_NAME}" \
-              --configuration-source "${AZURE_WEBAPP_NAME}"
+              --query defaultHostName -o tsv)"
+            echo "mode=slot" >> "$GITHUB_OUTPUT"
+            echo "slot_host=${HOST}" >> "$GITHUB_OUTPUT"
+            echo "slot_url=https://${HOST}" >> "$GITHUB_OUTPUT"
+            echo "Staging slot host=${HOST}"
           else
-            echo "Slot '${SLOT_NAME}' already exists"
+            HOST="$(az webapp show \
+              --name "${AZURE_WEBAPP_NAME}" \
+              --resource-group "${AZURE_RESOURCE_GROUP}" \
+              --query defaultHostName -o tsv)"
+            echo "mode=production" >> "$GITHUB_OUTPUT"
+            echo "slot_host=" >> "$GITHUB_OUTPUT"
+            echo "slot_url=" >> "$GITHUB_OUTPUT"
+            echo "prod_host=${HOST}" >> "$GITHUB_OUTPUT"
+            echo "prod_url=https://${HOST}" >> "$GITHUB_OUTPUT"
+            echo "Production mode host=${HOST}"
           fi
-          HOST="$(az webapp show \
-            --name "${AZURE_WEBAPP_NAME}" \
-            --resource-group "${AZURE_RESOURCE_GROUP}" \
-            --slot "${SLOT_NAME}" \
-            --query defaultHostName -o tsv)"
-          echo "slot_host=${HOST}" >> "$GITHUB_OUTPUT"
-          echo "slot_url=https://${HOST}" >> "$GITHUB_OUTPUT"
-          echo "Staging slot host=${HOST}"
       - name: Deploy zip to staging slot
         id: deploy_slot
+        if: steps.ensure_slot.outputs.mode == 'slot'
         # Pin full commit SHA (org policy). Tag reference: azure/webapps-deploy@v3
         uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           slot-name: staging
           package: ${{ env.PACKAGE }}
+      - name: Deploy zip to production (no-slot SKU fallback)
+        id: deploy_prod
+        if: steps.ensure_slot.outputs.mode == 'production'
+        uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          package: ${{ env.PACKAGE }}
       - name: Mark Azure mutation
         id: mark_mutated
         if: always() && steps.deploy_slot.outcome == 'success'
+        run: echo "mutated=true" >> "$GITHUB_OUTPUT"
+      - name: Mark Azure mutation (production fallback)
+        id: mark_mutated_prod
+        if: always() && steps.deploy_prod.outcome == 'success'
         run: echo "mutated=true" >> "$GITHUB_OUTPUT"
       - name: Staging slot health probe (observed)
         id: slot_health_obs
@@ -220,7 +269,7 @@ jobs:
           echo "healthy=true" >> "$GITHUB_OUTPUT"
       - name: Swap staging into production
         id: swap
-        if: success() && steps.slot_health.outputs.healthy == 'true'
+        if: success() && steps.ensure_slot.outputs.mode == 'slot' && steps.slot_health.outputs.healthy == 'true'
         shell: bash
         env:
           AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
@@ -235,19 +284,23 @@ jobs:
           echo "Production swap complete correlationId=${DEPLOYMENT_CORRELATION_ID:-}"
       - name: Resolve production health base URL
         id: health_base
-        if: always() && steps.swap.outcome == 'success'
+        if: always() && (steps.swap.outcome == 'success' || steps.deploy_prod.outcome == 'success')
         shell: bash
         env:
           APP_SERVICE_URL: ${{ secrets.APP_SERVICE_URL }}
+          FALLBACK_URL: ${{ steps.ensure_slot.outputs.prod_url }}
         run: |
           BASE="${APP_SERVICE_URL:-}"
+          if [ -z "$BASE" ]; then
+            BASE="${FALLBACK_URL:-}"
+          fi
           if [ -z "$BASE" ]; then
             BASE="https://${{ env.AZURE_WEBAPP_NAME }}.azurewebsites.net"
             echo "APP_SERVICE_URL secret empty; using $BASE"
           fi
           echo "url=${BASE%/}" >> "$GITHUB_OUTPUT"
-      - name: Post-swap production health probe (observed)
-        if: always() && steps.swap.outcome == 'success'
+      - name: Post-deploy production health probe (observed)
+        if: always() && (steps.swap.outcome == 'success' || steps.deploy_prod.outcome == 'success')
         uses: ./.github/actions/deploy-observability
         with:
           phase: post-health
@@ -267,7 +320,7 @@ jobs:
           status: ok
           correlation_id: ${{ env.DEPLOYMENT_CORRELATION_ID }}
           app_insights_connection_string: ${{ secrets.APPINSIGHTS_CONNECTION_STRING }}
-      - name: Observe deploy error (retain production)
+      - name: Observe deploy error (retain production when slot mode)
         if: failure()
         uses: ./.github/actions/deploy-observability
         with:
@@ -277,13 +330,13 @@ jobs:
           correlation_id: ${{ env.DEPLOYMENT_CORRELATION_ID }}
           app_insights_connection_string: ${{ secrets.APPINSIGHTS_CONNECTION_STRING }}
 
-  # #453 / #670 — production validation after successful swap only
+  # #453 / #670 / #684 — validate after successful swap OR production-mode deploy
   validate:
     needs: deploy
     if: |
       always() &&
       needs.deploy.result == 'success' &&
-      needs.deploy.outputs.production_swapped == 'true' &&
+      (needs.deploy.outputs.production_swapped == 'true' || needs.deploy.outputs.deploy_mode == 'production') &&
       (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     uses: ./.github/workflows/36-health-check.yml
     with:
@@ -298,6 +351,7 @@ jobs:
     if: |
       always() &&
       needs.deploy.outputs.azure_mutated == 'true' &&
+      needs.deploy.outputs.deploy_mode == 'slot' &&
       needs.deploy.result != 'success'
     runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     steps:
@@ -306,6 +360,7 @@ jobs:
           echo "::notice::#670 Azure staging slot was mutated but production was NOT swapped."
           echo "slot_health_code=${{ needs.deploy.outputs.slot_health_code }}"
           echo "deploy_result=${{ needs.deploy.result }}"
+          echo "deploy_mode=${{ needs.deploy.outputs.deploy_mode }}"
           echo "correlation path: production traffic remains on prior revision; candidate confined to staging slot."
           if [[ "${{ needs.deploy.outputs.slot_health_code }}" != "200" ]]; then
             echo "::error::Staging candidate unhealthy (http=${{ needs.deploy.outputs.slot_health_code }}). Last known-good production retained."
