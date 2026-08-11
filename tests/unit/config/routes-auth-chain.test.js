@@ -45,6 +45,19 @@ describe('production auth middleware chain (#596)', () => {
     expect(routesSource).toMatch(/v1\.use\("\/user", \.\.\.secure/);
   });
 
+  it('mounts entitlements via ...secure in production (no bare authenticate refs) (#665)', () => {
+    const productionSection = routesSource.split('Using production routes')[1] || '';
+    expect(productionSection).toMatch(/v1\.use\("\/entitlements", \.\.\.secure/);
+    // Bare authenticate/enrichRoles identifiers crash Node at require-time in ACA.
+    expect(productionSection).not.toMatch(
+      /v1\.use\("\/entitlements"[^;]*\bauthenticate\b/
+    );
+    expect(productionSection).not.toMatch(
+      /v1\.use\("\/entitlements"[^;]*\benrichRoles\b/
+    );
+  });
+
+  
   it('secure-chain runs registration only when req.user is already set', () => {
     const calls = [];
 
