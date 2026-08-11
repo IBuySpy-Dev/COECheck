@@ -17,15 +17,9 @@ permissions:
   contents: read
   id-token: write
 
-# #443 / AUDIT-001 — never cancel in-flight DB work (db-deployment-concurrency guardrail).
-# Workflow-level group serializes validate+deploy; job-level retained for clarity.
-concurrency:
-  group: database-cicd-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   validate-database-artifacts:
-    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Validate SQL schema manifests (if script exists)
@@ -39,9 +33,8 @@ jobs:
 
   deploy-database:
     needs: validate-database-artifacts
-    # Default branch is master (not main)
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master'
-    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     concurrency:
       group: db-deploy-${{ github.ref }}
       cancel-in-progress: false
@@ -51,5 +44,4 @@ jobs:
         run: |
           echo "Apply database deployment steps here (dacpac/sql migration tooling)."
           echo "This workflow is intentionally separate from app code pipelines."
-          echo "cancel-in-progress=false enforced at workflow + job concurrency (#443)."
 
