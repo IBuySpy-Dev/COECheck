@@ -8,6 +8,8 @@ import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/Logout';
 import PersonIcon from '@mui/icons-material/Person';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import GroupsIcon from '@mui/icons-material/Groups';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import CheckIcon from '@mui/icons-material/Check';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { useAuthContext } from '@/auth/AuthProvider';
@@ -170,35 +172,79 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
                   <ListItemText>Admin Console</ListItemText>
                 </MenuItem>
               )}
-              {isDevelopment && devUsers.length > 0 && (
-                <>
-                  <Divider />
-                  <Box sx={{ px: 2, py: 0.5 }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <SwapHorizIcon sx={{ fontSize: 14 }} /> Switch Persona
-                    </Typography>
-                  </Box>
-                  {devUsers.map(u => (
-                    <MenuItem
-                      key={u.key}
-                      onClick={() => handleSwitchUser(u.key)}
-                      selected={u.isCurrent}
-                      aria-selected={u.isCurrent}
-                      dense
-                    >
-                      <ListItemIcon>
-                        {u.isCurrent ? <CheckIcon fontSize="small" color="primary" /> : <PersonIcon fontSize="small" />}
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={u.name}
-                        secondary={Array.isArray(u.roles) ? u.roles.map(r => r.replace('Assessment.', '')).join(', ') : String(u.roles || '')}
-                        primaryTypographyProps={{ variant: 'body2' }}
-                        secondaryTypographyProps={{ variant: 'caption' }}
-                      />
-                    </MenuItem>
-                  ))}
-                </>
+              {/* #664 — production: roles come from Entra; surface RBAC admin paths instead of silent omission.
+                  MUI Menu rejects Fragments — emit plain children (no <>...</>). */}
+              {canManageUsers && !isDevelopment && (
+                <Divider key="role-access-divider" />
               )}
+              {canManageUsers && !isDevelopment && (
+                <Box key="role-access-label" sx={{ px: 2, py: 0.5 }} component="li" aria-hidden={false}>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <ManageAccountsIcon sx={{ fontSize: 14 }} /> Role access
+                  </Typography>
+                </Box>
+              )}
+              {canManageUsers && !isDevelopment && (
+                <MenuItem
+                  key="group-mappings"
+                  onClick={() => { handleMenuClose(); navigate('/admin/group-mappings'); }}
+                  dense
+                  aria-label="Open group role mappings"
+                >
+                  <ListItemIcon><GroupsIcon fontSize="small" /></ListItemIcon>
+                  <ListItemText
+                    primary="Group role mappings"
+                    secondary="Map Entra groups to app roles"
+                    primaryTypographyProps={{ variant: 'body2' }}
+                    secondaryTypographyProps={{ variant: 'caption' }}
+                  />
+                </MenuItem>
+              )}
+              {canManageUsers && !isDevelopment && (
+                <MenuItem
+                  key="user-management"
+                  onClick={() => { handleMenuClose(); navigate('/admin/users'); }}
+                  dense
+                  aria-label="Open user management"
+                >
+                  <ListItemIcon><ManageAccountsIcon fontSize="small" /></ListItemIcon>
+                  <ListItemText
+                    primary="User management"
+                    secondary="View users and assigned roles"
+                    primaryTypographyProps={{ variant: 'body2' }}
+                    secondaryTypographyProps={{ variant: 'caption' }}
+                  />
+                </MenuItem>
+              )}
+              {isDevelopment && devUsers.length > 0 && (
+                <Divider key="dev-role-divider" />
+              )}
+              {isDevelopment && devUsers.length > 0 && (
+                <Box key="dev-role-label" sx={{ px: 2, py: 0.5 }} component="li">
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <SwapHorizIcon sx={{ fontSize: 14 }} /> Role picker (dev)
+                  </Typography>
+                </Box>
+              )}
+              {isDevelopment && devUsers.map(u => (
+                <MenuItem
+                  key={u.key}
+                  onClick={() => handleSwitchUser(u.key)}
+                  selected={u.isCurrent}
+                  aria-selected={u.isCurrent}
+                  dense
+                >
+                  <ListItemIcon>
+                    {u.isCurrent ? <CheckIcon fontSize="small" color="primary" /> : <PersonIcon fontSize="small" />}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={u.name}
+                    secondary={Array.isArray(u.roles) ? u.roles.map(r => r.replace('Assessment.', '')).join(', ') : String(u.roles || '')}
+                    primaryTypographyProps={{ variant: 'body2' }}
+                    secondaryTypographyProps={{ variant: 'caption' }}
+                  />
+                </MenuItem>
+              ))}
               <Divider />
               <MenuItem onClick={handleLogout}>
                 <ListItemIcon><LogoutIcon fontSize="small" /></ListItemIcon>

@@ -118,6 +118,34 @@ describe('TopNav', () => {
     expect(screen.getByText('Admin Console')).toBeInTheDocument();
   });
 
+  it('shows production role-access links for admin (no silent omission) #664', () => {
+    mockAuth = { ...mockAuth, isDevelopment: false };
+    render(
+      <MemoryRouter>
+        <TopNav onToggleSidebar={onToggleSidebar} />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByLabelText('User menu'));
+    expect(screen.getByText('Role access')).toBeInTheDocument();
+    expect(screen.getByText('Group role mappings')).toBeInTheDocument();
+    expect(screen.getByText('User management')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Open group role mappings'));
+    expect(mockNavigate).toHaveBeenCalledWith('/admin/group-mappings');
+  });
+
+  it('hides production role-access links for non-admin users #664', () => {
+    mockRbac = { ...mockRbac, canManageUsers: false };
+    mockAuth = { ...mockAuth, isDevelopment: false };
+    render(
+      <MemoryRouter>
+        <TopNav onToggleSidebar={onToggleSidebar} />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByLabelText('User menu'));
+    expect(screen.queryByText('Role access')).not.toBeInTheDocument();
+    expect(screen.queryByText('Group role mappings')).not.toBeInTheDocument();
+  });
+
   it('hides Admin menu item for non-admin users', () => {
     mockRbac = { ...mockRbac, canManageUsers: false };
     render(
