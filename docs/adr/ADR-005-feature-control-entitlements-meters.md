@@ -85,6 +85,10 @@ effective(capability) =
 - Emit **usage events** (who, capability/meter, quantity, time, correlation id).
 - Enforce **soft/hard limits** from the package limit profile before or after
   increment (product choice per meter).
+- **Implemented seed (#586):** `usage-meter-service`, `require-meter` /
+  `consumeMeterMiddleware`, Cosmos/dev `UsageEvents`, `GET /api/v1/entitlements/usage`,
+  [usage-meters reference](../reference/usage-meters.md). Soft exceed allows + warn;
+  hard exceed returns `429 QUOTA_HARD_EXCEEDED`; `hard:0` = no allowance.
 - **Billing** is an outer adapter (export, webhook, or future commerce system).
   Do not embed payment provider specifics in the capability evaluator.
 
@@ -174,7 +178,7 @@ implementation issue, not this ADR.
 | **P0** | Harden defaults: commercial fail-closed; explicit degrade modes; stop “missing = enabled” for gated IDs | Safety before new commerce |
 | **P1** | Capability catalog + groups; map legacy flag names; seed data | Design freeze on ID vocabulary |
 | **P2** | Packages Basic/Premium/Enterprise + tenant binding + `entitlements/me` API | Server enforcement |
-| **P3** | Usage events + limit enforcement | Pre-billing |
+| **P3** | Usage events + limit enforcement | Implemented seed (#586): `usage-meter-service`, `require-meter`, Cosmos `UsageEvents` |
 | **P4** | Optional App Config release rings (CAF-named) | Only if multi-env rings require it |
 | **P5** | Billing adapter (export/webhook) | After meters stable |
 

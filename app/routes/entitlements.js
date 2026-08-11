@@ -14,6 +14,7 @@ const {
   listPackages,
 } = require('../services/entitlements-service');
 const { getPackage } = require('../config/package-catalog');
+const { getUsageSnapshot } = require('../services/usage-meter-service');
 
 function callerContext(req) {
   const user = req.user || req.session?.user || {};
@@ -45,6 +46,20 @@ router.get('/me', async (req, res) => {
   } catch (err) {
     return res.status(500).json({
       error: 'Failed to evaluate entitlements',
+      details: err.message,
+    });
+  }
+});
+
+// GET /usage — meter snapshot (#586)
+router.get('/usage', async (req, res) => {
+  try {
+    const ctx = callerContext(req);
+    const snap = await getUsageSnapshot(ctx.tenantId);
+    return res.json(snap);
+  } catch (err) {
+    return res.status(500).json({
+      error: 'Failed to load usage',
       details: err.message,
     });
   }

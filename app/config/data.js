@@ -23,6 +23,7 @@ const CORE_CONTAINERS = [
     'Schema',
     'SystemConfig',
     'FeatureFlags',
+    'UsageEvents', // #586 meters
 ];
 
 let legacyClientPromise = null;

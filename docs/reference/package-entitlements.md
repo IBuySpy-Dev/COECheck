@@ -11,7 +11,7 @@ effective(capability) =
     package_grants(capability)
   ∧ release_flag_allows(capability)
   ∧ targeting_allows          // always true in phase 1
-  ∧ quota_allows              // stub true until #586
+  ∧ quota_allows(meter, usage) // #586 usage-meters
 ```
 
 Entra RBAC (`admin` / `contributor` / `reader`) is **identity**, not SKU.
@@ -24,7 +24,7 @@ Entra RBAC (`admin` / `contributor` / `reader`) is **identity**, not SKU.
 | `premium` | Core + authoring + imports + activity-log | No AI |
 | `enterprise` | All catalog capabilities | Default for dev / unbound tenants |
 
-Limit profiles are placeholders (`meter.assessments.month`, `meter.ai.calls.day`, `meter.seats`) for #586.
+Limit profiles (`meter.assessments.month`, `meter.ai.calls.day`, `meter.seats`) are enforced by [usage-meters](./usage-meters.md) (#586).
 
 ## Tenant binding
 
@@ -41,6 +41,7 @@ Precedence: binding document → `TENANT_PACKAGE` env → `enterprise` default.
 |--------|------|---------|
 | GET | `/packages` | Package definitions |
 | GET | `/me` | Effective entitlements for caller |
+| GET | `/usage` | Meter usage snapshot (#586) |
 | GET | `/binding` | Current tenant binding |
 | PUT | `/admin/binding` | `{ tenantId?, packageId }` |
 
@@ -52,4 +53,4 @@ SPA must not invent SKU logic — consume `/me`.
 
 ## Out of scope
 
-Usage event persistence and hard quota enforcement (#586), billing adapter (#588), App Configuration (#587).
+Billing adapter (#588), App Configuration (#587).
