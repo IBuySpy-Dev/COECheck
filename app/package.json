@@ -37,7 +37,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.6.1",
     "express-session": "^1.18.2",
-    "joi": "^18.2.1",
+    "joi": "^18.2.3",
     "jsonwebtoken": "^9.0.3",
     "jwks-rsa": "^4.0.1",
     "lodash": "^4.17.21",
