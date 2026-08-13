@@ -45,7 +45,7 @@
     "minimist": "^1.2.8",
     "morgan": "^1.11.0",
     "node-fetch": "^3.3.2",
-    "openai": "^4.104.0",
+    "openai": "^7.4.0",
     "serve-favicon": "^2.5.1",
     "uuid": "^14.0.0",
     "winston": "^3.17.0"
