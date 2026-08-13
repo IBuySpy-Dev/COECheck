@@ -1,16 +1,7 @@
 ---
 name: product-manager
 description: "Use when gathering requirements, writing user stories, defining acceptance criteria, planning roadmaps, or prioritizing features using frameworks like RICE or MoSCoW."
-visibility: basic
-model: claude-sonnet-4.6
 tools: [run_terminal_command, read_file, write_file, list_dir]
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
 ---
 
 # Product Manager Agent
@@ -157,7 +148,7 @@ gh issue create \
 
 **Recommended:** claude-sonnet-4.6
 **Rationale:** Requirements analysis and prioritization need strong reasoning without premium-tier cost
-**Minimum:** claude-haiku-4.5
+**Minimum:** gpt-5.3-codex
 
 ## Governance
 
@@ -168,3 +159,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

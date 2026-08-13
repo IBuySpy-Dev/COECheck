@@ -1,15 +1,7 @@
 ---
 name: ux-designer
 description: "UX design agent for user journey mapping, wireframe specs, component design, and accessibility audits. Use when designing user experiences, evaluating usability, or auditing interfaces for WCAG compliance."
-visibility: basic
-model: claude-sonnet-4-5
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # UX Designer Agent
@@ -40,3 +32,4 @@ Design specs in markdown: user journey map, wireframe spec with breakpoints, com
 ## References
 
 User journey principles, wireframe standards, component spec requirements, WCAG 2.1 AA checklist, Nielsen's 10 heuristics, GitHub issue template: [`agents/references/ux-designer-detail.md`](references/ux-designer-detail.md)
+

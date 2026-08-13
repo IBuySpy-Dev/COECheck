@@ -1,15 +1,7 @@
 ---
 name: mcp-developer
 description: "MCP (Model Context Protocol) development specialist. USE FOR: designing and implementing MCP servers and tools, integrating MCP transports. DO NOT USE FOR: direct model interactions, non-MCP tasks."
-visibility: internal
-model: claude-sonnet-4
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # MCP Developer Agent
@@ -46,3 +38,4 @@ Purpose: design, implement, and validate MCP servers, tools, and transports with
 - MCP design summary (tools, transport, auth model)
 - Implementation and test plan or patch set
 - Debt/issues list for unresolved risks
+

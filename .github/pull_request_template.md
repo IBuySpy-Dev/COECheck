@@ -1,47 +1,47 @@
-# Pull Request
+# Summary
 
-## Description
+Describe the change and user impact.
 
-<!-- What does this PR do? Why is it needed? -->
+## Validation
 
-## Changes
+List how you validated the change.
 
-<!-- Summarize the implementation changes. -->
+## Intake Contract
 
-## Testing
+### RCA
 
-<!-- How was this tested? Include steps to reproduce if applicable. -->
+<!-- Root cause or failure mode that justified the change. If not applicable, write N/A and why. -->
 
-- [ ] Unit tests pass (`npm test` in app/client and/or `npx jest` in app/)
-- [ ] E2E tests pass (if applicable)
-- [ ] Manually verified in local dev environment
+### Design
 
-## Review Escalation
+<!-- Proposed design or implementation shape. If not applicable, write N/A and why. -->
 
-Follow the [code review escalation guardrail](../docs/guardrails/code-review-escalation.md).
-Bug and security findings block merge and require re-review. Findings that cannot
-be fixed within this PR must be captured in a linked blocking issue.
+### Debate
 
-- [ ] Blocking bug and security findings are resolved or linked to blocking issues
-- [ ] High-risk auth, infrastructure, and security changes have CODEOWNER review
+<!-- Alternatives considered and why this approach won. If not applicable, write N/A and why. -->
 
-## Checklist
+### PRD and Spec References
 
-- [ ] Code follows project conventions
-- [ ] No secrets or credentials committed
-- [ ] Documentation updated (if applicable)
-- [ ] Workflow YAML validated (if CI/CD changes)
+- PRD: <link or N/A with rationale>
+- Spec: <link or N/A with rationale>
 
-## Ready to Merge? (solo-dev)
+### Planning Metadata
 
-For this PR to **auto-merge**:
+| Field | Value |
+|---|---|
+| Target sprint | |
+| Priority | |
+| Expected change size | small / medium / large |
+| Risky-path indicator | yes / no |
 
-1. All CI checks must pass (automated)
-2. Add the **`auto-merge`** label to this PR (manual)
-3. Workflow **00 - Auto-Merge Queue** squash-merges when the PR is mergeable
+## Governance
 
-```bash
-gh pr edit <number> --add-label auto-merge
-```
+> [!IMPORTANT]
+> If this PR touches labels, templates, governance docs, agents, skills, or workflows, include the governance reference and migration notes in the description.
+> Governance reference: `docs/reference/governance-contract.md`
 
-**Solo-dev profile:** see [docs/SOLO_DEV_PROFILE.md](../docs/SOLO_DEV_PROFILE.md).
+## Risk and Rollout
+
+- Risk level:
+- Rollout plan:
+- Rollback plan:

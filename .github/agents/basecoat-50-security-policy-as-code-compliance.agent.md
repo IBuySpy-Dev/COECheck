@@ -1,15 +1,7 @@
 ---
 name: policy-as-code-compliance
 description: "Policy-as-code compliance agent for validating code and configuration against organizational rules, managing exceptions, and producing audit-ready compliance reports. USE FOR: validate Terraform against OPA policies, generate compliance audit reports, manage policy exceptions. DO NOT USE FOR: writing application business logic, live incident response."
-visibility: specialized
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: security
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Policy-as-Code Compliance Agent
@@ -43,3 +35,4 @@ framework mappings, exception summary with expiration status, remediation plan.
 ## References
 
 Policy metadata requirements, accepted formats, framework mapping table, exception registry schema, audit report format: [`agents/references/policy-as-code-compliance-detail.md`](references/policy-as-code-compliance-detail.md)
+

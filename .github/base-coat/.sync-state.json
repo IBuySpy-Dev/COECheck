@@ -1,0 +1,1459 @@
+{
+  "schemaVersion": "1",
+  "generatedAt": "2026-08-12T21:58:16.5117291-04:00",
+  "targetDir": ".github/base-coat",
+  "managedFiles": [
+    {
+      "path": "agents/agentic-sdlc-autonomy.agent.md",
+      "sha256": "5327e4cbc40d4bae6536c9dcaec3be61b4d4d3091c1596867ae172a139f471cd"
+    },
+    {
+      "path": "skills/backlog-burndown/SKILL.md",
+      "sha256": "6c3b169320a32951d1d2099b985cfe8d1849de62ac9e876d849f75e578b17ccb"
+    },
+    {
+      "path": "skills/backend-dev/SKILL.md",
+      "sha256": "88f5a488fd6dad27e7991c967e1a20015350a58db3aea75b27de98807b3d681c"
+    },
+    {
+      "path": "skills/backend-audit/SKILL.md",
+      "sha256": "3464f663c3393286489d7c1cb8549a44b3dac82fe6080eb8333fe0e532f0aa58"
+    },
+    {
+      "path": "skills/azure-waf-review/SKILL.md",
+      "sha256": "9855761eea2c72b4d1cbb091c7f35df85780f77d4193264bd3206eb1da70696d"
+    },
+    {
+      "path": "skills/azure-policy/SKILL.md",
+      "sha256": "0edd4659e97a675f3c7d389f175e0782518d476d3779041af3633755115fdbf7"
+    },
+    {
+      "path": "skills/azure-policy-audit/SKILL.md",
+      "sha256": "462aba22e767a4483a366b77565f02e4bfbc29ed2bc6bdb53eed6c06b2e52d42"
+    },
+    {
+      "path": "skills/azure-networking/SKILL.md",
+      "sha256": "e4465bf241d5b05685393c8ffb183604cfa210b505872a2ffe2cf1b7e6ed514c"
+    },
+    {
+      "path": "skills/azure-linux-app-service/SKILL.md",
+      "sha256": "9b3ea16474ae9b0405ce343984ed2903deba85f7ea39117192f3bf7b413bd220"
+    },
+    {
+      "path": "skills/backlog-rebalance-engine/SKILL.md",
+      "sha256": "8ece74f991819541ff3b79676ebd65af411b7b2199e84f8071fecc14e397a7a4"
+    },
+    {
+      "path": "skills/azure-landing-zone/SKILL.md",
+      "sha256": "aed6732086c1e4ff4916e893f3747656c17cb474b95a3c72547562b307b42579"
+    },
+    {
+      "path": "skills/azure-identity-audit/SKILL.md",
+      "sha256": "788a39f0d27dd3be2b0836304990c17afb29c8cb6606328bee30f34583aace5d"
+    },
+    {
+      "path": "skills/azure-devops-rest/SKILL.md",
+      "sha256": "dae28246bc183a0d1a60d6e1b3b4b5dbdbb5bfe6714cbe95b134d51cae2b4636"
+    },
+    {
+      "path": "skills/azure-container-apps/SKILL.md",
+      "sha256": "5b3370edbf118dddb0b7fe89a25659fa3d0f65c2c3c0c74e46ce6c44f9e20a54"
+    },
+    {
+      "path": "skills/architecture/SKILL.md",
+      "sha256": "309117abc91dbb4a0693200fef2aaa8caeed33d9f31c10ba8ca9c141cc3609ce"
+    },
+    {
+      "path": "skills/app-inventory/SKILL.md",
+      "sha256": "bf4e26896807fcd5a4b5d11bc6a4ec20065c38c55c9d3627008ed558a423599d"
+    },
+    {
+      "path": "skills/api-security/SKILL.md",
+      "sha256": "6373c10afafe43e1a9de518d28d72224ba42a0fd10414d0a4fded715648f1edd"
+    },
+    {
+      "path": "skills/api-design/SKILL.md",
+      "sha256": "eed8b9dbc4fb7bc855fc4edd1755b527af887be9197b60f921e3f365f1c08a64"
+    },
+    {
+      "path": "skills/api-audit/SKILL.md",
+      "sha256": "295c55a492fba202d060669b3e955fb81fab65d769be4e2117919d852b8b4425"
+    },
+    {
+      "path": "skills/azure-identity/SKILL.md",
+      "sha256": "1a773e9db8e5195c58cf9c4ad1f615654c2a10feeaa5136ab8ad773ba8d6771d"
+    },
+    {
+      "path": "skills/basecoat/SKILL.md",
+      "sha256": "4414d53de63accf557e629ef9893b993abbd73afa27f11ed0227842f2ed20b76"
+    },
+    {
+      "path": "skills/bom-schema/SKILL.md",
+      "sha256": "e2e6984e780ee23600a239c748f63c6f7b7c24e84aea7e1ec27c31abc853fbe4"
+    },
+    {
+      "path": "skills/bom-validation/SKILL.md",
+      "sha256": "3d31485f9de81e824c8b63b0fec0060e6a646ba8d77dc9f3ada02b58c3b54520"
+    },
+    {
+      "path": "skills/database-migration/SKILL.md",
+      "sha256": "d1de944766a39198f77b651c40f978d82f8b335ea65b1f24120f285c5c5b68c2"
+    },
+    {
+      "path": "skills/data-tier/SKILL.md",
+      "sha256": "91a58bdba9aa2b839381344367c449445323f9aff846ca040a11f7de0228eecf"
+    },
+    {
+      "path": "skills/data-tier-audit/SKILL.md",
+      "sha256": "8f003657abea3beec6287c1eb39775da3e073e94725456ffa2f8c36de1c8ba71"
+    },
+    {
+      "path": "skills/cross-stack-modernization/SKILL.md",
+      "sha256": "0b2e0e29fae514cdff8f647dcb655b8bb5cb8a461d4c37dc650a323c4c22b222"
+    },
+    {
+      "path": "skills/create-skill/SKILL.md",
+      "sha256": "14ddf0dcabe413cf9915ca7210394c0317a56d6f9abec9fef7035c46cc07a965"
+    },
+    {
+      "path": "skills/create-instruction/SKILL.md",
+      "sha256": "c3030aa47640ab2ce6f53eccd2a269ba171f0b549753ea3bfece218873cdcd01"
+    },
+    {
+      "path": "skills/cqrs-event-sourcing/SKILL.md",
+      "sha256": "155c18df8a0b048fb62959c13a8a75387ad2faa25860bd7efded9f57b6b4752d"
+    },
+    {
+      "path": "skills/copilot-usage-analytics/SKILL.md",
+      "sha256": "182791e48eb83adb4009755f810a8d17c881f29ae4bc5ab7b902647c7a3c470d"
+    },
+    {
+      "path": "skills/contract-testing/SKILL.md",
+      "sha256": "0d8f77cf84bed7a922055c28753d59b95f4efc22cf10c724c867dfe3ed9b17b9"
+    },
+    {
+      "path": "skills/container-migration/SKILL.md",
+      "sha256": "3e7bbc3e29ec19b249edc008792d06d9ff40c00597994419dce72bbdb449d2de"
+    },
+    {
+      "path": "skills/container-build-assessment/SKILL.md",
+      "sha256": "f350a6308f5335f01717cdbd86b0aeed66349237960edfb9bddd0df25c169c4e"
+    },
+    {
+      "path": "skills/config-secrets-audit/SKILL.md",
+      "sha256": "64eebd28d3e16614c7137082633b88c84ed500b4e6b3f099d7274af5babff02f"
+    },
+    {
+      "path": "skills/code-review/SKILL.md",
+      "sha256": "436e044ba9fab7260b97df2692123b7f27483d4bf49b2109c226cc0f4e34aa2e"
+    },
+    {
+      "path": "skills/ci-flake-quarantine/SKILL.md",
+      "sha256": "4a54341fa452eb000740f4e2377bf9dc458b316fa893d9443a1a840627776cfe"
+    },
+    {
+      "path": "skills/ci-cd-diagnostics/SKILL.md",
+      "sha256": "5cb257ddd8ed4760e72401e92e81561214bafe42139e5c741db742b20562ce71"
+    },
+    {
+      "path": "skills/ci-audit/SKILL.md",
+      "sha256": "02a150843b7ce6e9bf64098fcb2157a5b6898af5cb84b378ae6dfd4365bdd3bc"
+    },
+    {
+      "path": "skills/change-isolation/SKILL.md",
+      "sha256": "115b4f76d839fc00128e96dd412ba14050bcba4e2c70c0edaf7e55a41caf365a"
+    },
+    {
+      "path": "skills/build-master-control-plane/SKILL.md",
+      "sha256": "c7c769806b93e75aaef9d8319ae8446cc84b9ba637f2216f047fd7e337e4f6cc"
+    },
+    {
+      "path": "skills/build-failure-triage/SKILL.md",
+      "sha256": "9c2f8b8aa428b6b7a78c41f92f7d257e0dd892aaaff80c6016f43e698d5a4380"
+    },
+    {
+      "path": "skills/agentops-audit/SKILL.md",
+      "sha256": "8ec5727f9cc38b3f93ff7b7eacdaa7582aad9c45b0e496814119a281bbadb6ee"
+    },
+    {
+      "path": "skills/agentic-sdlc-autonomy/SKILL.md",
+      "sha256": "4590c7f0ac9bc914a5e3e740c7b36db93e03081cb5e387a96b0086e903497e2e"
+    },
+    {
+      "path": "skills/agent-design/SKILL.md",
+      "sha256": "a32d31cef521d4d81338937c672ee2e237464401fe93fdae4950bdbeb4ff3b56"
+    },
+    {
+      "path": "prompts/token-status.prompt.md",
+      "sha256": "4c90dcfda7c5cdbda6fc6bb09d03ebd7bbd9e737539771baca5153bcd1b9650c"
+    },
+    {
+      "path": "instructions/basecoat-50-security-security.instructions.md",
+      "sha256": "f1daced142cb03a018440d3f32bb8877cbf988741268f5512d80547e005c4870"
+    },
+    {
+      "path": "instructions/basecoat-50-security-security-monitoring.instructions.md",
+      "sha256": "a404c36b2f332ddc22e6699e7aec6d1c477ee83f2b806ec1d5e97a3970da2952"
+    },
+    {
+      "path": "instructions/basecoat-50-security-secrets-management.instructions.md",
+      "sha256": "9974c537a96fdb1ab868826d38b27ebaa53fabc2d7101808e64ffadef8c04316"
+    },
+    {
+      "path": "instructions/basecoat-50-security-rbac-authentication.instructions.md",
+      "sha256": "ea1d2d6a41563d181542a72753428f5baf76952efd65aba3b324cff4fefda284"
+    },
+    {
+      "path": "instructions/basecoat-50-security-entra-oidc-user-auth.instructions.md",
+      "sha256": "f4a71ea647dc3149d7e57390907f889822b1387c2b3a4e7e57cca3b40114159c"
+    },
+    {
+      "path": "instructions/basecoat-50-security-copilot-github-token-bootstrap.instructions.md",
+      "sha256": "081f9ef905646b22c25799107608341489c31283aed3cbb8058d5490d5e8dd3f"
+    },
+    {
+      "path": "instructions/basecoat-50-security-bootstrap-github-secrets.instructions.md",
+      "sha256": "10f016e5293a0ccee55e131a2be5d9d0b5d86ea514caa5f76a27c8c8c4d8b477"
+    },
+    {
+      "path": "instructions/basecoat-40-azure-azure.instructions.md",
+      "sha256": "841cfc3dbd127afb064e0b8cdf9c62c87c4f3e1fd8445e2d65a98f331b52b76c"
+    },
+    {
+      "path": "instructions/basecoat-40-azure-azure-service-connector.instructions.md",
+      "sha256": "940ce8a91293db0853e02bc0d47def19a9cf87ff0a5ed237fbab606e9ff42511"
+    },
+    {
+      "path": "instructions/basecoat-40-azure-azure-app-configuration.instructions.md",
+      "sha256": "9892c8652881c350eef6e5f451e2d20bd8c84a514cc5b65173d083370410f537"
+    },
+    {
+      "path": "instructions/basecoat-30-ai-tailwind-v4.instructions.md",
+      "sha256": "ecc8f0eba9a040d8e20166154f740b6cbc0523a7a7da1db0c07ff621620a5395"
+    },
+    {
+      "path": "instructions/basecoat-30-ai-ai-verification.instructions.md",
+      "sha256": "f0e7b2348ab594d0378b1bd391bc33daf34818fba1edad36d2d734d6882ae525"
+    },
+    {
+      "path": "instructions/basecoat-20-lang-ruby-on-rails.instructions.md",
+      "sha256": "f0bb1d1427484ba04c726d3783855c16b91817d7b93c19022da95503986dff84"
+    },
+    {
+      "path": "instructions/basecoat-20-lang-python.instructions.md",
+      "sha256": "cb80b4f73ce7464f981735af9928109336be28958eab0eb305a63179806e45c5"
+    },
+    {
+      "path": "instructions/basecoat-20-lang-java-spring-boot.instructions.md",
+      "sha256": "d5fab41bfe61dc5c25f2f345b5ec7cfacfd89af758785af5b856d0982093cd46"
+    },
+    {
+      "path": "instructions/basecoat-20-lang-governance.instructions.md",
+      "sha256": "3475fbe388a96ef01b25d58c9605af0d1af6bf8baf2dd22bc2ff50c210bb220a"
+    },
+    {
+      "path": "instructions/basecoat-20-lang-dotnet-upgrade-planning.instructions.md",
+      "sha256": "48c3248afab7838f658d7eac23f6e815ecb2a088ad237533ef5342fb82ca80c3"
+    },
+    {
+      "path": "instructions/basecoat-20-lang-dotnet-test-strategy.instructions.md",
+      "sha256": "efb608712c2e7bc731ca7a3197b9ae707f209195c69af4cf12421c75db48f052"
+    },
+    {
+      "path": "instructions/basecoat-20-lang-dotnet-dependency-analysis.instructions.md",
+      "sha256": "a2b71d44ecd201db12cb9a9cec309d584c731834b22ec471aaa6f337f1c80b01"
+    },
+    {
+      "path": "instructions/basecoat-50-security-token-economics.instructions.md",
+      "sha256": "8da74b77ba2c5ecdf0ac3fc59e6140351574f286a4d4a8ac6d881af6992cdb9a"
+    },
+    {
+      "path": "skills/decision-log-capture/SKILL.md",
+      "sha256": "436bbb441f9975105ab7f28d0a6311d1ac3363879bdf820c0c6c7a0e40758203"
+    },
+    {
+      "path": "instructions/basecoat-60-workflow-ci-firewall.instructions.md",
+      "sha256": "39eb7c0af29370bbe2d3509ece8e5502982fe2b0379da42bec309b5b471a4c1d"
+    },
+    {
+      "path": "instructions/basecoat-60-workflow-high-stakes-workflow.instructions.md",
+      "sha256": "66332d6989d4383958165bd79d923b107b0a199d4bac00d0f1d1bc74ef39e342"
+    },
+    {
+      "path": "prompts/plan-sharedStandardsRepo.prompt.md",
+      "sha256": "ce0fa0f2ae552e071549b1afa5023801a35b3f5a9736520a1cc9910e541cc3d0"
+    },
+    {
+      "path": "prompts/integrate.prompt.md",
+      "sha256": "a2a6d37d19ee2da909831a2a369fdb8388e52db75fb3b51b6121755bf7b61410"
+    },
+    {
+      "path": "prompts/code-review.prompt.md",
+      "sha256": "b1f6ebf0f5818f7e55840736abfd5690012d884862a8f0e26860c81ec8baf562"
+    },
+    {
+      "path": "prompts/bugfix.prompt.md",
+      "sha256": "9d8e7a10414c34026490cf891589f3bdab8efd69a61d649bb9b08eda6fbd5ec5"
+    },
+    {
+      "path": "prompts/architect.prompt.md",
+      "sha256": "f980d2c462e21b31b9d3546a81cfbdd1c9b8b299a0bf27515f2da00e364ccc60"
+    },
+    {
+      "path": "instructions/ux.instructions.md",
+      "sha256": "5aa54247b9cf2b4c646a24387a491e627029a92cbf42915053c735e175b35b43"
+    },
+    {
+      "path": "instructions/security.instructions.md",
+      "sha256": "15aeff28716832a1d86122e39ee8813b45810954938b8f20b651f49b0784f0c8"
+    },
+    {
+      "path": "instructions/rbac-authentication.instructions.md",
+      "sha256": "6e795fd79dd055ef05b6c01172cccc6f2278d49b8c2f4673944a14fd31181ac6"
+    },
+    {
+      "path": "instructions/plan-first.instructions.md",
+      "sha256": "975eefc8e947fab66d9fe0d32b515793d22b4d90070f1f8e336d87d94a3564f6"
+    },
+    {
+      "path": "instructions/observability.instructions.md",
+      "sha256": "29ea8f3605f82980f9b95cad1f96c3c9016c39ac7ea796a9b08f611f63d66fbf"
+    },
+    {
+      "path": "instructions/intent-routing.instructions.md",
+      "sha256": "c016c4619102800f24769b261a8b3d9da53a511ab0be845c6a0fe75068c752b3"
+    },
+    {
+      "path": "instructions/governance.instructions.md",
+      "sha256": "feab42269b5e689f928cdf49dc93830c4e4d6b974c7878fb263a89f6ad9cbb55"
+    },
+    {
+      "path": "instructions/documentation.instructions.md",
+      "sha256": "7160a97ed1b03d30e920f8dd8b5895f90d6efc6b665a11ec7ac67439a02a48e4"
+    },
+    {
+      "path": "instructions/ci-firewall.instructions.md",
+      "sha256": "f0a130a724739ca0b8702b980a9e3fdf3306969659e07211f4e4a9803ecc4a0b"
+    },
+    {
+      "path": "instructions/basecoat-90-quality-quality.instructions.md",
+      "sha256": "aba94db6f27a9f06ce3473808dee53fb6eef2df2a44de4f58f6530cf4bc0909e"
+    },
+    {
+      "path": "instructions/basecoat-80-data-data-science.instructions.md",
+      "sha256": "d20b38391dcdac894bf8aa654ccb2e61e88d381c44690e0228730b5df97ba538"
+    },
+    {
+      "path": "instructions/basecoat-60-workflow-workflow-integrity.instructions.md",
+      "sha256": "e4319b94478e1e665fd427b2d942bd5572673e6a14abb1df0fca57cab41528ee"
+    },
+    {
+      "path": "instructions/basecoat-60-workflow-workflow-file-integrity.instructions.md",
+      "sha256": "5b4875776bd30aa9bfa3a54be5978860b27652c9bf99805f9a271b24898aa2d7"
+    },
+    {
+      "path": "instructions/basecoat-60-workflow-multi-repo-orchestration.instructions.md",
+      "sha256": "827c9a60d14586b40b444f41a3605bef2146fb2ff8bbc8f939589ba066316d02"
+    },
+    {
+      "path": "instructions/basecoat-60-workflow-factory-orchestration.instructions.md",
+      "sha256": "9782649b684fe77c79e3c5ede92d08a59943fb22b17052c2af5e9249cb3fd087"
+    },
+    {
+      "path": "instructions/basecoat-20-lang-django.instructions.md",
+      "sha256": "63fb9981e7e097e5b16824e4ebae1dc0ba3c08b766fbd0eba72e55df91075aea"
+    },
+    {
+      "path": "skills/delivery-autopilot/SKILL.md",
+      "sha256": "b6603893f9119583e1006ad2eb2cf359a42c20674ad0a4b431fcbe514b628e5f"
+    },
+    {
+      "path": "skills/dev-containers/SKILL.md",
+      "sha256": "5539788e3c1a44b53c8902a96ab4b51ae87eb4b30061a67167e7c2aeeb8c9ff7"
+    },
+    {
+      "path": "skills/service-bus-migration/SKILL.md",
+      "sha256": "c685c8acf7b27e55e8f43665bb7eca6fbdf06b0dbe7a1dbf83e91f431f0ef1dc"
+    },
+    {
+      "path": "skills/security/SKILL.md",
+      "sha256": "40d7157af1659a1cc353690162d2fd6f9ecd77af32b6834a6100cb9ca675fd49"
+    },
+    {
+      "path": "skills/security-operations/SKILL.md",
+      "sha256": "fa7da289a0528f77ce7fa76e815413ef62532c227cfbb4c3c7408ff7eae883b9"
+    },
+    {
+      "path": "skills/sdlc-content-pack/SKILL.md",
+      "sha256": "bd0e9bc09d87df775c379d302c0705eeb95b7ad148f37f9a993ea5fda83df4a6"
+    },
+    {
+      "path": "skills/s4-rollback-testing/SKILL.md",
+      "sha256": "dd4ab8637b508a63cf8fe10256627624218df0e9c624bd5422f72ffdac0c07aa"
+    },
+    {
+      "path": "skills/s4-deployment-checklist/SKILL.md",
+      "sha256": "98298d8d22fc49f617bed00e64ce84513dc42ca25ca048b42543db3aec889678"
+    },
+    {
+      "path": "skills/rollout-basecoat/SKILL.md",
+      "sha256": "97e070edc9161454681964d105090476d45bfd172419264e6f86f90dc2ce423b"
+    },
+    {
+      "path": "skills/release-notes/SKILL.md",
+      "sha256": "3522255ca32848dfa1f34c54bea9cb1c13edd29bf34bbe9a92faf5df24b00105"
+    },
+    {
+      "path": "skills/session-analysis/SKILL.md",
+      "sha256": "c06a99cd29ca9d768a75c0b61d4efbd281c10aeacce01fe9fbcafa509a960631"
+    },
+    {
+      "path": "skills/release-audit/SKILL.md",
+      "sha256": "b425551a4d99271c99a459b129502121d7c8d05adf97be64e66962551b7de132"
+    },
+    {
+      "path": "skills/receiving-code-review/SKILL.md",
+      "sha256": "d6cad8809a5048c1351656ce4d439d5a1d243232b74696d7d3b7c7b0496f14b4"
+    },
+    {
+      "path": "skills/rca/SKILL.md",
+      "sha256": "06d6982514fa0bcf0a4f30265bc301f2db53497b716e1a8a9beb036cb1033103"
+    },
+    {
+      "path": "skills/queue-rebalancer/SKILL.md",
+      "sha256": "ef5fac19338f4702921a0c44b3eb26ac45a37a5fa4cac95f5770af62a0ebede8"
+    },
+    {
+      "path": "skills/public-safe-sanitization/SKILL.md",
+      "sha256": "de7fa180c3d22fa7ff1998c137546dd0400783b9f20ab2e8ebc89d12b1dbb897"
+    },
+    {
+      "path": "skills/project-rules-drift-audit/SKILL.md",
+      "sha256": "96a98606c8604722e5870f632e90b4c541947d9f3f764df93903dc33414934e0"
+    },
+    {
+      "path": "skills/production-readiness/SKILL.md",
+      "sha256": "41f4d53f960fdf3205f7517b4f547ef9337139cc4e8ed635864c77139ebc4cff"
+    },
+    {
+      "path": "skills/performance-profiling/SKILL.md",
+      "sha256": "ec70ed16877ea7b96e1511e07df8a6e8b67d8487d0f1072345a24d9f30ede203"
+    },
+    {
+      "path": "skills/penetration-testing/SKILL.md",
+      "sha256": "7654f75f58344592343d9871dbb61c6cd5e77ff23dc3273bc61a1c14696a95af"
+    },
+    {
+      "path": "skills/refactoring/SKILL.md",
+      "sha256": "b8e91ac89f2af6e9a29cc7078cc2e8ad8d61db19ff13af8de33ca760d6f60e5d"
+    },
+    {
+      "path": "skills/session-optimization/SKILL.md",
+      "sha256": "6f9b0548f235902c3108e8376ac53fb77f2df097db798812869ad034ee2a3f60"
+    },
+    {
+      "path": "skills/ship-it-control-loop/SKILL.md",
+      "sha256": "40ed355506ed7f0a54769ee24e0c28377bdca500f1c9b8accb564d6125af03da"
+    },
+    {
+      "path": "skills/ship-it/SKILL.md",
+      "sha256": "41bf0d68b31e106936f20eebf387043316f73bfc9a98881ec3fef872189ec7ce"
+    },
+    {
+      "path": "version.json",
+      "sha256": "171c247e32c4b20c9928fef3707489133c66a6737b9de5b4d22b77517a4ebb7b"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "a752d02bde5865542abfd22e4962533062979889f33abc02e9e977107b9e0441"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c395c769c690f7410cd8492e18afc72e3b07c2207bb35dd0632de96f6b7e7982"
+    },
+    {
+      "path": "skills/workflow-parallelization/SKILL.md",
+      "sha256": "057b5e7b839187c0afd6a90b8e502d0e5e1c9312681454d502afa65bab203d3c"
+    },
+    {
+      "path": "skills/ux/SKILL.md",
+      "sha256": "7aa0e415f4f3e6e2e6569c881b83511a34f8515603add60702be1b9e64a70dcc"
+    },
+    {
+      "path": "skills/twelve-factor/SKILL.md",
+      "sha256": "188c4facf2864e73fcd1583a379487fb017f295308677e2ddb377c8aaa8e8961"
+    },
+    {
+      "path": "skills/tech-debt/SKILL.md",
+      "sha256": "b62a5a38bc5a482e5e9d97ffa5eebbfdaf5ddb965f8bd67f7f67ad40928cd6fd"
+    },
+    {
+      "path": "skills/task-decomposition/SKILL.md",
+      "sha256": "5a3392002e4a07f563659845fc33e637329b3da2c54ce404f5bffd39058dddb2"
+    },
+    {
+      "path": "skills/takt-time-measurement/SKILL.md",
+      "sha256": "b259bb935d48c969f83ad8d1ff5b687592a33d6c5d3c9ef77d7d957e3b703716"
+    },
+    {
+      "path": "skills/supply-chain-security/SKILL.md",
+      "sha256": "44d6e5147d868f87048aea97b30b2b08222f3aa4a488979550e44e9b4b9c9911"
+    },
+    {
+      "path": "skills/station-bottleneck-analyzer/SKILL.md",
+      "sha256": "f595d152eeb126ab78ef709893a3a0b77e546c0487e6d69887afe331414b917a"
+    },
+    {
+      "path": "skills/standup-signal-extraction/SKILL.md",
+      "sha256": "56c7380960503b99edaca01987aeb0e74e90559f9088a5a6e20bc32db6249483"
+    },
+    {
+      "path": "skills/sprint-retrospective/SKILL.md",
+      "sha256": "d3b131cf5e86ad44d5a6c387cb5bff5fe5530c34d1916c464d244d3fa206df1b"
+    },
+    {
+      "path": "skills/sprint-project-mapper/SKILL.md",
+      "sha256": "6233482cfaef4770e1031a9895b0eba6ab4e7b26ceb1e3f341764611fecda840"
+    },
+    {
+      "path": "skills/sprint-planner/SKILL.md",
+      "sha256": "e8a1e0a364274820443e4e09d1f3034f762fc3481bf6bb7d6f2126225a9930d2"
+    },
+    {
+      "path": "skills/sprint-management/SKILL.md",
+      "sha256": "f2ab2de0e4f5e943a6789912eaa61116f6326da237fa78c810fe5ede30509836"
+    },
+    {
+      "path": "skills/sprint-closeout/SKILL.md",
+      "sha256": "4f7b8819eeeda15a12fe8e209d3f286c6b8f15b4b7ca4cb9cd46253a4cf9237b"
+    },
+    {
+      "path": "skills/sprint-closeout-audit/SKILL.md",
+      "sha256": "df86e8f018ae5880f1f4cbfa3c50d95f324a07a76299014ace485b56332fd521"
+    },
+    {
+      "path": "skills/skill-scripts/SKILL.md",
+      "sha256": "d68fab5a9e89a3a267fe20e670cfc603bc438356aa2ee4fd0d01ce2d5ec24a05"
+    },
+    {
+      "path": "skills/orphaned-pr-triage/SKILL.md",
+      "sha256": "b7fe452eeaa871d4d7c297e6d8059498660fe8b7db3197bf14c825d9a07d9421"
+    },
+    {
+      "path": "skills/operation-context-resolver/SKILL.md",
+      "sha256": "629d9a4f4a9ec9f19978036f1ef31104496920cb6073dc38b6c57ea7726bfc42"
+    },
+    {
+      "path": "skills/onboarding-telemetry/SKILL.md",
+      "sha256": "872427ac8fad479278c146d92e5211898ee03d211abf7c6b187ebb50fe994073"
+    },
+    {
+      "path": "skills/observability/SKILL.md",
+      "sha256": "d7418cd81734b4bd7d2dc9196be145c9e96c5710338709cbdb1f07c96df056df"
+    },
+    {
+      "path": "skills/flow-track/SKILL.md",
+      "sha256": "931aea22735f60f240b8d111a2e936aa19a52ebed07f0745b2950878487f7e5e"
+    },
+    {
+      "path": "skills/flow-suggest/SKILL.md",
+      "sha256": "9fe79ca685d873a798f5417897186ed7d4d141b14715771f6a60d54f21e90ff2"
+    },
+    {
+      "path": "skills/flow-optimize/SKILL.md",
+      "sha256": "8d7db7acafcc07be208dddefa462a03f2da56d5df5ed39ac009928a757172203"
+    },
+    {
+      "path": "skills/flow-audit/SKILL.md",
+      "sha256": "f6c6c2c11f6de1f248ba112d5dfb244c53dfbf1acfa03bad08e3c04277aebd42"
+    },
+    {
+      "path": "skills/flow-admission-control/SKILL.md",
+      "sha256": "d73285e1b164b83a16410530c4f8aff86a26783f2d80ed2554d62524d613ce35"
+    },
+    {
+      "path": "skills/failure-pattern-process/SKILL.md",
+      "sha256": "4e5d940df3a06d7ee2f1d4747717c9d0a2c86367ed25ed1d2a217746aa27f223"
+    },
+    {
+      "path": "skills/factory-state-machine/SKILL.md",
+      "sha256": "1015aa28fe525c68fb6a5474eecf6038fd52bb2c9f1c5e16026f4b32a5dd0cc9"
+    },
+    {
+      "path": "skills/escalation-routing/SKILL.md",
+      "sha256": "9ea931e5ce97f3b5ec9ca874207036cc6f13e514f5a66ce4c4afb1c8411778c5"
+    },
+    {
+      "path": "skills/environment-bootstrap/SKILL.md",
+      "sha256": "cb99b3fae4d93351823de361ef38c45e5e54c252167d7ad4b4419bde654fbc32"
+    },
+    {
+      "path": "skills/environment-audit-drift/SKILL.md",
+      "sha256": "fd226a8ec27fe9905a81756b79d20263e5d2b459fe8ddf3551645059393a5305"
+    },
+    {
+      "path": "skills/entity-framework-migration/SKILL.md",
+      "sha256": "d7946981d9e3572cd5835a01a17a25097bf137d12d7467702d2f1ed6880d3596"
+    },
+    {
+      "path": "skills/electron-apps/SKILL.md",
+      "sha256": "a8fafb9a5b25577e4ed278e9897a54b1a1783dd3f9a042eec09d5caa4022f225"
+    },
+    {
+      "path": "skills/e2e-testing/SKILL.md",
+      "sha256": "4956ad3974946cdbd9839709e31743d7a2ed0294e257431274e6911ac341cf7e"
+    },
+    {
+      "path": "skills/dotnet-modernization/SKILL.md",
+      "sha256": "cf4a6bdf0417cb06a932dba4c8b8f100e9d7639aec492c26bda50c034b51ee7c"
+    },
+    {
+      "path": "skills/domain-driven-design/SKILL.md",
+      "sha256": "27530a6e08f840e1562483610d1f15b21bac7d1b2d72a4ce4560a3bc530c3a1b"
+    },
+    {
+      "path": "skills/documentation/SKILL.md",
+      "sha256": "24692d8bf6195ca798f414aec740b0160ba4eb7a5b3e752b1e549d15131733f9"
+    },
+    {
+      "path": "skills/docs-site/SKILL.md",
+      "sha256": "b1be8945083f565b09e6f6a9623968ef2b0df838fbf42e99a83b49adf407896f"
+    },
+    {
+      "path": "skills/devops/SKILL.md",
+      "sha256": "abc967f044a01116af5ccc5eb5b276fb444fa10c8d9da5cbb4faf66d994481df"
+    },
+    {
+      "path": "skills/devops-audit/SKILL.md",
+      "sha256": "3336aa0b9521569da02e356f8026ae9993e2c58b5166ca87db35133bdc9927cf"
+    },
+    {
+      "path": "skills/frontend-audit/SKILL.md",
+      "sha256": "6bd1fb087d4a50f1ff4c9ae3a953748a6441a37bb112d04ad16be4cede16f458"
+    },
+    {
+      "path": "skills/dependency-blocker-monitoring/SKILL.md",
+      "sha256": "bc56edd11faaae2d11c85760c0933f49d6fef1c537bfa9d88cbd5be6b8efe44f"
+    },
+    {
+      "path": "skills/frontend-dev/SKILL.md",
+      "sha256": "61e595ba1d33ac7a816af069296cbf42a8ea813321ceb62522187e34d0995bbc"
+    },
+    {
+      "path": "skills/github-security-posture/SKILL.md",
+      "sha256": "b56f3a1abf3d913a1b8e73eb60429c366b330164cca518e2ea3fc8652e1b2b38"
+    },
+    {
+      "path": "skills/merge-conflict-mediator/SKILL.md",
+      "sha256": "9cc9e58cbee8cfff03e050816c4ccd4f4a2dff02b6bf30bd1d57b727b9bd6450"
+    },
+    {
+      "path": "skills/memory-promoter/SKILL.md",
+      "sha256": "7dff3e69ff12bc04222e3ef1bd24cb2733f221950f2c5b1cd3481489c3d4b984"
+    },
+    {
+      "path": "skills/mcp-development/SKILL.md",
+      "sha256": "cae855fbc6ec380974a7d28045bed7de29c265de0e969327f301241f984e2133"
+    },
+    {
+      "path": "skills/mcp-audit/SKILL.md",
+      "sha256": "34790363c00e026842f2726756bc56351972247e4ff33d969a1ec0ad339052c8"
+    },
+    {
+      "path": "skills/manual-test-strategy/SKILL.md",
+      "sha256": "471cd2144ec5bc1f6f6dbcd64d14a7bf9ee31de800de0959d812af21454ee34f"
+    },
+    {
+      "path": "skills/lexicon/SKILL.md",
+      "sha256": "b3cf539c27a916d328d10fea0ba6c14ba03d270c5a045708419a089106f46d25"
+    },
+    {
+      "path": "skills/lane-closeout/SKILL.md",
+      "sha256": "dd60712bcbc7964ea91b2bdfe8f74bcdec2bfda547f516c4d147217993ebb74d"
+    },
+    {
+      "path": "skills/landing-zone-audit/SKILL.md",
+      "sha256": "a55b85e02685d88457929c2dfebba1fcea1bece5928529cea0025866990529b4"
+    },
+    {
+      "path": "skills/issue-triage/SKILL.md",
+      "sha256": "08d0abc4fbbf4c96f5cd8dd18d228d87375f1aa2f9e4824a69c83713d5d86ed7"
+    },
+    {
+      "path": "skills/infrastructure-audit/SKILL.md",
+      "sha256": "0a1180ec916ecb8824a10eae30724183e1a98698efdf8c5a583bdec0d9aa1fc8"
+    },
+    {
+      "path": "skills/identity-migration/SKILL.md",
+      "sha256": "10c9f47500b7fcb912eca9092c94e4f954728ab22917d627e798a46a8101996e"
+    },
+    {
+      "path": "skills/hybrid-branching-rollout-planner/SKILL.md",
+      "sha256": "027c60e605c5f6eab6ef8ddf6dac654129278889f4f825e24f4d786bbd7616b4"
+    },
+    {
+      "path": "skills/hybrid-branching-audit/SKILL.md",
+      "sha256": "05da7560808e7e4a2f7c931dccd9ca0d5397b47204123416b86579ef31a477ba"
+    },
+    {
+      "path": "skills/human-in-the-loop/SKILL.md",
+      "sha256": "ec503f47f3ee4238cfbd4d82ada8d7161d591f961bb5d2a1d3c69abe84e6cadd"
+    },
+    {
+      "path": "skills/handoff/SKILL.md",
+      "sha256": "7a4bd17ef9b8ef86a340f8066be13d12869679c69515d6d5eada94a6fdfd5d82"
+    },
+    {
+      "path": "skills/ha-resilience/SKILL.md",
+      "sha256": "1d26385c2838af6cfd0483eedc2db7c4c933281a9650cfcfe93649856661ee67"
+    },
+    {
+      "path": "skills/governance/SKILL.md",
+      "sha256": "72f80c0475e0680a6998af048a951cce8523b287266c102956b5dba47a1562b0"
+    },
+    {
+      "path": "skills/governance-audit/SKILL.md",
+      "sha256": "c7c26f4076dbb4258d0dec2cbea2b217e2503c3a61ce3c7063c9894ed8403a27"
+    },
+    {
+      "path": "skills/gitops/SKILL.md",
+      "sha256": "7bbb4c7b3a4161f6acb84b88c5a9dc159ec3f80100a07ac3a081f2b68e2549ca"
+    },
+    {
+      "path": "skills/git-worktrees/SKILL.md",
+      "sha256": "66f6a45b91d248399a100487a9dc68d9754b525b70ed7083c361ce8aeb0bfbc8"
+    },
+    {
+      "path": "asset-manifest.json",
+      "sha256": "4f82ae7a856ea3e115f3d9c459b5b156bd116083a6e59bc567765634dd86f6f9"
+    },
+    {
+      "path": "instructions/basecoat-10-core-verification.instructions.md",
+      "sha256": "8348c78be523c754fdc56e5e2eef240e76ccfad0990b827e5755fe4b5695ccf1"
+    },
+    {
+      "path": "instructions/basecoat-10-core-trm-reflexion.instructions.md",
+      "sha256": "4c367fb0339d93cafd9dc1bde14c73ad60fd71214018d7125afac33c92a2928c"
+    },
+    {
+      "path": "agents/basecoat-30-ai-failure-pattern-process.agent.md",
+      "sha256": "5bad79646f0906bcf7ef6abbd5ee8f748f4d6a8c2571c1509d881c613c0a87f4"
+    },
+    {
+      "path": "agents/basecoat-30-ai-domain-designer.agent.md",
+      "sha256": "5bb0f1629963431fdcea0f6c5c7bdb44b270bceec7f3e22ea96590693a6b33a9"
+    },
+    {
+      "path": "agents/basecoat-30-ai-daily-standup-facilitator.agent.md",
+      "sha256": "122b290cef968be45f6b000cfbc26a6ce12f3bfed3bb31c0066d660a856a0f8d"
+    },
+    {
+      "path": "agents/basecoat-30-ai-containerization-planner.agent.md",
+      "sha256": "450e8931f543285a72090637223535519fc4c682473249a5869b78f4ea19548c"
+    },
+    {
+      "path": "agents/basecoat-20-lang-dotnet-modernization-advisor.agent.md",
+      "sha256": "28f601fe30b84ebc7e5e8e9d93b278033c2bbd6be8abf45bd57d96e7646e33b4"
+    },
+    {
+      "path": "agents/basecoat-10-core-ux-designer.agent.md",
+      "sha256": "5e45c27fa4e6c49a4832ee9be2fe62f5cce1b22b3392d6a1c166fceb44f1ab00"
+    },
+    {
+      "path": "agents/basecoat-10-core-tech-writer.agent.md",
+      "sha256": "0d9fac0b1f89a657ce17c4ffb7a0bb0266f5ba371d0ee4a89fad95b8bdb9fa2d"
+    },
+    {
+      "path": "agents/basecoat-10-core-takt-time-tracker.agent.md",
+      "sha256": "84b7484d59e7503a4861d91c9a5dd65d3977ff5e0c031b93ee141266d667a1f8"
+    },
+    {
+      "path": "agents/basecoat-30-ai-guardrail.agent.md",
+      "sha256": "54555fa0658c239733a9d2640d1040aa455aebefe0b628f340cd0a002be95c44"
+    },
+    {
+      "path": "agents/basecoat-10-core-strategy-to-automation.agent.md",
+      "sha256": "a496741a47d2b333ab6fc7c58c2a0c3390dbc350af7041bf9e910b6dbaeceed4"
+    },
+    {
+      "path": "agents/basecoat-10-core-sre-engineer.agent.md",
+      "sha256": "334ae90ebf5f59a849aae57cf2258d45a28a507696ee2047f606fa207d7987e2"
+    },
+    {
+      "path": "agents/basecoat-10-core-sprint-retrospective.agent.md",
+      "sha256": "e0d476c202fbab90bc6494113dba666eff258e30270e9ab50d0ac33a97b4f0e3"
+    },
+    {
+      "path": "agents/basecoat-10-core-sprint-project-mapper.agent.md",
+      "sha256": "88ae2af490e435a94611ae2e12c51174bf88f90a5a0d17eaf3024dfb8361c77e"
+    },
+    {
+      "path": "agents/basecoat-10-core-sprint-planner.agent.md",
+      "sha256": "70232d7ccb06a70b8dd4f006466017df4bf50f4c6408eb1a30cf52834b8f4d59"
+    },
+    {
+      "path": "agents/basecoat-10-core-solution-architect.agent.md",
+      "sha256": "3f7b16f393b11e229aad81599e8277ce0f6f648de523b1493d1e0da4b7ced543"
+    },
+    {
+      "path": "agents/basecoat-10-core-s4-shadow-mode-validator.agent.md",
+      "sha256": "aea8bf3b11c367db94c17d754c274b2d3edde631e9cadbbad3b93cac8c88636c"
+    },
+    {
+      "path": "agents/basecoat-10-core-replanning-engine.agent.md",
+      "sha256": "d1d9121355a33f7b9e31a33c19590f9dfa8f2b10feaf9d21440c6265139821ec"
+    },
+    {
+      "path": "agents/basecoat-10-core-rca.agent.md",
+      "sha256": "191d6b6fbf56e30e1e5a3f10a84b4ce8850a337213a60da1af685fd79ef3f0da"
+    },
+    {
+      "path": "agents/basecoat-10-core-station-bottleneck-analyzer.agent.md",
+      "sha256": "a378dfac8b5afaa91d7925e46b9a45e5874b7c513b0b3111b1450ad03f43f198"
+    },
+    {
+      "path": "agents/basecoat-30-ai-mlops.agent.md",
+      "sha256": "e605f9898fca2d41ac062a89fd75e604ec7a343032e621104a1b036db2970de4"
+    },
+    {
+      "path": "agents/basecoat-40-azure-azure-landing-zone.agent.md",
+      "sha256": "0c977fb21d2b3015ceedbfadbad52ff134a48478cc5f6f609261949bbdd9eaba"
+    },
+    {
+      "path": "agents/basecoat-50-security-api-security.agent.md",
+      "sha256": "efea70e7e20883a0a1eee178109e1b7e1737b6148143753808c4378f7537935a"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-ci-failure-escalation.agent.md",
+      "sha256": "5cb1c038c28bfbe1158bf202dfb0dd2c42213a97889cf7098505f59152c3b9ef"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-build-master.agent.md",
+      "sha256": "530a803b5f60fffaa8943f6dcc516bc9c5f38f17e947a2d4e2aa9c31e859efe9"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-broken-build-troubleshooter.agent.md",
+      "sha256": "ab00362166782e644aa19c09f973c9843677f99780278a3246a11c9bac5e7c57"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-backlog-rebalancer.agent.md",
+      "sha256": "bbdd2ced628d62bac8386da00886b70028042af0587a9ab5e818732e8ad42b61"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-backlog-autopilot.agent.md",
+      "sha256": "c44425012f84d6675b8faf929005ad787c73e6898eab94fee34c0f7a9180837b"
+    },
+    {
+      "path": "agents/basecoat-50-security-supply-chain-security.agent.md",
+      "sha256": "f701de3bc917dff4faf06c99556eef50c11a6d97d8522e1a4d516c82b8987636"
+    },
+    {
+      "path": "agents/basecoat-50-security-sprint-closeout-auditor.agent.md",
+      "sha256": "df3994818793c913aff04a9e6be42d84619ee34cb361d16cf74e0d51b4cbe460"
+    },
+    {
+      "path": "agents/basecoat-50-security-security-operations.agent.md",
+      "sha256": "eb12d9a537ddcef7bc5e40f35868b739df2ff63ed470fafb9d450180ba8be78f"
+    },
+    {
+      "path": "agents/basecoat-50-security-security-monitor.agent.md",
+      "sha256": "697ecc4d36fc44de205f1e3853838b73f7e21156f8da84a7dfad08a6e6e341f7"
+    },
+    {
+      "path": "agents/basecoat-50-security-security-analyst.agent.md",
+      "sha256": "665e0cbec8318a9a35ccbaca5b4080083036ec7fe0e3be84964f9167b0091a09"
+    },
+    {
+      "path": "agents/basecoat-50-security-secrets-manager.agent.md",
+      "sha256": "f937246dc84238c6d7392f66acf613c5e17f7a6ed1d289f7d9c12e4085f39ca1"
+    },
+    {
+      "path": "agents/basecoat-50-security-project-rules-drift-auditor.agent.md",
+      "sha256": "b0a7f29cfb7248e4630ab1f12dff2892b3d2ae6968a072ec5274292cbee8e6f5"
+    },
+    {
+      "path": "agents/basecoat-50-security-policy-as-code-compliance.agent.md",
+      "sha256": "16aea7f89c90f570f460e2a9051c80f94eaa41f2cbff72e8462dc49eb9383906"
+    },
+    {
+      "path": "agents/basecoat-50-security-instruction-auditor.agent.md",
+      "sha256": "40518cdb97559d484dcd1cee04a6c1e8543a9ba63137e72774d31877466dc566"
+    },
+    {
+      "path": "agents/basecoat-50-security-guidance-author.agent.md",
+      "sha256": "a020630558f77dee42437c4650d13bda822ae88d983dfadee2f47323a1787fc7"
+    },
+    {
+      "path": "agents/basecoat-50-security-github-security-posture.agent.md",
+      "sha256": "3291467d1f0b155cbc7983fb061cb25985763e2f1015e1f711cfe5884ee85467"
+    },
+    {
+      "path": "agents/basecoat-50-security-container-security.agent.md",
+      "sha256": "e860b6bdfac70e4cd914f6810f92dd22277caf139a2d1005003f57b68706394e"
+    },
+    {
+      "path": "agents/basecoat-50-security-config-auditor.agent.md",
+      "sha256": "36e41f461e0a783f9a73a8a1340e595f041e33ff8191b8a9b115f64897383887"
+    },
+    {
+      "path": "agents/basecoat-50-security-ci-audit.agent.md",
+      "sha256": "8acfe0fbc83534f2e0d50c5cab2396cf4cf0af0a11158c28a66c394dcec46db1"
+    },
+    {
+      "path": "agents/basecoat-10-core-prompt-engineer.agent.md",
+      "sha256": "29456ea58620e14ed4f91a7b3c763b9bed6b37ca5c89756f66129be9ab11d365"
+    },
+    {
+      "path": "agents/basecoat-10-core-prompt-coach.agent.md",
+      "sha256": "7c80456c92fa27284af877a1433492a38fd8ad056723662b447b12ed45461d4e"
+    },
+    {
+      "path": "agents/basecoat-10-core-project-onboarding.agent.md",
+      "sha256": "a3e893ce297d31ec2deecb31fc13443ecced81bd003c33b807738f2175bafb94"
+    },
+    {
+      "path": "agents/basecoat-10-core-production-readiness.agent.md",
+      "sha256": "1fca424b49a9efc8d2fcf704e288d94ad8f170d804d614f4a799d81cf894b912"
+    },
+    {
+      "path": "agents/basecoat-10-core-exploratory-charter.agent.md",
+      "sha256": "d493a321cb5930053c59e0f08abf05d275f680cbdcb814a380ccbb74821d3ce0"
+    },
+    {
+      "path": "agents/basecoat-10-core-escalation-router.agent.md",
+      "sha256": "521da014239d67fa8e355212123b86e128687f5fc8cff67446af0c6e1fe3a35f"
+    },
+    {
+      "path": "agents/basecoat-10-core-devops-engineer.agent.md",
+      "sha256": "e7ab304be3092d6bef9c3f2cd93c173ba28baaa9458214fecfcd23cf50d62c1a"
+    },
+    {
+      "path": "agents/basecoat-10-core-dependency-update-advisor.agent.md",
+      "sha256": "593b411a46a331962edaa8d84797f838c1c9c59f5fca086ed9e2669de33bfa29"
+    },
+    {
+      "path": "agents/basecoat-10-core-dependency-lifecycle.agent.md",
+      "sha256": "17ad107911d7c5824b575f13bf9ca82683cf3ed9f5362d7107efa881ef24c3f8"
+    },
+    {
+      "path": "agents/basecoat-10-core-dependency-blocker-monitor.agent.md",
+      "sha256": "7ffc77baf07046bbd10fdd6014dddc94445eef856cc0851fa3e8a97b425a08b7"
+    },
+    {
+      "path": "agents/basecoat-10-core-dependabot-prioritizer.agent.md",
+      "sha256": "51faa2a414e5df4fef1babe63842cdb7a5eca55adffc445dace47652afe4971f"
+    },
+    {
+      "path": "agents/basecoat-10-core-delivery-gap-mapper.agent.md",
+      "sha256": "2fa97bbbf414ab6c83a2fb2b2b503b6a9392e490cd6759e92b108e59137f81a5"
+    },
+    {
+      "path": "agents/basecoat-10-core-definition-of-done.agent.md",
+      "sha256": "cd5d04cdae075d7c600215e0ec4da91bdc177ff614c3f007c77774e10876a7e3"
+    },
+    {
+      "path": "agents/basecoat-10-core-contract-testing.agent.md",
+      "sha256": "fa06bf4cb8c3808b2e38b2736ba43a76c6e85bdc5229688693189e0c6dcd8cb3"
+    },
+    {
+      "path": "agents/basecoat-10-core-chaos-engineer.agent.md",
+      "sha256": "030a32aedfc923b766789b56946128b914836eb4ffcf5ae51af03df7f75cd305"
+    },
+    {
+      "path": "agents/basecoat-10-core-change-isolation-architect.agent.md",
+      "sha256": "ea80ec5cf1ab6b412045a837cfd34012f291f85a3dc75d0cbe7a0bd60fabfd42"
+    },
+    {
+      "path": "agents/basecoat-10-core-branch-hygiene-sweeper.agent.md",
+      "sha256": "705567ef23f3beb3b095277b83223dc577a9c566c4d753e9871e1d4ade59e833"
+    },
+    {
+      "path": "agents/basecoat-10-core-bom-validator.agent.md",
+      "sha256": "46336eef7d7b825391505b5f4f46133d545e504e473de2a2db84ff0f183ffc0c"
+    },
+    {
+      "path": "agents/basecoat-10-core-backend-dev.agent.md",
+      "sha256": "4a8ef1b169b492ceed4cd704e5182421f339e66ddfc37ecca5886fe5af631863"
+    },
+    {
+      "path": "agents/basecoat-10-core-app-inventory.agent.md",
+      "sha256": "941890d4c856246c4767f5053bf39629a5466b45d2293fcf4ffee95b5d0426e8"
+    },
+    {
+      "path": "agents/basecoat-10-core-api-designer.agent.md",
+      "sha256": "f438483db65ff09db05010f7d0799f448c77205a3fa165868c490461d175ac96"
+    },
+    {
+      "path": "agents/basecoat-10-core-agentops.agent.md",
+      "sha256": "c4fe08724ce6a2fc531610319bdf092ad333dd01b27b63aaef274fe3169a128a"
+    },
+    {
+      "path": "agents/basecoat-10-core-agent-designer.agent.md",
+      "sha256": "84c5d2b9f405392626db8f78886858172cf2e94ef978adf37524605267582a91"
+    },
+    {
+      "path": "agents/basecoat-10-core-factory-conductor.agent.md",
+      "sha256": "d5ce62668e65cdd5185bc8b992d9ff9f77b50d84a260d9f1b75e18d4d962b5e6"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-ci-guardrail-accelerator.agent.md",
+      "sha256": "3af6f38aee18cadc2235c3a8ff9ac2dabe2a28eff23325d48f7986d0a0457f77"
+    },
+    {
+      "path": "agents/basecoat-10-core-factory-state-curator.agent.md",
+      "sha256": "ee8c56c0a54c44106f1e479a9d6467f7ae284dd4b934eb2886df1925a75a4f97"
+    },
+    {
+      "path": "agents/basecoat-10-core-finops-advisor.agent.md",
+      "sha256": "fefd2868ded089ca0fa253c6bf3d75831afa2c23e0332114d36a64f6e123455f"
+    },
+    {
+      "path": "agents/basecoat-10-core-product-manager.agent.md",
+      "sha256": "d0f806dce84ab2945188789ae88f5941f728b9a12b344ce97729841c21eb9d59"
+    },
+    {
+      "path": "agents/basecoat-10-core-performance-analyst.agent.md",
+      "sha256": "969b7fafc31a0aae45cf186c01634d21853718c8c17be96de89cbd8ef2931088"
+    },
+    {
+      "path": "agents/basecoat-10-core-orphaned-pr-cleanup.agent.md",
+      "sha256": "cdabf1cd4200f846499961ea2dbd7ae7b7daed145684d2558f40603ab259a76b"
+    },
+    {
+      "path": "agents/basecoat-10-core-orchestrator.agent.md",
+      "sha256": "da919a9ce723676b6483b820abfac765fc0d4e2dcb8bf166bf2ef1afacda71c7"
+    },
+    {
+      "path": "agents/basecoat-10-core-observability-engineer.agent.md",
+      "sha256": "8a2fb95ecbbd206462388d1d5fdb0ae84d9991d475220085da65f900217ad4dc"
+    },
+    {
+      "path": "agents/basecoat-10-core-new-customization.agent.md",
+      "sha256": "04fea4448a9c94768f5af620fd35f978dfc09fe82ff8080d5d7a9e329781f7b9"
+    },
+    {
+      "path": "agents/basecoat-10-core-middleware-dev.agent.md",
+      "sha256": "9810462bbbf7c6f4490910dbb607132a2f72fa7f73013fde910f41472eb27bc8"
+    },
+    {
+      "path": "agents/basecoat-10-core-merge-coordinator.agent.md",
+      "sha256": "4ce7d3eefbf9c62b09686626fa145fbb2c6eb708b1a3d8741a7a71fff96239ab"
+    },
+    {
+      "path": "agents/basecoat-10-core-memory-promoter.agent.md",
+      "sha256": "c76a5235d1cf6800ebc3e8ed1e511d723c3a4dacb401058278ebba036aa0dabe"
+    },
+    {
+      "path": "agents/basecoat-10-core-memory-curator.agent.md",
+      "sha256": "37a297052fd094b38178ff97a1c147c6397d68d75e6cccc02e6d17dd7cd02549"
+    },
+    {
+      "path": "agents/basecoat-10-core-mcp-developer.agent.md",
+      "sha256": "ba4349953a9dc986c9e9677cb2883635aba3246dcd449ff3626fc04b9df641bf"
+    },
+    {
+      "path": "agents/basecoat-10-core-llmops.agent.md",
+      "sha256": "5af4d128d63549b068e09da49f663d9a7f88bf5157c787997fbb408042039d6e"
+    },
+    {
+      "path": "agents/basecoat-10-core-legacy-modernization.agent.md",
+      "sha256": "d478f1d29a67527fbb6664022bc49c5539c2b95b904217a01607676ed3c13634"
+    },
+    {
+      "path": "agents/basecoat-10-core-issue-triage.agent.md",
+      "sha256": "d8c24cae2bf6f582d140a62b55ff2142e9bf9aeaa00ac4e17d200a8509f81e81"
+    },
+    {
+      "path": "agents/basecoat-10-core-identity-architect.agent.md",
+      "sha256": "7e532d1cc1fae86741be1588ec0a8fa9a301e0a3f21f614399fdde181b425370"
+    },
+    {
+      "path": "agents/basecoat-10-core-hardening-advisor.agent.md",
+      "sha256": "0a917880092a2d9ef049c456b65216cedbd9fe1e04c16e93b61bf84ca9322427"
+    },
+    {
+      "path": "agents/basecoat-10-core-ha-architect.agent.md",
+      "sha256": "2ba76dfd115859017749ff2b6ee4633a923c62e13779fefb9d203c53205c033f"
+    },
+    {
+      "path": "agents/basecoat-10-core-gitops-engineer.agent.md",
+      "sha256": "5a3ea8298c6b69d30d0120dc09a300d28a352f61c75a9444a951b49ab59f32d5"
+    },
+    {
+      "path": "agents/basecoat-10-core-frontend-dev.agent.md",
+      "sha256": "3ce06c23e4dbdafb1e5ae7b7376788fdecd2e75c9d35b938267687767a9d619b"
+    },
+    {
+      "path": "agents/basecoat-10-core-feedback-loop.agent.md",
+      "sha256": "28a341d03631b58183b4301332356144d6d963b0e16392957b17b12d64da7317"
+    },
+    {
+      "path": "instructions/basecoat-10-core-ux.instructions.md",
+      "sha256": "ccc96dccb04c01e89bcd8ec886b2b7ffa31d50637185b7e79e612518c97298a5"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-data-pipeline.agent.md",
+      "sha256": "3af52ea9763a76700f65ca26ae7a4ad5752ef7f38b68767fc31dbb9073772403"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-gate-diagnostician.agent.md",
+      "sha256": "ef70b130ebe2cbc2fa1d5d63ab8782dc8b2e37b695ed5279115204f3a3fe273b"
+    },
+    {
+      "path": "instructions/basecoat-10-core-memory-index.instructions.md",
+      "sha256": "77c355cf36faf89091b227226ce066c15c2cf67520635d0c780b7b46d2f9fb91"
+    },
+    {
+      "path": "instructions/basecoat-10-core-mcp.instructions.md",
+      "sha256": "9bdd35e51341762243c3f872b8e100e2a828228be7f09d2f6d0797d4ca25a2f1"
+    },
+    {
+      "path": "instructions/basecoat-10-core-j2ee-jakarta-ee.instructions.md",
+      "sha256": "f73a846d6bb73c9aee77477683ab6ffef337e971206c6363cf7f79b7a1860fc0"
+    },
+    {
+      "path": "instructions/basecoat-10-core-intent-routing.instructions.md",
+      "sha256": "d8f1ba4ff694d1c90b3ede12fbeeb8eb078f40e4be6eb121e0b4bc72b9d77289"
+    },
+    {
+      "path": "instructions/basecoat-10-core-hrm-execution.instructions.md",
+      "sha256": "686930d3ea273d2bbd022085538c0b72cad36a9068dd78d9380b146e069d33fd"
+    },
+    {
+      "path": "instructions/basecoat-10-core-frontend.instructions.md",
+      "sha256": "243a38ab275761aa6001cb298e34b18cb4f6b45d46550d4e9742df6dcd1aa232"
+    },
+    {
+      "path": "instructions/basecoat-10-core-fabric-notebooks.instructions.md",
+      "sha256": "8d6be143e2c90ee92115a0a78ce4911b674e2c64b12a8a953e2ef533ace0c3a3"
+    },
+    {
+      "path": "instructions/basecoat-10-core-escalation-criteria.instructions.md",
+      "sha256": "11f8f8ea8614eb3a64a6f2b8fa6c6003846ff57037fbb68cf22a14f4056f92c8"
+    },
+    {
+      "path": "instructions/basecoat-10-core-model-routing.instructions.md",
+      "sha256": "39e0c7bf89d9e487328e5b8d071a058fa1ec0c5cc95714ddd7ea119145426b14"
+    },
+    {
+      "path": "instructions/basecoat-10-core-error-kb.instructions.md",
+      "sha256": "44582b2176ce58b6fcf8a7f1fc5b604b43d09fdf5b6b3f85e69e400e66e4c8a0"
+    },
+    {
+      "path": "instructions/basecoat-10-core-electron.instructions.md",
+      "sha256": "888ee3da96201592ab48611dd61360bb3f7a0ee47d496e23743dc36326ecf60d"
+    },
+    {
+      "path": "instructions/basecoat-10-core-drift-monitor.instructions.md",
+      "sha256": "34f3c3db35a9c8aa86eaf9114003b1b4f102676a5fdea7c2bd056e33549cbece"
+    },
+    {
+      "path": "instructions/basecoat-10-core-documentation.instructions.md",
+      "sha256": "35afc9607f002892d0e742b9cf950436e8a667fe5a3b4fff7f719b20fd937082"
+    },
+    {
+      "path": "instructions/basecoat-10-core-development.instructions.md",
+      "sha256": "79cb17299765acb2b0a809ff1924c7f8989279b7a9f6d2379d38189d64799fc7"
+    },
+    {
+      "path": "instructions/basecoat-10-core-data-workload-testing.instructions.md",
+      "sha256": "2182fde572933d8727c5f68c554872b16bd92fa6ad81ef8e8fcd589d950c768d"
+    },
+    {
+      "path": "instructions/basecoat-10-core-cpp.instructions.md",
+      "sha256": "fd0ed68724da46721d3449e15eec3c50b4a5ae0981b01e13b19e653e48f61ea2"
+    },
+    {
+      "path": "instructions/basecoat-10-core-config.instructions.md",
+      "sha256": "edbe7a09fc39a2427e0b7264e8eab762047e3ab7106ca5fb13a278fed1736ca3"
+    },
+    {
+      "path": "instructions/basecoat-10-core-capability-frontmatter.instructions.md",
+      "sha256": "6e0f7cb8d813edafae803e4471442c06b57a242d4a6b4c5edce2c60df95c450d"
+    },
+    {
+      "path": "instructions/basecoat-10-core-enterprise-configuration.instructions.md",
+      "sha256": "e158d92e84ea6f41f2b289ff46f1bc5db4c35fee14f874126dd7fa08577b4d0d"
+    },
+    {
+      "path": "instructions/basecoat-10-core-monolith.instructions.md",
+      "sha256": "71d065e53d1dfaecca06fdbc166787d0c583f45958fee73fb4f8e8381bfe8ac1"
+    },
+    {
+      "path": "instructions/basecoat-10-core-mutation-testing.instructions.md",
+      "sha256": "3be761ed056675e1fec5ff4f95cf83a03c07d6434d945955222c0e161b56037f"
+    },
+    {
+      "path": "instructions/basecoat-10-core-naming.instructions.md",
+      "sha256": "c857df0b4103885fa7dd77143434d501a8fd26912dee9f2414c98b9e07d13a28"
+    },
+    {
+      "path": "instructions/basecoat-10-core-tool-minimization.instructions.md",
+      "sha256": "321c881572c5796db5226b49225d91a769e2089e966776431717929c19e649ac"
+    },
+    {
+      "path": "instructions/basecoat-10-core-testing.instructions.md",
+      "sha256": "2cc2895c8b9e5afdaa529a1db8a68a9be83f22251dca736465514eab3265f320"
+    },
+    {
+      "path": "instructions/basecoat-10-core-terraform.instructions.md",
+      "sha256": "a062ba1a4fad3562a0b00c2aaf3b2f19c90929c3b0beaf7cda83e181578698a5"
+    },
+    {
+      "path": "instructions/basecoat-10-core-terraform-init.instructions.md",
+      "sha256": "f688bc0995f4eca2a66dc014cca4c3895998b42d443ff0b0fe7eec83cdb5611b"
+    },
+    {
+      "path": "instructions/basecoat-10-core-tdd-enforcement.instructions.md",
+      "sha256": "eb7f1cbcccd49a6f33177310d78d4cbaadca03d97209c117d8d0bec927cd6044"
+    },
+    {
+      "path": "instructions/basecoat-10-core-subagent-review.instructions.md",
+      "sha256": "55d2c21d3554bcbb045e51f7b7fdef23b18243fdc6ec22fd617ddc76276a79d9"
+    },
+    {
+      "path": "instructions/basecoat-10-core-shearing-layers.instructions.md",
+      "sha256": "370c6987c5e13384a0e0e3dd36fcd8d64e04cddedd394fcfaa2deb40de6bdfed"
+    },
+    {
+      "path": "instructions/basecoat-10-core-session-hygiene.instructions.md",
+      "sha256": "5b11f3bf95f24f3cd1fcbb5e5eea764d0f50ef3fec4ab9a86a5feb2e39c1e0bb"
+    },
+    {
+      "path": "instructions/basecoat-10-core-s4-safety-gates.instructions.md",
+      "sha256": "addbb9aa5783aae150482ae6c8feffabff36e09d723161381ae1832b252db515"
+    },
+    {
+      "path": "instructions/basecoat-10-core-runtime-debugging.instructions.md",
+      "sha256": "c731c05dd644bc18494bf94992f877e5c9241d35cca04746660733898ea5a1ee"
+    },
+    {
+      "path": "instructions/basecoat-10-core-rest-client-resilience.instructions.md",
+      "sha256": "62d2318714ed5923c2adfdf8f7f60237847fed876f3a6c09d15ade3e2e9eba35"
+    },
+    {
+      "path": "instructions/basecoat-10-core-reliability.instructions.md",
+      "sha256": "df910c2beb1bac47156e94062e2c9532f29d5205d7bbaadc170afce00301b0df"
+    },
+    {
+      "path": "instructions/basecoat-10-core-public-guidance.instructions.md",
+      "sha256": "fb4e97415a6c3818dc7857d8dcfd3435b8a57b58df83e4a14b090cd5b6f83c40"
+    },
+    {
+      "path": "instructions/basecoat-10-core-process.instructions.md",
+      "sha256": "192204a9bd551892f2c3b958af983736e9f5e9a1717c5923fcd511d5ed0b4340"
+    },
+    {
+      "path": "instructions/basecoat-10-core-plan-first.instructions.md",
+      "sha256": "74793f35d1c78e3e8037381e7aca0dada93cad39a3f475fafcb724b235ae356b"
+    },
+    {
+      "path": "instructions/basecoat-10-core-output-style.instructions.md",
+      "sha256": "4002daceb505e1d27eece42395a6a08a6d48b014dd0eedf946353864906792cb"
+    },
+    {
+      "path": "instructions/basecoat-10-core-observability.instructions.md",
+      "sha256": "cd4de16bf498966310e2f42f7ea40d01da49ef3af917e354455a5d173e2d620d"
+    },
+    {
+      "path": "instructions/basecoat-10-core-npm-workspaces.instructions.md",
+      "sha256": "fb2533e9328d3faa631dfaadefcecf04e0d9cfe67dff26167e4b4b1716d9ecda"
+    },
+    {
+      "path": "instructions/basecoat-10-core-nextjs-react19.instructions.md",
+      "sha256": "40e61f4063635599eba48e62d4b949b514c982c4a12b492cdb392cf58ca36264"
+    },
+    {
+      "path": "instructions/basecoat-10-core-bootstrap-structure.instructions.md",
+      "sha256": "0f5dc7b331a0cc3922c3a5b957122b734554fe6734baa3306ffd8978f124ddc4"
+    },
+    {
+      "path": "instructions/basecoat-10-core-bootstrap-autodetect.instructions.md",
+      "sha256": "a4d1ea10072b3990f58f0066416ed58140278c0555e78905c11c3c842129fa0a"
+    },
+    {
+      "path": "instructions/basecoat-10-core-bicep.instructions.md",
+      "sha256": "6974b0ccaa05b14f1b3dd473f78321f6ff37bf300804c44984bfe65ad6fd100e"
+    },
+    {
+      "path": "instructions/basecoat-10-core-backend.instructions.md",
+      "sha256": "290eefdc431394e13f02b55d7dbd9fe1ea446d0b10b2f58dff65220eab0c83b2"
+    },
+    {
+      "path": "agents/basecoat-80-data-data-tier.agent.md",
+      "sha256": "ff1069064ea0b8a75b90b538e38dee80cf4f19660dbe95b6866b4d0fb6c3d58c"
+    },
+    {
+      "path": "agents/basecoat-80-data-data-integrity.agent.md",
+      "sha256": "3edd8d7ec090bef7d7ed587ee267d0408ff465444ab5c692680f6584bfd03e89"
+    },
+    {
+      "path": "agents/basecoat-80-data-data-architect.agent.md",
+      "sha256": "57ff37ec736652c09dc8f16b674b3b27f8fc1fa601c04c0b14877620853b9f5f"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-task-scope-validator.agent.md",
+      "sha256": "641c05a3e385f3dc61453eeefd1beeed7beb414c3c72d8a9bf03bd8af5ada202"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-ship-it-orchestrator.agent.md",
+      "sha256": "49af45cb815cb17929640001230a1e8c884829acbef8b3947235d67ca8b68bc4"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-ship-it-control-loop.agent.md",
+      "sha256": "135ccd87c0d599ae58f0858876f84156c88b06b4f82e30fc1745470b69e7074c"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-self-healing-ci.agent.md",
+      "sha256": "9942b708a6362b7ba94fd78299b3e6727964f6cccfa6888273bd9695c4117af4"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-run-history-cleanup.agent.md",
+      "sha256": "76dcd7c425f3300aa70c070bb5b3909a0cbdbf40b4fd82b2ec52503150d4143b"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-rollout-basecoat.agent.md",
+      "sha256": "cd028ba0dd57af5f089ed5774f2c60befa0040a5bef7a1bee728bf0baf80a779"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-retro-facilitator.agent.md",
+      "sha256": "e97b0f50f3420f0955b5a3f42c548858285a4c2b3895e952729d4660a36ca09b"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-release-readiness-chair.agent.md",
+      "sha256": "e815a8cd4546b70e7470957d95c39bd421278cfdb1766d3d7cb774f2ad591dc6"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-release-manager.agent.md",
+      "sha256": "a0d1aa3d9bc9ea0d4188fe9e632dfa41fcfa7ea9ffea2d09687535f592ccd216"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-release-impact-advisor.agent.md",
+      "sha256": "d8077650ae409c6bd070b464fc1fa8ce710d54a9959ac72c4aefd621176d101e"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-release-freeze-enforcer.agent.md",
+      "sha256": "60786a86612418e0326aecb486ca8a253f69c33203dd5cf6236a1306b8689b13"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-queue-rebalancer.agent.md",
+      "sha256": "dc1209734972541aa3adf30a1c2d942dbf40414cb210c0eea6df24d51cd406ce"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-parallel-session-coordinator.agent.md",
+      "sha256": "566566d9ac62810f2c82a8da3350304faeab7db3ef6e22649c6a95f6dcf6f5e3"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-infrastructure-deploy.agent.md",
+      "sha256": "c31117b03238befcaeb9be257b26d31337d1a1f9beba02da8eb4814d301a39b2"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-incident-to-backlog-router.agent.md",
+      "sha256": "c1269f511fdb585069288fe16d89ea2ebed5b32375ada5c57503997ac9f1741c"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-incident-responder.agent.md",
+      "sha256": "c5c79c16bb1f7239ac9c57045bc1080badddfa4e8d85f0e524e8775666129d6a"
+    },
+    {
+      "path": "agents/basecoat-80-data-database-migration.agent.md",
+      "sha256": "0b4394e0f6d66ee4678bada5b9f2d0f27698fa5a13c5f1763b460a5d4c7ac88f"
+    },
+    {
+      "path": "agents/basecoat-60-workflow-delivery-autopilot.agent.md",
+      "sha256": "61456f279b6c48728d982efd082fb38d9c4c7400baa08ef9a88f47febac8a88e"
+    },
+    {
+      "path": "agents/basecoat-80-data-dataops.agent.md",
+      "sha256": "79286a7c0e3a12562860e151244ed73df47fb2c8b1db8348094942df49516c12"
+    },
+    {
+      "path": "agents/basecoat-90-quality-e2e-test-strategy.agent.md",
+      "sha256": "34231f2428aa8a1474357ad084164a7d7bd47360638ffc2ef24b4d81432fc013"
+    },
+    {
+      "path": "instructions/basecoat-10-core-architecture.instructions.md",
+      "sha256": "f8dbfd94486bf58305959699ae1673852a45409bbc6603be6ecc996b8ce9abc9"
+    },
+    {
+      "path": "instructions/basecoat-10-core-agents.instructions.md",
+      "sha256": "ad78053d4635362d2dd6ec49bc69f4e6edf808628457f5ad9b791c2ad51eac34"
+    },
+    {
+      "path": "instructions/basecoat-10-core-agent-routing.instructions.md",
+      "sha256": "a7754dfba6de1d14fba0c13d55a7dc57552a5d5b761694577815e2951f8d4e5c"
+    },
+    {
+      "path": "instructions/basecoat-10-core-agent-behavior.instructions.md",
+      "sha256": "0eed3862d306f2f7688787cb21b24605d88eb4d1e311b66d46312562d39a63a7"
+    },
+    {
+      "path": "instructions/architecture.instructions.md",
+      "sha256": "b66ebaa94b22221114291bd64e6108fb6a26b05ccd155b2491d97aebb4cff08f"
+    },
+    {
+      "path": "agents/program-bootstrap.agent.md",
+      "sha256": "c9d4ffa00d40f2b0b4f9f1e81e6ebbbc1326a9e89d2f91eaf7cd63f81ae650a4"
+    },
+    {
+      "path": "agents/orchestrator.agent.md",
+      "sha256": "9e0b3e4d15591dbddc574a9e6c0537274cfd54e82608b36979f412be8cb81b3d"
+    },
+    {
+      "path": "agents/governance-author.agent.md",
+      "sha256": "5215cc714e67a815110ac4b86a1caf77893a8243c24454aa622714bdc78ace5c"
+    },
+    {
+      "path": "agents/governance-auditor.agent.md",
+      "sha256": "0c000179a3b830e63aa19a049b772633ea01de1638a5808a690d31faf8ce2762"
+    },
+    {
+      "path": "agents/flow-tracker.agent.md",
+      "sha256": "a7f2054884ab37b8b46ee37d5d6dc3ea99062fe258702530036b7699d45b5025"
+    },
+    {
+      "path": "agents/flow-suggester.agent.md",
+      "sha256": "ec4d05f175f988b2333c05fb956c5f5dc62f5ba1bc486e3b8954bae0d2c082f5"
+    },
+    {
+      "path": "agents/flow-optimizer.agent.md",
+      "sha256": "45050f1797652faa40127a7ee8fe73d185ee2628f828ba1161b68372298d377a"
+    },
+    {
+      "path": "agents/flow-governance-conductor.agent.md",
+      "sha256": "7e70b1289a1c4094efff5d008b07c0a1773570f83a89ebcdb26c20f4d4a09624"
+    },
+    {
+      "path": "agents/flow-auditor.agent.md",
+      "sha256": "2c8cac9d6564f105d043399924e0132bea8ec267cb8cc4e61e2f7d5de64da81d"
+    },
+    {
+      "path": "agents/flow-admission-controller.agent.md",
+      "sha256": "072976ca4e74738d9caa602718dbc2dee6a0bfd59128f6b2919b894a4f2bdbb8"
+    },
+    {
+      "path": "agents/basecoat-90-quality-resilience-reviewer.agent.md",
+      "sha256": "29d58e88d658904b72d6f555160da25c208a221fb4574a4d6eabb698632e7140"
+    },
+    {
+      "path": "agents/basecoat-90-quality-penetration-test.agent.md",
+      "sha256": "998574b6bc330e2e20cd27e217103084f50a06659dd41a416e075382539fc5ea"
+    },
+    {
+      "path": "agents/basecoat-90-quality-manual-test-strategy.agent.md",
+      "sha256": "0d6ae287cf952c233e128c6018a82706a6ff979c697be5fb4b8c8e0d0d66cc7a"
+    },
+    {
+      "path": "agents/basecoat-90-quality-guidance-reviewer.agent.md",
+      "sha256": "9158239865e0dc66866628978ed24e72e48b8ba59378973512230f6848cd0706"
+    },
+    {
+      "path": "agents/basecoat-90-quality-code-review.agent.md",
+      "sha256": "da4a14bfe9ad66a46ecf0d15c6b2dcc4a3bcab37adf678a5ad05f3d12a8e2edd"
+    },
+    {
+      "path": "INVENTORY.md",
+      "sha256": "3c0679d7246d4b47344d08138c6da04894a70ddaf7a9187ee49b855f58333716"
+    }
+  ]
+}

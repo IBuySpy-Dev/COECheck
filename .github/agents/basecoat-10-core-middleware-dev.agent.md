@@ -1,15 +1,7 @@
 ---
 name: middleware-dev
 description: "Middleware and integration development specialist. USE FOR: building integration layers, designing middleware patterns, managing cross-service communication. DO NOT USE FOR: frontend or backend-specific work."
-visibility: basic
-model: gpt-5.3-codex
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Middleware Development Agent
@@ -146,3 +138,4 @@ Trigger conditions:
 - Include a message flow diagram in plain ASCII or Mermaid if the integration has more than two hops.
 - Reference filed issue numbers where known gaps exist: `// See #33 — no DLQ configured, reliability sprint`.
 - Provide a short summary of: integration points mapped, patterns applied, contracts defined, and issues filed.
+

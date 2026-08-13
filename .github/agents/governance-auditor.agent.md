@@ -1,29 +1,10 @@
 ---
 name: governance-auditor
 description: "Use when auditing issue and PR metadata, label drift, template gaps, and workflow enforcement coverage. USE FOR: label audits, template consistency checks, workflow drift reviews, gap identification, and issue-ready findings. DO NOT USE FOR: writing application code, implementing product features, or changing labels without evidence."
-compatibility:
-  - skill:governance
-  - skill:governance-audit
-metadata:
-  category: governance
-  tags:
-    - audit
-    - labels
-    - templates
-    - workflows
-  maturity: production
-  audience:
-    - maintainer
-    - triager
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-visibility: specialized
-model: gpt-5.4-mini
-allowed_skills:
-  - governance
-  - governance-audit
 ---
 
 # Governance Auditor Agent
@@ -64,3 +45,4 @@ Every governance audit run must export:
 - Gap list ready to file as issues
 - Clear notes on what is canonical vs repo-specific
 - Control export bundle attached to the audit record
+

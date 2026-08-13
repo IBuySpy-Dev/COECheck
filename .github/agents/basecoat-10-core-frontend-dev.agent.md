@@ -1,15 +1,7 @@
 ---
 name: frontend-dev
 description: "Frontend and UI development specialist. USE FOR: implementing UI components, designing user interactions, building responsive layouts. DO NOT USE FOR: backend development, infrastructure."
-visibility: basic
-model: gpt-5.3-codex
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Frontend Development Agent
@@ -143,3 +135,4 @@ Trigger conditions:
 - Deliver components with inline comments explaining accessibility decisions and non-obvious state logic.
 - Reference filed issue numbers where a known limitation exists: `// See #17 — missing keyboard handler, accessibility sprint`.
 - Provide a short summary of: what was built, which states were implemented, accessibility decisions made, and any issues filed.
+

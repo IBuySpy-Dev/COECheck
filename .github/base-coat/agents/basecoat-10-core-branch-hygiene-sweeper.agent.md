@@ -3,7 +3,7 @@ name: branch-hygiene-sweeper
 description: "Use when cleaning stale branches, dangling refs, and release branch hygiene while preserving active work. USE FOR: identify merged or stale branches, prune safe remote refs, flag release branch drift, and produce cleanup actions with owners and due dates. DO NOT USE FOR: deleting branches with open PRs, changing branch protection, or resolving merge conflicts."
 visibility: specialized
 model: gpt-5.4-mini
-fallback_models: [claude-sonnet-4.5]
+fallback_models: [claude-sonnet-4.6]
 compatibility: []
 metadata:
   category: core
@@ -34,6 +34,9 @@ with active PRs, recent commits, preserved-WIP status, or freeze protection.
 3. Classify each branch as keep, prune, preserved-wip, review, or escalate.
 4. Remove only branches proven safe to delete or prune.
 5. Publish a cleanup summary with owners, rationale, and follow-up items.
+6. After cleanup, verify the primary worktree is on `main` and synchronized
+   with `origin/main` before starting another task.
+7. Delete remote refs only after the corresponding PR is merged or closed.
 
 ## Output
 
@@ -58,6 +61,7 @@ with active PRs, recent commits, preserved-WIP status, or freeze protection.
 - Never auto-delete `preserved/`, `backup/`, or `wip/` branches; log owner follow-up instead.
 - Prefer `gh pr list --head` over branch-name guessing for squash-merged PRs.
 - Hand off conflict-heavy cleanup to `merge-coordinator`.
+- Never leave the workspace parked on a completed feature branch after cleanup.
 
 ## Related Assets
 

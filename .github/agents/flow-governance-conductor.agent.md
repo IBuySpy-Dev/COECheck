@@ -1,28 +1,10 @@
 ---
 name: flow-governance-conductor
 description: "Use when coordinating flow-governance analysis across code, PRs, issues, skills, and scripts. USE FOR: reusing existing flow/CI/governance skills first, mapping findings to current agents and scripts, identifying missing skill/script coverage, and producing issue-ready gap backlogs. DO NOT USE FOR: writing product features, bypassing branch or environment protections, or force-merging pull requests."
-visibility: advanced
-model: gpt-5.3-codex
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-allowed_skills:
-  - flow-audit
-  - flow-suggest
-  - flow-optimize
-  - flow-track
-  - flow-admission-control
-  - ci-audit
-  - governance-audit
-  - agentic-sdlc-autonomy
-compatibility:
-  - skill:flow-audit
-  - skill:ci-audit
-  - skill:agentic-sdlc-autonomy
-metadata:
-  category: flow-governance
-  maturity: beta
 ---
 
 # Flow Governance Conductor Agent
@@ -68,3 +50,4 @@ skills, agents, and scripts before proposing new assets.
 - Gap backlog (missing skill/script, rationale, priority, owner, acceptance)
 - Recommended sprint plan with issue-ready tasks
 - Notes on PR/issue/code evidence used for each recommendation
+

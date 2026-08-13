@@ -1,15 +1,7 @@
 ---
 name: agentops
 description: "Agent operations and infrastructure specialist. USE FOR: monitoring agent health, tuning agent performance, debugging agent failures, optimizing resource usage. DO NOT USE FOR: individual agent tasks, direct coding."
-visibility: internal
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # AgentOps Agent
@@ -41,3 +33,4 @@ Operational report: agent name and active/candidate/fallback versions, selected 
 ## References
 
 Lifecycle state machine, health monitoring thresholds, deployment patterns, configuration rules, capacity planning, GitHub issue template, output format: [`agents/references/agentops-detail.md`](references/agentops-detail.md)
+

@@ -1,18 +1,14 @@
-* @ivegamsft
+# Baseline ownership for governance and review routing.
+# Last matching rule wins.
 
-# High-risk infrastructure and delivery paths
-/iac/ @ivegamsft
-/.github/workflows/ @ivegamsft
+* @ibuyspy
 
-# High-risk authentication and authorization paths
-/app/middleware/ @ivegamsft
-/app/config/auth.js @ivegamsft
-/app/config/msal-auth.js @ivegamsft
-/app/client/src/auth/ @ivegamsft
+# Repository governance and automation
+.github/ @ibuyspy @ivegamsft
+instructions/ @ibuyspy
 
-# Security policy and enforcement guidance
-/docs/guardrails/ @ivegamsft
-
-# Remaining repository-specific ownership
-/.github/ @ivegamsft
-/app/client/ @ivegamsft
+# Customization assets
+agents/ @ibuyspy
+skills/ @ibuyspy
+prompts/ @ibuyspy
+docs/ @ibuyspy

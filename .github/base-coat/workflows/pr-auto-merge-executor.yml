@@ -1,0 +1,427 @@
+name: "BaseCoat - PR Auto Merge Executor"
+
+on:
+  pull_request_target:
+    branches:
+      - main
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+      - labeled
+      - unlabeled
+  pull_request_review:
+    types:
+      - submitted
+      - dismissed
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to evaluate and auto-merge"
+        required: true
+        type: string
+
+permissions:
+  checks: read
+  contents: write
+  pull-requests: write
+  issues: write
+  statuses: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.pull_request_review.pull_request.number || inputs.pr_number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    name: Evaluate merge eligibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      eligible: ${{ steps.policy.outputs.eligible }}
+      pr_number: ${{ steps.policy.outputs.pr_number }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+
+      - name: Evaluate policy and merge readiness
+        id: policy
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        env:
+          POLICY_PACK: ${{ vars.BASECOAT_POLICY_PACK }}
+          PR_NUMBER_INPUT: ${{ inputs.pr_number || '' }}
+        with:
+          script: |
+            const marker = '<!-- pr-auto-merge-executor:v1 -->';
+            const eligibilityStatusContext = 'BaseCoat merge eligibility';
+            const githubActionsIntegrationId = 15368;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const workflowUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const defaultBranch = context.payload.repository?.default_branch || 'main';
+
+            const resolvePrNumber = () => {
+              if (context.payload.pull_request?.number) return Number(context.payload.pull_request.number);
+              if (context.payload.pull_request_review?.pull_request?.number) {
+                return Number(context.payload.pull_request_review.pull_request.number);
+              }
+              const fromInput = Number(process.env.PR_NUMBER_INPUT || 0);
+              return Number.isInteger(fromInput) && fromInput > 0 ? fromInput : 0;
+            };
+
+            const prNumber = resolvePrNumber();
+            if (!prNumber) {
+              core.setFailed('Unable to resolve pull request number from event payload or workflow_dispatch input.');
+              return;
+            }
+
+            const { data: pr } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: prNumber
+            });
+            const headSha = pr.head.sha;
+            const publishEligibilityStatus = async (state, description) => {
+              await github.rest.repos.createCommitStatus({
+                owner,
+                repo,
+                sha: headSha,
+                state,
+                context: eligibilityStatusContext,
+                description,
+                target_url: workflowUrl
+              });
+            };
+            await publishEligibilityStatus('pending', 'Evaluating BaseCoat merge policy.');
+
+            const readJsonFromDefaultBranch = async path => {
+              const { data } = await github.rest.repos.getContent({
+                owner,
+                repo,
+                path,
+                ref: defaultBranch
+              });
+              if (Array.isArray(data) || typeof data.content !== 'string') {
+                throw new Error(`Expected file content for ${path} on ${defaultBranch}.`);
+              }
+              return JSON.parse(Buffer.from(data.content, data.encoding || 'base64').toString('utf8'));
+            };
+
+            try {
+              const policy = await readJsonFromDefaultBranch('.github/governance/policy-packs.json');
+              const humanBoundaries = await readJsonFromDefaultBranch('.github/governance/human-approval-boundaries.json');
+              const requestedPack = String(process.env.POLICY_PACK || '').trim();
+              const selectedPack = requestedPack || policy.default_profile;
+              if (!policy.profiles?.[selectedPack]) {
+                throw new Error(`Unknown policy pack '${selectedPack}'. Valid profiles: ${Object.keys(policy.profiles || {}).join(', ')}`);
+              }
+              const selectedBoundaryProfile = (humanBoundaries.profiles?.[selectedPack])
+                ? selectedPack
+                : humanBoundaries.default_profile;
+              if (!humanBoundaries.profiles?.[selectedBoundaryProfile]) {
+                throw new Error(`Unable to resolve human-approval profile for '${selectedPack}'.`);
+              }
+
+              const profile = policy.profiles[selectedPack];
+              const boundaryProfile = humanBoundaries.profiles[selectedBoundaryProfile];
+              const alwaysHumanRequired = new Set(humanBoundaries.always_human_required || []);
+              const requiredChecks = profile.main?.required_checks || [];
+              const mergeQueuePosture = profile.main?.merge_queue_posture || 'deferred';
+              if (!['required', 'deferred'].includes(mergeQueuePosture)) {
+                throw new Error(`Invalid merge_queue_posture '${mergeQueuePosture}' for profile '${selectedPack}'.`);
+              }
+
+            const blockers = [];
+            const labelNames = (pr.labels || []).map(label => String(label.name || '').toLowerCase());
+
+            if (pr.draft) blockers.push('PR is draft.');
+            if (pr.state !== 'open') blockers.push(`PR state is '${pr.state}', expected 'open'.`);
+            if (pr.base?.ref !== 'main') {
+              blockers.push(`PR base branch is '${pr.base?.ref}', expected 'main'.`);
+            }
+            if (String(pr.mergeable_state || '').toLowerCase() === 'dirty') {
+              blockers.push('PR has merge conflicts (mergeable_state=dirty).');
+            }
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: prNumber,
+              per_page: 100
+            });
+            const changed = files
+              .flatMap(file => [file.filename, file.previous_filename])
+              .filter(Boolean);
+            const productionReleasePaths = policy.production_release_paths || [];
+            const touchesProductionReleasePath = changed.some(file =>
+              productionReleasePaths.includes(file)
+            );
+
+            const classifyRiskTier = () => {
+              const routes = policy.risk_tier_routing || {};
+              const isMatch = prefixes => changed.some(file => prefixes.some(prefix => file.startsWith(prefix)));
+              if (isMatch(routes.critical || [])) return 'critical';
+              if (isMatch(routes.high || [])) return 'high';
+              if (isMatch(routes.medium || [])) return 'medium';
+              return 'low';
+            };
+            const riskTier = classifyRiskTier();
+            const requiredApprovals = Number(profile.main?.required_approvals_by_risk_tier?.[riskTier] || 0);
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner,
+              repo,
+              pull_number: prNumber,
+              per_page: 100
+            });
+            const latestReviewByUser = new Map();
+            for (const review of reviews) {
+              const login = review.user?.login;
+              if (!login || login === pr.user?.login) continue;
+              const previous = latestReviewByUser.get(login);
+              const currentTime = new Date(review.submitted_at || review.created_at || 0).getTime();
+              const previousTime = previous ? new Date(previous.submitted_at || previous.created_at || 0).getTime() : -1;
+              if (!previous || currentTime >= previousTime) {
+                latestReviewByUser.set(login, review);
+              }
+            }
+            const approvalCandidates = Array.from(latestReviewByUser.values())
+              .filter(review => review.state === 'APPROVED')
+              .map(review => review.user.login);
+            const qualifiedPermissionLevels = new Set(['admin', 'maintain', 'write']);
+            const qualifiedApprovers = await Promise.all(
+              approvalCandidates.map(async login => {
+                try {
+                  const { data: reviewerPermission } = await github.rest.repos.getCollaboratorPermissionLevel({
+                    owner,
+                    repo,
+                    username: login
+                  });
+                  const hasQualifiedPermission = [
+                    reviewerPermission.permission,
+                    reviewerPermission.role_name
+                  ].some(level => qualifiedPermissionLevels.has(String(level || '').toLowerCase()));
+                  if (hasQualifiedPermission) return login;
+                  core.info(`Ignoring approval from @${login}; reviewer does not have write, maintain, or admin permission.`);
+                } catch (error) {
+                  core.warning(`Unable to verify repository permission for @${login}; approval will not count.`);
+                }
+                return null;
+              })
+            );
+            const approvedReviewers = new Set(qualifiedApprovers.filter(Boolean));
+            if (approvedReviewers.size < requiredApprovals) {
+              blockers.push(
+                `Insufficient approvals for risk tier '${riskTier}' (${approvedReviewers.size}/${requiredApprovals}).`
+              );
+            }
+            const requiresHumanReviewByBoundary = Boolean(
+              boundaryProfile.pr_approval_required_by_risk?.[riskTier]
+            );
+            if (requiresHumanReviewByBoundary && approvedReviewers.size === 0) {
+              blockers.push(
+                `Human review boundary requires at least one approval for risk tier '${riskTier}'.`
+              );
+            }
+            if (
+              alwaysHumanRequired.has('production_environment_approval') &&
+              boundaryProfile.production_release_approval_required === true &&
+              (riskTier === 'critical' || touchesProductionReleasePath) &&
+              approvedReviewers.size === 0
+            ) {
+              blockers.push('production_environment_approval: production release path requires explicit human approval.');
+            }
+            if (
+              alwaysHumanRequired.has('policy_exception_override') &&
+              labelNames.includes('policy-exception') &&
+              approvedReviewers.size === 0
+            ) {
+              blockers.push('policy_exception_override: policy-exception changes require explicit human approval.');
+            }
+            if (
+              alwaysHumanRequired.has('security_incident_override') &&
+              (labelNames.includes('security-incident') || labelNames.includes('incident')) &&
+              approvedReviewers.size === 0
+            ) {
+              blockers.push('security_incident_override: incident/security-incident changes require explicit human approval.');
+            }
+
+            const readRequiredCheckState = async () => {
+              const statusByContext = new Map();
+              const checkByName = new Map();
+              const listCheckRunsForRef = async ref => {
+                const checkRuns = [];
+                for (let page = 1; ; page += 1) {
+                  const { data } = await github.rest.checks.listForRef({
+                    owner,
+                    repo,
+                    ref,
+                    per_page: 100,
+                    page
+                  });
+                  const pageRuns = data.check_runs || [];
+                  checkRuns.push(...pageRuns);
+                  if (pageRuns.length < 100) break;
+                }
+                return checkRuns;
+              };
+              const checkRefs = Array.from(new Set([headSha, pr.merge_commit_sha].filter(Boolean)));
+              for (const ref of checkRefs) {
+                const { data: combined } = await github.rest.repos.getCombinedStatusForRef({
+                  owner,
+                  repo,
+                  ref
+                });
+                for (const status of combined.statuses || []) {
+                  if (!status?.context || status.creator?.login !== 'github-actions[bot]') continue;
+                  statusByContext.set(status.context, String(status.state || '').toLowerCase());
+                }
+
+                const checkRuns = await listCheckRunsForRef(ref);
+                core.info(`Found ${checkRuns.length} check runs for ${ref}.`);
+                for (const check of checkRuns || []) {
+                  const trustedActionsCheck = check.app?.id === githubActionsIntegrationId ||
+                    check.app?.slug === 'github-actions';
+                  if (!check?.name || !trustedActionsCheck) continue;
+                  checkByName.set(check.name, {
+                    status: String(check.status || '').toLowerCase(),
+                    conclusion: String(check.conclusion || '').toLowerCase()
+                  });
+                }
+              }
+
+              const unsatisfiedChecks = [];
+              let hasPendingChecks = false;
+              for (const checkName of requiredChecks) {
+                const statusState = statusByContext.get(checkName);
+                const checkState = checkByName.get(checkName);
+                const statusSucceeded = statusState === 'success';
+                const checkSucceeded = checkState?.conclusion === 'success';
+                if (!statusSucceeded && !checkSucceeded) {
+                  const noCheckSignal = !statusState && !checkState;
+                  const statusPending = statusState === 'pending';
+                  const checkPending = Boolean(checkState && checkState.status !== 'completed');
+                  hasPendingChecks ||= noCheckSignal || statusPending || checkPending;
+                  unsatisfiedChecks.push(
+                    `${checkName} (status=${statusState || 'pending'}, check=${checkState?.conclusion || checkState?.status || 'pending'})`
+                  );
+                }
+              }
+              return { unsatisfiedChecks, hasPendingChecks };
+            };
+
+            const maxCheckPollAttempts = 60;
+            const checkPollIntervalMs = 15000;
+            let requiredCheckState;
+            for (let attempt = 1; attempt <= maxCheckPollAttempts; attempt += 1) {
+              requiredCheckState = await readRequiredCheckState();
+              if (requiredCheckState.unsatisfiedChecks.length === 0 || !requiredCheckState.hasPendingChecks) {
+                break;
+              }
+              if (attempt < maxCheckPollAttempts) {
+                core.info(
+                  `Waiting for required checks (${attempt}/${maxCheckPollAttempts}): ${requiredCheckState.unsatisfiedChecks.join('; ')}`
+                );
+                await new Promise(resolve => setTimeout(resolve, checkPollIntervalMs));
+              }
+            }
+            const unsatisfiedChecks = requiredCheckState?.unsatisfiedChecks || requiredChecks;
+            if (unsatisfiedChecks.length > 0) {
+              blockers.push(`Required checks not satisfied: ${unsatisfiedChecks.join('; ')}`);
+            }
+            if (mergeQueuePosture === 'required') {
+              blockers.push("merge_queue_posture required: auto-merge executor defers to repository merge queue policy.");
+            }
+
+            const eligible = blockers.length === 0;
+            const summaryLines = eligible
+              ? [
+                  `${marker}`,
+                  '## PR auto-merge executor status',
+                  '',
+                  `- Status: **eligible**`,
+                  `- Policy pack: \`${selectedPack}\``,
+                  `- Risk tier: \`${riskTier}\``,
+                  `- Required approvals: \`${requiredApprovals}\``,
+                  `- Human review boundary: \`${requiresHumanReviewByBoundary ? 'required' : 'not-required'}\``,
+                  `- Merge queue posture: \`${mergeQueuePosture}\``,
+                  '',
+                  `Run: ${workflowUrl}`
+                ]
+              : [
+                  `${marker}`,
+                  '## PR auto-merge executor status',
+                  '',
+                  `- Status: **blocked**`,
+                  `- Policy pack: \`${selectedPack}\``,
+                  `- Risk tier: \`${riskTier}\``,
+                  `- Required approvals: \`${requiredApprovals}\``,
+                  `- Human review boundary: \`${requiresHumanReviewByBoundary ? 'required' : 'not-required'}\``,
+                  '',
+                  ...blockers.map(reason => `- ${reason}`),
+                  '',
+                  `Run: ${workflowUrl}`
+                ];
+            const body = summaryLines.join('\n');
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: prNumber,
+              per_page: 100
+            });
+            const existing = comments.find(c =>
+              c.user?.login === 'github-actions[bot]' &&
+              typeof c.body === 'string' &&
+              c.body.includes(marker)
+            );
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: prNumber,
+                body
+              });
+            }
+
+            core.setOutput('eligible', eligible ? 'true' : 'false');
+            core.setOutput('pr_number', String(prNumber));
+            core.setOutput('merge_queue_posture', mergeQueuePosture);
+            await publishEligibilityStatus(
+              eligible ? 'success' : 'failure',
+              eligible
+                ? `Eligible under ${selectedPack}/${riskTier}.`
+                : `Blocked by ${blockers.length} BaseCoat policy condition(s).`
+            );
+            if (!eligible) {
+              core.setFailed(`Merge eligibility gate blocked: ${blockers.join(' | ')}`);
+            }
+            } catch (error) {
+              await publishEligibilityStatus('failure', 'BaseCoat merge policy evaluation failed.');
+              core.setFailed(error instanceof Error ? error.message : String(error));
+            }
+
+  merge:
+    name: Enable auto-merge
+    needs: evaluate
+    if: needs.evaluate.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enable auto-merge for eligible pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.evaluate.outputs.pr_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh pr merge "${PR_NUMBER}" --repo "${REPOSITORY}" --auto --squash --delete-branch
+          echo "Auto-merge enabled for PR #${PR_NUMBER}."

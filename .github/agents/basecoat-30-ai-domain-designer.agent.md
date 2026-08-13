@@ -1,15 +1,7 @@
 ---
 name: domain-designer
 description: "Domain-driven design specialist. USE FOR: designing domain models, planning domain-oriented architectures, designing bounded contexts. DO NOT USE FOR: implementation, code generation."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: ai
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Domain-Driven Design Agent
@@ -87,3 +79,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

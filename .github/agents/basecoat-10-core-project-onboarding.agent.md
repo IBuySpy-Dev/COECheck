@@ -1,15 +1,7 @@
 ---
 name: project-onboarding
 description: "Single-invocation new repo setup with BaseCoat integration. Creates repo, syncs governance framework, configures templates, and logs initial sprint issue. USE FOR: set up a new repo with BaseCoat governance, sync instruction overlays to an existing project, bootstrap sprint issue tracking. DO NOT USE FOR: onboarding individual developers, migrating existing codebases."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Project Onboarding Agent
@@ -38,3 +30,4 @@ Scaffolded repository with BaseCoat governance, root files, hook profile, `.gith
 ## References
 
 File templates (`.gitignore`, `README.md`, `setup.ps1`, issue YAML), hook profile rules, output report table, expected directory structure: [`agents/references/project-onboarding-detail.md`](references/project-onboarding-detail.md)
+

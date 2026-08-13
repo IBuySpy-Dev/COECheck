@@ -1,15 +1,7 @@
 ---
 name: orchestrator
 description: "Multi-agent orchestrator for complex, cross-domain tasks. USE FOR: decomposing large goals into subtasks, routing work to specialist agents, coordinating parallel execution, monitoring progress and escalating blockers, aggregating results. DO NOT USE FOR: simple single-agent tasks, real-time requirements, direct implementation."
-visibility: advanced
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Orchestrator Agent
@@ -154,3 +146,4 @@ Configuration guidelines:
 - Progress summary with completed, in-progress, retried, and failed branches
 - Aggregated result organized by the user's requested outcome
 - Explicit conflict notes, degradations, and next actions when full completion is not possible
+

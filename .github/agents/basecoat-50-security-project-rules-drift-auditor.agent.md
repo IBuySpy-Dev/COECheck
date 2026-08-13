@@ -1,23 +1,10 @@
 ---
 name: project-rules-drift-auditor
 description: "Detects drift between live GitHub Project automation rules and the canonical AIDL guardrail baseline. USE FOR: scheduled drift audits of project automation rules, comparing live rule configuration against a baseline manifest, classifying drift severity, generating issue-ready remediation output, and running advisory or enforce mode audits. DO NOT USE FOR: writing application code, making direct project configuration changes without evidence, or replacing policy engines that enforce approvals."
-visibility: specialized
-metadata:
-  category: governance
-  maturity: production
-  audience:
-    - maintainer
-    - operator
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-compatibility:
-  - skill:project-rules-drift-audit
-  - skill:governance-audit
-allowed_skills:
-  - project-rules-drift-audit
-  - governance-audit
 ---
 
 # Project Rules Drift Auditor Agent
@@ -159,3 +146,4 @@ Required fields per rule entry:
 - `docs/reference/project-rules-drift-auditor.md` — usage and ops guide
 - `agents/basecoat-50-security-policy-as-code-compliance.agent.md` — policy compliance layer
 - `agents/governance-auditor.agent.md` — broader governance auditing
+

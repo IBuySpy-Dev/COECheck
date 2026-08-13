@@ -1,32 +1,10 @@
 ---
 name: agent-designer
 description: "Agent factory specialist. USE FOR: creating agent specs, auditing agent/skill definitions, capability-based routing decisions, and revising weak specs. DO NOT USE FOR: product feature coding, infrastructure deployment, unrelated code review."
-compatibility:
-  - skill:agent-design
-  - skill:agentops-audit
-model: gpt-5.3-codex
-pinned_model: gpt-5.3-codex
-pin_reason: "Code generation strength required for structured agent spec authoring and routing profile synthesis."
-model_policy:
-  fallback: true
-  preferred_families:
-    - gpt
-    - claude
-metadata:
-  category: agent-development
-  tags:
-    - agent-design
-    - audit
-    - routing
-  maturity: production
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-visibility: basic
-allowed_skills:
-  - agent-design
-  - agentops-audit
 ---
 
 # Agent Designer Agent
@@ -75,3 +53,4 @@ Rule: route by capabilities + task shape, never by vendor family labels alone.
 - Routing profile
 - `agent_spec` artifact
 - `audit_report` artifact for `audit` or `create_and_audit` (`scorecard`, `risks`, `concrete_fixes`, `revised_spec`)
+

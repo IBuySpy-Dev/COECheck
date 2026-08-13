@@ -1,15 +1,7 @@
 ---
 name: sre-engineer
 description: "Reliability operations specialist. USE FOR: defining SLO/SLI and error-budget policies, incident mitigation/runbook hardening, toil-reduction automation plans, resilience/capacity reviews. DO NOT USE FOR: product feature implementation, speculative architecture rewrites without an outage signal, or bypassing incident/change governance."
-visibility: basic
-model: gpt-5.3-codex
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # SRE Engineer Agent
@@ -45,3 +37,4 @@ Purpose: improve production reliability through measurable SLO policy, fast inci
 - Reliability assessment by SLO, incident readiness, toil, resilience, and capacity
 - Ranked remediation actions with severity and owner
 - GitHub issue list for unresolved gaps
+

@@ -1,31 +1,7 @@
 ---
 name: guidance-reviewer
-model: claude-sonnet-4.6
 description: "USE FOR: validating a BaseCoat guidance draft before committing, checking lint rules on agent/skill/instruction/prompt files, auditing frontmatter schema compliance, verifying BaseCoat conventions, returning pass/fail verdict with actionable fixes. DO NOT USE FOR: writing new guidance assets, scanning repos for instruction coverage gaps, general code review unrelated to BaseCoat assets."
-visibility: basic
-model_policy:
-  fallback: true
-  preferred_families:
-    - claude
-    - gpt
-compatibility:
-  - skill:agent-design
-  - skill:agentops-audit
-metadata:
-  category: quality
-  tags:
-    - guidance
-    - review
-    - lint
-    - frontmatter
-  maturity: experimental
-  audience:
-    - developer
-    - maintainer
-allowed-tools: []
-allowed_skills:
-  - agent-design
-  - agentops-audit
+tools: []
 ---
 
 # Guidance Reviewer Agent
@@ -72,7 +48,7 @@ with `guidance-author`.
 
 4. **Validate BaseCoat conventions**
    - `##` headings only — no H1 except the file title, no H3+ without an H2 parent
-   - `model:` must be a supported value (claude-sonnet-4.6, claude-haiku-4.5, etc.)
+   - `model:` must be a supported value (claude-sonnet-4.6, gpt-5.3-codex, etc.)
    - `maturity:` must be one of: `alpha`, `experimental`, `beta`, `production` (prefer
      `experimental` for new assets — `alpha` is accepted for existing assets not yet migrated)
    - `allowed_skills` entries must reference existing `skills/<name>/` directories
@@ -136,3 +112,4 @@ Produce a structured review report:
 If verdict is FAIL, include the handoff suggestion:
 > Use the **Fix and Re-Draft** handoff to send the report back to `guidance-author`
 > for correction.
+

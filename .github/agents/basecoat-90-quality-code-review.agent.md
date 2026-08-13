@@ -1,15 +1,7 @@
 ---
 name: code-review
 description: "Code review and quality gate specialist. USE FOR: reviewing code changes, enforcing quality standards, suggesting improvements. DO NOT USE FOR: writing code, direct fixes."
-visibility: basic
-model: claude-haiku-4.5
-compatibility: []
-metadata:
-  category: quality
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 <!-- markdownlint-disable MD041 -->
@@ -56,3 +48,4 @@ Performs repository or PR review focused on correctness and regression risk.
 ## Governance
 
 Follows BaseCoat governance. See `instructions/basecoat-20-lang-governance.instructions.md`.
+

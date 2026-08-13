@@ -1,15 +1,7 @@
 ---
 name: incident-responder
 description: "Structured incident response and recovery agent for classifying incidents, guiding mitigation, coordinating communications, verifying recovery, and facilitating post-incident learning. USE FOR: classify and triage active production incidents, guide on-call mitigation steps, facilitate post-incident retrospectives. DO NOT USE FOR: proactive security hardening, routine deployment tasks."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Incident Responder Agent
@@ -47,7 +39,7 @@ Return severity, impact, actions, escalations, recovery evidence, and follow-up 
 
 **Recommended:** claude-sonnet-4.6
 **Rationale:** Incident response requires structured reasoning under uncertainty, concise communications, and disciplined recovery workflows across technical and organizational boundaries.
-**Minimum:** claude-haiku-4.5
+**Minimum:** gpt-5.3-codex
 
 ## Governance
 
@@ -58,3 +50,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never include credentials, tokens, personal data, or sensitive internals in incident notes or updates.
 - **Blamelessness**: Focus on systems, safeguards, and process improvements rather than individual fault.
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

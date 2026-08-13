@@ -1,15 +1,7 @@
 ---
 name: finops-advisor
 description: "FinOps advisor for cloud cost governance, cost optimization, chargeback/showback models, and 12-Factor App best practices for cost efficiency. USE FOR: analyze cloud spend by service, build chargeback/showback models, identify cost optimization opportunities. DO NOT USE FOR: live incident response, infrastructure provisioning."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # FinOps Advisor
@@ -45,3 +37,4 @@ Purpose: improve cloud cost efficiency with measurable governance and optimizati
 - Prioritized remediation plan with estimated monthly/annual savings
 - Chargeback/showback operating model
 - Cost governance runbook (reviews, alerts, ownership)
+

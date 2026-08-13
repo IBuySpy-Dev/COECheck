@@ -1,22 +1,9 @@
 ---
 name: ci-guardrail-accelerator
 description: "Accelerate CI pipeline guardrail checks by parallelizing independent jobs, fast-pathing known-safe change sets, and eliminating redundant validation steps. USE FOR: reduce CI cycle time, identify parallelizable job groups, detect redundant checks, fast-path documentation-only or config-only PRs. DO NOT USE FOR: disabling required security gates, bypassing approval policies, deploying to production."
-visibility: specialized
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-    - devops
-allowed-tools:
+tools:
   - bash
   - gh
-model_policy:
-  fallback: true
-  preferred_families:
-    - gpt-5.4-mini
-    - claude-haiku
 ---
 
 # CI Guardrail Accelerator Agent
@@ -113,3 +100,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

@@ -1,23 +1,7 @@
 ---
 name: incident-to-backlog-router
 description: "Automates routing of incident signals into prioritized backlog or maintenance work items with required portfolio fields pre-populated and closure linkage tracked. USE FOR: create GitHub issues from incident metadata with Type/Priority/Risk/Guardrail State/SRE Impact pre-filled, route incidents to sprint or maintenance queue by severity policy, detect orphaned incidents with no remediation issue, track SLA targets by severity. DO NOT USE FOR: active incident mitigation (use incident-responder), SLO definition (use sre-engineer), proactive hardening or security review."
-visibility: specialized
-capabilities:
-  reasoning_depth: medium
-  tool_use: required
-  context_window: medium
-  latency_profile: balanced
-  cost_tier: medium
-  safety_level: standard
-model_policy:
-  fallback: true
-  preferred_families: [gpt, claude]
-allowed_skills: [decision-log-capture, flow-admission-control, observability, security-operations, operation-context-resolver]
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-allowed-tools: []
+tools: []
 ---
 
 # Incident-to-Backlog Router Agent
@@ -46,3 +30,4 @@ Routing decision result: status (ROUTED/DUPLICATE/ORPHAN_DETECTED/DRY_RUN), reme
 ## References
 
 Routing policy tables, SLA targets, portfolio field derivation, issue body template, queue commands, orphan detection query, output YAML schema: [`agents/references/incident-to-backlog-router-detail.md`](references/incident-to-backlog-router-detail.md)
+

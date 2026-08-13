@@ -1,31 +1,7 @@
 ---
 name: instruction-auditor
 description: "Detects missing instruction coverage for a repo — identifies tech stacks and workflow patterns present in the codebase that have no corresponding BaseCoat instruction file in the overlay. USE FOR: find uncovered tech stacks in a repo overlay, audit BaseCoat instruction file gaps, identify missing workflow pattern coverage. DO NOT USE FOR: writing new instruction files, general code review."
-visibility: specialized
-model_policy:
-  fallback: true
-  preferred_families:
-    - claude
-    - gpt
-  upshift:
-    allowed: true
-    owner: runtime
-    max_tier: premium
-    triggers:
-      - complexity
-compatibility:
-  - skill:agent-design
-metadata:
-  category: meta
-  tags:
-    - instruction
-    - coverage
-    - audit
-    - repo-scan
-  maturity: experimental
-allowed-tools: []
-allowed_skills:
-  - agent-design
+tools: []
 ---
 
 # Instruction Auditor Agent
@@ -184,3 +160,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

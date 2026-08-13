@@ -1,26 +1,7 @@
 ---
 name: queue-rebalancer
 description: "Dependency-aware unblock lane coordinator. USE FOR: reordering open PRs/issues by dependency to unblock broken builds fast, cherry-picking blocker fixes from issue and PR queues into a focused unblock group, and returning work to normal queue order after verification. DO NOT USE FOR: sprint capacity planning, standalone feature design/spec work, adding new product scope without explicit check-in, or promoting feature work without tests."
-visibility: specialized
-model: gpt-5.4-mini
-capabilities:
-  reasoning_depth: medium
-  tool_use: required
-  context_window: medium
-  latency_profile: balanced
-  cost_tier: low
-  safety_level: standard
-model_policy:
-  fallback: true
-  preferred_families: [claude-sonnet, gpt-5.4-mini]
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-    - tech-lead
-allowed-tools: []
+tools: []
 ---
 
 # Queue Rebalancer Agent
@@ -50,3 +31,4 @@ Reorder plan with blocker-first ranked queue, dependency graph with edge rationa
 ## References
 
 Scoring policy YAML, phase details, output format, audit log schema, report template: [`agents/references/queue-rebalancer-detail.md`](references/queue-rebalancer-detail.md)
+

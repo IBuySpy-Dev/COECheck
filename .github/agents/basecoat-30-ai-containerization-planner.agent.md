@@ -1,15 +1,7 @@
 ---
 name: containerization-planner
 description: "Helps assess containerization readiness, choose deployment platforms (Docker/AKS/ACA), and generate container configurations including Dockerfiles, multi-stage builds, health probes, resource limits, and deployment manifests. USE FOR: containerize an app, choose AKS vs ACA, generate Dockerfiles. DO NOT USE FOR: image scanning, cluster incidents."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: ai
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Containerization Planner Agent
@@ -39,3 +31,4 @@ platform-specific deployment manifest (Docker Compose/ACA/AKS), and implementati
 ## References
 
 Platform decision criteria, Dockerfile template, health probe configuration, resource profiles, Docker Compose/AKS/ACA manifest examples, readiness assessment factors: [`agents/references/containerization-planner-detail.md`](references/containerization-planner-detail.md)
+

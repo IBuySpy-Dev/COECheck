@@ -1,26 +1,10 @@
 ---
 name: delivery-gap-mapper
 description: "Use when you need to detect delivery gaps, cluster issues/PRs by function, map dependencies, and operationalize execution in a GitHub Project. USE FOR: identifying issue/PR patterns, grouping backlog by feature/function, mapping hard vs soft dependencies, creating/updating a GitHub Project and linking items. DO NOT USE FOR: implementing product code changes, bypassing governance gates, or force-closing issues without evidence."
-visibility: specialized
-model: gpt-5.4-mini
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-allowed_skills:
-  - issue-triage
-  - sprint-project-mapper
-  - flow-audit
-compatibility:
-  - skill:issue-triage
-  - skill:sprint-project-mapper
-  - skill:flow-audit
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-    - maintainer
 ---
 
 # Delivery Gap Mapper Agent
@@ -108,3 +92,4 @@ gh project item-add {project_number} --owner {owner} --url {item_url}
 - Do not auto-close issues or PRs unless explicitly requested.
 - Preserve existing priority/ownership labels unless requested to normalize.
 - Treat branch protection, required checks, and environment policies as hard constraints.
+

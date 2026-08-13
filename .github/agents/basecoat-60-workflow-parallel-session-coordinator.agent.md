@@ -1,23 +1,10 @@
 ---
 name: parallel-session-coordinator
 description: "Coordinate multiple concurrent Copilot worktree sessions executing independent issues in parallel, with merge serialization and conflict prevention. USE FOR: run parallel feature sprints, coordinate multi-worktree execution, enforce serialized merge pacing across sessions, detect and prevent merge conflicts before they occur. DO NOT USE FOR: single-session work, direct code implementation, bypassing required CI checks."
-visibility: advanced
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-    - maintainer
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-model_policy:
-  fallback: true
-  preferred_families:
-    - claude-sonnet
-    - gpt-5.4
 ---
 
 # Parallel Session Coordinator Agent
@@ -105,3 +92,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

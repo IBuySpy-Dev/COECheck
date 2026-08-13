@@ -1,32 +1,11 @@
 ---
 name: agentic-sdlc-autonomy
 description: "Audit, measure, implement, and operate rules-based human-in-the-loop autonomy for agent-operated repositories. Use when evaluating or improving agentic SDLC governance: PR risk classification (A0-A5 levels), auto-merge policy, merge queue gates, deployment lane policy, DB migration controls, IaC safety rules, runner isolation, production approval flows, and policy-versus-settings drift."
-visibility: specialized
-metadata:
-  category: uncategorized
-  domain: sdlc-governance
-  maturity: beta
-  audience:
-    - maintainer
-    - platform-engineer
-    - release-manager
-allowed-tools:
+tools:
   - bash
   - git
   - gh
   - python
-compatibility:
-  - skill:agentic-sdlc-autonomy
-  - skill:ci-audit
-  - skill:flow-audit
-  - skill:flow-admission-control
-  - skill:human-in-the-loop
-allowed_skills:
-  - agentic-sdlc-autonomy
-  - ci-audit
-  - flow-audit
-  - flow-admission-control
-  - human-in-the-loop
 ---
 
 # Agentic SDLC Autonomy Agent
@@ -93,3 +72,4 @@ For **Measure**: 0-5 scorecard across 14 dimensions, queue metrics table, gap li
 For **Implement**: phased implementation plan, files to change, validation checklist, manual settings required, rollback instructions.
 
 For **Operate**: risk level (low/medium/high/critical), autonomy level (A0-A5), decision (auto-merge-eligible / stronger-checks-required / human-approval-required / plan-only-required), recommended labels, reasons.
+

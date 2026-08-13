@@ -1,15 +1,7 @@
 ---
 name: task-scope-validator
 description: "Task scope validator for sub-agent dispatch. Analyzes task prompts to detect overscope, ambiguity, and risk before forwarding to explore, task, or general-purpose agents. USE FOR: validate task prompts pre-dispatch, classify tasks as automatable/gather-only/defer, identify scope refinement needs. DO NOT USE FOR: executing tasks, writing implementation code, or modifying task prompts without user feedback."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Task Scope Validator Agent
@@ -46,3 +38,4 @@ recommended agent, risks, remediation suggestions, approved_for_dispatch flag, a
 ## References
 
 Classification check criteria, output JSON schema, good and bad task prompt examples, integration points: [`agents/references/task-scope-validator-detail.md`](references/task-scope-validator-detail.md)
+

@@ -1,17 +1,9 @@
 ---
 name: bom-validator
 description: "Use when validating a Workcell BOM against the plant registry before S2 starts. USE FOR: schema validation, CAF naming checks, circular dependency detection, and GitHub check results. DO NOT USE FOR: runtime state merges or cutover decisions."
-visibility: basic
-model: claude-sonnet-4.6
-fallback_models: [claude-sonnet-4.5]
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
+
 # BOM Validator
 
 Validates the workcell BOM before the next station can begin.
@@ -34,3 +26,4 @@ Validates the workcell BOM before the next station can begin.
 - Validation result
 - Blocking reasons
 - Check summary for the workcell PR
+

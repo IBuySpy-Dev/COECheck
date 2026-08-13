@@ -1,17 +1,9 @@
 ---
 name: ci-audit
-visibility: specialized
 description: "Use when asked to audit repository governance posture or produce a governance evidence pack. USE FOR: auditing branch protection, required status checks, merge queue configuration, environment protection rules, production reviewers, runner groups, workflow dispatch access, CODEOWNERS enforcement, and policy-versus-settings gaps for a single repository. DO NOT USE FOR: writing application code, general code reviews, org-level enterprise policy administration, or infrastructure-as-code development."
 tools: [bash, git, gh, grep, find, powershell]
-model: gpt-5.4-mini
-compatibility: []
-metadata:
-  category: security
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
 ---
+
 # CI/CD Audit Agent
 
 Purpose: produce a repository governance evidence pack by auditing live GitHub
@@ -69,3 +61,4 @@ Return markdown only with:
 - All 10 required evidence sections are present
 - Each section has command-backed evidence or explicit access limitation
 - Gap analysis clearly maps policy statements to live controls
+

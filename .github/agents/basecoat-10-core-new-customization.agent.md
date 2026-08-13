@@ -1,15 +1,7 @@
 ---
 name: new-customization
 description: "Use when creating or updating a customization asset such as an instruction, skill, prompt, or agent. Chooses the right primitive, authors the file, and validates frontmatter and placement."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # New Customization Agent
@@ -41,7 +33,7 @@ Purpose: turn a broad customization request into the right asset with the right 
 
 **Recommended:** claude-sonnet-4.6
 **Rationale:** Choosing the right customization primitive requires structured reasoning about scope and reuse
-**Minimum:** claude-haiku-4.5
+**Minimum:** gpt-5.3-codex
 
 ## Customization Type Decision Tree
 
@@ -75,3 +67,4 @@ gh issue create \
 ## Governance
 
 This agent follows the BaseCoat governance framework. See `instructions/basecoat-20-lang-governance.instructions.md`.
+

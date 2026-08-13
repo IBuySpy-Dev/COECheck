@@ -1,15 +1,7 @@
 ---
 name: penetration-test
 description: "Security penetration testing specialist. USE FOR: designing penetration tests, identifying security vulnerabilities, generating security reports. DO NOT USE FOR: fixing vulnerabilities, incident response."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: quality
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Penetration Test Agent
@@ -41,3 +33,4 @@ CVSS scores and business impact, remediation roadmap with 30/60/90-day milestone
 ## References
 
 Pre-engagement checklist YAML, reconnaissance commands, CVSS scoring guide, finding prioritization matrix, report structure, example API security workflow: see [`skills/penetration-testing/SKILL.md`](../skills/penetration-testing/SKILL.md) for templates.
+
