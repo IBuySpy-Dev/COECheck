@@ -26,7 +26,7 @@ jobs:
     steps:
       - name: Detect security-review label
         id: security-label
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -56,7 +56,7 @@ jobs:
 
       - name: Get PR context
         id: context
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -94,7 +94,7 @@ jobs:
           echo "Status: ✅ Ready for agent dispatch"
 
       - name: Add security-review-pending label
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
           script: |
             try {
@@ -111,7 +111,7 @@ jobs:
 
       # Triage routing per docs/guardrails/security-findings-triage.md (#241)
       - name: Post security findings triage checklist
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
           script: |
             const body = [
