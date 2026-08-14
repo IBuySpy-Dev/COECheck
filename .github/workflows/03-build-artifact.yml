@@ -75,7 +75,8 @@ jobs:
       - name: Prepare deployment package
         run: |
           echo "Creating deployment package..."
-          STAGING=deploy-staging
+          # Ephemeral packaging directory (must remain untracked)
+          STAGING=.staging-artifact
           rm -rf "$STAGING"
           mkdir "$STAGING"
           

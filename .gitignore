@@ -690,6 +690,7 @@ app/config/assessment-development-toolkit/AUDIT-REPORT.md
 
 # Build staging
 app/deploy-staging/
+app/.staging-artifact/
 
 # Generated local evidence (prefer .temp/artifacts/ or Actions artifacts — #623 / #455)
 git-cleanup-report.txt

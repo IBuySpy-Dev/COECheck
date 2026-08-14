@@ -164,7 +164,7 @@ test.describe("AI Assessment Creation", () => {
     });
 
     // Verify response status
-    expect([200, 201]).toContain(response.status);
+    expect([200, 201]).toContain(response.status());
 
     const responseData = await response.json();
 
@@ -197,7 +197,7 @@ test.describe("AI Assessment Creation", () => {
       data: testPayload,
     });
 
-    expect(response.status).toBe(200);
+    expect(response.status()).toBe(200);
     const data = await response.json();
 
     // Schema validation
@@ -248,7 +248,7 @@ test.describe("AI Assessment Creation", () => {
 
     // All requests should succeed
     responses.forEach(response => {
-      expect([200, 201]).toContain(response.status);
+      expect([200, 201]).toContain(response.status());
     });
 
     // Log concurrency metrics
