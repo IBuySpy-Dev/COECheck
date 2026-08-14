@@ -64,7 +64,7 @@ jobs:
       TF_VAR_ai_model_sku: ${{ github.event.inputs.ai_model_sku || 'GlobalStandard' }}
       TF_VAR_app_managed_identity_principal_id: ${{ secrets.USER_ASSIGNED_IDENTITY_PRINCIPAL_ID }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Validate required secrets
         run: |

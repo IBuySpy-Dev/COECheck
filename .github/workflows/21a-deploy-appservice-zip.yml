@@ -50,7 +50,7 @@ jobs:
       production_swapped: ${{ steps.swap.outputs.swapped }}
       deploy_mode: ${{ steps.ensure_slot.outputs.mode }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       # #669 — fail closed: required checks must succeed for the exact package SHA
       # before Azure mutation. Shared helper waits up to 15m if checks still running.
       - name: Release admission (CI + unit tests for package SHA)
