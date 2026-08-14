@@ -5,9 +5,10 @@
 .DESCRIPTION
   Creates/updates dev, staging, prod, copilot environments.
   - prod: deployment branch policy = protected branches only (master under rulesets)
+  - prod: required reviewers must be supplied and admin bypass is disabled
   - staging: optional protected-branch policy
   - dev/copilot: no branch restriction (fast path)
-  Optional prod reviewers and wait timer when logins are supplied.
+  Prod wait timer is optional.
 
 .PARAMETER Owner
   GitHub owner (default: current repo owner).
@@ -28,7 +29,7 @@
   Print planned API payloads without writing.
 
 .EXAMPLE
-  pwsh -File scripts/configure-github-environments.ps1 -DryRun
+  pwsh -File scripts/configure-github-environments.ps1 -ProdReviewerLogins @('maintainer') -DryRun
 
 .EXAMPLE
   pwsh -File scripts/configure-github-environments.ps1 -ProdReviewerLogins @('maintainer') -ProdWaitMinutes 5
@@ -55,6 +56,16 @@ if (-not $Owner -or -not $Repo) {
   $parts = $slug -split '/'
   if (-not $Owner) { $Owner = $parts[0] }
   if (-not $Repo) { $Repo = $parts[1] }
+}
+
+$normalizedProdReviewers = @(
+  $ProdReviewerLogins |
+    Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+    ForEach-Object { $_.Trim() } |
+    Select-Object -Unique
+)
+if ($normalizedProdReviewers.Count -lt 1) {
+  throw 'Prod reviewers are required. Supply at least one -ProdReviewerLogins value before configuring the prod environment.'
 }
 
 function Get-UserId {
@@ -122,9 +133,8 @@ Set-Environment -Name 'staging' -Body $stagingBody
 
 # prod — protected branches + optional reviewers
 $reviewers = @()
-foreach ($login in $ProdReviewerLogins) {
-  if ([string]::IsNullOrWhiteSpace($login)) { continue }
-  $uid = Get-UserId -Login $login.Trim()
+foreach ($login in $normalizedProdReviewers) {
+  $uid = Get-UserId -Login $login
   $reviewers += @{ type = 'User'; id = $uid }
 }
 
@@ -132,6 +142,7 @@ $prodBody = @{
   wait_timer               = $ProdWaitMinutes
   prevent_self_review      = $false
   reviewers                = $reviewers
+  can_admins_bypass        = $false
   deployment_branch_policy = @{
     protected_branches     = $true
     custom_branch_policies = $false
@@ -141,4 +152,4 @@ Set-Environment -Name 'prod' -Body $prodBody
 
 Write-Host ''
 Write-Host "Done. Verify: gh api repos/$Owner/$Repo/environments"
-Write-Host 'Docs: docs/operations/DEPLOYMENT_LANES.md'
+Write-Host 'Docs: docs/operations/DEPLOYMENT_LANES.md and docs/deployment/INFRASTRUCTURE_DEPLOYMENT_RUNBOOK.md'
