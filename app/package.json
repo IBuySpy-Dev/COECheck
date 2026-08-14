@@ -26,7 +26,7 @@
     "guard:public-ui": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/guard-public-ui-json.ps1"
   },
   "dependencies": {
-    "@azure/cosmos": "^4.5.1",
+    "@azure/cosmos": "^4.10.0",
     "@azure/identity": "^4.13.1",
     "@azure/msal-node": "^5.2.2",
     "@azure/openai": "^2.0.0",
