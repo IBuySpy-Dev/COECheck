@@ -21,6 +21,7 @@
 # -- Platform / CI-CD ----------------------------------------------------------
 # GitHub Actions workflows, automation scripts, governance files
 /.github/workflows/ @ivegamsft @IBuySpy-Dev/Admins
+/.github/instructions/ @ivegamsft @IBuySpy-Dev/Admins
 /.github/CODEOWNERS @ivegamsft @IBuySpy-Dev/Admins
 
 # -- Authentication and Authorization ------------------------------------------

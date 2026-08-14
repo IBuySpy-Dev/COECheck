@@ -15,6 +15,33 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'gh CLI required' }
 
+function Test-CodeownersCoverage {
+  param(
+    [string]$Path
+  )
+
+  $requiredPaths = @(
+    '/.github/workflows/',
+    '/.github/instructions/',
+    '/iac/',
+    '/app/middleware/',
+    '/app/config/auth.js',
+    '/app/config/msal-auth.js',
+    '/app/client/src/auth/',
+    '/docs/guardrails/'
+  )
+
+  $content = Get-Content -LiteralPath $Path -Raw
+  foreach ($requiredPath in $requiredPaths) {
+    $escapedPath = [regex]::Escape($requiredPath)
+    if ($content -notmatch "(?m)^$escapedPath\s+@.+$") {
+      return "CODEOWNERS missing explicit owner entry for $requiredPath"
+    }
+  }
+
+  return $null
+}
+
 if (-not $Owner -or -not $Repo) {
   $slug = gh repo view --json nameWithOwner -q .nameWithOwner
   $parts = $slug -split '/'
@@ -62,6 +89,11 @@ if (-not $prod) {
 
 if (-not (Test-Path '.github/CODEOWNERS')) {
   $drift.Add('CODEOWNERS missing')
+} else {
+  $coverageDrift = Test-CodeownersCoverage -Path '.github/CODEOWNERS'
+  if ($coverageDrift) {
+    $drift.Add($coverageDrift)
+  }
 }
 
 Write-Host "Verified $Owner/$Repo against $BaselinePath" -ForegroundColor Cyan
