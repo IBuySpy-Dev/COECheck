@@ -43,7 +43,7 @@ export default defineConfig({
     coverage: {
       enabled: false,
       provider: 'v8',
-      reportsDirectory: '../../test-results/frontend-coverage',
+      reportsDirectory: './coverage',
       reporter: ['text', 'text-summary', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.d.ts', 'src/main.tsx', 'src/vite-env.d.ts'],
