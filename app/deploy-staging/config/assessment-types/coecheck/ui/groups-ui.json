@@ -1,9 +1,0 @@
-{
-  "pageKey": "groups",
-  "title": "Assessment Groups",
-  "subtitle": "Available Groups",
-  "description": "Select a group to view assessments and group-specific details. Groups help organize assessments by department, project, or team.",
-  "loading": {
-    "text": "Loading group data..."
-  }
-}
