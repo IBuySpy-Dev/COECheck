@@ -1,18 +1,35 @@
+# CODEOWNERS -- Review assignment policy
+#
+# Format: <path> <primary-owner> [<additional-owners>...]
+# Last owner entry for a path wins (most-specific match takes precedence).
+#
+# Current ownership model: single primary developer + Admins team on critical paths.
+# When functional teams are provisioned, replace individual owners with teams:
+#   @IBuySpy-Dev/infrastructure-team  -> /iac/
+#   @IBuySpy-Dev/platform-team        -> /.github/workflows/, /.github/CODEOWNERS
+#   @IBuySpy-Dev/application-team     -> /app/
+# Tracking: https://github.com/IBuySpy-Dev/COECheck/issues/451
+
+# -- Default -------------------------------------------------------------------
+# All files require review from the primary developer
 * @ivegamsft
 
-# High-risk infrastructure and delivery paths
-/iac/ @ivegamsft
-/.github/workflows/ @ivegamsft
+# -- Infrastructure ------------------------------------------------------------
+# Terraform, edge infrastructure, deployment configuration
+/iac/ @ivegamsft @IBuySpy-Dev/Admins
 
-# High-risk authentication and authorization paths
-/app/middleware/ @ivegamsft
-/app/config/auth.js @ivegamsft
-/app/config/msal-auth.js @ivegamsft
-/app/client/src/auth/ @ivegamsft
+# -- Platform / CI-CD ----------------------------------------------------------
+# GitHub Actions workflows, automation scripts, governance files
+/.github/workflows/ @ivegamsft @IBuySpy-Dev/Admins
+/.github/CODEOWNERS @ivegamsft @IBuySpy-Dev/Admins
 
-# Security policy and enforcement guidance
-/docs/guardrails/ @ivegamsft
+# -- Authentication and Authorization ------------------------------------------
+# High-risk: token handling, MSAL config, RBAC middleware
+/app/middleware/ @ivegamsft @IBuySpy-Dev/Admins
+/app/config/auth.js @ivegamsft @IBuySpy-Dev/Admins
+/app/config/msal-auth.js @ivegamsft @IBuySpy-Dev/Admins
+/app/client/src/auth/ @ivegamsft @IBuySpy-Dev/Admins
 
-# Remaining repository-specific ownership
-/.github/ @ivegamsft
-/app/client/ @ivegamsft
+# -- Security Policy -----------------------------------------------------------
+# Guardrails documentation and security guidance
+/docs/guardrails/ @ivegamsft @IBuySpy-Dev/Admins
