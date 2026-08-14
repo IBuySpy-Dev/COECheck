@@ -10,6 +10,7 @@ vi.mock('../../../src/hooks/useFeatureFlags', () => ({
     getStatus: () => 'ga',
     flags: [],
     loading: mockLoading,
+    getDegradeMode: () => 'hide',
   }),
 }));
 
