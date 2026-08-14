@@ -143,23 +143,26 @@ router.post('/my', authenticate, validate(schemas.listMyAssessments), function (
     };
 
     // Query for all documents in the collection matching the given user name
-    client
-        .queryDocuments(collLink, docsQuerySpec)
-        .toArrayAsync()
-        .then(function (docs) {
+    const handleQueryError = function (error) {
+        logger.error('Error querying my assessments', withReq(req, { error: error.message, stack: error.stack, code: error.code }));
+        if (!res.headersSent) {
+            // Degrade to empty list so Dashboard stays usable (#675).
+            res.setHeader('X-NextRung-Assessments-Degraded', '1');
+            return res.status(200).json([]);
+        }
+    };
 
-            // return all documents to the client as JSON 
-            res.json(docs.feed);
-
-        })
-        .fail(function (error) {
-            logger.error('Error querying my assessments', withReq(req, { error: error.message, stack: error.stack, code: error.code }));
-            if (!res.headersSent) {
-                // Degrade to empty list so Dashboard stays usable (#675).
-                res.setHeader('X-NextRung-Assessments-Degraded', '1');
-                return res.status(200).json([]);
-            }
-        });
+    try {
+        client
+            .queryDocuments(collLink, docsQuerySpec)
+            .toArrayAsync()
+            .then(function (docs) {
+                res.json(docs.feed);
+            })
+            .fail(handleQueryError);
+    } catch (error) {
+        handleQueryError(error);
+    }
 
 });
 /* POST assessment */

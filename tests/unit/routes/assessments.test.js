@@ -247,6 +247,36 @@ describe('assessments routes', () => {
         });
     });
 
+    // ─── POST /my ────────────────────────────────────────────
+    describe('POST /my — list current user assessments', () => {
+        it('should return assessments for the requested user', async () => {
+            const result = await callRoute('post', '/my', {
+                body: { upn: 'test@test.com' }
+            });
+
+            expect(res.json).toHaveBeenCalled();
+            expect(result.body).toEqual(SAMPLE_ASSESSMENTS);
+            expect(mockClient.queryDocuments.mock.calls[0][1]).toEqual({
+                query: 'SELECT * FROM r WHERE r.deleted=false AND r.author.upn = @upn',
+                parameters: [{ name: '@upn', value: 'test@test.com' }]
+            });
+        });
+
+        it('should degrade to an empty list when query setup fails synchronously', async () => {
+            mockClient.queryDocuments.mockImplementation(() => {
+                throw Object.assign(new Error('Database unavailable'), { code: 503 });
+            });
+
+            const result = await callRoute('post', '/my', {
+                body: { upn: 'test@test.com' }
+            });
+
+            expect(res.statusCode).toBe(200);
+            expect(result.body).toEqual([]);
+            expect(res.setHeader).toHaveBeenCalledWith('X-NextRung-Assessments-Degraded', '1');
+        });
+    });
+
     // ─── GET /:id ────────────────────────────────────────────
     describe('GET /:id — get single assessment', () => {
         it('should return the assessment', async () => {
