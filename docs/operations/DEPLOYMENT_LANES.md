@@ -113,7 +113,7 @@ Prefer repo **rulesets** or classic branch protection on `master`:
 - Block force-push
 - Optional required checks once stable
 
-Solo-dev may keep `required_approving_review_count: 0` while still requiring a PR.
+`master` should require at least one approving review and CODEOWNERS enforcement for protected-path changes.
 
 **Prod environment** should still restrict **deployment branches** to protected branches / `master` so feature branches cannot target prod.
 

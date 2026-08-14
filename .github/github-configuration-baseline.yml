@@ -13,9 +13,9 @@ branches:
   master:
     protection:
       required_pull_request_reviews:
-        required_approving_review_count: 0  # solo-dev; multi-reviewer tracked in #451
+        required_approving_review_count: 1  # CODEOWNERS review enforcement (#744)
         dismiss_stale_reviews: false
-        require_code_owner_reviews: false
+        require_code_owner_reviews: true
       required_status_checks:
         strict: true
         contexts:

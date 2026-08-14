@@ -27,7 +27,7 @@ pwsh -File scripts/tests/test-fix-aad.ps1
 | `bootstrap-permissions.sh` | Linux/macOS variant of above | env vars | Partial | Same behavior |
 | `setup-github-oidc.ps1` | Create Azure AD federated credentials for OIDC | `-SubscriptionId`, `-TenantId`, `-AppName`, `-GitHubRepo`, `-EnterpriseSlug`, `-GitHubOidcIssuer`, `-DryRun` | Yes | Idempotent; enterprise issuer auto-detect (#359) |
 | `setup-github-oidc.sh` | Linux/macOS variant of above | `--subscription-id`, `--tenant-id`, `--app-name`, `--github-repo`, `--enterprise-slug`, `--github-oidc-issuer`, `--dry-run` | Yes | Same behavior |
-| `configure-github-environments.ps1` | Create/update GitHub env lanes + prod branch policy | `-ProdReviewerLogins`, `-ProdWaitMinutes`, `-ProtectStagingBranches`, `-DryRun` | Yes | #442 deployment lanes |
+| `configure-github-environments.ps1` | Create/update GitHub env lanes + enforce prod required reviewers / no-bypass policy | `-ProdReviewerLogins` (required), `-ProdWaitMinutes`, `-ProtectStagingBranches`, `-DryRun` | Yes | #442 deployment lanes, #742 prod approvals |
 
 | `guard-public-ui-json.ps1` | CI guard for misplaced UI json | `-Quiet` | Yes | Fails build if legacy UI defs found |
 | `purge-gh-artifacts.ps1` | Delete GitHub Actions artifacts by pattern | `-NamePattern`, `-KeepLatest`, `-PerPage` | Yes (deletes artifacts) | Requires gh auth |
@@ -81,6 +81,11 @@ Retired (guarded by `guard-deprecated-scripts.ps1`): `quick-cleanup.ps1`, `clean
 Add to workflow before build:
 ```powershell
 pwsh -File scripts/guard-public-ui-json.ps1
+```
+
+Prod environment protection self-test:
+```powershell
+pwsh -File scripts/tests/configure-github-environments.selftest.ps1
 ```
 
 Nightly artifact purge example:

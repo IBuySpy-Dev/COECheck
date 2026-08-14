@@ -108,9 +108,9 @@ All security scanning features verified:
 ---
 
 ### ✅ PASS: Approval Model Aligns with Solo-Dev
-- **Design:** Workflow-based auto-merge eliminates manual approval gates
-- **Justification:** For solo developer, CI green = approval equivalent
-- **Alternative:** Team profile would add explicit `required_approving_review_count: 1` in branch protection
+- **Design:** `master` still requires CODEOWNERS approval plus one approving review for protected changes
+- **Justification:** Solo-dev flow can keep automated merge helpers without dropping sensitive-path review enforcement
+- **Team parity:** The same review floor applies to team profile branch protection
 
 ---
 
