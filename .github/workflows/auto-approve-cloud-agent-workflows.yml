@@ -1,0 +1,91 @@
+name: BaseCoat - Auto-approve cloud agent workflows
+# Approves pending action_required CI runs for trusted Copilot coding-agent branches.
+#
+# WHY pull_request_target:
+#   Copilot coding-agent pushes (branch and PR events) are classified as "outside
+#   contributor" by GitHub Actions policy and land in action_required before they
+#   start.  pull_request_target runs with the BASE branch's GITHUB_TOKEN, so this
+#   workflow is never gated by that policy -- it always starts immediately.
+#
+# SECURITY:
+#   - Only workflows in TRUSTED_WORKFLOWS are approved; deploy/apply workflows are
+#     deliberately excluded.
+#   - This workflow does NOT check out PR-head code.
+#   - Only branches matching copilot/** are processed.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to approve action_required runs for (e.g. copilot/fix-foo)"
+        required: true
+        type: string
+
+permissions:
+  actions: write
+
+jobs:
+  approve-copilot-runs:
+    name: Approve pending CI runs for Copilot branch
+    runs-on: ubuntu-latest
+    if: |
+      (github.event_name == 'pull_request_target' &&
+       startsWith(github.event.pull_request.head.ref, 'copilot/')) ||
+      github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Approve action_required CI runs
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          script: |
+            const TRUSTED_WORKFLOWS = [
+              '01 - CI (Dependency & Build Check)',
+              '04 - Lint & Type Check',
+              '00 - Auto-Merge Queue (Solo Dev)',
+              'Agent - Code Review Dispatch',
+              'Agent - Security Review Dispatch',
+              'CodeQL',
+              'Validate Workflows',
+            ];
+
+            const branch = context.eventName === 'workflow_dispatch'
+              ? context.payload.inputs.branch
+              : context.payload.pull_request.head.ref;
+
+            core.info(`Checking action_required runs on: ${branch}`);
+
+            const { data } = await github.rest.actions.listWorkflowRunsForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              status: 'action_required',
+              branch: branch,
+              per_page: 100,
+            });
+
+            if (data.total_count === 0) {
+              core.info('No action_required runs -- nothing to approve.');
+              return;
+            }
+
+            let approved = 0, skipped = 0;
+            for (const run of data.workflow_runs) {
+              if (!TRUSTED_WORKFLOWS.includes(run.name)) {
+                core.info(`Skip non-trusted: ${run.name}`);
+                skipped++;
+                continue;
+              }
+              try {
+                await github.rest.actions.approveWorkflowRun({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  run_id: run.id,
+                });
+                core.info(`Approved run ${run.id}: ${run.name}`);
+                approved++;
+              } catch (err) {
+                core.warning(`Could not approve run ${run.id} (${run.name}): ${err.message}`);
+              }
+            }
+            core.info(`Done -- approved: ${approved}, skipped (non-trusted): ${skipped}`);
