@@ -48,7 +48,22 @@ jobs:
       - name: Enable auto-merge for labeled PRs
         if: >
           github.actor != 'dependabot[bot]' &&
-          contains(github.event.pull_request.labels.*.name, 'auto-merge')
+          (
+            contains(github.event.pull_request.labels.*.name, 'auto-merge') ||
+            (
+              (
+                contains(github.event.pull_request.labels.*.name, 'risk:low') ||
+                contains(github.event.pull_request.labels.*.name, 'risk-low') ||
+                contains(github.event.pull_request.labels.*.name, 'low-risk')
+              ) &&
+              !contains(github.event.pull_request.labels.*.name, 'risk:medium') &&
+              !contains(github.event.pull_request.labels.*.name, 'risk:high') &&
+              !contains(github.event.pull_request.labels.*.name, 'risk:critical') &&
+              !contains(github.event.pull_request.labels.*.name, 'risk-medium') &&
+              !contains(github.event.pull_request.labels.*.name, 'risk-high') &&
+              !contains(github.event.pull_request.labels.*.name, 'risk-critical')
+            )
+          )
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
