@@ -36,6 +36,14 @@ gh pr edit <number> --add-label auto-merge
 | Auto-merge workflow | `.github/workflows/00-auto-merge-queue.yml` |
 | Code review dispatch | Agent workflows under `.github/workflows/` |
 
+## Trusted workflow approval matrix
+
+| Workflow class | Examples | Policy |
+|----------------|----------|--------|
+| Low-risk validation | `01-ci.yml`, `04-lint.yml` | Auto-run from internal branch pushes so trusted Copilot PR heads get CI without `action_required` deadlocks |
+| Metadata-only PR automation | `00-auto-merge-queue.yml`, `agent-code-review.yml`, `agent-security-review.yml` | Auto-run on PR metadata only; no PR-head checkout |
+| High-risk deploy/apply | `11-infra-apply.yml`, `15-edge-apply.yml`, `21a-deploy-appservice-zip.yml`, `22-release-static-site.yml`, `32-release-aca-container.yml` | Keep approval-gated via environment/manual controls in `docs/operations/DEPLOYMENT_LANES.md` |
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -49,7 +57,7 @@ gh pr edit <number> --add-label auto-merge
 
 | | Solo-dev | Team |
 |--|----------|------|
-| Approvals | Workflow gate only (CI + label) | CODEOWNERS / required reviews |
+| Approvals | CODEOWNERS + 1 approving review on `master` | CODEOWNERS / required reviews |
 | Merge | `auto-merge` label + squash | Reviewer merge or queue |
 | Use when | Single maintainer | Multiple reviewers |
 

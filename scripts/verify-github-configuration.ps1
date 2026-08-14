@@ -15,6 +15,33 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'gh CLI required' }
 
+function Test-CodeownersCoverage {
+  param(
+    [string]$Path
+  )
+
+  $requiredPaths = @(
+    '/.github/workflows/',
+    '/.github/instructions/',
+    '/iac/',
+    '/app/middleware/',
+    '/app/config/auth.js',
+    '/app/config/msal-auth.js',
+    '/app/client/src/auth/',
+    '/docs/guardrails/'
+  )
+
+  $content = Get-Content -LiteralPath $Path -Raw
+  foreach ($requiredPath in $requiredPaths) {
+    $escapedPath = [regex]::Escape($requiredPath)
+    if ($content -notmatch "(?m)^$escapedPath\s+@.+$") {
+      return "CODEOWNERS missing explicit owner entry for $requiredPath"
+    }
+  }
+
+  return $null
+}
+
 if (-not $Owner -or -not $Repo) {
   $slug = gh repo view --json nameWithOwner -q .nameWithOwner
   $parts = $slug -split '/'
@@ -52,16 +79,35 @@ if ($bp) {
   }
 }
 
-$envs = gh api "repos/$Owner/$Repo/environments" | ConvertFrom-Json
-$prod = $envs.environments | Where-Object { $_.name -eq 'prod' }
-if (-not $prod) {
+$prod = $null
+try {
+  $prod = gh api "repos/$Owner/$Repo/environments/prod" | ConvertFrom-Json
+} catch {
   $drift.Add('environment prod missing')
-} elseif (-not $prod.deployment_branch_policy.protected_branches) {
-  $drift.Add('prod deployment_branch_policy.protected_branches != true')
+}
+
+if ($prod) {
+  if (-not $prod.deployment_branch_policy.protected_branches) {
+    $drift.Add('prod deployment_branch_policy.protected_branches != true')
+  }
+
+  if ($null -eq $prod.reviewers -or $prod.reviewers.Count -lt 1) {
+    $drift.Add('prod reviewers missing (want >=1 required reviewer)')
+  }
+
+  $canAdminsBypass = $prod.PSObject.Properties['can_admins_bypass']
+  if (-not $canAdminsBypass -or $canAdminsBypass.Value -ne $false) {
+    $drift.Add('prod can_admins_bypass != false')
+  }
 }
 
 if (-not (Test-Path '.github/CODEOWNERS')) {
   $drift.Add('CODEOWNERS missing')
+} else {
+  $coverageDrift = Test-CodeownersCoverage -Path '.github/CODEOWNERS'
+  if ($coverageDrift) {
+    $drift.Add($coverageDrift)
+  }
 }
 
 Write-Host "Verified $Owner/$Repo against $BaselinePath" -ForegroundColor Cyan
@@ -73,4 +119,5 @@ if ($drift.Count -eq 0) {
 Write-Host 'DRIFT:' -ForegroundColor Red
 $drift | ForEach-Object { Write-Host " - $_" -ForegroundColor Red }
 Write-Host 'Apply: pwsh -File scripts/configure-github-branch-protection.ps1' -ForegroundColor Yellow
+Write-Host 'Apply: pwsh -File scripts/configure-github-environments.ps1 -ProdReviewerLogins @(''<prod-approver-login>'')' -ForegroundColor Yellow
 exit 1
