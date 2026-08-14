@@ -57,7 +57,7 @@ gh pr edit <number> --add-label auto-merge
 
 | | Solo-dev | Team |
 |--|----------|------|
-| Approvals | Workflow gate only (CI + label) | CODEOWNERS / required reviews |
+| Approvals | CODEOWNERS + 1 approving review on `master` | CODEOWNERS / required reviews |
 | Merge | `auto-merge` label + squash | Reviewer merge or queue |
 | Use when | Single maintainer | Multiple reviewers |
 

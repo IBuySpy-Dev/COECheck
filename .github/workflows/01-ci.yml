@@ -110,6 +110,16 @@ jobs:
               --exit-code 1
           fi
 
+  codeowners-enforcement:
+    name: CODEOWNERS Enforcement Policy
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Validate CODEOWNERS review enforcement config
+        shell: pwsh
+        run: ./scripts/tests/codeowners-enforcement.selftest.ps1
+
   react-build-check:
     name: React Build Verification
     runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
