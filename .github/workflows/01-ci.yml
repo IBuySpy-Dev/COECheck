@@ -6,16 +6,6 @@ env:
 on:
   push:
     branches: ["**"]
-    paths-ignore:
-      - "iac/**"
-      - ".github/workflows/10-*.yml"
-      - ".github/workflows/11-*.yml"
-      - ".github/workflows/02-*.yml"
-      - ".github/workflows/05-*.yml"
-      - "docs/**"
-      - "*.md"
-  pull_request:
-    branches: ["**"]
   merge_group:
     types: [checks_requested]
   workflow_dispatch:

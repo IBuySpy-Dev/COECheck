@@ -12,8 +12,6 @@ on:
       - ".github/workflows/11-*.yml"
       - "docs/**"
       - "*.md"
-  pull_request:
-    branches: ["**"]
   merge_group:
     types: [checks_requested]
   workflow_dispatch:
