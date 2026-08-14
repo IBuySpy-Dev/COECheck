@@ -50,8 +50,7 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Check for common issues
-        run: npm run guard:public-ui || echo "⚠️ Public UI check had warnings"
-        continue-on-error: true
+        run: npm run guard:public-ui
 
   secret-scan:
     name: Secret Scan
@@ -133,7 +132,6 @@ jobs:
 
       - name: Type check
         run: npm run lint
-        continue-on-error: true
 
       - name: Build React app
         run: npm run build
@@ -151,4 +149,3 @@ jobs:
   # Unit tests: see .github/workflows/02-test.yml (manual or scheduled)
   # E2E tests:  see .github/workflows/05-e2e.yml (manual or scheduled)
   # Build:      see .github/workflows/03-build-artifact.yml (automatic on push to master)
-
