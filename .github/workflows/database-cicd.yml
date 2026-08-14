@@ -21,11 +21,11 @@ jobs:
   validate-database-artifacts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Validate SQL schema manifests (if script exists)
         shell: pwsh
         run: |
-          if (Test-Path "./scripts/validate-sql-schema.ps1" -and Test-Path "./database/sql-scripts/02-stored-procedures.sql" -and Test-Path "./database/proc-manifest.txt") {
+          if ((Test-Path "./scripts/validate-sql-schema.ps1") -and (Test-Path "./database/sql-scripts/02-stored-procedures.sql") -and (Test-Path "./database/proc-manifest.txt")) {
             ./scripts/validate-sql-schema.ps1 -SeedSqlPath "database/sql-scripts/02-stored-procedures.sql" -ProcManifestPath "database/proc-manifest.txt"
           } else {
             Write-Host "No SQL schema validator inputs found; skipping validation."
@@ -39,9 +39,8 @@ jobs:
       group: db-deploy-${{ github.ref }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Deploy database changes (placeholder)
         run: |
           echo "Apply database deployment steps here (dacpac/sql migration tooling)."
           echo "This workflow is intentionally separate from app code pipelines."
-
