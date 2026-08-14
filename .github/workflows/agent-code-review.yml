@@ -1,7 +1,7 @@
 name: Agent - Code Review Dispatch
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 
@@ -20,10 +20,6 @@ jobs:
     runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
-
       - name: Get PR diff
         id: diff
         continue-on-error: true
@@ -89,4 +85,3 @@ jobs:
             } catch (error) {
               core.warning('Could not add label: ' + (error && error.message ? error.message : error));
             }
-

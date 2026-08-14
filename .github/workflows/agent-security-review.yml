@@ -4,7 +4,7 @@
 name: Agent - Security Review Dispatch
 
 on:
-  pull_request:
+  pull_request_target:
     types: [labeled, opened, synchronize, reopened]
   workflow_dispatch:
 
@@ -50,10 +50,6 @@ jobs:
     if: needs.check-security-label.outputs['needs-security-review'] == 'true'
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
-
       - name: Get PR context
         id: context
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
@@ -98,7 +94,7 @@ jobs:
         with:
           script: |
             try {
-              github.rest.issues.addLabels({
+              await github.rest.issues.addLabels({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: context.issue.number,
@@ -142,4 +138,3 @@ jobs:
               body
             });
             console.log('Posted security findings triage checklist');
-
