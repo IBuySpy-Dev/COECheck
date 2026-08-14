@@ -43,6 +43,4 @@ jobs:
       - name: TypeScript type check
         run: npm run lint
       - name: ESLint
-        run: npm run lint 2>&1 || echo "⚠️ Linting issues found but not blocking"
-        continue-on-error: true
-
+        run: npm run lint
