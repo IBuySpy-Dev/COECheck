@@ -75,13 +75,13 @@ module.exports = function (app, express) {
             "img-src 'self' data: https:",
             "frame-src 'self' https://*.microsoftonline.com https://login.microsoftonline.com https://alcdn.msauth.net https://alcdn.msftauth.net",
             "connect-src 'self' https://dc.services.visualstudio.com https://*.in.applicationinsights.azure.com https://*.applicationinsights.azure.com https://*.microsoftonline.com https://login.microsoftonline.com",
-            "frame-ancestors 'none'",
+            "frame-ancestors 'self'",
             "base-uri 'self'"
         ].join('; ');
 
         res.setHeader('Content-Security-Policy', cspPolicy);
         res.setHeader('X-Content-Type-Options', 'nosniff');
-        res.setHeader('X-Frame-Options', 'DENY');
+        res.setHeader('X-Frame-Options', 'SAMEORIGIN');
         res.setHeader('X-XSS-Protection', '1; mode=block');
         res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');

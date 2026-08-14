@@ -177,6 +177,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (redirectError) {
           trackError(redirectError instanceof Error ? redirectError : new Error(String(redirectError)), { context: 'token-redirect' });
         }
+      } else {
+        // Unexpected failure (e.g. CSP-blocked iframe, network error) -- track for diagnostics
+        trackError(error instanceof Error ? error : new Error(String(error)), { context: 'token-silent' });
       }
       return null;
     }
