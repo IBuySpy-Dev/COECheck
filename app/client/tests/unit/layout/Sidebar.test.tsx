@@ -31,6 +31,7 @@ vi.mock('../../../src/hooks/useFeatureFlags', () => ({
     },
     flags: [],
     loading: false,
+    getDegradeMode: () => 'hide',
   }),
 }));
 
@@ -61,7 +62,7 @@ describe('Sidebar', () => {
     expect(screen.getByText('Home')).toBeInTheDocument();
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
     expect(screen.getByText('New Assessment')).toBeInTheDocument();
-    expect(screen.getByText('Help')).toBeInTheDocument();
+    expect(screen.getByText('Help Center')).toBeInTheDocument();
   });
 
   it('shows Admin link when user has admin role', () => {
@@ -99,7 +100,7 @@ describe('Sidebar', () => {
     expect(screen.queryByText('New Assessment')).not.toBeInTheDocument();
     expect(screen.getByText('Home')).toBeInTheDocument();
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
-    expect(screen.getByText('Help')).toBeInTheDocument();
+    expect(screen.getByText('Help Center')).toBeInTheDocument();
   });
 
   it('shows New Assessment but hides Admin for Contributor role', () => {
