@@ -52,12 +52,26 @@ if ($bp) {
   }
 }
 
-$envs = gh api "repos/$Owner/$Repo/environments" | ConvertFrom-Json
-$prod = $envs.environments | Where-Object { $_.name -eq 'prod' }
-if (-not $prod) {
+$prod = $null
+try {
+  $prod = gh api "repos/$Owner/$Repo/environments/prod" | ConvertFrom-Json
+} catch {
   $drift.Add('environment prod missing')
-} elseif (-not $prod.deployment_branch_policy.protected_branches) {
-  $drift.Add('prod deployment_branch_policy.protected_branches != true')
+}
+
+if ($prod) {
+  if (-not $prod.deployment_branch_policy.protected_branches) {
+    $drift.Add('prod deployment_branch_policy.protected_branches != true')
+  }
+
+  if ($null -eq $prod.reviewers -or $prod.reviewers.Count -lt 1) {
+    $drift.Add('prod reviewers missing (want >=1 required reviewer)')
+  }
+
+  $canAdminsBypass = $prod.PSObject.Properties['can_admins_bypass']
+  if (-not $canAdminsBypass -or $canAdminsBypass.Value -ne $false) {
+    $drift.Add('prod can_admins_bypass != false')
+  }
 }
 
 if (-not (Test-Path '.github/CODEOWNERS')) {
@@ -73,4 +87,5 @@ if ($drift.Count -eq 0) {
 Write-Host 'DRIFT:' -ForegroundColor Red
 $drift | ForEach-Object { Write-Host " - $_" -ForegroundColor Red }
 Write-Host 'Apply: pwsh -File scripts/configure-github-branch-protection.ps1' -ForegroundColor Yellow
+Write-Host 'Apply: pwsh -File scripts/configure-github-environments.ps1 -ProdReviewerLogins @(''<prod-approver-login>'')' -ForegroundColor Yellow
 exit 1
