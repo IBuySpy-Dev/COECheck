@@ -28,6 +28,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  coverage-threshold-ratchet:
+    name: Coverage Threshold Ratchet Policy
+    runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Fetch base branch baseline policy (PR only)
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.ref }}"
+      - name: Validate coverage-threshold ratchet policy
+        env:
+          COVERAGE_RATCHET_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.event.pull_request.base.ref) || '' }}
+          COVERAGE_RATCHET_OVERRIDE_APPROVED: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'coverage-ratchet-override') }}
+        run: node scripts/ci/check-coverage-threshold-ratchet.js
+
   dependency-check:
     name: Dependency & Security Check
     runs-on: ${{ vars.RUNNER_DEPLOY || 'ubuntu-latest' }}

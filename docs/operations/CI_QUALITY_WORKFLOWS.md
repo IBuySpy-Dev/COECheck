@@ -4,7 +4,7 @@
 
 | Workflow | Role | Triggers |
 |----------|------|----------|
-| `01-ci.yml` | Required fast path: ESLint, typecheck, dependency/security, React build, secret scan | push / merge_group / workflow_dispatch |
+| `01-ci.yml` | Required fast path: coverage-ratchet policy, dependency/security, React build, secret scan | push / merge_group / workflow_dispatch |
 | `04-lint.yml` | Extra lint lane for internal branch validation | push / merge_group / workflow_dispatch |
 | `02-test.yml` | Unit/integration tests + coverage artifacts | CI chain / dispatch |
 | `05-e2e.yml` | Playwright e2e | after app up |
