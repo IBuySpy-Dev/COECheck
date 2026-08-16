@@ -101,6 +101,25 @@ if ($prod) {
   }
 }
 
+try {
+  $actionsPerms = gh api "repos/$Owner/$Repo/actions/permissions" | ConvertFrom-Json
+  if ($actionsPerms.allowed_actions -eq 'all') {
+    Write-Host 'ADVISORY: actions/permissions allowed_actions=all (target: selected, see #745).' -ForegroundColor Yellow
+    Write-Host '  This is a human-approval-gated change, not treated as failing drift.' -ForegroundColor Yellow
+    Write-Host '  Preview: pwsh -File scripts/configure-github-actions-policy.ps1' -ForegroundColor Yellow
+  } elseif ($actionsPerms.allowed_actions -eq 'selected') {
+    $selected = gh api "repos/$Owner/$Repo/actions/permissions/selected-actions" | ConvertFrom-Json
+    $baselinePatterns = @(Get-Content -Path $BaselinePath | Where-Object { $_ -match '^\s{6}-\s*(\S+)' } | ForEach-Object { ($_ -replace '^\s{6}-\s*', '').Trim() })
+    $missing = $baselinePatterns | Where-Object { $selected.patterns_allowed -notcontains $_ }
+    $extra = @($selected.patterns_allowed) | Where-Object { $baselinePatterns -notcontains $_ }
+    if ($missing.Count -gt 0) { $drift.Add("selected-actions missing baseline pattern(s): $($missing -join ', ')") }
+    if ($extra.Count -gt 0) { $drift.Add("selected-actions has non-baseline pattern(s): $($extra -join ', ')") }
+    if (-not $selected.github_owned_allowed) { $drift.Add('selected-actions github_owned_allowed=false (want true)') }
+  }
+} catch {
+  Write-Host 'ADVISORY: could not read actions/permissions (insufficient scope or API error)' -ForegroundColor Yellow
+}
+
 if (-not (Test-Path '.github/CODEOWNERS')) {
   $drift.Add('CODEOWNERS missing')
 } else {

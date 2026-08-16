@@ -52,6 +52,45 @@ environments:
     deployment_branch_policy: null
 
 codeowners: .github/CODEOWNERS
+
+# Trusted GitHub Actions allowlist (#745).
+# Apply:  pwsh -File scripts/configure-github-actions-policy.ps1
+# Verify: pwsh -File scripts/verify-github-configuration.ps1
+# Drift audit: .github/workflows/action-pinning-audit.yml (weekly) compares
+#   every `uses:` action name found in .github/workflows/**/*.yml against this
+#   list and opens an issue if an action outside the allowlist is introduced.
+#
+# NOTE: allowed_actions must stay "all" until a human explicitly approves
+# flipping it to "selected" — see acceptance criteria in issue #745. This
+# section is the source of truth for the eventual allowlist payload; applying
+# it is a separate, deliberate step (configure-github-actions-policy.ps1
+# -Apply), not something CI or a bootstrap script should do unattended.
+#
+# github_owned_allowed (below) covers all first-party actions/* actions
+# already used across workflows (checkout, setup-node, setup-python,
+# upload-artifact, github-script), so they are not repeated in
+# patterns_allowed. patterns_allowed lists every third-party action in use,
+# all of which are mandatorily SHA-pinned. github/codeql-action is
+# GitHub-owned but lives under github/, not actions/, so it is listed
+# explicitly rather than covered by github_owned_allowed.
+actions_policy:
+  enabled: true
+  allowed_actions: selected  # target state; live setting is "all" until approved
+  sha_pinning_required: true
+  selected_actions:
+    github_owned_allowed: true
+    verified_allowed: false
+    patterns_allowed:
+      - azure/login
+      - azure/cli
+      - azure/webapps-deploy
+      - azure/load-testing
+      - hashicorp/setup-terraform
+      - docker/build-push-action
+      - aquasecurity/trivy-action
+      - github/codeql-action
+      - dependabot/fetch-metadata
+
 rulesets:
   - name: master-merge-queue
     id: 20669829

@@ -28,6 +28,7 @@ pwsh -File scripts/tests/test-fix-aad.ps1
 | `setup-github-oidc.ps1` | Create Azure AD federated credentials for OIDC | `-SubscriptionId`, `-TenantId`, `-AppName`, `-GitHubRepo`, `-EnterpriseSlug`, `-GitHubOidcIssuer`, `-DryRun` | Yes | Idempotent; enterprise issuer auto-detect (#359) |
 | `setup-github-oidc.sh` | Linux/macOS variant of above | `--subscription-id`, `--tenant-id`, `--app-name`, `--github-repo`, `--enterprise-slug`, `--github-oidc-issuer`, `--dry-run` | Yes | Same behavior |
 | `configure-github-environments.ps1` | Create/update GitHub env lanes + enforce prod required reviewers / no-bypass policy | `-ProdReviewerLogins` (required), `-ProdWaitMinutes`, `-ProtectStagingBranches`, `-DryRun` | Yes | #442 deployment lanes, #742 prod approvals |
+| `configure-github-actions-policy.ps1` | Flip Actions permissions from `all` to a trusted `selected` allowlist derived from `.github/github-configuration-baseline.yml` | `-Owner`, `-Repo`, `-BaselinePath`, `-Apply` | Preview-only by default; `-Apply` required to change live policy | **Human-approval-gated (#745)** — preview shows live vs. target policy; run `-Apply` only after explicit review, since it can immediately fail any workflow using a non-allowlisted action |
 
 | `guard-public-ui-json.ps1` | CI guard for misplaced UI json | `-Quiet` | Yes | Fails build if legacy UI defs found |
 | `purge-gh-artifacts.ps1` | Delete GitHub Actions artifacts by pattern | `-NamePattern`, `-KeepLatest`, `-PerPage` | Yes (deletes artifacts) | Requires gh auth |
