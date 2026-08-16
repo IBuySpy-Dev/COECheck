@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
-  issues: read
+  issues: write
 
 jobs:
   audit-action-pins:
@@ -23,23 +23,38 @@ jobs:
       - name: Scan workflows for unpinned actions
         id: scan
         run: |
+          set -uo pipefail
           echo "🔐 Scanning workflows for unpinned actions..."
           echo ""
-          
-          UNPINNED_COUNT=0
-          while IFS= read -r line; do
-            echo "⚠️  $line"
-            ((UNPINNED_COUNT++))
-          done < <(grep -r 'uses:' .github/workflows/*.yml | grep -v '@[0-9a-f]\{40\}' | grep -E '@(main|master|v[0-9]+)$' || true)
-          
+
+          # Any ref that is not a 40-char commit SHA is considered unpinned.
+          # Previously this step called core.setOutput() from bash, which is a
+          # syntax error outside actions/github-script, so the output was never
+          # set and the audit issue was never created. See #757.
+          UNPINNED=$(grep -rn 'uses:' .github/workflows/*.yml \
+            | grep -vE '@[0-9a-f]{40}' \
+            | grep -E '@(main|master|v[0-9]+(\.[0-9]+)*)[[:space:]]*$' || true)
+
+          if [ -n "$UNPINNED" ]; then
+            UNPINNED_COUNT=$(printf '%s\n' "$UNPINNED" | wc -l | tr -d ' ')
+          else
+            UNPINNED_COUNT=0
+          fi
+
           if [ "$UNPINNED_COUNT" -gt 0 ]; then
+            printf '⚠️  %s\n' "$UNPINNED"
             echo ""
             echo "❌ Found $UNPINNED_COUNT unpinned actions"
-            core.setOutput('unpinned-count', "$UNPINNED_COUNT")
           else
             echo "✅ All actions are properly pinned to commit SHAs"
-            core.setOutput('unpinned-count', '0')
           fi
+
+          echo "unpinned-count=$UNPINNED_COUNT" >> "$GITHUB_OUTPUT"
+          {
+            echo "unpinned-list<<EOF"
+            printf '%s\n' "${UNPINNED:-none}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Report findings
         run: |
@@ -71,7 +86,7 @@ jobs:
               'Recommendation: Pin all third-party actions to commit SHAs.\n' +
               'For more info, see action-pinning best practices.';
             
-            const { data: existing } = await github.rest.issues.list({
+            const { data: existing } = await github.rest.issues.listForRepo({
               owner: context.repo.owner,
               repo: context.repo.repo,
               labels: 'action-pinning-audit',

@@ -58,7 +58,12 @@ jobs:
       - name: Scan for unpinned actions
         run: |
           echo "🔐 Checking action pinning..."
-          UNPINNED=$(grep -r 'uses:' .github/workflows/*.yml | grep -E '@(main|master|v[0-9]+\.[0-9]+\.[0-9]+)$' || true)
+          # Match any non-SHA ref: branch names and version tags at any depth
+          # (@v6, @v4.1, @v1.2.3). A previous regex required full semver, so
+          # major-only tags such as @v6 silently passed the gate. See #757.
+          UNPINNED=$(grep -rn 'uses:' .github/workflows/*.yml \
+            | grep -vE '@[0-9a-f]{40}' \
+            | grep -E '@(main|master|v[0-9]+(\.[0-9]+)*)[[:space:]]*$' || true)
           if [ -n "$UNPINNED" ]; then
             echo "⚠️  Unpinned actions found (should use commit SHA):"
             echo "$UNPINNED"

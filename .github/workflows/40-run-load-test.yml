@@ -95,7 +95,7 @@ jobs:
           sed -i "s|\${TARGET_URL}|${{ steps.url.outputs.url }}|g" "$LOADTEST_ARTIFACT_DIR/${{ env.PROFILE }}.yaml"
 
       - name: Run Azure Load Testing
-        uses: azure/load-testing@v2
+        uses: azure/load-testing@5c5d948af73990aa1c0732e255897d1b1b4c0e7b  # v1.2.5
         with:
           loadtestConfigFile: ${{ env.LOADTEST_ARTIFACT_DIR }}/${{ env.PROFILE }}.yaml
           loadtestResource: ${{ secrets.LOAD_TEST_RESOURCE_NAME }}
