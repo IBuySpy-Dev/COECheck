@@ -25,15 +25,19 @@ jobs:
       - name: Validate SQL schema manifests (if script exists)
         shell: pwsh
         run: |
-          if (Test-Path "./scripts/validate-sql-schema.ps1" -and Test-Path "./database/sql-scripts/02-stored-procedures.sql" -and Test-Path "./database/proc-manifest.txt") {
-            ./scripts/validate-sql-schema.ps1 -SeedSqlPath "database/sql-scripts/02-stored-procedures.sql" -ProcManifestPath "database/proc-manifest.txt"
+          $validator = "./scripts/validate-sql-schema.ps1"
+          $seedSql = "./database/sql-scripts/02-stored-procedures.sql"
+          $manifest = "./database/proc-manifest.txt"
+
+          if ((Test-Path $validator) -and (Test-Path $seedSql) -and (Test-Path $manifest)) {
+            & $validator -SeedSqlPath $seedSql -ProcManifestPath $manifest
           } else {
             Write-Host "No SQL schema validator inputs found; skipping validation."
           }
 
   deploy-database:
     needs: validate-database-artifacts
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     concurrency:
       group: db-deploy-${{ github.ref }}
