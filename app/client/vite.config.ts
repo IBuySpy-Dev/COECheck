@@ -2,6 +2,19 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { readFileSync } from 'node:fs';
+
+type CoverageThresholds = {
+  statements: number;
+  branches: number;
+  functions: number;
+  lines: number;
+};
+
+const coverageThresholdsPath = new URL('./config/coverage-thresholds.json', import.meta.url);
+const coverageThresholds = JSON.parse(
+  readFileSync(coverageThresholdsPath, 'utf8')
+) as CoverageThresholds;
 
 export default defineConfig({
   plugins: [react()],
@@ -47,12 +60,7 @@ export default defineConfig({
       reporter: ['text', 'text-summary', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.d.ts', 'src/main.tsx', 'src/vite-env.d.ts'],
-      thresholds: {
-        statements: 50,
-        branches: 40,
-        functions: 45,
-        lines: 50,
-      },
+      thresholds: coverageThresholds,
     },
   },
 });

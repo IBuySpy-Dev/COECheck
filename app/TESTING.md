@@ -78,24 +78,39 @@ Reports are written to `test-results/frontend-coverage/` in `text`, `text-summar
 
 ## Coverage Targets
 
-Both backend and frontend share the same thresholds:
+Frontend Vitest thresholds (`app/client/config/coverage-thresholds.json`):
 
 | Metric     | Target |
 |------------|--------|
-| Statements | 60%    |
-| Branches   | 50%    |
-| Functions  | 60%    |
-| Lines      | 60%    |
+| Statements | 50%    |
+| Branches   | 40%    |
+| Functions  | 45%    |
+| Lines      | 50%    |
 
-These thresholds are **enforced locally** when running with `--coverage` but are **report-only in CI** to avoid blocking PRs while coverage ramps up.
+Backend Jest currently reports coverage without hard thresholds in `app/jest.config.js`.
+
+## Coverage Ratchet Policy (Issue #737)
+
+`01-ci.yml` now runs `scripts/ci/check-coverage-threshold-ratchet.js` to block risky threshold jumps.
+
+- **Cadence**: once per sprint
+- **Default limit**: max `+2` points per metric per ratchet step
+- **Baseline source**: `app/config/testing/coverage-threshold-ratchet-policy.json`
+- **PR protection**: baseline values are loaded from the PR base branch (`origin/<base-ref>`), so changing baseline + thresholds together is blocked
+- **Baseline edits**: modifying policy baseline/target mapping in the same PR fails unless explicitly approved
+- **Explicit override**: add PR label `coverage-ratchet-override` (or set `COVERAGE_RATCHET_OVERRIDE_APPROVED=true` for controlled automation)
+- **Label is read live**: the CI job queries current PR labels via `gh`, so applying the label and re-running the failed job takes effect without an extra commit
+- **First adoption**: the initial PR that introduces the baseline policy file fails by design, because no baseline exists on the base branch yet. Apply the override label once to approve that bootstrap, then re-run.
+
+This keeps threshold updates incremental so CI/test/deploy lanes stay stable while coverage ramps up.
 
 ## CI Integration
 
-The GitHub Actions workflow (`.github/workflows/01-ci.yml`) runs:
+The CI workflow chain runs:
 
-1. **Backend unit tests** — `npm run test:coverage` (with coverage reporting)
-2. **Frontend unit tests** — `npm run test` + `npm run test:coverage` (report only)
-3. **E2E tests** — Playwright against a local dev server
+1. **`01-ci.yml`** — coverage ratchet policy check, dependency/security checks, React build, secret scan
+2. **`02-test.yml`** — backend + frontend unit tests with coverage artifacts
+3. **`05-e2e.yml`** — Playwright E2E against a local dev server
 
 Coverage artifacts are uploaded and retained for 7 days.
 
