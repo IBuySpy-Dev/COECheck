@@ -75,7 +75,11 @@ jobs:
             [ -f "$f" ] && cp "$f" "$STAGING/" || true
           done
           # Selected directories (skip if absent)
-          for d in public config routes middleware utility scripts; do
+          # NOTE: keep this list in sync with PACKAGED_DIRS in
+          # tests/unit/scripts/deployment-package-completeness.test.js.
+          # Omitting a required runtime dir crashes the container at boot with
+          # MODULE_NOT_FOUND (see #756: 'services' was missing).
+          for d in public config routes middleware utility scripts services; do
             [ -d "$d" ] && cp -R "$d" "$STAGING/" || true
           done
           # React frontend build
@@ -91,6 +95,38 @@ jobs:
           npm ci --omit=dev --prefix "$STAGING"
           test -d "$STAGING/node_modules/express" || { echo "::error::express missing after npm ci"; exit 1; }
           echo "Staging contents (depth 2):"; find "$STAGING" -maxdepth 2 -type d | sed 's/^/  /' | head -n 40
+          # Boot smoke test: require the real entrypoint's dependency graph so a
+          # missing runtime directory fails the build instead of crash-looping
+          # the container in production (#756).
+          echo "Verifying packaged app can resolve its module graph..."
+          ( cd "$STAGING" && node -e "
+            const Module = require('module');
+            const path = require('path');
+            const fs = require('fs');
+            const missing = [];
+            const seen = new Set();
+            function check(file) {
+              if (seen.has(file)) return;
+              seen.add(file);
+              const src = fs.readFileSync(file, 'utf8');
+              const re = /require\(\s*['\"](\.[^'\"]+)['\"]\s*\)/g;
+              let m;
+              while ((m = re.exec(src)) !== null) {
+                const base = path.resolve(path.dirname(file), m[1]);
+                const cands = [base, base + '.js', base + '.json', path.join(base, 'index.js')];
+                const hit = cands.find(c => fs.existsSync(c));
+                if (!hit) { missing.push(path.relative(process.cwd(), file) + ' -> ' + m[1]); continue; }
+                if (hit.endsWith('.js')) check(hit);
+              }
+            }
+            check(path.resolve('server.js'));
+            if (missing.length) {
+              console.error('Unresolvable requires in deployment package:');
+              missing.forEach(x => console.error('  ' + x));
+              process.exit(1);
+            }
+            console.log('Module graph resolves cleanly from server.js');
+          " ) || { echo "::error::Deployment package is missing runtime modules"; exit 1; }
           pushd "$STAGING" >/dev/null
           zip -r "../${{ env.ARTIFACT_NAME }}.zip" . \
             -x "**/tests/**" "**/playwright-report/**" "**/*.log" || true
