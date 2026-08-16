@@ -56,6 +56,57 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Scan for actions outside the trusted allowlist
+        id: allowlist
+        run: |
+          set -uo pipefail
+          echo "🔐 Checking used actions against the allowlist baseline (#745)..."
+          echo ""
+
+          BASELINE=".github/github-configuration-baseline.yml"
+
+          # Extract patterns_allowed entries from the actions_policy block.
+          ALLOWED=$(awk '/^actions_policy:/{f=1} f&&/^\S/&&!/^actions_policy:/{f=0} f' "$BASELINE" \
+            | awk '/patterns_allowed:/{p=1;next} p&&/^      - /{print $2} p&&!/^      - /{exit}')
+
+          # actions/* is covered separately via github_owned_allowed:true
+          GITHUB_OWNED_ALLOWED=$(awk '/^actions_policy:/{f=1} f&&/^\S/&&!/^actions_policy:/{f=0} f' "$BASELINE" \
+            | grep -m1 'github_owned_allowed:' | grep -c 'true' || true)
+
+          USED=$(grep -rhoE '^\s*-?\s*uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@' .github/workflows/*.yml \
+            | sed -E 's/.*uses:\s*//; s/@$//' | sort -u)
+
+          DRIFT=""
+          while IFS= read -r action; do
+            [ -z "$action" ] && continue
+            if [ "$GITHUB_OWNED_ALLOWED" = "1" ] && [[ "$action" == actions/* ]]; then
+              continue
+            fi
+            if ! printf '%s\n' "$ALLOWED" | grep -qxF "$action"; then
+              DRIFT="${DRIFT}${action}"$'\n'
+            fi
+          done <<< "$USED"
+
+          if [ -n "$DRIFT" ]; then
+            DRIFT_COUNT=$(printf '%s\n' "$DRIFT" | grep -c . || true)
+          else
+            DRIFT_COUNT=0
+          fi
+
+          if [ "$DRIFT_COUNT" -gt 0 ]; then
+            echo "❌ Found $DRIFT_COUNT action(s) used in workflows but not in the allowlist baseline:"
+            printf '%s\n' "$DRIFT"
+          else
+            echo "✅ All used actions are covered by the allowlist baseline"
+          fi
+
+          echo "drift-count=$DRIFT_COUNT" >> "$GITHUB_OUTPUT"
+          {
+            echo "drift-list<<EOF"
+            printf '%s\n' "${DRIFT:-none}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Report findings
         run: |
           echo "📊 Action Pinning Audit Report"
@@ -107,4 +158,47 @@ jobs:
             });
             
             console.log('✅ Created audit issue: #' + issue.number);
+
+      - name: Create allowlist-drift issue (if drift found)
+        if: steps.allowlist.outputs.drift-count > 0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        with:
+          script: |
+            const driftCount = ${{ steps.allowlist.outputs.drift-count }};
+            const driftList = `${{ steps.allowlist.outputs.drift-list }}`;
+
+            const title = 'Actions allowlist drift: ' + driftCount + ' action(s) not in baseline';
+            const body = 'Actions Allowlist Drift Audit (#745)\n\n' +
+              'This weekly audit found ' + driftCount + ' action(s) referenced in ' +
+              '.github/workflows/*.yml that are not listed in the trusted allowlist ' +
+              'baseline (.github/github-configuration-baseline.yml -> actions_policy.selected_actions).\n\n' +
+              'Actions found outside the baseline:\n```\n' + driftList + '\n```\n\n' +
+              'If this is a legitimate new dependency, add it to patterns_allowed in the ' +
+              'baseline and re-run scripts/configure-github-actions-policy.ps1 -Apply. ' +
+              'If it is unexpected, treat it as a possible supply-chain risk and investigate ' +
+              'the workflow/PR that introduced it.';
+
+            const { data: existing } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'action-pinning-audit',
+              state: 'open'
+            });
+
+            const driftExisting = existing.filter(i => i.title.startsWith('Actions allowlist drift'));
+
+            if (driftExisting.length > 0) {
+              console.log('✅ Drift issue already open: #' + driftExisting[0].number);
+              return;
+            }
+
+            const { data: issue } = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: title,
+              body: body,
+              labels: ['action-pinning-audit', 'security', 'tech-debt']
+            });
+
+            console.log('✅ Created drift issue: #' + issue.number);
 
