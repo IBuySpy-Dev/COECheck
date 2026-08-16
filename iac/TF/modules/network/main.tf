@@ -38,6 +38,27 @@ resource "azurerm_subnet" "aca" {
   }
 }
 
+# App Service regional VNet integration subnet (outbound only — reaches the
+# Cosmos/Storage private endpoints in snet-pe). Delegated per Microsoft.Web docs.
+# #764: App Service was omitted from #552's private-networking rollout, leaving
+# it on the public path after the Cosmos DB firewall closed — this subnet fixes that.
+resource "azurerm_subnet" "app_service" {
+  name                 = var.app_service_subnet_name
+  resource_group_name  = var.resource_group_name
+  virtual_network_name = azurerm_virtual_network.platform.name
+  address_prefixes     = [var.app_service_subnet_prefix]
+
+  delegation {
+    name = "app-service-delegation"
+    service_delegation {
+      name = "Microsoft.Web/serverFarms"
+      actions = [
+        "Microsoft.Network/virtualNetworks/subnets/action",
+      ]
+    }
+  }
+}
+
 locals {
   private_dns_zones = {
     cosmos = "privatelink.documents.azure.com"

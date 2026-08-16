@@ -39,3 +39,9 @@ variable "managed_identity_client_id" {
   description = "Client ID of the user-assigned managed identity"
   type        = string
 }
+
+variable "virtual_network_subnet_id" {
+  description = "Subnet ID for regional VNet integration (outbound to private endpoints). Empty string disables VNet integration."
+  type        = string
+  default     = ""
+}

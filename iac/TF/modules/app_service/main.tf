@@ -32,6 +32,12 @@ resource "azurerm_linux_web_app" "coecheck_app" {
     identity_ids = [var.user_assigned_identity_id]
   }
 
+  # Regional VNet integration — required to reach Cosmos/Storage private
+  # endpoints once public network access is disabled (#764). Empty string
+  # (default) means no integration, matching pre-existing behavior when
+  # private networking is not enabled.
+  virtual_network_subnet_id = var.virtual_network_subnet_id != "" ? var.virtual_network_subnet_id : null
+
   # Enable detailed logging
   logs {
     detailed_error_messages = true
@@ -54,6 +60,9 @@ resource "azurerm_linux_web_app" "coecheck_app" {
     http2_enabled      = true
     ftps_state         = "Disabled"
     websockets_enabled = true
+    # Route all outbound traffic (incl. Cosmos/Storage private-endpoint DNS
+    # resolution) through the VNet integration once it is configured (#764).
+    vnet_route_all_enabled = var.virtual_network_subnet_id != ""
 
     # Linux-specific application stack configuration
     application_stack {
@@ -80,11 +89,14 @@ resource "azurerm_linux_web_app_slot" "staging" {
     identity_ids = [var.user_assigned_identity_id]
   }
 
+  virtual_network_subnet_id = var.virtual_network_subnet_id != "" ? var.virtual_network_subnet_id : null
+
   site_config {
     always_on          = true
     http2_enabled      = true
     ftps_state         = "Disabled"
     websockets_enabled = true
+    vnet_route_all_enabled = var.virtual_network_subnet_id != ""
 
     application_stack {
       node_version = "22-lts"

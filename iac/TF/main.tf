@@ -269,6 +269,10 @@ module "app_service" {
   user_assigned_identity_id  = module.security.user_assigned_identity_id
   managed_identity_client_id = module.security.user_assigned_identity_client_id
 
+  # #764: without this, App Service falls back to the public path when Cosmos DB
+  # public network access is disabled — root cause of the dashboard 500 outage.
+  virtual_network_subnet_id = var.enable_private_networking ? module.network[0].app_service_subnet_id : ""
+
   app_settings = {
     # Node.js Runtime and Build Configuration
     "WEBSITE_NODE_DEFAULT_VERSION"        = "~22"
