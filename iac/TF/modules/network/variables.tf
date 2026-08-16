@@ -42,6 +42,18 @@ variable "aca_subnet_prefix" {
   default     = "10.20.2.0/23"
 }
 
+variable "app_service_subnet_name" {
+  description = "App Service VNet-integration subnet (delegated to Microsoft.Web/serverFarms)"
+  type        = string
+  default     = "snet-appsvc"
+}
+
+variable "app_service_subnet_prefix" {
+  description = "App Service VNet-integration subnet; /27 minimum for regional VNet integration"
+  type        = string
+  default     = "10.20.4.0/26"
+}
+
 variable "cosmos_account_id" {
   type = string
 }

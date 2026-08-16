@@ -14,6 +14,10 @@ output "aca_infrastructure_subnet_id" {
   value = azurerm_subnet.aca.id
 }
 
+output "app_service_subnet_id" {
+  value = azurerm_subnet.app_service.id
+}
+
 output "private_dns_zone_ids" {
   value = { for k, z in azurerm_private_dns_zone.zones : k => z.id }
 }
