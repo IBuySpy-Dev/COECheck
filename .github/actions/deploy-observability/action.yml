@@ -101,6 +101,20 @@ runs:
         done
         echo "http_code=$CODE" >> "$GITHUB_OUTPUT"
         echo "health_url=$URL" >> "$GITHUB_OUTPUT"
+        if [ "$CODE" != "200" ] && [ -s /tmp/deploy-observe-health.json ]; then
+          # The app's /health endpoint returns JSON naming the specific failing
+          # subsystem (auth config, dependencies, etc). Without printing it, a
+          # 503 is indistinguishable from a cold start. See #756.
+          echo "--- /health response body ---"
+          if command -v jq >/dev/null 2>&1; then
+            jq '.' /tmp/deploy-observe-health.json 2>/dev/null \
+              || head -c 2000 /tmp/deploy-observe-health.json
+          else
+            head -c 2000 /tmp/deploy-observe-health.json
+          fi
+          echo ""
+          echo "--- end /health response body ---"
+        fi
         if [ "${{ inputs.fail_on_unhealthy }}" = "true" ] && [ "$CODE" != "200" ]; then
           echo "::error::Health probe failed http=$CODE url=$URL correlationId=${{ steps.cid.outputs.correlation_id }}"
           exit 1

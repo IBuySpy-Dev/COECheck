@@ -274,7 +274,10 @@ module "app_service" {
     "WEBSITE_NODE_DEFAULT_VERSION"        = "~22"
     "WEBSITE_RUN_FROM_PACKAGE"            = "1"
     "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
-    "SCM_DO_BUILD_DURING_DEPLOYMENT"      = "true"
+    # Must stay "false" while WEBSITE_RUN_FROM_PACKAGE=1. Oryx cannot build
+    # into the read-only run-from-package mount; see PLATFORM_RUNBOOK.md.
+    # The deployment zip already ships production node_modules (20-build-zip.yml).
+    "SCM_DO_BUILD_DURING_DEPLOYMENT" = "false"
 
     # Working Directory Configuration
     "PROJECT"                   = "app"
