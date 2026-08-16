@@ -99,6 +99,8 @@ Backend Jest currently reports coverage without hard thresholds in `app/jest.con
 - **PR protection**: baseline values are loaded from the PR base branch (`origin/<base-ref>`), so changing baseline + thresholds together is blocked
 - **Baseline edits**: modifying policy baseline/target mapping in the same PR fails unless explicitly approved
 - **Explicit override**: add PR label `coverage-ratchet-override` (or set `COVERAGE_RATCHET_OVERRIDE_APPROVED=true` for controlled automation)
+- **Label is read live**: the CI job queries current PR labels via `gh`, so applying the label and re-running the failed job takes effect without an extra commit
+- **First adoption**: the initial PR that introduces the baseline policy file fails by design, because no baseline exists on the base branch yet. Apply the override label once to approve that bootstrap, then re-run.
 
 This keeps threshold updates incremental so CI/test/deploy lanes stay stable while coverage ramps up.
 
