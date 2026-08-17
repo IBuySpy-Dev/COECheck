@@ -1,7 +1,7 @@
 # GitHub Secrets Configuration Guide
 **Project:** NextRung  
 **Date:** 2025-08-17  
-**Repository:** ivegamsft/COECheck  
+**Repository:** IBuySpy-Dev/COECheck  
 
 ## 🔐 Required GitHub Secrets
 
@@ -84,22 +84,47 @@ gh secret set LOAD_TEST_RESOURCE_ID --body "/subscriptions/<sub-id>/resourceGrou
 ```
 
 ### Method 2: GitHub Web Interface
-1. Go to: https://github.com/ivegamsft/COECheck/settings/secrets/actions
+1. Go to: https://github.com/IBuySpy-Dev/COECheck/settings/secrets/actions
 2. Click "New repository secret" for each secret
 3. Copy the exact values from above
 
 ## 🎯 GitHub Environments
 
 Ensure the following environments are configured:
-- **Production**: https://github.com/ivegamsft/COECheck/settings/environments
+- **Production**: https://github.com/IBuySpy-Dev/COECheck/settings/environments
   - Required reviewers (optional)
   - Deployment protection rules (optional)
 
 ## 🔄 OIDC Configuration Status
 
-✅ **Federated Identity Credential**: Already configured
-- **Subject**: `repo:ivegamsft/COECheck:environment:Production`
-- **Credential ID**: `876ad3ba-22a5-4036-a929-0b8dfd635427`
+✅ **Federated Identity Credentials**: configured on the MSAL app registration.
+
+Four credentials exist because GitHub emits a different `subject` claim per trigger
+type. Each is a trust rule, not a secret — possession of a subject string proves
+nothing; Azure validates GitHub's token signature.
+
+| Name | Subject | Covers |
+|---|---|---|
+| `github-oidc-0` | `repo:IBuySpy-Dev/COECheck:environment:prod` | Jobs in the `prod` GitHub Environment |
+| `github-oidc-1` | `repo:IBuySpy-Dev/COECheck:environment:dev` | Jobs in the `dev` GitHub Environment |
+| `github-oidc-2` | `repo:IBuySpy-Dev/COECheck:ref:refs/heads/master` | Any job on `master` |
+| `github-oidc-3` | `repo:IBuySpy-Dev/COECheck:pull_request` | Any job on a pull request (the plan lane) |
+
+Environment names are **lowercase** and must match the GitHub Environment exactly.
+A casing mismatch produces `AADSTS70025` at login.
+
+Verify the live set with:
+
+```bash
+az ad app federated-credential list --id <app-object-id> \
+  --query "[].{name:name, subject:subject}" -o table
+```
+
+> **⚠️ These four are live in Azure but NOT in Terraform state (#771).** They were
+> destroyed by an address-reuse trap and restored out-of-band from Entra audit logs.
+> Do not enable `enable_github_oidc` without first reading the warning in
+> `iac/TF/github_oidc.tf` — doing so creates a *second* identity while
+> `AZURE_CLIENT_ID` still points at this app.
 
 ## 🧪 Workflow Testing Priority
 
