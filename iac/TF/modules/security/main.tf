@@ -261,7 +261,19 @@ resource "azuread_application_password" "app_password" {
   end_date       = var.client_secret_end_date
 }
 
-# Optionally create GitHub OIDC federated credentials for workload identity federation
+# GitHub Actions OIDC federated credentials are NOT declared here.
+#
+# History (#771): they were originally declared at the root in iac/TF/main.tf against
+# module.security.app_object_id (this app), named github-oidc-{N}. Commit f383ce19
+# (#445/#618) moved that resource to iac/TF/github_oidc.tf and repointed application_id
+# at a new dedicated gha-* app, but kept the same resource address. Terraform planned a
+# destroy/recreate; the destroy ran, and the recreate was skipped because
+# enable_github_oidc resolved false — deleting all four credentials and breaking every
+# Azure login in CI.
+#
+# The four credentials have been restored out-of-band and are currently unmanaged by
+# Terraform. Do not re-declare them in this module. See #771 for the two options
+# (import at root under a new address, or complete the #445 migration to gha-*).
 
 # Assign Storage Blob Data Contributor role to managed identity
 resource "azurerm_role_assignment" "storage_blob_contributor" {

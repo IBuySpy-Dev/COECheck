@@ -1,6 +1,18 @@
 # GitHub Actions OIDC deploy identity — per environment stack (#445 / AUDIT-003)
 # Separate from the user-facing MSAL app registration (module.security).
 # Each env apply creates gha-{workload}-{env} with RG-scoped RBAC only.
+#
+# WARNING (#771): this migration is INCOMPLETE. These resources were moved here from
+# iac/TF/main.tf, where they targeted module.security.app_object_id (the MSAL app).
+# The resource address was reused, so the move planned a destroy/recreate. With
+# enable_github_oidc false the destroy ran and the recreate did not — deleting the four
+# live github-oidc-{N} credentials and breaking Azure login in CI.
+#
+# Those credentials have been restored out-of-band on the MSAL app and are NOT in state.
+# Before enabling this: CI currently authenticates via the MSAL app, so turning this on
+# creates a second identity without repointing AZURE_CLIENT_ID. Enabling it is a
+# credential cutover — create the identity, repoint the AZURE_CLIENT_ID secret, verify a
+# login, then remove the MSAL-app credentials. See #771.
 
 locals {
   github_oidc_enabled = var.enable_github_oidc
