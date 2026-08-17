@@ -76,3 +76,15 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "key_vault_id" {
+  description = "Resource ID of the Key Vault to attach a private endpoint to. Empty string disables the PE (#767)."
+  type        = string
+  default     = ""
+}
+
+variable "app_configuration_id" {
+  description = "Resource ID of the App Configuration store to attach a private endpoint to. Empty string disables the PE (#768)."
+  type        = string
+  default     = ""
+}

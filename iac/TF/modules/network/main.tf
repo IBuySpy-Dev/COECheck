@@ -65,6 +65,12 @@ locals {
     blob   = "privatelink.blob.core.windows.net"
     web    = "privatelink.web.core.windows.net"
     acr    = "privatelink.azurecr.io"
+    # #767 / #768 — required for App Service to resolve Key Vault references and
+    # App Configuration lookups over the private path. Without these zones the
+    # platform-side reference resolution falls back to public DNS and fails once
+    # public network access is disabled on those stores.
+    vault     = "privatelink.vaultcore.azure.net"
+    appconfig = "privatelink.azconfig.io"
   }
 }
 
@@ -164,5 +170,50 @@ resource "azurerm_private_endpoint" "acr" {
   private_dns_zone_group {
     name                 = "acr"
     private_dns_zone_ids = [azurerm_private_dns_zone.zones["acr"].id]
+  }
+}
+
+# Key Vault private endpoint (#767). Gated so the network module stays usable
+# before the vault exists — avoids a create-order cycle on first apply.
+resource "azurerm_private_endpoint" "key_vault" {
+  count               = var.key_vault_id != "" ? 1 : 0
+  name                = "pe-kv-${var.name_suffix}"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  subnet_id           = azurerm_subnet.private_endpoints.id
+  tags                = var.tags
+
+  private_service_connection {
+    name                           = "psc-kv"
+    private_connection_resource_id = var.key_vault_id
+    is_manual_connection           = false
+    subresource_names              = ["vault"]
+  }
+
+  private_dns_zone_group {
+    name                 = "vault"
+    private_dns_zone_ids = [azurerm_private_dns_zone.zones["vault"].id]
+  }
+}
+
+# App Configuration private endpoint (#768).
+resource "azurerm_private_endpoint" "app_configuration" {
+  count               = var.app_configuration_id != "" ? 1 : 0
+  name                = "pe-appcs-${var.name_suffix}"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  subnet_id           = azurerm_subnet.private_endpoints.id
+  tags                = var.tags
+
+  private_service_connection {
+    name                           = "psc-appcs"
+    private_connection_resource_id = var.app_configuration_id
+    is_manual_connection           = false
+    subresource_names              = ["configurationStores"]
+  }
+
+  private_dns_zone_group {
+    name                 = "appconfig"
+    private_dns_zone_ids = [azurerm_private_dns_zone.zones["appconfig"].id]
   }
 }

@@ -32,5 +32,26 @@ Code paths:
 [x] Storage shared_access_key_enabled = false
 [x] GHA deploy via OIDC (no AZURE_CLIENT_SECRET)
 [x] AAD_CLIENT_SECRET only for Entra MSAL confidential client
-[ ] (optional) Cert/FIC for MSAL app — product backlog
+[ ] AAD_CLIENT_SECRET moved from plaintext app setting to Key Vault reference (#767)
+[ ] Cert/FIC for MSAL app — supersedes the above (#769)
 ```
+
+## Update: containment and elimination
+
+The "remaining secret" above is still materialized as a **plaintext App Service
+app setting** (`main.tf` → `AAD_CLIENT_SECRET`), readable by anyone with Reader
+on the site. Two tracked follow-ups address this:
+
+- **#767** — move the value into Key Vault and replace the app setting with an
+  `@Microsoft.KeyVault` reference. Containment only; the shared secret still exists.
+- **#769** — replace the shared secret with a certificate or federated
+  credential, which removes the need for a vault entry at all. This supersedes #767.
+
+The follow-up marked "optional / product backlog" above is now **#769** and is
+the higher priority of the two, because containment does not reduce the number of
+credentials in circulation.
+
+See [ADR-007](../adr/ADR-007-configuration-and-secret-layering.md) for the
+layering decision and
+[KEY_VAULT_AND_APP_CONFIG](./KEY_VAULT_AND_APP_CONFIG.md) for the rotation and
+verification process.

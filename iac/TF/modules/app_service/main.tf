@@ -92,10 +92,10 @@ resource "azurerm_linux_web_app_slot" "staging" {
   virtual_network_subnet_id = var.virtual_network_subnet_id != "" ? var.virtual_network_subnet_id : null
 
   site_config {
-    always_on          = true
-    http2_enabled      = true
-    ftps_state         = "Disabled"
-    websockets_enabled = true
+    always_on              = true
+    http2_enabled          = true
+    ftps_state             = "Disabled"
+    websockets_enabled     = true
     vnet_route_all_enabled = var.virtual_network_subnet_id != ""
 
     application_stack {
