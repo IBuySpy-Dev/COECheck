@@ -19,6 +19,8 @@ on:
 permissions:
   contents: read
   id-token: write
+  # Required to post the plan destroy list as a PR comment (#773).
+  pull-requests: write
 
 env:
   TF_WORKING_DIR: ${{ github.event.inputs.tf_working_dir || 'iac/TF' }}
@@ -192,6 +194,58 @@ jobs:
             exit 1
           fi
           terraform plan -input=false -no-color -out=tfplan
+
+      # #773 (from #771): a destroy can appear in a plan without appearing in the diff —
+      # e.g. a resource address reused while an identity-bearing attribute changes.
+      # Static diff/risk analysis cannot see that; only plan output can.
+      - name: Inspect plan for destroy actions
+        id: destroys
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          set -uo pipefail
+          chmod +x "$GITHUB_WORKSPACE/scripts/check-plan-destroys.sh"
+          set +e
+          OUT="$("$GITHUB_WORKSPACE/scripts/check-plan-destroys.sh" tfplan --format github 2>&1)"
+          RC=$?
+          set -e
+          echo "$OUT"
+          {
+            echo "report<<PLAN_DESTROY_EOF"
+            echo "$OUT"
+            echo "PLAN_DESTROY_EOF"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$RC" -eq 2 ]; then
+            echo "protected=true" >> "$GITHUB_OUTPUT"
+            echo "has_destroys=true" >> "$GITHUB_OUTPUT"
+          elif echo "$OUT" | grep -q 'delete [0-9]* resource'; then
+            echo "protected=false" >> "$GITHUB_OUTPUT"
+            echo "has_destroys=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "protected=false" >> "$GITHUB_OUTPUT"
+            echo "has_destroys=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "$OUT" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$RC" -eq 1 ]; then
+            echo "::error::Plan destroy inspection failed to run"
+            exit 1
+          fi
+          if [ "$RC" -eq 2 ]; then
+            echo "::warning::Plan destroys protected identity/access resources — review before apply"
+          fi
+
+      - name: Comment destroy list on PR
+        if: github.event_name == 'pull_request' && steps.destroys.outputs.has_destroys == 'true'
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        env:
+          REPORT: ${{ steps.destroys.outputs.report }}
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: process.env.REPORT
+            });
       - name: Upload Plan Artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
