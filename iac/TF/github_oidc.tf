@@ -9,6 +9,18 @@
 # live github-oidc-{N} credentials and breaking Azure login in CI.
 #
 # Those credentials have been restored out-of-band on the MSAL app and are NOT in state.
+#
+# The four live credentials (recovered from Entra audit logs, byte-identical to originals):
+#   github-oidc-0  repo:IBuySpy-Dev/COECheck:environment:prod
+#   github-oidc-1  repo:IBuySpy-Dev/COECheck:environment:dev
+#   github-oidc-2  repo:IBuySpy-Dev/COECheck:ref:refs/heads/master
+#   github-oidc-3  repo:IBuySpy-Dev/COECheck:pull_request
+#
+# Note these four reflect the PRE-#445 design (all environments on one app). The config
+# below deliberately produces THREE per stack (environment:{env}, master, pull_request)
+# because #445 scopes each lane to its own identity. Re-enabling will NOT reproduce the
+# four above — plan accordingly if importing.
+#
 # Before enabling this: CI currently authenticates via the MSAL app, so turning this on
 # creates a second identity without repointing AZURE_CLIENT_ID. Enabling it is a
 # credential cutover — create the identity, repoint the AZURE_CLIENT_ID secret, verify a
