@@ -12,6 +12,7 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import CheckIcon from '@mui/icons-material/Check';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
+import HomeIcon from '@mui/icons-material/Home';
 import { useAuthContext } from '@/auth/AuthProvider';
 import { useRbac } from '@/hooks/useRbac';
 import { API_BASE } from '@/config/api';
@@ -163,8 +164,8 @@ export default function TopNav({ onToggleSidebar }: TopNavProps) {
               </Box>
               <Divider />
               <MenuItem onClick={() => { handleMenuClose(); navigate('/'); }}>
-                <ListItemIcon><PersonIcon fontSize="small" /></ListItemIcon>
-                <ListItemText>Profile</ListItemText>
+                <ListItemIcon><HomeIcon fontSize="small" /></ListItemIcon>
+                <ListItemText>Home</ListItemText>
               </MenuItem>
               {canManageUsers && (
                 <MenuItem onClick={() => { handleMenuClose(); navigate('/admin'); }}>

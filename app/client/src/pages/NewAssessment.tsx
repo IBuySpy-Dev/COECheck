@@ -125,7 +125,7 @@ export default function NewAssessment() {
       {/* Step 0 — Type selection */}
       {step === 0 && (
         <Box>
-          <Typography variant="h5" fontWeight={600} sx={{ mb: 3 }}>
+          <Typography component="h1" variant="h5" fontWeight={600} sx={{ mb: 3 }}>
             Choose an Assessment Type
           </Typography>
           <Grid container spacing={3}>

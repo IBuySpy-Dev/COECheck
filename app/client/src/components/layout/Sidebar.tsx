@@ -93,7 +93,8 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
         pt: 1,
       }}
     >
-      <List sx={{ flex: 1, px: collapsed ? 0.5 : 1 }}>
+      <Box component="nav" aria-label="Primary navigation" sx={{ flex: 1 }}>
+      <List sx={{ px: collapsed ? 0.5 : 1 }}>
         {items.map(({ path, label, icon: Icon, flag }) => {
           const status = flag ? getStatus(flag) : 'ga';
           return (
@@ -162,6 +163,7 @@ export default function Sidebar({ open, collapsed, isMobile, onClose }: SidebarP
           );
         })}
       </List>
+      </Box>
     </Box>
   );
 

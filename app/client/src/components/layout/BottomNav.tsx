@@ -24,11 +24,14 @@ export default function BottomNav() {
 
   return (
     <Paper
+      component="nav"
+      aria-label="Mobile navigation"
       sx={{
         position: 'fixed',
         bottom: 0,
         left: 0,
         right: 0,
+        paddingBottom: 'env(safe-area-inset-bottom)',
         zIndex: 1100,
         borderTop: `1px solid ${tokens.colors.outlineVariant}`,
       }}
@@ -42,6 +45,7 @@ export default function BottomNav() {
         }}
         sx={{
           height: tokens.layout.bottomNavHeight,
+          minHeight: tokens.layout.bottomNavHeight,
           backgroundColor: tokens.colors.surfaceContainerLow,
           '& .Mui-selected': {
             color: `${tokens.colors.primary} !important`,
