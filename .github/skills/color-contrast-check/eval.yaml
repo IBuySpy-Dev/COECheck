@@ -1,0 +1,19 @@
+name: "color-contrast-check-routing"
+description: "Routing evaluation — validates trigger activation for color-contrast-check."
+skill: "skills/color-contrast-check/SKILL.md"
+scenarios:
+  - id: "pos-1"
+    input: "Need help with contrast ratio checks for our product experience."
+    expect_activation: true
+  - id: "pos-2"
+    input: "Create a plan for theme pair validation in an upcoming release."
+    expect_activation: true
+  - id: "pos-3"
+    input: "Compare approaches for wcag contrast triage and recommend one."
+    expect_activation: true
+  - id: "neg-1"
+    input: "This request is only about full accessibility audits."
+    expect_activation: false
+  - id: "neg-2"
+    input: "Please focus exclusively on navigation IA design."
+    expect_activation: false

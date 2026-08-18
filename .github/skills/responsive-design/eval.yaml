@@ -1,0 +1,19 @@
+name: "responsive-design-routing"
+description: "Routing evaluation — validates trigger activation for responsive-design."
+skill: "skills/responsive-design/SKILL.md"
+scenarios:
+  - id: "pos-1"
+    input: "Need help with breakpoint behavior definition for our product experience."
+    expect_activation: true
+  - id: "pos-2"
+    input: "Create a plan for responsive reflow planning in an upcoming release."
+    expect_activation: true
+  - id: "pos-3"
+    input: "Compare approaches for adaptive layout guidance and recommend one."
+    expect_activation: true
+  - id: "neg-1"
+    input: "This request is only about spacing-scale authoring."
+    expect_activation: false
+  - id: "neg-2"
+    input: "Please focus exclusively on brand tone guidance."
+    expect_activation: false
