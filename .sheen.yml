@@ -1,0 +1,10 @@
+# Consumer configuration for the BaseCoat design/UX finish coat.
+source: https://github.com/IBuySpy-Shared/basecoat-sheen.git
+ref: v0.7.0
+materialize_tokens: true
+agents:
+  - accessibility-auditor
+  - brand-steward
+  - design-reviewer
+  - design-system-architect
+  - information-architect

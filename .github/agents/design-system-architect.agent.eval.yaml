@@ -1,0 +1,25 @@
+name: "design-system-architect-routing"
+description: "Routing and behavior evaluation for agent design-system-architect."
+skill: "agents/design-system-architect.agent.md"
+scenarios:
+  - id: "pos-token-theme-component-system"
+    input: "Use design-system-architect to align token architecture, theming, and component specs for our multi-brand web app."
+    expect_activation: true
+  - id: "pos-foundations-decision"
+    input: "Create a foundations decision package covering semantic tokens, dark theme completeness, and component-system coherence risks."
+    expect_activation: true
+  - id: "pos-component-library-governance"
+    input: "Audit our design system for token drift, inconsistent component variants, and missing migration guidance."
+    expect_activation: true
+  - id: "pos-coordinate-foundation-skills"
+    input: "Coordinate design-tokens, theming, component-spec, and design-system-audit into an adoption plan for teams."
+    expect_activation: true
+  - id: "neg-brand-campaign"
+    input: "Set brand voice, logo usage, and illustration direction for a product launch campaign."
+    expect_activation: false
+  - id: "neg-ia-menu"
+    input: "Rework sitemap categories, navigation labels, and ontology relationships for the admin console."
+    expect_activation: false
+  - id: "neg-data-pipeline"
+    input: "Build an ETL pipeline, database schema, and API worker for customer analytics."
+    expect_activation: false

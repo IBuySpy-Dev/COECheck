@@ -1,0 +1,25 @@
+name: "design-review-routing"
+description: "Routing evaluation — validates trigger activation for design-review."
+skill: "skills/design-review/SKILL.md"
+scenarios:
+  - id: "pos-artifact-critique"
+    input: "Review this checkout mock against our design principles and identify craft issues before handoff."
+    expect_activation: true
+  - id: "pos-governance-findings"
+    input: "Run a principle-based review of the account settings flow and record findings with severity and remediation owners."
+    expect_activation: true
+  - id: "pos-single-flow-review"
+    input: "Critique one proposed dashboard layout for policy, hierarchy, consistency, and approval risks."
+    expect_activation: true
+  - id: "pos-craft-issue-id"
+    input: "Identify craft quality and design governance issues in this Figma-ready artifact without opening a multi-option debate."
+    expect_activation: true
+  - id: "neg-debate-facilitation"
+    input: "Compare three competing design directions and facilitate final arbitration with stakeholders."
+    expect_activation: false
+  - id: "neg-full-repo-audit"
+    input: "Audit the entire repository for design-system drift, token usage, and visual regression risks."
+    expect_activation: false
+  - id: "neg-implementation"
+    input: "Build the approved component in TypeScript and add unit tests."
+    expect_activation: false

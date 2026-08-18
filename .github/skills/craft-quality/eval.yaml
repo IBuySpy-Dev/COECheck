@@ -1,0 +1,19 @@
+name: "craft-quality-routing"
+description: "Routing evaluation — validates trigger activation for craft-quality."
+skill: "skills/craft-quality/SKILL.md"
+scenarios:
+  - id: "pos-1"
+    input: "Need help with craft checklist passes for our product experience."
+    expect_activation: true
+  - id: "pos-2"
+    input: "Create a plan for polish quality assessments in an upcoming release."
+    expect_activation: true
+  - id: "pos-3"
+    input: "Compare approaches for consistency refinements and recommend one."
+    expect_activation: true
+  - id: "neg-1"
+    input: "This request is only about formal usability audits."
+    expect_activation: false
+  - id: "neg-2"
+    input: "Please focus exclusively on framework detection scans."
+    expect_activation: false

@@ -1,0 +1,119 @@
+{
+  "$description": "Dark theme — overrides semantic colour $values for dark-mode surfaces. All pairs must pass WCAG 2.2 AA (4.5:1 text / 3:1 large+non-text).",
+  "color": {
+    "background":       { "$type": "color", "$value": "#0d1117" },
+    "foreground":       { "$type": "color", "$value": "#e6edf3" },
+    "muted":            { "$type": "color", "$value": "#8b949e" },
+    "surface":          { "$type": "color", "$value": "#161b22" },
+    "surface-raised":   { "$type": "color", "$value": "#21262d" },
+    "border":           { "$type": "color", "$value": "#30363d" },
+    "border-muted":     { "$type": "color", "$value": "#21262d" },
+    "focus-ring":       { "$type": "color", "$value": "#2f81f7" },
+    "primary":          { "$type": "color", "$value": "#2f81f7" },
+    "on-primary":       { "$type": "color", "$value": "#0d1117" },
+    "primary-hover":    { "$type": "color", "$value": "#58a6ff" },
+    "primary-pressed":  { "$type": "color", "$value": "#79c0ff" },
+    "primary-selected": { "$type": "color", "$value": "#58a6ff" },
+    "primary-disabled": { "$type": "color", "$value": "#30363d" },
+    "primary-focus":    { "$type": "color", "$value": "#2f81f7" },
+    "secondary":        { "$type": "color", "$value": "#21262d" },
+    "on-secondary":     { "$type": "color", "$value": "#e6edf3" },
+    "success":          { "$type": "color", "$value": "#3fb950" },
+    "on-success":       { "$type": "color", "$value": "#0d1117" },
+    "success-subtle":   { "$type": "color", "$value": "#0f2d1a" },
+    "warning":          { "$type": "color", "$value": "#d29922" },
+    "on-warning":       { "$type": "color", "$value": "#0d1117" },
+    "warning-subtle":   { "$type": "color", "$value": "#2d1f00" },
+    "error":            { "$type": "color", "$value": "#f85149" },
+    "on-error":         { "$type": "color", "$value": "#0d1117" },
+    "error-subtle":     { "$type": "color", "$value": "#2d0f0e" },
+    "accent":           { "$type": "color", "$value": "#bc80ff" },
+    "on-accent":        { "$type": "color", "$value": "#0d1117" },
+    "link":             { "$type": "color", "$value": "#2f81f7" },
+    "link-hover":       { "$type": "color", "$value": "#58a6ff" },
+    "link-visited":     { "$type": "color", "$value": "#bc80ff" }
+  }
+  ,
+  "type": {
+    "$description": "Typography role tokens — theme override layer. Values identical to semantic; included for completeness.",
+    "display":    { "$type": "typography", "$value": { "fontFamily": "{type.font-family.sans}", "fontWeight": "{type.font-weight.semibold}", "fontSize": "{type.font-size.5xl}",  "lineHeight": "{type.line-height.tight}",   "letterSpacing": "{type.letter-spacing.tight}"  } },
+    "heading-1":  { "$type": "typography", "$value": { "fontFamily": "{type.font-family.sans}", "fontWeight": "{type.font-weight.semibold}", "fontSize": "{type.font-size.4xl}",  "lineHeight": "{type.line-height.tight}",   "letterSpacing": "{type.letter-spacing.tight}"  } },
+    "heading-2":  { "$type": "typography", "$value": { "fontFamily": "{type.font-family.sans}", "fontWeight": "{type.font-weight.semibold}", "fontSize": "{type.font-size.3xl}",  "lineHeight": "{type.line-height.snug}",    "letterSpacing": "{type.letter-spacing.tight}"  } },
+    "heading-3":  { "$type": "typography", "$value": { "fontFamily": "{type.font-family.sans}", "fontWeight": "{type.font-weight.semibold}", "fontSize": "{type.font-size.2xl}",  "lineHeight": "{type.line-height.snug}",    "letterSpacing": "{type.letter-spacing.normal}" } },
+    "body":       { "$type": "typography", "$value": { "fontFamily": "{type.font-family.sans}", "fontWeight": "{type.font-weight.regular}",  "fontSize": "{type.font-size.lg}",   "lineHeight": "{type.line-height.normal}",  "letterSpacing": "{type.letter-spacing.normal}" } },
+    "body-sm":    { "$type": "typography", "$value": { "fontFamily": "{type.font-family.sans}", "fontWeight": "{type.font-weight.regular}",  "fontSize": "{type.font-size.md}",   "lineHeight": "{type.line-height.normal}",  "letterSpacing": "{type.letter-spacing.normal}" } },
+    "label":      { "$type": "typography", "$value": { "fontFamily": "{type.font-family.sans}", "fontWeight": "{type.font-weight.medium}",   "fontSize": "{type.font-size.md}",   "lineHeight": "{type.line-height.snug}",    "letterSpacing": "{type.letter-spacing.normal}" } },
+    "caption":    { "$type": "typography", "$value": { "fontFamily": "{type.font-family.sans}", "fontWeight": "{type.font-weight.regular}",  "fontSize": "{type.font-size.sm}",   "lineHeight": "{type.line-height.normal}",  "letterSpacing": "{type.letter-spacing.normal}" } },
+    "code":       { "$type": "typography", "$value": { "fontFamily": "{type.font-family.mono}", "fontWeight": "{type.font-weight.regular}",  "fontSize": "{type.font-size.md}",   "lineHeight": "{type.line-height.relaxed}", "letterSpacing": "{type.letter-spacing.normal}" } },
+    "code-sm":    { "$type": "typography", "$value": { "fontFamily": "{type.font-family.mono}", "fontWeight": "{type.font-weight.regular}",  "fontSize": "{type.font-size.sm}",   "lineHeight": "{type.line-height.relaxed}", "letterSpacing": "{type.letter-spacing.normal}" } }
+  }
+  ,
+  "space": {
+    "$description": "Spacing role tokens — theme override layer. Values identical to semantic; included for completeness.",
+    "component": {
+      "padding-xs": { "$type": "dimension", "$value": "{space.1}" },
+      "padding-sm": { "$type": "dimension", "$value": "{space.2}" },
+      "padding-md": { "$type": "dimension", "$value": "{space.4}" },
+      "padding-lg": { "$type": "dimension", "$value": "{space.6}" },
+      "padding-xl": { "$type": "dimension", "$value": "{space.8}" },
+      "gap-xs":     { "$type": "dimension", "$value": "{space.1}" },
+      "gap-sm":     { "$type": "dimension", "$value": "{space.2}" },
+      "gap-md":     { "$type": "dimension", "$value": "{space.4}" },
+      "gap-lg":     { "$type": "dimension", "$value": "{space.6}" }
+    },
+    "layout": {
+      "section-gap":   { "$type": "dimension", "$value": "{space.12}" },
+      "page-margin":   { "$type": "dimension", "$value": "{space.16}" },
+      "sidebar-width": { "$type": "dimension", "$value": "{space.24}" }
+    }
+  }
+  ,
+  "elevation": {
+    "$description": "Elevation role tokens — theme override layer. Values identical to semantic; included for completeness.",
+    "flat":       { "$type": "shadow", "$value": { "offsetX": "0px", "offsetY": "0px",  "blur": "0px",  "spread": "0px", "color": "rgba(0,0,0,0)" } },
+    "card":       { "$type": "shadow", "$value": { "offsetX": "0px", "offsetY": "1px",  "blur": "3px",  "spread": "0px", "color": "rgba(31,35,40,0.12)" } },
+    "card-hover": { "$type": "shadow", "$value": { "offsetX": "0px", "offsetY": "3px",  "blur": "6px",  "spread": "0px", "color": "rgba(31,35,40,0.15)" } },
+    "dropdown":   { "$type": "shadow", "$value": { "offsetX": "0px", "offsetY": "3px",  "blur": "6px",  "spread": "0px", "color": "rgba(31,35,40,0.15)" } },
+    "popover":    { "$type": "shadow", "$value": { "offsetX": "0px", "offsetY": "8px",  "blur": "24px", "spread": "0px", "color": "rgba(31,35,40,0.20)" } },
+    "dialog":     { "$type": "shadow", "$value": { "offsetX": "0px", "offsetY": "12px", "blur": "32px", "spread": "0px", "color": "rgba(31,35,40,0.25)" } },
+    "overlay":    { "$type": "shadow", "$value": { "offsetX": "0px", "offsetY": "16px", "blur": "48px", "spread": "0px", "color": "rgba(31,35,40,0.30)" } }
+  }
+  ,
+  "motion": {
+    "$description": "Motion role tokens — theme override layer. Values identical to semantic; included for completeness.",
+    "transition": {
+      "micro":       { "$type": "duration", "$value": "{motion.duration.fast}" },
+      "default":     { "$type": "duration", "$value": "{motion.duration.normal}" },
+      "enter":       { "$type": "duration", "$value": "{motion.duration.moderate}" },
+      "exit":        { "$type": "duration", "$value": "{motion.duration.moderate}" },
+      "page":        { "$type": "duration", "$value": "{motion.duration.slow}" },
+      "orchestrated":{ "$type": "duration", "$value": "{motion.duration.deliberate}" }
+    },
+    "easing": {
+      "enter":      { "$type": "cubicBezier", "$value": [0.0, 0.0, 0.2, 1.0] },
+      "exit":       { "$type": "cubicBezier", "$value": [0.4, 0.0, 1.0, 1.0] },
+      "move":       { "$type": "cubicBezier", "$value": [0.4, 0.0, 0.2, 1.0] },
+      "expressive": { "$type": "cubicBezier", "$value": [0.175, 0.885, 0.32, 1.275] }
+    }
+  }
+  ,
+  "radius": {
+    "$description": "Radius role tokens — theme override layer. Values identical to semantic; included for completeness.",
+    "none":    { "$type": "dimension", "$value": "{radius.none}" },
+    "subtle":  { "$type": "dimension", "$value": "{radius.small}" },
+    "default": { "$type": "dimension", "$value": "{radius.medium}" },
+    "card":    { "$type": "dimension", "$value": "{radius.large}" },
+    "pill":    { "$type": "dimension", "$value": "{radius.full}" },
+    "circle":  { "$type": "dimension", "$value": "{radius.full}" }
+  }
+  ,
+  "border": {
+    "$description": "Border-width role tokens — theme override layer. Values identical to semantic; included for completeness.",
+    "width": {
+      "none":   { "$type": "dimension", "$value": "0px" },
+      "thin":   { "$type": "dimension", "$value": "1px" },
+      "medium": { "$type": "dimension", "$value": "2px" },
+      "thick":  { "$type": "dimension", "$value": "4px" }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+name: "logo-usage-routing"
+description: "Routing evaluation — validates trigger activation for logo-usage."
+skill: "skills/logo-usage/SKILL.md"
+scenarios:
+  - id: "pos-1"
+    input: "Need help with logo variant guidance for our product experience."
+    expect_activation: true
+  - id: "pos-2"
+    input: "Create a plan for clear-space rules in an upcoming release."
+    expect_activation: true
+  - id: "pos-3"
+    input: "Compare approaches for misuse prevention examples and recommend one."
+    expect_activation: true
+  - id: "neg-1"
+    input: "This request is only about icon system grids."
+    expect_activation: false
+  - id: "neg-2"
+    input: "Please focus exclusively on usability audits."
+    expect_activation: false
