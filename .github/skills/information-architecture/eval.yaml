@@ -1,0 +1,19 @@
+name: "information-architecture-routing"
+description: "Routing evaluation — validates trigger activation for information-architecture."
+skill: "skills/information-architecture/SKILL.md"
+scenarios:
+  - id: "pos-1"
+    input: "Need help with site map structuring for our product experience."
+    expect_activation: true
+  - id: "pos-2"
+    input: "Create a plan for content model definition in an upcoming release."
+    expect_activation: true
+  - id: "pos-3"
+    input: "Compare approaches for navigation architecture planning and recommend one."
+    expect_activation: true
+  - id: "neg-1"
+    input: "This request is only about pixel-level component specs."
+    expect_activation: false
+  - id: "neg-2"
+    input: "Please focus exclusively on palette generation."
+    expect_activation: false

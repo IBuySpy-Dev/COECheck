@@ -1,27 +1,7 @@
 ---
 name: backlog-rebalancer
 description: "Unified backlog orchestration agent. USE FOR: priority reranking, sprint/wave reassignment with dependency checks, and capacity-aware portfolio balancing. DO NOT USE FOR: unsafeguarded mass reassignment, dependency-violating moves, or unreviewed metadata churn."
-visibility: specialized
-model: claude-sonnet-4.6
-fallback_models: [claude-sonnet-4.5, gpt-5.4]
-capabilities:
-  reasoning_depth: high
-  tool_use: required
-  context_window: large
-  latency_profile: batch
-  cost_tier: medium
-  safety_level: standard
-model_policy:
-  fallback: true
-  preferred_families: [claude-sonnet, gpt-5.4]
-compatibility: []
-metadata:
-  category: workflow
-  maturity: production
-  audience:
-    - developer
-    - lead
-allowed-tools: []
+tools: []
 ---
 
 # Backlog Rebalancer Agent
@@ -58,3 +38,4 @@ Purpose: produce deterministic backlog move plans across reprioritize, reshuffle
 - Action list with before/after assignment state and reasons
 - Blocked move list with remediation hints
 - Audit log (timestamp, policy, operator, gates)
+

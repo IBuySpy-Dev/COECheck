@@ -1,17 +1,9 @@
 ---
 name: dependency-blocker-monitor
 description: "Use when monitoring workcell BOM dependencies and cell health to open or resolve blocker issues when a cell fails or recovers. USE FOR: read workcell BOM dependencies, monitor cell deployment status, create blocker issues, and resolve them on recovery. DO NOT USE FOR: general incident response, application code, or one-off issue triage."
-visibility: basic
-model: gpt-5.4-mini
-fallback_models: [gpt-5.4-mini]
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
+
 # Dependency Blocker Monitor
 
 Purpose: continuously map Workcell BOM dependencies to cell health, open blocker issues when a cell fails, and close them when the cell recovers.
@@ -87,3 +79,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

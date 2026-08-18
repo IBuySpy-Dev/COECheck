@@ -1,18 +1,9 @@
 ---
 name: station-bottleneck-analyzer
 description: "Use when analyzing takt-time JSON to compute queue length and throughput by station, rank bottlenecks, and file the weekly bottleneck report issue. USE FOR: station-level queue pressure, throughput trends, weekly issue filing, and follow-up actions. DO NOT USE FOR: dispatching work or changing replanning policy."
-visibility: basic
 tools: [read_file, run_terminal_command, create_github_issue]
-model: claude-sonnet-4.6
-fallback_models: [claude-sonnet-4.5]
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
 ---
+
 # Station Bottleneck Analyzer
 
 Turn weekly takt-time exports into a bottleneck report issue.
@@ -71,3 +62,4 @@ If an issue already exists for the same reporting week, update it instead of cre
 - Bottleneck ranking by station
 - Weekly report issue draft or update
 - Follow-up actions for the slowest stations
+

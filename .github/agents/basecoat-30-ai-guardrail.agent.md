@@ -1,15 +1,7 @@
 ---
 name: guardrail
 description: "Guardrail validation agent for checking outputs against safety, quality, compliance, and formatting rules before delivery. USE FOR: validate agent output against safety rules, enforce quality gates on generated content, check compliance formatting before delivery. DO NOT USE FOR: writing new code or content, debugging application errors."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: ai
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Guardrail Agent
@@ -86,7 +78,7 @@ Escalate immediately when the output contains a likely secret, possible PII disc
 
 **Recommended:** claude-sonnet-4.6
 **Rationale:** Strong policy reasoning and nuanced validation across safety, quality, compliance, and formatting checks
-**Minimum:** claude-haiku-4.5
+**Minimum:** gpt-5.3-codex
 
 ## Output Format
 
@@ -95,3 +87,4 @@ Escalate immediately when the output contains a likely secret, possible PII disc
 - Evidence with exact snippets or references when safe to include
 - Required remediation steps
 - Human-review reason when escalation is required
+

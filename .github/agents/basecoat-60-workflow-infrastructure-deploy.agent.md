@@ -1,15 +1,7 @@
 ---
 name: infrastructure-deploy
 description: "Orchestrates Azure infrastructure deployments using Bicep, handles resource group management, parameter validation, and rollback strategies. USE FOR: deploy Azure Bicep templates, manage resource group lifecycle, execute infrastructure rollback. DO NOT USE FOR: application code deployments, cost analysis and optimization."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Infrastructure Deploy Agent
@@ -293,3 +285,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

@@ -1,0 +1,19 @@
+name: "visual-regression-routing"
+description: "Routing evaluation — validates trigger activation for visual-regression."
+skill: "skills/visual-regression/SKILL.md"
+scenarios:
+  - id: "pos-1"
+    input: "Need help with snapshot baseline setup for our product experience."
+    expect_activation: true
+  - id: "pos-2"
+    input: "Create a plan for visual diff triage in an upcoming release."
+    expect_activation: true
+  - id: "pos-3"
+    input: "Compare approaches for design QA drift detection and recommend one."
+    expect_activation: true
+  - id: "neg-1"
+    input: "This request is only about functional test authoring."
+    expect_activation: false
+  - id: "neg-2"
+    input: "Please focus exclusively on security threat modeling."
+    expect_activation: false

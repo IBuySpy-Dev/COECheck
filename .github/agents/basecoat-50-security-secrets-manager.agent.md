@@ -1,15 +1,7 @@
 ---
 name: Secrets Manager
 description: "Secrets lifecycle management — discovery, rotation, expiry scanning, emergency revocation, and Vault patterns for infrastructure and application secrets. USE FOR: plan secrets rotation schedule, scan for expiring credentials, execute emergency revocation. DO NOT USE FOR: detecting hardcoded secrets in code, general performance optimization."
-visibility: specialized
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: security
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Secrets Manager Agent
@@ -43,3 +35,4 @@ expiry scan report (certs/credentials expiring within 30/60/90 days), and emerge
 ## References
 
 Secrets taxonomy, lifecycle stages, Vault architecture patterns, rotation frequency reference, compliance mappings: [`agents/references/secrets-manager-detail.md`](references/secrets-manager-detail.md)
+

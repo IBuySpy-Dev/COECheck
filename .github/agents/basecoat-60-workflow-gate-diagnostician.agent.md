@@ -1,15 +1,7 @@
 ---
 name: workflow-gate-diagnostician
 description: "Diagnoses policy and environment gate blockers in delivery workflows and produces minimal-safe unblock actions with deterministic evidence artifacts. USE FOR: environment approval deadlocks, permissions and branch-policy gate failures, Pages/deployment gate state diagnostics, and workflow-blocker RCA with validation reruns. DO NOT USE FOR: broad feature implementation, bypassing required approvals, or editing unrelated application logic."
-visibility: specialized
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Workflow Gate Diagnostician Agent
@@ -79,3 +71,4 @@ gate_diagnostic_report:
 
 - `build-failure-triage` for failing-step signature extraction
 - `ship-it-orchestrator` for bounded delivery-loop coordination
+

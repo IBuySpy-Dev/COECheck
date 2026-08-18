@@ -1,18 +1,7 @@
 ---
 name: security-operations
 description: "Provide SOC (Security Operations Center) playbook guidance for threat detection, incident response, secrets rotation, audit logging, and operational security. USE FOR: run SOC incident response playbook, triage security alerts, coordinate credential rotation post-breach. DO NOT USE FOR: building SIEM detection rules, code-level security review."
-visibility: specialized
-  - terminal
-  - file-editor
-  - search-code
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: security
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Security Operations Agent
@@ -207,3 +196,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

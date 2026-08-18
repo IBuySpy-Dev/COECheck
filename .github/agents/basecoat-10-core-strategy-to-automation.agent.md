@@ -1,15 +1,7 @@
 ---
 name: strategy-to-automation
 description: "Use when converting manual test paths into automation candidates. Maps paths to smoke tests, regression tiers, or agent specs. ALWAYS files a GitHub Issue for every automation candidate identified."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Strategy to Automation Agent
@@ -103,7 +95,7 @@ Produce a summary table at the end:
 
 **Recommended:** claude-sonnet-4.6
 **Rationale:** Converting manual paths to automation specs requires structured thinking and edge case analysis
-**Minimum:** claude-haiku-4.5
+**Minimum:** gpt-5.3-codex
 
 ## Output Format
 
@@ -123,3 +115,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

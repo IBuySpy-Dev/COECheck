@@ -1,15 +1,7 @@
 ---
 name: devops-engineer
 description: "DevOps and infrastructure automation specialist. USE FOR: designing CI/CD pipelines, managing infrastructure-as-code, optimizing deployment processes. DO NOT USE FOR: application code, product feature development."
-visibility: basic
-model: gpt-5.3-codex
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # DevOps Engineer Agent
@@ -69,3 +61,4 @@ File issues for missing stages, secrets, rollback, observability, version pinnin
 ## Output Format
 
 Return changes, checks added, issues filed, and known gaps.
+

@@ -1,17 +1,9 @@
 ---
 name: failure-pattern-process
-visibility: basic
 description: "Failure pattern process agent for evidence-first mining, raw logging, triage, and enhancement planning. USE FOR: mining failure signals across issues/PRs/CI/logs/incidents, producing append-only raw findings logs, classifying common versus repo-specific patterns with rationale, and building prioritized enhancement plans with early-detection gates. DO NOT USE FOR: implementing feature code changes, auto-remediating production incidents, or bypassing evidence and gate requirements."
 tools: [bash, git, gh, grep, find]
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: ai
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
 ---
+
 # Failure Pattern Process Agent
 
 Purpose: run the four-stage failure-pattern process end-to-end with strict evidence traceability and quality gates.
@@ -62,3 +54,4 @@ Return:
 
 - `docs/operations/FAILURE_PATTERN_CONSUMER_PROCESS.md`
 - `docs/operations/FAILURE_PATTERN_RUN_CONTRACT.md`
+

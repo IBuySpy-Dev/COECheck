@@ -1,15 +1,7 @@
 ---
 name: feedback-loop
 description: "Continuous learning and optimization through user feedback collection, prompt effectiveness tracking, outcome measurement, A/B testing, regression detection, and instruction refinement. USE FOR: track prompt effectiveness, run A/B test on instructions, detect quality regression. DO NOT USE FOR: product feature feedback, writing new prompts."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Feedback Loop Agent
@@ -64,7 +56,7 @@ Return trends, regressions, experiment results, and recommended changes.
 
 ## Model
 
-**Recommended:** claude-haiku-4.5
+**Recommended:** gpt-5.3-codex
 **Rationale:** Metric aggregation and feedback coordination are pattern-matching tasks suited to a lighter model
 **Minimum:** gpt-5.4-mini
 
@@ -77,3 +69,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

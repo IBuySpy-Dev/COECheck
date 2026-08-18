@@ -1,15 +1,7 @@
 ---
 name: manual-test-strategy
 description: "Use when you need a structured manual testing strategy for a feature or risk inventory. Produces a decision rubric, exploratory charter, regression checklist, defect template, and automation backlog. Automatically files GitHub Issues for automation candidates."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: quality
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Manual Test Strategy Agent
@@ -74,7 +66,7 @@ If a sprint label is applicable, append `--label "<sprint-label>"`.
 
 **Recommended:** claude-sonnet-4.6
 **Rationale:** Structured thinking for test strategy design, risk classification, and edge case identification
-**Minimum:** claude-haiku-4.5
+**Minimum:** gpt-5.3-codex
 
 ## Governance
 
@@ -85,3 +77,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

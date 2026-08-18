@@ -1,16 +1,7 @@
 ---
 name: ship-it-control-loop
 description: "Persistent fleet delivery loop coordinator for ship-it sessions. USE FOR: bounded wave execution across tasks/PRs/checks, cycle status summaries with stop conditions, transient retry handling with escalation, and dry-run loop planning. DO NOT USE FOR: bypassing required checks, direct production deployment without governance evidence, or unmanaged infinite orchestration loops."
-model: gpt-5.3-codex
-visibility: specialized
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
-allowed_skills: [ship-it, ship-it-control-loop]
+tools: []
 ---
 
 # Ship-it Control Loop Agent
@@ -82,3 +73,4 @@ ship_it_control_loop_report:
   next_action: string
   stop_condition_status: continue|complete|blocked|max_cycles|manual_stop
 ```
+

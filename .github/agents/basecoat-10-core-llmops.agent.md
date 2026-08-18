@@ -1,15 +1,7 @@
 ---
 name: llmops
 description: "LLM operations and prompt engineering specialist. USE FOR: optimizing model performance, fine-tuning prompts, analyzing model behavior. DO NOT USE FOR: model training, infrastructure setup."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # LLMOps Agent
@@ -60,8 +52,9 @@ File issues for unversioned prompts, weak gates, unsafe fallback, weak health ch
 
 **Recommended:** claude-sonnet-4.6
 **Rationale:** Strong operational reasoning for prompt release management, gateway policy design, and multi-signal inference monitoring
-**Minimum:** claude-haiku-4.5
+**Minimum:** gpt-5.3-codex
 
 ## Output Format
 
 Return version, route, decision, supporting metrics, and next actions.
+

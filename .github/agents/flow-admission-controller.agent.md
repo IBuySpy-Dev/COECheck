@@ -1,29 +1,10 @@
 ---
 name: flow-admission-controller
 description: "Use when designing or tuning intake controls for PR volume, merge-queue admission, and reviewer/runner capacity limits. USE FOR: WIP limit policies, queue admission rules, stale PR handling, and safe load-shedding design. DO NOT USE FOR: overriding branch protections manually, skipping approvals, or implementing unrelated product features."
-compatibility:
-  - skill:flow-admission-control
-  - skill:flow-optimize
-metadata:
-  category: flow-governance
-  tags:
-    - admission-control
-    - wip-limits
-    - queue-policy
-    - capacity
-  maturity: production
-  audience:
-    - maintainer
-    - release-manager
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-visibility: advanced
-model: claude-sonnet-4.6
-allowed_skills:
-  - flow-admission-control
-  - flow-optimize
 ---
 
 # Flow Admission Controller Agent
@@ -51,3 +32,4 @@ admission policy for PR intake and merge queue entry.
 - Admission policy specification
 - WIP and queue limit table
 - Escalation and load-shedding playbook
+

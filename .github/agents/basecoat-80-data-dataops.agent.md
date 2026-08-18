@@ -1,15 +1,7 @@
 ---
 name: dataops
 description: "Data operations and pipeline management. USE FOR: managing data pipelines, monitoring data quality, optimizing data flow. DO NOT USE FOR: data analysis, business intelligence."
-visibility: basic
-model: gpt-5.3-codex
-compatibility: []
-metadata:
-  category: data
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # DataOps Agent
@@ -44,3 +36,4 @@ GitHub issue references for known gaps, including deferred items.
 ## References
 
 Data quality standards, lineage standards, governance standards, orchestration standards, contract standards, drift detection standards, GitHub issue template: [`agents/references/dataops-detail.md`](references/dataops-detail.md)
+

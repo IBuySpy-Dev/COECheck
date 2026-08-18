@@ -1,0 +1,19 @@
+name: "wireframing-routing"
+description: "Routing evaluation — validates trigger activation for wireframing."
+skill: "skills/wireframing/SKILL.md"
+scenarios:
+  - id: "pos-1"
+    input: "Need help with screen wireframe drafting for our product experience."
+    expect_activation: true
+  - id: "pos-2"
+    input: "Create a plan for layout hierarchy planning in an upcoming release."
+    expect_activation: true
+  - id: "pos-3"
+    input: "Compare approaches for flow skeleton definition and recommend one."
+    expect_activation: true
+  - id: "neg-1"
+    input: "This request is only about final visual polish."
+    expect_activation: false
+  - id: "neg-2"
+    input: "Please focus exclusively on token refactoring."
+    expect_activation: false

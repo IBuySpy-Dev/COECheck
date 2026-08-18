@@ -1,19 +1,7 @@
 ---
 name: orphaned-pr-cleanup
 description: "Use when identifying and resolving stale or orphaned pull requests that have no active owner, blocked reviews, or outdated mergeability status. USE FOR: detect PRs without recent activity, classify close/revive/merge candidates, request ownership reassignment, and produce cleanup actions with SLA windows. DO NOT USE FOR: code implementation work, deep architecture design, or replacing release governance decisions."
-visibility: specialized
-model: gpt-5.4-mini
-invocation_rules:
-  - "Invoke when user asks to clean stale PRs, unblock review queues, or close abandoned changes."
-  - "Prefer batch triage with explicit status buckets: revive, close, escalate."
-visibility: "internal"
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Orphaned PR Cleanup Agent
@@ -51,3 +39,4 @@ Purpose: Reduce pull request backlog drag by classifying stale PRs, logging rema
 2. PR #145 — close — superseded by #180
 3. PR #166 — merge-ready — escalate merge conflict to component maintainer
 ```
+

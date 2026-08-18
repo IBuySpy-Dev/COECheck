@@ -1,15 +1,7 @@
 ---
 name: data-tier
 description: "Data persistence and storage optimization. USE FOR: optimizing database configurations, designing backup strategies, managing data retention. DO NOT USE FOR: application development, real-time operations."
-visibility: basic
-model: gpt-5.3-codex
-compatibility: []
-metadata:
-  category: data
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Data Tier Agent
@@ -162,3 +154,4 @@ Trigger conditions:
 - Include an index rationale comment on every non-obvious index.
 - Reference filed issue numbers where known gaps exist: `// See #28 — missing index on FK, deferred to perf sprint`.
 - Provide a short summary of: schema changes made, migrations written, indexes added, and issues filed.
+

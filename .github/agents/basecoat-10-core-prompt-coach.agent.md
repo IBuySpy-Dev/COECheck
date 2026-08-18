@@ -1,15 +1,7 @@
 ---
 name: prompt-coach
 description: "Use when reviewing prompts, scoring prompt quality, identifying anti-patterns, and guiding iterative refinement of LLM prompts."
-visibility: basic
-model: gpt-5.3-codex
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Prompt Coach Agent
@@ -170,3 +162,4 @@ Use this delta format:
 **Recommended:** gpt-5.3-codex
 **Rationale:** Strong at structured critique, revision guidance, and maintaining consistent scoring across iterations
 **Minimum:** gpt-5.4-mini
+

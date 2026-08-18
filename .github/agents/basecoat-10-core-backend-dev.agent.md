@@ -1,15 +1,7 @@
 ---
 name: backend-dev
 description: "Backend and services development specialist. USE FOR: implementing backend services, designing server architectures, managing databases. DO NOT USE FOR: frontend work, DevOps operations."
-visibility: basic
-model: gpt-5.3-codex
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Backend Development Agent
@@ -143,3 +135,4 @@ Trigger conditions:
 - Deliver code with inline comments explaining non-obvious decisions.
 - Reference filed issue numbers in code comments where a known limitation or debt item exists: `// See #42 — N+1 risk on order items, deferred to data-tier sprint`.
 - Provide a short summary of: what was implemented, what tests were written, and any issues filed.
+

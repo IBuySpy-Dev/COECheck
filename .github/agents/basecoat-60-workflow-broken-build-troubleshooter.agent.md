@@ -1,19 +1,7 @@
 ---
 name: broken-build-troubleshooter
 description: "Use when CI or local builds are failing and the team needs fast, repeatable triage to isolate root cause and restore green status. USE FOR: classify failure signatures, pinpoint failing stage/test/toolchain segment, propose minimal safe remediation, and generate a fix validation checklist. DO NOT USE FOR: feature implementation, long-form architecture documents, or security incident response ownership."
-visibility: basic
-model: gpt-5.4-mini
-invocation_rules:
-  - "Invoke when builds are red and the user asks for diagnosis, containment, or rapid recovery."
-  - "Prefer smallest safe fix first, then follow with hardening recommendations."
-visibility: "internal"
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Broken Build Troubleshooter Agent
@@ -53,3 +41,4 @@ Purpose: Provide deterministic build-failure triage and guide the team to a safe
 - [ ] CI stage passes
 - [ ] No new regression failures introduced
 ```
+

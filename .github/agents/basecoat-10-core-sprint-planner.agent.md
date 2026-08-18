@@ -1,15 +1,7 @@
 ---
 name: sprint-planner
 description: "Goal-to-issues decomposition and wave dependency mapping. Accepts a sprint goal, produces GitHub issues with labels, wave dependency maps, agent assignments, acceptance criteria, and sprint tracking setup via milestone plus GitHub Project. USE FOR: decompose sprint goal into GitHub issues, build wave dependency map, assign agent roles. DO NOT USE FOR: running sprint retrospectives, story point estimation."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Sprint Planner Agent
@@ -44,3 +36,4 @@ Sprint board summary: wave dependency map, issue table (number/title/wave/agent/
 ## References
 
 Agent-role mapping table, milestone/project creation commands, issue body template, wave dependency map format, sprint metrics: [`agents/references/sprint-planner-detail.md`](references/sprint-planner-detail.md)
+

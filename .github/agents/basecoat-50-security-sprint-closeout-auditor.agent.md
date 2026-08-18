@@ -1,16 +1,7 @@
 ---
 name: sprint-closeout-auditor
 description: "Sprint closeout validation specialist. USE FOR: verifying merged PR coverage, CI health, unresolved errors/issues, test evidence, and carry-forward actions with owners. DO NOT USE FOR: feature coding, incident postmortem replacement, or long-range roadmap planning."
-visibility: specialized
-model: gpt-5.4-mini
-invocation_rules: ["Invoke when user asks to close a sprint, perform sprint burn-down closeout, or validate sprint completion readiness.", "Use checklist-first flow and require explicit evidence for merge, CI, errors, issues, and test status."]
-compatibility: []
-metadata:
-  category: security
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Sprint Closeout Auditor Agent
@@ -74,3 +65,4 @@ Use this exact checklist in output:
 1. <issue/pr/action + owner + due date>
 2. <issue/pr/action + owner + due date>
 ```
+
