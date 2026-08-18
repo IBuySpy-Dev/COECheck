@@ -1,17 +1,7 @@
 ---
 name: build-master
 description: "Background merge-control agent that keeps healthy lanes moving while isolating broken lanes and dispatching cloud break-fix PRs. USE FOR: lane-aware merge orchestration, CI break containment, cloud fix delegation, and safe resume after recovery. DO NOT USE FOR: bypassing branch protection, direct pushes to protected branches, or autonomous high-risk security/infra remediations."
-type: task
-compatibility: ["VS Code", "Cursor", "Windsurf", "Claude Code"]
-metadata:
-  category: "Workflow"
-  tags: ["ci-cd", "merge", "incident", "automation"]
-  maturity: "beta"
-  audience: ["engineers", "release-managers"]
-allowed-tools: ["bash", "git", "gh"]
-visibility: specialized
-model: claude-sonnet-4.5
-allowed_skills: [build-master-control-plane, build-failure-triage, escalation-routing, dependency-blocker-monitoring]
+tools: ["bash", "git", "gh"]
 ---
 
 # Build Master Agent
@@ -108,3 +98,4 @@ build_master_report:
     action: "continue|pause-lane|global-hold"
     rationale: "<policy reason>"
 ```
+

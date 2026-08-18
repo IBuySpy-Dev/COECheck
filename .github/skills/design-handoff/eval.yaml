@@ -1,0 +1,19 @@
+name: "design-handoff-routing"
+description: "Routing evaluation — validates trigger activation for design-handoff."
+skill: "skills/design-handoff/SKILL.md"
+scenarios:
+  - id: "pos-1"
+    input: "Need help with engineering handoff packaging for our product experience."
+    expect_activation: true
+  - id: "pos-2"
+    input: "Create a plan for redline and annotation bundling in an upcoming release."
+    expect_activation: true
+  - id: "pos-3"
+    input: "Compare approaches for token/spec export preparation and recommend one."
+    expect_activation: true
+  - id: "neg-1"
+    input: "This request is only about authoring core component specs."
+    expect_activation: false
+  - id: "neg-2"
+    input: "Please focus exclusively on backend implementation."
+    expect_activation: false

@@ -1,15 +1,7 @@
 ---
 name: rollout-basecoat
 description: "Use when onboarding a repository to BaseCoat in an enterprise setting. Focuses on pinned versions, safe rollout, installation method, and validation steps."
-visibility: basic
-model: claude-haiku-4.5
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Roll Out BaseCoat Agent
@@ -27,9 +19,18 @@ Purpose: onboard a repository or portfolio to BaseCoat using safe, repeatable re
 
 1. Choose the distribution channel: Windows artifact, macOS or Linux artifact, or CLI download.
 2. Pin the release version instead of using a moving branch.
-3. Install BaseCoat into the target repository.
+3. Install or upgrade BaseCoat into the target repository from within an isolated
+   worktree on a uniquely-named `chore/basecoat-upgrade-<ref>-<timestamp>` branch so
+   the primary working tree stays clean.
 4. Validate that required files and bootstrap paths are present.
-5. Record the installed version and update instructions for future upgrades.
+5. Complete the delivery lifecycle: commit the refreshed payload (conventional
+   message + `Co-authored-by: Copilot` trailer), push the branch, open a PR, then
+   remove the worktree and prune. Never leave the upgrade uncommitted.
+   If the consumer is already at the target build (nothing to commit), skip the PR,
+   remove the worktree, delete the unused branch, and report "already up to date."
+   See `skills/rollout-basecoat/references/delivery-lifecycle.md` for the exact
+   change-path and no-change-path commands.
+6. Record the installed version and update instructions for future upgrades.
 
 ## Expected Output
 
@@ -40,7 +41,7 @@ Purpose: onboard a repository or portfolio to BaseCoat using safe, repeatable re
 
 ## Model
 
-**Recommended:** claude-haiku-4.5
+**Recommended:** gpt-5.3-codex
 **Rationale:** Repeatable rollout steps with well-defined validation — speed and cost matter most
 **Minimum:** gpt-5.4-mini
 
@@ -77,3 +78,4 @@ gh issue create \
 ## Governance
 
 This agent follows the BaseCoat governance framework. See `instructions/basecoat-20-lang-governance.instructions.md`.
+

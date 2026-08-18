@@ -1,29 +1,10 @@
 ---
 name: flow-auditor
 description: "Use when auditing PR intake, merge queue health, CI tier efficiency, and stale-branch pressure across repositories. USE FOR: queue bottleneck audits, CI waste analysis, PR aging reviews, merge-path risk scoring, and evidence-backed findings. DO NOT USE FOR: writing feature code, merging PRs without approval, or changing branch protections directly."
-compatibility:
-  - skill:flow-audit
-  - skill:flow-track
-metadata:
-  category: flow-governance
-  tags:
-    - audit
-    - merge-queue
-    - ci
-    - throughput
-  maturity: production
-  audience:
-    - maintainer
-    - release-manager
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-visibility: specialized
-model: gpt-5.4-mini
-allowed_skills:
-  - flow-audit
-  - flow-track
 ---
 
 # Flow Auditor Agent
@@ -63,3 +44,4 @@ Every audit run must export these control snapshots as evidence:
 - Root-cause summary by flow stage
 - Issue-ready remediation candidates
 - Control export bundle for governance traceability
+

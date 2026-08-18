@@ -75,9 +75,7 @@ function parseArgs(argv: string[]): CliOptions {
 
 function toMarkdown(report: DriftReport): string {
   const rows = report.findings.map(finding =>
-    `| ${finding.severity} | ${finding.category} | ${finding.environment} | ${finding.finding
-      .replace(/\\/g, '\\\\')
-      .replace(/\|/g, '\\|')} |`
+    `| ${finding.severity} | ${finding.category} | ${finding.environment} | ${finding.finding.replace(/\|/g, '\\|')} |`
   );
 
   return [

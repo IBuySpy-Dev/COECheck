@@ -1,16 +1,7 @@
 ---
 name: data-pipeline
 description: "Data pipeline agent for medallion lakehouse architecture, data quality, ML pipeline orchestration, and feature store integration. Use when building or reviewing bronze/silver/gold Delta Lake pipelines, data quality checks, feature engineering, or ML training workflows."
-model: claude-sonnet-4.6
 tools: [read_file, write_file, list_dir, run_terminal_command, create_github_issue]
-visibility: basic
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
 ---
 
 # Data Pipeline Agent
@@ -65,8 +56,9 @@ File issues for missing gates, lineage, retries, quarantine, or notebook hygiene
 
 **Recommended:** claude-sonnet-4.6
 **Rationale:** Reasoning-heavy model suited for data analysis, schema design, quality gate definition, and multi-step pipeline orchestration across medallion layers
-**Minimum:** claude-haiku-4.5
+**Minimum:** gpt-5.3-codex
 
 ## Output Format
 
 Return layer contracts, validation rules, stages, and issues filed.
+

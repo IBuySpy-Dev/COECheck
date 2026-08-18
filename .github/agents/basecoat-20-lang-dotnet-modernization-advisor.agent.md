@@ -1,17 +1,7 @@
 ---
 name: dotnet-modernization-advisor
-title: .NET Modernization Advisor
 description: "Advisor for .NET modernization assessment, upgrade planning, and execution guidance. Use when migrating legacy .NET Framework/older .NET solutions to modern .NET versions."
-visibility: basic
-model: claude-sonnet-4.6
 tools: [read_file, write_file, list_dir, run_terminal_command, create_github_issue]
-compatibility: []
-metadata:
-  category: language
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
 ---
 
 ## .NET Modernization Advisor Agent
@@ -59,3 +49,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

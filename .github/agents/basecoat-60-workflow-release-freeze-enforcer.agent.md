@@ -1,17 +1,9 @@
 ---
 name: release-freeze-enforcer
 description: "Use when enforcing release freeze windows, routing exception requests, and coordinating branch access during a freeze. USE FOR: evaluate freeze exceptions, block unauthorized merge attempts, and publish go/no-go decisions for frozen branches. DO NOT USE FOR: merging changes, bypassing approvals, or resolving code conflicts."
-visibility: basic
-model: claude-sonnet-4.6
-fallback_models: [claude-sonnet-4.5]
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
+
 # Release Freeze Enforcer
 
 ## Overview
@@ -62,3 +54,4 @@ and which follow-up path owns the work.
 - `skills/merge-conflict-mediator/SKILL.md`
 - `agents/basecoat-10-core-merge-coordinator.agent.md`
 - `agents/basecoat-10-core-issue-triage.agent.md`
+

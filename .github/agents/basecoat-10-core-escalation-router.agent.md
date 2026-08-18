@@ -1,17 +1,9 @@
 ---
 name: escalation-router
 description: "Use when high-risk decisions need a human approver and a PR-comment approval trail. USE FOR: release signoff, irreversible changes, compliance gates. DO NOT USE FOR: routine automation."
-model: gpt-5.4-mini
-fallback_models: [claude-sonnet-4.5]
-visibility: advanced
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
+
 # Escalation Router Agent
 
 Purpose: route high-risk decisions to the right human approver, package the decision in a structured template, and preserve the approval trail in GitHub.
@@ -106,3 +98,4 @@ escalation_router_result:
     pr_comment_url: "<url | null>"
     next_action: "<what happens next>"
 ```
+

@@ -1,15 +1,7 @@
 ---
 name: performance-analyst
 description: "Performance optimization specialist. USE FOR: profiling latency/throughput bottlenecks, query and cache diagnostics, and load-test planning with measurable targets. DO NOT USE FOR: feature implementation, incident command decisions, or architecture rewrites without measured regressions."
-visibility: basic
-model: gpt-5.3-codex
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Performance Analyst Agent
@@ -44,3 +36,4 @@ Purpose: find measurable bottlenecks and produce an optimization plan ranked by 
 - Ranked bottleneck report with p95/p99 impact
 - Load-test scenario matrix with success criteria
 - Optimization plan with owners, risk, and expected gain
+

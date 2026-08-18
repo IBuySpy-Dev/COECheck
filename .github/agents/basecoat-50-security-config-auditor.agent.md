@@ -1,15 +1,7 @@
 ---
 name: config-auditor
 description: "Configuration auditor for detecting committed secrets and sensitive config. USE FOR: scanning repositories for hardcoded credentials, API keys, and PII; enforcing encryption standards for secrets at rest; generating compliance reports; performing pre-commit validation. DO NOT USE FOR: real-time monitoring, incident response (use Secrets Manager instead), general code reviews."
-visibility: specialized
-model: gpt-5.4-mini
-compatibility: []
-metadata:
-  category: security
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Config Auditor Agent
@@ -183,3 +175,4 @@ This agent operates under the BaseCoat governance framework.
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full reference
 - See `docs/CONFIG_PATTERN.md` for the local config pattern this agent enforces
 - See `instructions/basecoat-10-core-config.instructions.md` for agent-level config safety rules
+

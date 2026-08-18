@@ -1,23 +1,10 @@
 ---
 name: dependabot-prioritizer
 description: "Triage and prioritize open Dependabot PR queues by CVE severity, semver risk, ecosystem impact, and blocking dependency chains. USE FOR: rank Dependabot PRs for merge order, identify security-blocking updates, group safe batch merges, surface dependency chain blockers. DO NOT USE FOR: creating Dependabot config, general code review, implementing upgrade changes."
-visibility: specialized
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-    - maintainer
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-model_policy:
-  fallback: true
-  preferred_families:
-    - gpt-5.4-mini
-    - claude-haiku
 ---
 
 # Dependabot Prioritizer Agent
@@ -105,3 +92,4 @@ This agent operates under the BaseCoat governance framework.
 - **No secrets**: Never commit credentials, tokens, API keys, or sensitive data.
 - **Branch naming**: `feature/<issue-number>-<short-description>` or `fix/<issue-number>-<short-description>`
 - See `instructions/basecoat-20-lang-governance.instructions.md` for the full governance reference.
+

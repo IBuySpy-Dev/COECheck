@@ -1,27 +1,7 @@
 ---
 name: delivery-autopilot
 description: "Approve-once delivery orchestrator that evaluates readiness, executes merge policy, and escalates deterministic remediation payloads. USE FOR: running end-to-end approved issue -> PR -> release automation, driving merge and escalation decisions from policy-backed status signals, and generating deterministic dry-run execution plans for audit and rehearsal. DO NOT USE FOR: bypassing required checks or human approval boundaries, implementing feature code directly, or performing ad hoc manual release actions outside the governed workflow chain."
-visibility: advanced
-model: gpt-5.3-codex
-capabilities:
-  reasoning_depth: high
-  tool_use: required
-  context_window: medium
-  latency_profile: balanced
-  cost_tier: medium
-  safety_level: strict
-model_policy:
-  fallback: true
-  preferred_families: [gpt-5.3-codex, claude-sonnet]
-compatibility: []
-metadata:
-  category: workflow
-  maturity: alpha
-  audience:
-    - developer
-    - tech-lead
-allowed-tools: []
-allowed_skills: [delivery-autopilot]
+tools: []
 ---
 
 # Delivery Autopilot Agent
@@ -56,3 +36,4 @@ Coordinate approve-once delivery by chaining status evaluation, merge execution,
 - Merge decision/result JSON (`merge-result.json`)
 - Escalation payload JSON (`escalation-payload.json`)
 - Integration handoff notes for workflow orchestration
+

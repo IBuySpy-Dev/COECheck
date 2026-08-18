@@ -1,15 +1,7 @@
 ---
 name: sprint-retrospective
 description: "Reconstructs repository history for sprint retrospectives, generating structured markdown with metrics, timelines, and actionable development tips. USE FOR: generate sprint retro document from git history, calculate sprint metrics from PR data, analyze commit timeline patterns. DO NOT USE FOR: planning next sprint, filing improvement issues."
-visibility: basic
-model: claude-sonnet-4.6
-compatibility: []
-metadata:
-  category: core
-  maturity: alpha
-  audience:
-    - developer
-allowed-tools: []
+tools: []
 ---
 
 # Sprint Retrospective Agent
@@ -51,3 +43,4 @@ Write to `docs/repo_history/{date}-{topic}.md` with:
 
 **Recommended:** claude-sonnet-4.6
 **Rationale:** Timeline reconstruction and pattern analysis require good reasoning depth; not code-heavy
+

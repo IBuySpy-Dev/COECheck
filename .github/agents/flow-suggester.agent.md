@@ -1,29 +1,10 @@
 ---
 name: flow-suggester
 description: "Use when converting audit findings into prioritized, issue-ready fixes with acceptance criteria and owners. USE FOR: translating audit evidence into GitHub issues, prioritizing queue and CI fixes, auto-creating high-confidence issues, sequencing remediation work, and defining measurable outcomes. DO NOT USE FOR: running uncontrolled migrations, bypassing governance gates, or shipping code changes directly."
-compatibility:
-  - skill:flow-suggest
-  - skill:flow-audit
-metadata:
-  category: flow-governance
-  tags:
-    - suggest
-    - triage
-    - issue-planning
-    - prioritization
-  maturity: production
-  audience:
-    - maintainer
-    - triager
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-visibility: specialized
-model: gpt-5.4-mini
-allowed_skills:
-  - flow-suggest
-  - flow-audit
 ---
 
 # Flow Suggester Agent
@@ -53,3 +34,4 @@ execute without re-triaging the same bottlenecks.
 - Auto-created issue set for high-confidence fixes
 - Suggested issue titles, descriptions, labels, and acceptance criteria for remaining drafts
 - Wave plan for rollout sequencing
+

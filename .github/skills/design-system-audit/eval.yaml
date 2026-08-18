@@ -1,0 +1,19 @@
+name: "design-system-audit-routing"
+description: "Routing evaluation — validates trigger activation for design-system-audit."
+skill: "skills/design-system-audit/SKILL.md"
+scenarios:
+  - id: "pos-1"
+    input: "Need help with token/component coherence checks for our product experience."
+    expect_activation: true
+  - id: "pos-2"
+    input: "Create a plan for design drift detection in an upcoming release."
+    expect_activation: true
+  - id: "pos-3"
+    input: "Compare approaches for system-level consistency audits and recommend one."
+    expect_activation: true
+  - id: "neg-1"
+    input: "This request is only about repo-wide UX debt triage."
+    expect_activation: false
+  - id: "neg-2"
+    input: "Please focus exclusively on new system bootstrap."
+    expect_activation: false

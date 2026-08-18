@@ -1,29 +1,10 @@
 ---
 name: flow-tracker
 description: "Use when tracking repository flow metrics over time and recommending corrective actions when trends degrade. USE FOR: weekly flow scorecards, trend analysis, regression alerts, and metric-backed improvement suggestions. DO NOT USE FOR: speculative architecture redesign, editing production code, or replacing incident response workflows."
-compatibility:
-  - skill:flow-track
-  - skill:flow-audit
-metadata:
-  category: flow-governance
-  tags:
-    - metrics
-    - tracking
-    - trends
-    - alerts
-  maturity: production
-  audience:
-    - maintainer
-    - ops-lead
-allowed-tools:
+tools:
   - bash
   - git
   - gh
-visibility: specialized
-model: gpt-5.4-mini
-allowed_skills:
-  - flow-track
-  - flow-audit
 ---
 
 # Flow Tracker Agent
@@ -51,3 +32,4 @@ action-oriented guidance grounded in trend data.
 - Weekly or sprint flow scorecard
 - Regression and threshold alert summary
 - Recommended next actions with expected KPI impact
+

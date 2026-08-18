@@ -1,0 +1,27 @@
+{
+  "generated": "2026-08-09T22:29:28Z",
+  "source": "agents/*.agent.md",
+  "models": [
+    {
+      "canonical": "claude-sonnet-4.6",
+      "count": 77,
+      "aliases": [
+        "claude-sonnet-4.6"
+      ]
+    },
+    {
+      "canonical": "gpt-5.3-codex",
+      "count": 24,
+      "aliases": [
+        "gpt-5.3-codex"
+      ]
+    },
+    {
+      "canonical": "gpt-5.4-mini",
+      "count": 28,
+      "aliases": [
+        "gpt-5.4-mini"
+      ]
+    }
+  ]
+}
