@@ -15,12 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout spoke
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@v6
         with:
           path: spoke
 
       - name: Checkout hub schema
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@v6
         with:
           repository: IBuySpy-Dev/app-migration-with-ai
           ref: main
@@ -33,3 +33,4 @@ jobs:
           $schemaPath = 'hub/factory/intake/bom.schema.json'
           $validatorPath = 'hub/factory/intake/validate-bom.ps1'
           & $validatorPath -IntakeFile $intakePath -SchemaFile $schemaPath -StrictMode $true
+
