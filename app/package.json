@@ -35,7 +35,7 @@
     "body-parser": "^2.3.0",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
-    "express-rate-limit": "^8.6.2",
+    "express-rate-limit": "^8.7.0",
     "express-session": "^1.18.2",
     "joi": "^18.2.3",
     "jsonwebtoken": "^9.0.3",
