@@ -1,7 +1,10 @@
-import { Box, Typography } from '@mui/material';
+import { Box, Link, Typography } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 import { tokens } from '@/theme/theme';
 
 export default function Footer() {
+  const navigate = useNavigate();
+
   return (
     <Box
       component="footer"
@@ -16,6 +19,11 @@ export default function Footer() {
       <Typography variant="caption" color="text.secondary">
         NextRung — Organizational Maturity Assessment Platform &copy; {new Date().getFullYear()}
       </Typography>
+      <Box component="nav" aria-label="Footer navigation" sx={{ display: 'inline-flex', gap: 2, ml: 2 }}>
+        <Link component="button" variant="caption" onClick={() => navigate('/help-center')}>
+          Help Center
+        </Link>
+      </Box>
     </Box>
   );
 }

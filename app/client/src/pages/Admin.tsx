@@ -93,7 +93,7 @@ export default function Admin() {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
           <SettingsIcon sx={{ fontSize: 32, color: tokens.colors.error }} />
-          <Typography variant="h4" fontWeight={700}>Admin Panel</Typography>
+          <Typography component="h1" variant="h4" fontWeight={700}>Admin Panel</Typography>
         </Box>
         <Typography variant="body1" color="text.secondary">
           Manage assessments, types, users, and system configuration.

@@ -3,23 +3,23 @@
     "primary": [
       {
         "id": "home",
-        "label": "Dashboard",
+        "label": "Home",
         "icon": "fa-home",
-        "route": "/home",
-        "description": "Return to main dashboard"
+        "route": "/",
+        "description": "Return to the home page"
       },
       {
         "id": "assessments",
-        "label": "My Assessments",
+        "label": "Dashboard",
         "icon": "fa-clipboard-list", 
-        "route": "/assessments",
-        "description": "View your assessment history"
+        "route": "/dashboard",
+        "description": "View assessment progress and history"
       },
       {
         "id": "new-assessment",
         "label": "New Assessment",
         "icon": "fa-plus-circle",
-        "route": "/new-assessment",
+        "route": "/assessment/new",
         "description": "Start a new assessment",
         "highlight": true
       }
@@ -27,10 +27,24 @@
     "secondary": [
       {
         "id": "help",
-        "label": "Help & Resources",
+        "label": "Help Center",
         "icon": "fa-question-circle",
-        "route": "/help",
+        "route": "/help-center",
         "description": "Get help and access learning resources"
+      },
+      {
+        "id": "groups",
+        "label": "Groups",
+        "icon": "fa-users",
+        "route": "/groups",
+        "description": "Coordinate assessment groups"
+      },
+      {
+        "id": "performance-history",
+        "label": "Performance History",
+        "icon": "fa-chart-line",
+        "route": "/supplier-history",
+        "description": "Review supplier performance history"
       },
       {
         "id": "profile",
@@ -38,18 +52,6 @@
         "icon": "fa-user",
         "dropdown": true,
         "items": [
-          {
-            "id": "view-profile",
-            "label": "View Profile",
-            "icon": "fa-user-circle",
-            "route": "/profile"
-          },
-          {
-            "id": "settings",
-            "label": "Settings",
-            "icon": "fa-cog",
-            "route": "/settings"
-          },
           {
             "id": "logout",
             "label": "Sign Out",
@@ -104,7 +106,7 @@
   },
   "mobile": {
     "responsive": true,
-    "breakpoint": "768px",
+    "breakpoint": "992px",
     "hamburger_menu": true,
     "collapse_secondary": true
   },
@@ -118,18 +120,10 @@
     "enabled": true,
     "links": [
       {
-        "label": "Privacy Policy",
-        "url": "/privacy"
-      },
-      {
-        "label": "Terms of Service", 
-        "url": "/terms"
-      },
-      {
-        "label": "Support",
-        "url": "/support"
+        "label": "Help Center",
+        "url": "/help-center"
       }
     ],
-    "copyright": "© 2024 Microsoft Corporation. All rights reserved."
+    "copyright": "NextRung — Organizational Maturity Assessment Platform"
   }
 }

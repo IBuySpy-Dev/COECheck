@@ -95,7 +95,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
           sx={{
             flex: 1,
             transition: 'margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-            pb: isMobile ? `${tokens.layout.bottomNavHeight + 16}px` : 0,
+            pb: isMobile
+              ? `calc(${tokens.layout.bottomNavHeight}px + 16px + env(safe-area-inset-bottom))`
+              : 0,
             minHeight: `calc(100vh - ${tokens.layout.navbarHeight}px)`,
             display: 'flex',
             flexDirection: 'column',

@@ -156,7 +156,7 @@ export default function HelpCenter() {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
           <HelpOutlineIcon sx={{ fontSize: 32, color: tokens.colors.primary }} />
-          <Typography variant="h4" fontWeight={700}>
+          <Typography component="h1" variant="h4" fontWeight={700}>
             Help Center
           </Typography>
         </Box>
